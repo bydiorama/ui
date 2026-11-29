@@ -65,7 +65,7 @@ each rule to what it means for charts and graphs:
 | A pointer gesture needs a keyboard path | `check:gestures` | Pan, zoom, node drag and lasso all need keyboard equivalents, or the gate fails. |
 | Every portalled surface has a z role | CONVENTIONS §7a, `check:overlays` | The chart tooltip is a Tooltip or Popover with a **virtual anchor** at `--ui-z-tooltip`. A graph's detail panel is a `Sheet` or `Drawer`. |
 | A shader is admitted only if it owns its pixels, reads tokens and keeps the component as its floor | ADR 0022, `check:fx` | This is the template for the **WebGL tier**: optional, server-safe, inks read from tokens, and the SVG or list view as its floor (§3.2). |
-| Static and server rendering works | `static-rendering` skill | Charts render as **static SVG on the server** and hydrate only for interaction. A chart with no interaction ships no JavaScript beyond what layout needs. |
+| Static and server rendering works | `hydrate-components` skill | Charts render as **static SVG on the server** and hydrate only for interaction. A chart with no interaction ships no JavaScript beyond what layout needs. |
 | Visual baselines in both schemes, on two platforms | AGENTS.md § Visual regression | Layouts must be **deterministic**: seeded force layout, a fixed tick count. A layout that moves between runs makes the visual gate useless. |
 | Contrast is measured, never typed | `check:contrast`, `*.doc.ts` `contrastPairs` | Every mark against its ground is a **non-text** pair (3:1, SC 1.4.11). Labels on marks are text pairs. |
 

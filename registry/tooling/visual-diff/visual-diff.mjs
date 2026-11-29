@@ -49,7 +49,7 @@
  * block is a missing or mis-sized part. Compare runs, not absolutes.
  *
  * Installed from bydiorama/ui as the `visual-diff` registry item; the method
- * is the `diorama-visual-review` skill.
+ * is the `ui:compare-ui-to-design` skill.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";

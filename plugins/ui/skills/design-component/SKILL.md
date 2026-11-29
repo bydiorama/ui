@@ -1,6 +1,6 @@
 ---
 name: design-component
-description: Designing a component in Paper against the Diorama design system — every state, every size, both colour schemes — before anyone implements it. Use when asked to design or extend a component, turn a moodboard or reference artboard into a spec, add missing states to an existing sheet, produce a Paper handoff artboard, or draw a motion component (filmstrips, timing, motion levels). Covers the token workflow, the dark-scheme traps, the placeholder-data harness, and computed motion frames.
+description: Design a component and its states in Paper before implementation. Use when turning references into a token-based spec, extending a component sheet, drawing motion frames or preparing a handoff.
 ---
 
 # Design a component
@@ -371,7 +371,7 @@ Conventions that come with it:
 | `fontFamily` set once on the artboard | **Neither does font.** Every text node needs its own `font-family: var(--ui-font-body)`, or all of them render `system-ui` — the whole board in the wrong face, and nothing looks broken. Sweep it: `find_nodes` for `font-family: "system-ui, sans-serif"` must return **0** |
 | Reaching for mono for numbers or token names | There is no mono face (ADR 0011). Numeric alignment is `font-variant-numeric: tabular-nums`; token strings get a `bg-sunken` / `radius-sm` inset in the body face |
 | A label at 11px because it "reads as a caption" | 12px is the floor and `--ui-text-caption` **is** 12px. ADR 0009 §2 records the 11px specimen as an annotation error — do not re-derive it |
-| `--ui-bg-emphasis` for a selected chip, segment or row | The chosen item in a set is `--ui-bg-selected`, as Tabs draws it. Emphasis is a filled action; only the single primary action in a view gets a filled accent (`craft` 18) |
+| `--ui-bg-emphasis` for a selected chip, segment or row | The chosen item in a set is `--ui-bg-selected`, as Tabs draws it. Emphasis is a filled action; only the single primary action in a view gets a filled accent (`polish-interface` 18) |
 | An invented shadow | Paper has no shadow token type, so paste the resolved `--ui-shadow-*` value and put the role in the layer name — that name is the only record the implementer gets |
 | Reading dark values off the Paper token list | It is light-only. Resolve from `packages/tokens` (§ 2) |
 | Hover and selected drawn from `--ui-bg-hover` and `--ui-bg-selected` | Identical in light (`#EDE8E3`). Two states that must differ and don't = a missing token, not a design choice |

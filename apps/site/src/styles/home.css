@@ -347,7 +347,9 @@ html[data-motion] [data-revealed] :is(.skill-list li, .change-list li) { @varian
 .skill-list li, .change-list a { display: flex; align-items: center; gap: 12px; height: 30px; padding-inline: 12px; border-radius: 8px; font-size: 13px; line-height: 16px; letter-spacing: -0.02em; white-space: nowrap; transition: background-color var(--ui-motion-micro); }
 /* The first skill rests highlighted, as a menu does; the pointer moves it. */
 .skill-list li:hover, .skill-list:not(:hover) li:first-child, .change-list a:hover { background: var(--ui-bg-sunken); }
-.skill-list code { flex-shrink: 0; width: 104px; font: inherit; font-weight: 600; color: var(--ui-text-primary); }
+.skill-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
+.skill-list li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+.skill-list code { font: inherit; font-weight: 600; color: var(--ui-text-primary); }
 .skill-list span, .change-list a > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .skill-list span { color: var(--ui-text-muted); }
 .change-list time { flex-shrink: 0; width: 48px; color: var(--ui-text-muted); font-variant-numeric: tabular-nums; }

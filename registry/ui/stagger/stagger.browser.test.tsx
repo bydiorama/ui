@@ -1,7 +1,7 @@
 /**
  * Stagger, measured in Chromium. Motion claims go through `getAnimations()`
  * and each transition's own timing — the techniques are the
- * `motion-component` skill's table.
+ * `build-motion-component` skill's table.
  */
 import { afterEach, describe, expect, test } from "vitest";
 import { createRoot, type Root } from "react-dom/client";

@@ -31,7 +31,7 @@ design/paper/exports/
 # blob.
 design/motion/**/exports/
 
-# Python bytecode. The motion render tools live in registry/skills/video-render/scripts/python/; running them
+# Python bytecode. The motion render tools live in registry/skills/render-demo-media/scripts/python/; running them
 # writes __pycache__/ beside them, which skills:build would otherwise copy into .claude/skills/ and plugins/ui/skills/
 # and git would track.
 __pycache__/

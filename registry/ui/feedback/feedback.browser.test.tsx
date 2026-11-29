@@ -1,7 +1,7 @@
 /**
  * Feedback, measured in Chromium. The shake is a Web Animation, so it is read
  * from `getAnimations()` and sampled by seeking; the check is a CSS
- * transition, read from its starting keyframe (the `motion-component` skill).
+ * transition, read from its starting keyframe (the `build-motion-component` skill).
  */
 import { afterEach, describe, expect, test } from "vitest";
 import { createRoot, type Root } from "react-dom/client";

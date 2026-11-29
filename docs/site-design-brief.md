@@ -273,7 +273,7 @@ effort goes.
 - **A grid of live tiles**, grouped by category. Each tile renders the real
   component in a fixed frame at a curated resting state, with its name,
   one-line summary and status badge.
-- Tiles are **static HTML, not hydrated**. The `diorama-static-rendering`
+- Tiles are **static HTML, not hydrated**. The `ui:hydrate-components`
   skill records which components are static-safe and which render
   correctly while inert. Overlay components show their trigger and an open-state
   specimen rendered inline. The components the skill does not yet classify
@@ -437,7 +437,7 @@ The site is not a new design language. It is theme zero, applied.
   stay the loudest thing on screen.
 - **Grounds**: previews sit on a framed stage that makes the boundary between
   docs chrome and specimen obvious. `DotPattern` is the candidate ground,
-  as the motion-media skills already use it.
+  as the demo skills already use it.
 - **Density**: docs chrome at the default density. The reader's density
   toggle affects specimens only.
 - **Effects**: at most one use of the fx layer on the home page. The site is
@@ -554,7 +554,7 @@ trades JavaScript weight for a fully React shell.
 
 | # | Decision | Accepted | Why it matters |
 |---|---|---|---|
-| 1 | **Framework** | Astro 7, custom chrome | Static-first, Vite 8 already in the repo, every Diorama marketing site is already Astro, and it exercises the static-rendering skill in public |
+| 1 | **Framework** | Astro 7, custom chrome | Static-first, Vite 8 already in the repo, every Diorama marketing site is already Astro, and it exercises the hydrate-components skill in public |
 | 2 | **Code typography** | Keep ADR 0011; decide after a CodeBlock specimen | Reversible only before the site is designed around it |
 | 3 | **Registry address** | Move the canonical registry to `ui.bydiorama.com/r/`, keep the GitHub raw path working | A stable address is a public commitment. The CLI default and every consumer's config change once |
 | 4 | **Public npm name for the CLI** | Publish `@bydiorama/ui` when the site ships | The site cannot show an install command that needs a repo checkout. `PLAN.md` has held this back deliberately |

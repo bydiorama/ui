@@ -8,16 +8,14 @@ skill as `ui:<skill>`.
 
 | Skill | What it is for |
 |---|---|
-| `ui:app-motion` | Adding motion to an app built with @bydiorama/ui — who owns which animation, how to bring in transitions.dev snippets for product interactions without breaking their licence, and the integration traps (one snippet per element, nested accordions, digit swaps, replay, JS timing, reduced motion). |
-| `ui:craft` | Craft rules for building interfaces with @bydiorama/ui. |
-| `ui:demo-page` | Build a live, animatable front-end page from a Diorama screen design — real interactions with transitions.dev snippets, a scripted looping walkthrough, per-component snippets, light/dark modes and composition framing — ready to be captured as video or stills. |
-| `ui:design-component` | Designing a component in Paper against the Diorama design system — every state, every size, both colour schemes — before anyone implements it. |
-| `ui:effects` | Applying @bydiorama/ui's effects layer — glass, grain, sheen, glow, shimmer, ink, and the optional shaders: the parametric gradient ground and halo — to components in a consumer app. |
-| `ui:motion-media` | Entry point for turning a Diorama UI design into presentation media — an animated front-end demo, looping 60fps videos, component snippets, compositions and static stills for articles, decks and social. |
-| `ui:static-rendering` | Using @bydiorama/ui in static or server-rendered frameworks — Astro, SSR, static export — where React components ship as HTML and only some hydrate. |
-| `ui:stills-render` | Render static, lossless 2× PNG stills of a scripted UI demo — one per video, frozen at the moment that best tells its story, framed exactly like the clip (60% width, dim and vignette, or dotted-ground composition) with the cursor hidden. |
-| `ui:video-render` | Render a scripted UI demo page into smooth, seamless-looping 60fps videos with Playwright and ffmpeg (Node scripts, or a Python port for machines without Node) — full walkthroughs, component snippets framed at 60% width with dim and vignette, and dotted-ground or full-view compositions in light and dark, landscape and portrait. |
-| `ui:visual-review` | Comparing a screen built with @bydiorama/ui against its design pixel by pixel — exporting 1× references of frames and components, reproducing the exact state with a script, diffing on a canvas in the same browser and reading the result. |
+| `ui:animate-app-interactions` | Animate state changes in an app that consumes Diorama components. |
+| `ui:apply-effects` | Apply glass, grain, sheen, glow, shimmer, ink or shaders to Diorama components. |
+| `ui:build-demo-page` | Turn a screen design into a scripted, interactive demo page. |
+| `ui:compare-ui-to-design` | Measure a rendered screen against a Paper or Figma design. |
+| `ui:design-component` | Design a component and its states in Paper before implementation. |
+| `ui:hydrate-components` | Use Diorama components in Astro, SSR and static exports. |
+| `ui:polish-interface` | Polish an interface built with Diorama components. |
+| `ui:render-demo-media` | Export a scripted demo page as looping video or lossless PNG stills. |
 
 ## Install
 

@@ -1,6 +1,6 @@
 ---
 name: create-skill
-description: How to author, place, validate and ship an agent skill in bydiorama/ui. Use when creating a new skill, editing an existing one, deciding whether a skill should ship in the `ui` plugin or stay internal, or when `pnpm check:skills` fails. Covers the two-tier model, the front-matter contract, and why .claude/skills and plugins/ui are generated rather than edited.
+description: Author and maintain agent skills in this library. Use when creating, editing, renaming or merging skills, choosing whether one belongs in the ui plugin, or fixing a failed skills check.
 ---
 
 # Create a skill
@@ -40,20 +40,21 @@ to use it in *their app*?**
 | In the manifest | **no** | **yes**, `type: "skill"` |
 | Ships | no — loads only in this repo | in the `ui` plugin, as `ui:<directory>` |
 | Front-matter name | the directory name | the directory name |
-| Examples | `add-component`, `review-ui`, this one | `craft`, `design-component`, `video-render` |
+| Examples | `add-component`, `review-library-code`, this one | `polish-interface`, `design-component`, `render-demo-media` |
 
 The test for the product tier is "does it work outside this repo?" A skill
 whose steps run `pnpm check:*` or edit `registry/` is authoring, however
 useful it sounds; in an app it would send an agent to scripts that do not
 exist.
 
-Names carry no prefix: the plugin shows a shipped skill as `ui:craft`, so
-`ui-craft` would read as `ui:ui-craft`. `check:skills` refuses a shipped
-directory that starts with `ui-`, `diorama-` or `bydiorama-`.
+Name the task as a verb and its object: `apply-effects`, not `effects`.
+If two triggers lead to the same workflow, keep one skill and put optional
+detail in a companion reference. A shipped name needs no `ui-`, `diorama-`
+or `bydiorama-` prefix; the plugin supplies `ui:`.
 
 Both tiers are loaded locally from `.claude/skills/`, so this repo dogfoods
 the text it ships. Do not also install the `ui` plugin here: the same skills
-would load twice, once as `craft` and once as `ui:craft`.
+would load twice, once as `apply-effects` and once as `ui:apply-effects`.
 
 ## The front-matter contract
 
@@ -107,20 +108,20 @@ phrasings someone would actually type when they need it.
    ```
    List only the SKILL.md; scripts and reference pages beside it travel with
    it. `pnpm registry:build` leaves skills out of the registry on purpose.
-4. `pnpm skills:build` — regenerates `.claude/skills/`, `plugins/ui/skills/`
-   and the plugin's README (its skill table comes from the front matter).
-5. `pnpm check:skills` and `pnpm verify`.
-6. A ledger entry, like any other change to what ships.
+4. For a rename or merge, map each former manifest name directly to the
+   surviving item in `renamed`, including any older aliases. This preserves
+   ledger history, not slash-command aliases. Update invocations and paths.
+5. Run `pnpm skills:build`, add a ledger entry with consumer migration steps,
+   then run `pnpm site:data`, `pnpm check:skills` and `pnpm verify`.
 
 ## Traps
 
 | Trap | Rule |
 | --- | --- |
 | Editing `.claude/skills/<name>/SKILL.md` | Generated. Edit `registry/skills/<dir>/SKILL.md` and rebuild |
-| Renaming a skill directory | Rebuild — the old generated copy is removed only by `skills:build`, and would otherwise keep loading into every agent. Update every reference to it across `registry/skills/` in the same change, and add the old manifest name to `renamed` so its ledger history stays valid |
-| `type: "file"` for a skill | Use `type: "skill"`; it still emits `registry:file` for CLI compatibility, but the manifest is where meaning lives |
+| `type: "file"` for a skill | Use `type: "skill"`; skills ship through the plugin, not the registry or the CLI |
 | A description that describes | It must *trigger*. "Use when …" is the load-bearing half |
 | Copying a rule out of `CONVENTIONS.md` | Two copies drift; the skill loses and the reader believes it |
 | Pointing a skill at files elsewhere in the repo | Folders get moved or ignored (`design/` left the repo and took the references with it). Keep reference scripts and pages BESIDE the `SKILL.md` (`scripts/`, `reference/`); `skills:build` copies them byte for byte, into the plugin too |
-| A path that only works in this repo | A shipped skill runs from the plugin's cache. Write paths relative to the skill's own folder (`scripts/render.mjs`, `../demo-page/reference/…`), not `.claude/skills/…` or `registry/…` |
+| A path that only works in this repo | A shipped skill runs from the plugin's cache. Write paths relative to the skill's own folder (`scripts/render.mjs`, `../build-demo-page/reference/…`), not `.claude/skills/…` or `registry/…` |
 | A `bin/` folder or a `version` in the plugin | `bin/` makes claude.ai and Cowork refuse the plugin; a version stops installs following `main`. `check:skills` fails on both |

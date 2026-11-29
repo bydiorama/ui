@@ -359,7 +359,7 @@ describe("`reduced` keeps change in place and removes travel", () => {
     // A 1ms transition can finish before any frame — on a slow CI runner,
     // before getAnimations() is read at all — so a live Animation is not
     // evidence. The transition EVENTS are queued even for one that already
-    // ended, and the computed duration says what it ran at (motion-component
+    // ended, and the computed duration says what it ran at (build-motion-component
     // skill: "A 1ms transition at Off that never ran").
     const ran = new Set<string>();
     const record = (event: Event) => ran.add((event as TransitionEvent).propertyName);

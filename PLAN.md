@@ -351,7 +351,7 @@ Measured on 2026-11-11, the starting point:
 | — with a stories file | 52 |
 | Manifest fields that could group them | 0 — there is no `category` |
 | Doc fields the page template needs and no doc has | `lead`, `usage`, `keyboard`, a rendering class |
-| Components the `static-rendering` skill classifies | 45 of 52 |
+| Components the `hydrate-components` skill classifies | 45 of 52 |
 | `registry.json` beside the items in `r/` | no — it is at the repo root, which the shadcn MCP server and directory do not accept |
 | Files naming `raw.githubusercontent.com`, outside this file and the brief | 7 |
 | `https://ui.bydiorama.com/` | resolves through Cloudflare, answers **403** |
@@ -412,7 +412,7 @@ page exists; the separate distributable CodeBlock pipeline is still open.
 - [ ] **Four doc fields**, typed, with a gate each so they cannot be skipped:
       `lead` (one public sentence), `usage` (a snippet compiled by
       `type-check`), `keyboard` (interactive components only), and the
-      rendering class that today is a table in the `static-rendering` skill.
+      rendering class that today is a table in the `hydrate-components` skill.
       Generate the skill's table from the field once it exists.
 - [ ] Classify the 7 components the skill does not cover: combobox,
       media-toggle, site-header, sparkline, chart, meter, range-slider.

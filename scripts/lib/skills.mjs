@@ -100,7 +100,7 @@ export function skillReferences(skill) {
 /**
  * Where a skill lands: its front-matter name, which `check:skills` pins to the
  * directory. No prefix — the plugin namespaces shipped skills itself
- * (`ui:craft`), and authoring skills only ever load in this repo.
+ * (`ui:apply-effects`), and authoring skills only ever load in this repo.
  */
 export function installName(skill) {
   return skill.parsed?.fields.name ?? skill.dir;

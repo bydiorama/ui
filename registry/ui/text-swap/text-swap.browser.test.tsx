@@ -1,7 +1,7 @@
 /**
  * TextSwap, measured in Chromium. Every motion claim goes through
  * `getAnimations()`, the transitions' keyframes or `transitionrun` — the
- * techniques and their reasons are the `motion-component` skill's table.
+ * techniques and their reasons are the `build-motion-component` skill's table.
  */
 import { afterEach, describe, expect, test } from "vitest";
 import { createRoot, type Root } from "react-dom/client";

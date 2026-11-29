@@ -129,7 +129,7 @@ const SCRIM = `linear-gradient(to bottom, ${[
  *
  * DATA-DRIVEN, not compound. Every marketing site here is Astro, and an
  * .astro file cannot compose Header's parts across the island boundary
- * (diorama-static-rendering), so the bar takes its content as props.
+ * (see `ui:hydrate-components`), so the bar takes its content as props.
  *
  * Two layouts, switched by CSS at `collapseBelow` rather than by a hook: the
  * bar renders the nav OR the menu button, never both (Patterns — Navigation).

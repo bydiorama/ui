@@ -470,8 +470,8 @@ never a feature of one (ADR 0022).
 Several craft rules above (concentric radii, shadows-for-elevation,
 press-scale, stagger restraint, hit-area patterns) are adapted from
 [jakubkrehel/skills](https://github.com/jakubkrehel/skills) (MIT) — see
-`CREDITS.md`. The distributable version of these rules is the `craft`
-skill in the `ui` agent plugin (`ui:craft`, ADR 0027).
+`CREDITS.md`. The distributable version of these rules is the `polish-interface`
+skill in the `ui` agent plugin (`ui:polish-interface`, ADR 0027).
 
 ## Changing these rules
 

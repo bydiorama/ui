@@ -119,7 +119,7 @@ and not around it.
 
 | What | Where |
 | --- | --- |
-| Skills plugin | Ten skills for Claude Code, claude.ai and Cowork. See [`plugins/ui`](plugins/ui/README.md) |
+| Skills plugin | Agent skills for Claude Code, claude.ai and Cowork. See [`plugins/ui`](plugins/ui/README.md) |
 | Library index | [`llms.txt`](https://ui.bydiorama.com/llms.txt), and the whole reference in [`llms-full.txt`](https://ui.bydiorama.com/llms-full.txt) |
 | Repository rules | [`AGENTS.md`](AGENTS.md) and [`CONVENTIONS.md`](CONVENTIONS.md) |
 | Checks with no install | `pnpm verify` runs on a fresh clone, before `pnpm install` |

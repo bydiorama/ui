@@ -1,5 +1,5 @@
 {
-  "sourceHash": "4641b213f385c645b9d1b94c10613e0ab379f80a575cf81bb34d65d9a90b52ee",
+  "sourceHash": "cc39b8f05f6339837396fcce0a6d4e3c5c3580e17b8f390839143aa859c402c5",
   "categories": [
     "Actions",
     "Forms",
@@ -24660,6 +24660,34 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-29-rename-skills-by-task-and-consolidate",
+          "date": "2026-11-29",
+          "item": "system",
+          "kind": "breaking",
+          "summary": "Rename skills by task and consolidate demo production into build-demo-page for storyboarding and authoring, and render-demo-media for video and still capture. Existing skill invocations and paths must be updated; component APIs and render script arguments are unchanged.",
+          "affects": [
+            "plugin:ui",
+            "skill:polish-interface",
+            "skill:apply-effects",
+            "skill:animate-app-interactions",
+            "skill:hydrate-components",
+            "skill:compare-ui-to-design",
+            "skill:design-component",
+            "skill:build-demo-page",
+            "skill:render-demo-media",
+            "skill:add-component",
+            "skill:create-skill",
+            "skill:build-motion-component",
+            "skill:review-library-code",
+            "item:visual-diff",
+            "item:site-header"
+          ],
+          "migration": {
+            "manual": "Update the ui plugin, then update saved prompts and skill paths. Under ui:, craft → polish-interface, effects → apply-effects, app-motion → animate-app-interactions, static-rendering → hydrate-components, and visual-review → compare-ui-to-design. For motion-media or demo-page use build-demo-page to plan and script the page; for video-render or stills-render use render-demo-media. Both capture toolsets now live under render-demo-media/scripts/ with their existing filenames; demo HTML lives under build-demo-page/reference/. In this library only, review-ui → review-library-code and motion-component → build-motion-component. The old names are history, not invocation aliases."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",

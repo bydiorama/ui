@@ -47,7 +47,7 @@ for (const skill of skills) {
   }
 
   // A skill's name is its directory, in both tiers. The plugin namespaces the
-  // shipped ones (`ui:craft`), so a prefix of our own would be read twice —
+  // shipped ones (`ui:apply-effects`), so a prefix of our own would be read twice —
   // and "ui" or "diorama" in the name says nothing the namespace does not.
   if (name && name !== skill.dir) {
     errors.push(`${where}: front-matter name is "${name}" but must be "${skill.dir}" — a skill's name is its directory`);

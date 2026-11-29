@@ -31,7 +31,7 @@ installed component imports.
 ## Check it against the design
 
 Install the `visual-diff` item and the `ui` agent plugin. The plugin's
-`ui:visual-review` skill diffs the running app against 1× exports of the
+`ui:compare-ui-to-design` skill diffs the running app against 1× exports of the
 design's frames and components with that script, and teaches the agent to
-read the result. `ui:app-motion` covers motion beyond what the components
+read the result. `ui:animate-app-interactions` covers motion beyond what the components
 already do.

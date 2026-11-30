@@ -38,7 +38,7 @@ import {
 
 import { cn } from "@/lib/cn";
 import { composeEventHandlers } from "@/lib/compose-event-handlers";
-import { HOVER_INTENT_DELAY_MS, HOVER_INTENT_SKIP_MS, motionLevel, motionMicro } from "@/lib/motion";
+import { HOVER_INTENT_DELAY_MS, HOVER_INTENT_SKIP_MS, motionCollapsiblePanel, motionLevel, motionMicro } from "@/lib/motion";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Button } from "@/ui/button";
 import { Popover } from "@/ui/popover";
@@ -213,6 +213,15 @@ function ChatSourcesProvider({ children, sources, labels, isStreaming = false, c
 // ---------------------------------------------------------------- link
 
 const FOCUS_RING = "focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-focus";
+/**
+ * A row's ring is drawn INSIDE the row. The rows sit flush with the list
+ * panel's edges, and the panel clips (it has to, to fold its height), so an
+ * outward ring loses its outer edge on every side — Card.Body's scroller
+ * answers the same clip the same way. `overflow-clip-margin` would let the
+ * outward ring through, but Chromium rejects a calc() there, and the ring's
+ * reach is two tokens summed.
+ */
+const ROW_FOCUS_RING = "focus-visible:outline-focus focus-visible:-outline-offset-focus focus-visible:outline-edge-focus";
 
 interface SourceLinkProps {
   source: ChatSource;
@@ -293,6 +302,12 @@ const ChatSourcesCitation = forwardRef<HTMLButtonElement, ChatSourcesCitationPro
    * This swallows that one returning focus, so a dismissal stays dismissed.
    */
   const suppressFocusOpen = useRef(false);
+  /**
+   * Whether closing hands focus back to the marker — only when focus is in
+   * the preview. A preview opened by hover never held focus, and returning it
+   * from the page would land :focus-visible on the marker and reopen it.
+   */
+  const returnFocus = useRef(false);
 
   useEffect(() => {
     const t = timers.current;
@@ -312,6 +327,7 @@ const ChatSourcesCitation = forwardRef<HTMLButtonElement, ChatSourcesCitationPro
   }
   function close() {
     clearTimers();
+    returnFocus.current = insidePreview(document.activeElement);
     setIsOpen(false);
     setPage(0);
   }
@@ -325,6 +341,7 @@ const ChatSourcesCitation = forwardRef<HTMLButtonElement, ChatSourcesCitationPro
   function scheduleClose() {
     clearTimers();
     timers.current.close = setTimeout(() => {
+      returnFocus.current = insidePreview(document.activeElement);
       setIsOpen(false);
       setPage(0);
     }, HOVER_INTENT_SKIP_MS);
@@ -397,19 +414,18 @@ const ChatSourcesCitation = forwardRef<HTMLButtonElement, ChatSourcesCitationPro
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key === "Enter" || event.key === " ") pressing.current = "keyboard";
   }
-  function handleClick(event: MouseEvent<HTMLButtonElement>) {
+  function handleClick() {
     // Touch has no hover, so a tap is the preview's toggle and a second tap
     // on its link follows it. Mouse and keyboard already have the preview
     // (hover, focus): their press is the stronger intent — unfold the block
     // at the source's row.
     if (pressing.current === "touch") {
       if (isOpen) {
-        // Closing hands focus back to the marker once the panel has left, and
-        // focus on the marker opens the preview: swallow that one return, as
-        // Escape does, so the tap's dismissal stays dismissed. Unless the
-        // marker already has focus, a return is coming — from the preview or
-        // from the page (a tap need not move focus at all).
-        if (document.activeElement !== event.currentTarget) suppressFocusOpen.current = true;
+        // Closing hands focus back to the marker once the panel has left when
+        // focus is in the preview, and focus on the marker opens the preview:
+        // swallow that one return, as Escape does, so the tap's dismissal
+        // stays dismissed.
+        if (insidePreview(document.activeElement)) suppressFocusOpen.current = true;
         close();
       } else open();
     } else {
@@ -502,7 +518,9 @@ const ChatSourcesCitation = forwardRef<HTMLButtonElement, ChatSourcesCitationPro
         // opened by focus leaves it on the marker — Tab then walks into it.
         // Popover's props do not name this, so it rides the rest spread to
         // the behaviour layer (see knownGaps).
-        {...({ initialFocus: false } as object)}
+        // Closing returns focus to the marker only from inside the preview
+        // (see returnFocus); the same rest spread carries it.
+        {...({ initialFocus: false, finalFocus: () => returnFocus.current } as object)}
       >
         {current ? (
           <Preview
@@ -675,7 +693,7 @@ function SourceRow({ source, number, isCited, labels, rowRef }: SourceRowProps) 
     // can cross from sentence to source. Mutually exclusive with hover by
     // construction, not by the order Tailwind sorts variants in.
     "data-[cited]:bg-accent-subtle",
-    linked && cn("cursor-pointer not-data-[cited]:hover:bg-elevated", FOCUS_RING),
+    linked && cn("cursor-pointer not-data-[cited]:hover:bg-elevated", ROW_FOCUS_RING),
   );
 
   const content = (
@@ -1017,7 +1035,26 @@ const ChatSourcesBlock = forwardRef<HTMLDivElement, ChatSourcesProps>(function C
             <Chevron />
           </Collapsible.Trigger>
         )}
-        <Collapsible.Panel data-slot="chat-sources-panel">{list}</Collapsible.Panel>
+        {/* The library's panel-height recipe. The root above is a column at
+            gap-sm, so the panel also folds that gap with its height: a closed
+            panel contributes nothing, and its unmount does not snap 8px away.
+            Not keepMounted — a folded block has no list to point at. The
+            panel clips with `overflow-clip` (it wins the merge over the
+            recipe's `overflow-hidden`), which is NOT a scroll container: a
+            marker's press scrolls its row into view while the panel is still
+            unfolding, and a hidden-overflow panel would be the thing scrolled,
+            sliding the list up and back. Clipped, the press scrolls the page
+            instead. The rows draw their focus ring inside themselves
+            (ROW_FOCUS_RING). */}
+        <Collapsible.Panel
+          data-slot="chat-sources-panel"
+          className={cn(
+            motionCollapsiblePanel,
+            "overflow-clip data-[starting-style]:-mt-sm data-[ending-style]:-mt-sm",
+          )}
+        >
+          {list}
+        </Collapsible.Panel>
       </Collapsible.Root>
     );
   }

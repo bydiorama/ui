@@ -791,7 +791,17 @@ function NetworkSvg({
     <div
       data-slot="network-world"
       style={worldStyle}
-      className={cn("absolute top-0 left-0", !isPanning && "transition-transform duration-(--ui-duration-base) ease-(--ui-ease-out)")}
+      // The zoom, fit and follow-focus glide, on `transform` (the one
+      // property worldStyle writes). Full level only: zooming is the
+      // vestibular trigger ADR 0028 §1 names, so at `reduced` and `off` it
+      // cuts. The timing is motionStandard's pair, spelt out because a
+      // variant must prefix every utility: an unprefixed duration with no
+      // transition-property leaves the initial `all`, which would glide
+      // anyway. A pan is never transitioned — the pointer is moving it.
+      className={cn(
+        "absolute top-0 left-0",
+        !isPanning && "motion-safe:transition-transform motion-safe:duration-(--ui-duration-base) motion-safe:ease-(--ui-ease-out)",
+      )}
     >
       <svg data-slot="network-drawing" aria-hidden="true" width={1} height={1} className="absolute top-0 left-0 overflow-visible">
         {edges.map((e) => (

@@ -1,6 +1,19 @@
-import { Search } from "griddy-icons";
+import { useState } from "react";
 import { Input } from "@/ui/input";
 
 export function Example() {
-  return <Input label="Name or email" isLabelHidden placeholder="Name or email" size="md" icon={<Search />} className="specimen-field" />;
+  const [email, setEmail] = useState("");
+  const isInvalid = email.length > 0 && !email.includes("@");
+  return (
+    <Input
+      label="Email"
+      type="email"
+      placeholder="name@studio.com"
+      size="md"
+      value={email}
+      onChange={(event) => setEmail(event.target.value)}
+      {...(isInvalid ? { errorText: "Include an @ in the address." } : {})}
+      className="specimen-field"
+    />
+  );
 }

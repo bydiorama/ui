@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-chatrundock-rows-and-dock-fold",
+  "date": "2026-11-30",
+  "item": "chat-run-dock",
+  "kind": "visual",
+  "summary": "Rows are Presence collapse items: a run that arrives opens its room and one that ends folds away, inert and aria-hidden while it leaves, handing focus to the neighbouring Stop. The dock folds in with its first run and out with its last, keeping its last row while it leaves; the forwarded ref is null once it has folded away. The dock's fold owns its height, vertical padding and margin, so set those with className, not inline style. Adds presence to registryDependencies and declares @base-ui/react (useRender).",
+  "affects": [
+    "slot:chat-run-dock",
+    "slot:chat-run-dock-row",
+    "dependency:@base-ui/react",
+    "item:presence",
+    "component:presence"
+  ]
+}

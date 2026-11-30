@@ -30,7 +30,33 @@ afterEach(() => {
   container?.remove();
   root = null;
   container = null;
+  document.documentElement.removeAttribute("data-ui-motion");
 });
+
+const value = () => document.querySelector<HTMLElement>('[data-slot="multiselect-value"]')!;
+const count = () => value().querySelector<HTMLElement>('[data-slot="count"]');
+const option = (label: string) => options().find((o) => o.textContent?.includes(label))!;
+const box = (row: HTMLElement) => row.querySelector<HTMLElement>('[data-slot="multiselect-option-box"]')!;
+
+const frames = (n = 2) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve());
+    step(n);
+  });
+
+/** Every transition that STARTS on `el` or under it, captured as it runs. */
+function recordTransitions(el: Element) {
+  const seen: { target: Element; property: string }[] = [];
+  const onRun = (e: Event) => seen.push({ target: e.target as Element, property: (e as TransitionEvent).propertyName });
+  el.addEventListener("transitionrun", onRun);
+  return { seen, stop: () => el.removeEventListener("transitionrun", onRun) };
+}
+
+async function openList() {
+  await userEvent.click(trigger());
+  await vi.waitFor(() => expect(panel()).not.toBeNull());
+  await frames(2);
+}
 
 const ITEMS: MultiselectItem[] = [
   { value: "concept", label: "Brand Concept", isDisabled: true },
@@ -205,6 +231,93 @@ describe("The multiselect paints the designed surface", () => {
     await vi.waitFor(() =>
       expect(document.querySelector('[data-slot="multiselect-empty"]')?.textContent).toBe("No matches"),
     );
+  });
+});
+
+describe("Rows, the box and the count ease (ADR 0028)", () => {
+  test("toggling an option eases the box's fill AND edge, as Checkbox's does", async () => {
+    mount(<Basic />);
+    await openList();
+    const row = option("Brand Strategy");
+    const recorder = recordTransitions(box(row));
+    await userEvent.click(row);
+    await vi.waitFor(() => expect(row.getAttribute("data-selected")).not.toBeNull());
+    await frames(2);
+    recorder.stop();
+    const onBox = recorder.seen.filter((t) => t.target === box(row)).map((t) => t.property);
+    expect(onBox).toContain("background-color");
+    // border-color is a shorthand; the transition runs per side.
+    expect(onBox.some((p) => /^border-(top|right|bottom|left)-color$/.test(p)), onBox.join()).toBe(true);
+  });
+
+  test("the option row eases its fill at micro", async () => {
+    mount(<Basic />);
+    await openList();
+    const row = option("Brand Guidelines");
+    expect(getComputedStyle(row).transitionProperty).toBe("background-color");
+    const raw = getComputedStyle(document.documentElement).getPropertyValue("--ui-duration-fast").trim();
+    const fast = raw.endsWith("ms") ? Number.parseFloat(raw) / 1000 : Number.parseFloat(raw);
+    expect(Number.parseFloat(getComputedStyle(row).transitionDuration)).toBeCloseTo(fast, 5);
+  });
+
+  test("three selected read as plain text, and the number is a Count", async () => {
+    mount(<Basic />);
+    await openList();
+    for (const label of ["Brand Development", "Brand Guidelines", "Brand Strategy"]) {
+      await userEvent.click(option(label));
+    }
+    await vi.waitFor(() => expect(value().textContent).toBe("3 selected"));
+    expect(count()).not.toBeNull();
+    expect(count()!.textContent).toBe("3");
+  });
+
+  test("selecting a fourth rolls the changed digit", async () => {
+    mount(<Basic defaultValue={["development", "guidelines", "strategy"]} />);
+    await openList();
+    expect(value().textContent).toBe("3 selected");
+    const before = count();
+    await userEvent.click(option("Stationery"));
+    await vi.waitFor(() => expect(value().textContent).toBe("4 selected"));
+    // The same Count, so it knows the previous value; its arriving digit and
+    // the old digit's ghost are both moving — the number did not snap.
+    expect(count()).toBe(before);
+    const moving = count()!.getAnimations({ subtree: true });
+    expect(moving.length, "nothing moving under the count").toBeGreaterThan(0);
+    expect(count()!.querySelector('[data-slot="count-ghost"]')?.getAttribute("data-char")).toBe("3");
+  });
+
+  test("at Off the digit still changes, at 1ms", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    mount(<Basic defaultValue={["development", "guidelines", "strategy"]} />);
+    await openList();
+    await userEvent.click(option("Stationery"));
+    await vi.waitFor(() => expect(value().textContent).toBe("4 selected"));
+    const char = count()!.querySelector<HTMLElement>('[data-slot="count-char"]')!;
+    expect(getComputedStyle(char).transitionDuration).toBe("0.001s");
+  });
+
+  test("the first render with a selection is still", async () => {
+    mount(<Basic defaultValue={["development", "guidelines"]} />);
+    await frames(2);
+    expect(value().textContent).toBe("2 selected");
+    expect(count()!.getAnimations({ subtree: true })).toHaveLength(0);
+    expect(count()!.querySelectorAll('[data-slot="count-ghost"]')).toHaveLength(0);
+  });
+
+  test("a narrow field still truncates the value inside the trigger", async () => {
+    mount(
+      <div style={{ width: "1px" }}>
+        <Basic defaultValue={["development", "guidelines", "strategy"]} />
+      </div>,
+    );
+    await frames(2);
+    const t = trigger();
+    // The root's own min width is the floor; the trigger never overflows it,
+    // and the value stops before the chevron.
+    expect(t.scrollWidth).toBeLessThanOrEqual(t.clientWidth);
+    expect(getComputedStyle(value()).textOverflow).toBe("ellipsis");
+    const chevron = t.querySelector("svg")!.getBoundingClientRect();
+    expect(value().getBoundingClientRect().right).toBeLessThanOrEqual(chevron.left);
   });
 });
 

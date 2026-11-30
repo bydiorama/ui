@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { motionMicro } from "@/lib/motion";
 import { composeEventHandlers } from "@/lib/compose-event-handlers";
 import { useControllableState } from "@/hooks/use-controllable-state";
+import { Presence } from "@/ui/presence";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 export type RadioGroupOrientation = "vertical" | "horizontal";
@@ -163,16 +164,22 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
       // `min-w-0`: a fieldset's default `min-width: min-content` ignores flex
       // shrinking, so a group of long labels overflows its column instead of
       // wrapping. The one thing a fieldset costs.
-      className={cn("flex min-w-0 flex-col gap-md", className)}
+      //
+      // No gap: a gap cannot fold, so a message arriving or leaving would move
+      // everything below by 12px in one frame. Each message carries its own
+      // 12px instead (see the messages).
+      className={cn("flex min-w-0 flex-col", className)}
       disabled={isDisabled}
     >
       <legend
         data-slot="radio-group-label"
         className={cn(
           "text-label-md font-body text-ink-primary",
-          // A legend is not in the flow the way a heading is — it wants the
-          // group's gap rather than a margin of its own, and `float-none` is
-          // what puts it back in the column in every browser.
+          // A legend is not in the flow the way a heading is. Measured: the
+          // fieldset's rendered legend sits OUTSIDE the flex content box, so
+          // the group's old gap never reached it and the options start flush
+          // under it (radio.doc knownGaps). `float-none` is what keeps it the
+          // rendered legend in every browser.
           "float-none p-0",
           isLabelHidden && "sr-only",
         )}
@@ -215,20 +222,35 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
         </RadioGroupContext.Provider>
       </div>
 
-      {errorText && (
-        <p data-slot="radio-group-error" id={errorId} className="text-caption font-body text-danger">
-          {errorText}
-        </p>
-      )}
-      {helperText && (
-        <p
-          data-slot="radio-group-helper"
-          id={helperId}
-          className="text-caption font-body text-ink-muted"
-        >
-          {helperText}
-        </p>
-      )}
+      {/*
+        The message rows open and fold through Presence, as Input's do — see
+        the note there for why each row's room (12px here, the group's old
+        gap) is a ::before spacer inside the folding box rather than a margin.
+        Constant keys, so a changed message updates in place. No shake: a
+        validation message is not a rejected action.
+      */}
+      <Presence kind="collapse">
+        {errorText ? (
+          <p
+            key="error"
+            data-slot="radio-group-error"
+            id={errorId}
+            className="text-caption font-body text-danger before:block before:h-md"
+          >
+            {errorText}
+          </p>
+        ) : null}
+        {helperText ? (
+          <p
+            key="helper"
+            data-slot="radio-group-helper"
+            id={helperId}
+            className="text-caption font-body text-ink-muted before:block before:h-md"
+          >
+            {helperText}
+          </p>
+        ) : null}
+      </Presence>
     </fieldset>
   );
 });

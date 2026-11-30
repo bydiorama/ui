@@ -56,7 +56,23 @@ function unmount() {
   container = null;
 }
 
-afterEach(unmount);
+afterEach(() => {
+  unmount();
+  document.documentElement.removeAttribute("data-ui-motion");
+});
+
+const frames = (n = 2) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve());
+    step(n);
+  });
+function tokenMs(name: string) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+}
+/** The CSS transitions running on `el` itself, by property. */
+const transitionOf = (el: Element, property: string) =>
+  el.getAnimations().find((a): a is CSSTransition => a instanceof CSSTransition && a.transitionProperty === property);
 
 /** The ink a token resolves to, read the way the browser paints it. */
 function tokenColor(token: string): string {
@@ -380,7 +396,8 @@ describe("ChatProgress — the thought chain", () => {
     const { container: c, q } = mount(<ChatProgress form="steps" label="Researching" steps={CHAIN} />);
     await userEvent.click(q<HTMLButtonElement>("chat-progress-summary")!);
 
-    expect(q("chat-progress-steps")).toBeNull();
+    // The panel folds its height before Base UI unmounts it.
+    await expect.poll(() => q("chat-progress-steps")).toBeNull();
     expect(moving(c)).toHaveLength(1);
     expect(moving(c)[0]!.closest('[data-slot="chat-progress-summary"]')).toBeNull();
     expect(moving(c)[0]!.closest('[data-slot="chat-progress-node"]')).not.toBeNull();
@@ -639,6 +656,162 @@ describe("ChatProgress — reasoning", () => {
     expect(body.querySelector('[data-slot="fade"]')).toBeNull();
     expect(getComputedStyle(body).overflow).toBe("visible");
     expect(body.querySelectorAll("p")).toHaveLength(3);
+  });
+});
+
+describe("ChatProgress — panel motion", () => {
+  const receipt = () => (
+    <ChatProgress
+      form="steps"
+      label="Gathering"
+      steps={STEPS}
+      isComplete
+      receiptText="Worked for 26 s · 4 steps"
+      expandLabel="Show what the agent did"
+    />
+  );
+
+  test("re-opening the receipt eases the body's height on duration-base, then lets it go to auto", async () => {
+    const { q } = mount(receipt());
+    await frames();
+    act(() => q<HTMLButtonElement>("chat-progress-summary")!.click());
+    const body = q("chat-progress-body")!;
+    // Base UI measures, then starts the transition a frame or two later.
+    await expect.poll(() => transitionOf(body, "height"), { timeout: 1000 }).toBeDefined();
+    const height = transitionOf(body, "height");
+    expect(height!.effect!.getTiming().duration).toBe(tokenMs("--ui-duration-base"));
+    expect(String((height!.effect as KeyframeEffect).getKeyframes()[0]!.height)).toBe("0px");
+    await expect.poll(() => body.style.getPropertyValue("--collapsible-panel-height")).toBe("auto");
+    expect(body.getBoundingClientRect().height).toBeGreaterThan(0);
+  });
+
+  test("folding eases the height to 0 before the panel unmounts", async () => {
+    const { q } = mount(<ChatProgress form="steps" label="Gathering" steps={STEPS} />);
+    await frames();
+    const body = q("chat-progress-body")!;
+    act(() => q<HTMLButtonElement>("chat-progress-summary")!.click());
+    await expect.poll(() => transitionOf(body, "height"), { timeout: 1000 }).toBeDefined();
+    const height = transitionOf(body, "height");
+    expect(String((height!.effect as KeyframeEffect).getKeyframes().at(-1)!.height)).toBe("0px");
+    expect(body.isConnected).toBe(true);
+    await expect.poll(() => q("chat-progress-body")).toBeNull();
+  });
+
+  test("at Off the body's height runs at 1ms and still opens", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    const { q } = mount(receipt());
+    await frames();
+    act(() => q<HTMLButtonElement>("chat-progress-summary")!.click());
+    const body = q("chat-progress-body")!;
+    expect(getComputedStyle(body).transitionDuration).toBe("0.001s");
+    await expect.poll(() => body.style.getPropertyValue("--collapsible-panel-height")).toBe("auto");
+    expect(q("chat-progress-steps")).not.toBeNull();
+  });
+
+  test("a running run mounted open plays nothing: the panel arrives at rest", async () => {
+    const { q } = mount(<ChatProgress form="steps" label="Gathering" steps={STEPS} isHeld />);
+    await frames(1);
+    const body = q("chat-progress-body")!;
+    expect(body.getAnimations()).toHaveLength(0);
+    expect(body.hasAttribute("data-starting-style")).toBe(false);
+  });
+
+  test("a step streaming into an open panel is never clipped", async () => {
+    const { q } = mount(<ChatProgress form="steps" label="Gathering" steps={STEPS} isHeld />);
+    await frames();
+    const body = q("chat-progress-body")!;
+    const before = body.getBoundingClientRect().height;
+    rerender(
+      <ChatProgress
+        form="steps"
+        label="Gathering"
+        steps={[...STEPS, { id: "export", label: "Export the frames", status: "pending" }]}
+        isHeld
+      />,
+    );
+    await frames();
+    expect(body.getBoundingClientRect().height).toBeGreaterThan(before);
+    expect(body.scrollHeight).toBe(body.clientHeight);
+  });
+
+  test("a lane's chain eases open inside its pill", async () => {
+    const { all } = mount(
+      <ChatProgress form="parallel" label="Working on 2 things" lanes={[{ ...LANES[0]!, steps: STEPS }, LANES[1]!]} isHeld />,
+    );
+    await frames();
+    const lane = all("chat-progress-lane")[0]!;
+    act(() => lane.querySelector<HTMLButtonElement>("button")!.click());
+    const panel = lane.querySelector<HTMLElement>('[data-slot="chat-progress-steps"]')!.parentElement!;
+    await expect.poll(() => transitionOf(panel, "height"), { timeout: 1000 }).toBeDefined();
+  });
+});
+
+describe("ChatProgress — label motion", () => {
+  const labels = (row: Element) => Array.from(row.querySelectorAll<HTMLElement>('[data-slot="text-swap-label"]'));
+
+  test("a running label that changes swaps in place: both words share the line, then the new one settles", async () => {
+    const { q } = mount(<ChatProgress label="Reading the brief" />);
+    await frames();
+    const row = q("chat-progress-thinking")!;
+    const swap = row.querySelector('[data-slot="text-swap"]');
+    expect(swap, "the status line is not a TextSwap").not.toBeNull();
+    // The first render does not animate.
+    expect(row.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition)).toHaveLength(0);
+
+    rerender(<ChatProgress label="Drafting the reply" />);
+
+    // The same box, two labels: the old one leaving, inert and unheard.
+    expect(row.querySelector('[data-slot="text-swap"]')).toBe(swap);
+    const during = labels(row);
+    expect(during.map((l) => l.textContent)).toEqual(["Reading the brief", "Drafting the reply"]);
+    const leaving = during.find((l) => l.dataset.presence === "leaving")!;
+    expect(leaving.textContent).toBe("Reading the brief");
+    expect(leaving.getAttribute("aria-hidden")).toBe("true");
+    expect(leaving.hasAttribute("inert")).toBe(true);
+    await frames(1);
+    expect(transitionOf(during[1]!, "opacity"), "the new label is not fading in").toBeDefined();
+
+    await expect.poll(() => labels(row).length, { timeout: 2000 }).toBe(1);
+    expect(row.textContent).toBe("Drafting the reply");
+  });
+
+  test("a stopped run swaps the label for its stopped words the same way", async () => {
+    const { q } = mount(<ChatProgress label="Thinking…" />);
+    await frames();
+    rerender(<ChatProgress label="Thinking…" stoppedText="Stopped after 5 s" />);
+    const row = q("chat-progress-thinking")!;
+    expect(labels(row)).toHaveLength(2);
+    await expect.poll(() => labels(row).length, { timeout: 2000 }).toBe(1);
+    expect(row.textContent).toBe("Stopped after 5 s");
+  });
+
+  test("a failure is plain text, because a reason can wrap and TextSwap is one line", async () => {
+    const { q } = mount(<ChatProgress label="Thinking…" />);
+    rerender(
+      <ChatProgress
+        label="Thinking…"
+        errorText="Could not finish thinking because the source document was removed while it was being read"
+        retryLabel="Retry"
+        onRetryAction={() => {}}
+      />,
+    );
+    const failure = q("chat-progress-failure")!;
+    expect(failure.querySelector('[data-slot="text-swap"]')).toBeNull();
+    expect(failure.querySelector('[data-slot="text-swap-label"]')).toBeNull();
+    expect(failure.querySelector("span")!.textContent).toBe(
+      "Could not finish thinking because the source document was removed while it was being read",
+    );
+  });
+
+  test("at Off the label still swaps, on 1ms", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    const { q } = mount(<ChatProgress label="Reading the brief" />);
+    await frames();
+    rerender(<ChatProgress label="Drafting the reply" />);
+    const row = q("chat-progress-thinking")!;
+    expect(getComputedStyle(labels(row)[1]!).transitionDuration.split(", ").every((d) => d === "0.001s")).toBe(true);
+    await expect.poll(() => labels(row).length, { timeout: 1000 }).toBe(1);
+    expect(row.textContent).toBe("Drafting the reply");
   });
 });
 

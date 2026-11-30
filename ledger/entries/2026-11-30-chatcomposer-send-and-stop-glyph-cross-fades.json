@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-chatcomposer-send-and-stop-glyph-cross-fades",
+  "date": "2026-11-30",
+  "item": "chat-composer",
+  "kind": "visual",
+  "summary": "Send and Stop are now one persistent Button whose glyph cross-fades through IconSwap between ArrowUp and the filled square when isGenerating changes; data-slot, aria-label, onClick and isDisabled change with the state, and focus stays on the same element. Adds icon-swap to registryDependencies.",
+  "affects": [
+    "slot:chat-composer-send",
+    "slot:chat-composer-stop",
+    "item:icon-swap",
+    "component:icon-swap"
+  ]
+}

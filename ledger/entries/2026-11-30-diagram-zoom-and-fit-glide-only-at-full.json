@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-diagram-zoom-and-fit-glide-only-at-full",
+  "date": "2026-11-30",
+  "item": "diagram",
+  "kind": "visual",
+  "summary": "Behaviour change at Reduced. The world layer's zoom, fit and follow-focus glide now runs only at Full (motion-safe: on transition, duration and ease, ADR 0028 §1 — zooming is not change in place). At Reduced and Off the view cuts straight to its new transform; before, it glided at Reduced too. Panning stays untransitioned. No API change.",
+  "affects": [
+    "slot:diagram-world"
+  ]
+}

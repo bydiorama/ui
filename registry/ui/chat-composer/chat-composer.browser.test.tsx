@@ -53,7 +53,16 @@ function unmount() {
   container = null;
 }
 
-afterEach(unmount);
+afterEach(() => {
+  unmount();
+  document.documentElement.removeAttribute("data-ui-motion");
+});
+
+const frames = (n = 2) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve());
+    step(n);
+  });
 
 const BASE = { label: "Message", sendLabel: "Send message", stopLabel: "Stop generating" } as const;
 
@@ -251,6 +260,70 @@ describe("ChatComposer send and stop", () => {
     // is not there.
     expect(sunken).not.toBe(elevated);
     expect(fill).toBe(sunken);
+  });
+});
+
+describe("ChatComposer send/stop glyph", () => {
+  const actionButton = (c: HTMLElement) =>
+    c.querySelector<HTMLButtonElement>('[data-slot="chat-composer-actions"] > button')!;
+  const glyph = (c: HTMLElement, name: "send" | "stop") => {
+    const glyphs = [...c.querySelectorAll<HTMLElement>('[data-slot="icon-swap-glyph"]')];
+    // Key order: send first, stop second.
+    return glyphs[name === "send" ? 0 : 1]!;
+  };
+
+  test("one Button and one IconSwap across Send and Stop: the glyph cross-fades, the name and slot follow the state", async () => {
+    const { container: c } = mount(<ChatComposer {...BASE} defaultValue="Draft" onSubmitAction={() => {}} />);
+    const button = actionButton(c);
+    const swap = button.querySelector('[data-slot="icon-swap"]')!;
+    expect(swap).not.toBeNull();
+    expect(button.dataset.slot).toBe("chat-composer-send");
+    expect(button.getAttribute("aria-label")).toBe("Send message");
+    expect(glyph(c, "send").dataset.state).toBe("shown");
+    expect(glyph(c, "stop").dataset.state).toBe("hidden");
+    // Nothing moves on the first render.
+    expect(swap.getAnimations({ subtree: true })).toHaveLength(0);
+
+    await frames();
+    act(() => root!.render(<ChatComposer {...BASE} defaultValue="Draft" isGenerating onStopAction={() => {}} />));
+    expect(actionButton(c)).toBe(button);
+    expect(button.querySelector('[data-slot="icon-swap"]')).toBe(swap);
+    expect(button.dataset.slot).toBe("chat-composer-stop");
+    expect(button.getAttribute("aria-label")).toBe("Stop generating");
+    expect(glyph(c, "stop").dataset.state).toBe("shown");
+    expect(glyph(c, "send").dataset.state).toBe("hidden");
+
+    await frames(1);
+    const running = (el: Element) => el.getAnimations().map((a) => (a as CSSTransition).transitionProperty);
+    expect(running(glyph(c, "stop"))).toEqual(expect.arrayContaining(["opacity", "scale"]));
+    expect(running(glyph(c, "send"))).toEqual(expect.arrayContaining(["opacity", "scale"]));
+
+    await frames();
+    act(() => root!.render(<ChatComposer {...BASE} defaultValue="Draft" onSubmitAction={() => {}} />));
+    expect(actionButton(c)).toBe(button);
+    expect(button.dataset.slot).toBe("chat-composer-send");
+    expect(glyph(c, "send").dataset.state).toBe("shown");
+  });
+
+  test("at Reduced the hidden glyph is neither shrunk nor blurred: a plain cross-fade", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "reduced");
+    const { container: c } = mount(<ChatComposer {...BASE} onSubmitAction={() => {}} />);
+    await frames();
+    const hidden = getComputedStyle(glyph(c, "stop"));
+    expect(hidden.scale).toMatch(/^(1|none)$/);
+    expect(hidden.filter).toMatch(/^(none|blur\(0px\))$/);
+    expect(hidden.opacity).toBe("0");
+  });
+
+  test("at Off the swap runs at 1ms and still lands", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    const { container: c } = mount(<ChatComposer {...BASE} onSubmitAction={() => {}} />);
+    await frames();
+    act(() => root!.render(<ChatComposer {...BASE} isGenerating onStopAction={() => {}} />));
+    expect(getComputedStyle(glyph(c, "stop")).transitionDuration).toBe("0.001s");
+    await frames(2);
+    expect(getComputedStyle(glyph(c, "stop")).opacity).toBe("1");
+    expect(getComputedStyle(glyph(c, "send")).opacity).toBe("0");
   });
 });
 

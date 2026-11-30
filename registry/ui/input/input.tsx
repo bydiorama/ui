@@ -3,6 +3,7 @@ import { forwardRef, useId, type InputHTMLAttributes, type ReactElement } from "
 import { cn } from "@/lib/cn";
 import { fieldLane } from "@/lib/field-lane";
 import { motionMicro } from "@/lib/motion";
+import { Presence } from "@/ui/presence";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 export type InputSize = "lg" | "md" | "sm";
@@ -190,7 +191,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     // control: `<Input className="w-64" />` should size the whole field, and
     // the control's `w-full` follows it. Reaching a specific part from outside
     // is what the `data-slot` attributes are for.
-    <div data-slot="field" className={cn("flex flex-col gap-sm", className)}>
+    //
+    // No gap on the root: a gap cannot fold, so a message arriving or leaving
+    // would add or remove 8px in one frame while Presence eased the rest of
+    // its row. The control and each message carry their own 8px instead.
+    <div data-slot="field" className={cn("flex flex-col", className)}>
       <label
         data-slot="label"
         htmlFor={inputId}
@@ -234,6 +239,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           // is nothing to fix here, and `border-hairline.browser.test.tsx`
           // pins the platform behaviour so this is not re-investigated.
           "flex w-full shrink-0 items-center overflow-clip border-hairline",
+          // Under the label only when the label is in flow: an sr-only label
+          // is absolutely positioned, and never took part in the gap either.
+          !isLabelHidden && "mt-sm",
           // Both icon slots at 16px, as Button sizes its own — see the note
           // there. griddy's IconBase hard-codes width/height="24", so an
           // unsized slot rendered every leading and trailing glyph oversize.
@@ -290,16 +298,31 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         {iconEnd}
       </div>
 
-      {errorText && (
-        <p data-slot="error" id={errorId} className={cn("text-caption font-body text-danger", lane)}>
-          {errorText}
-        </p>
-      )}
-      {helperText && (
-        <p data-slot="helper" id={helperId} className={cn("text-caption font-body text-ink-muted", lane)}>
-          {helperText}
-        </p>
-      )}
+      {/*
+        The message rows open and fold (ADR 0028 §6), so validation speaking
+        never shoves the rest of the form. Keys are constant, so "Required"
+        turning into "Too short" changes in place rather than replaying. No
+        shake: a validation message is not a rejected action.
+
+        Each row's 8px above it is a block ::before INSIDE the row, not a
+        margin: Presence reads an arriving item's box at rest before closing
+        it, and that first read already starts a margin (or padding)
+        transition towards the closed box, which the reopen then cancels — so
+        a margin snapped open in one frame while only the text's height eased.
+        Inside the row, the spacer is part of the height that folds.
+      */}
+      <Presence kind="collapse">
+        {errorText ? (
+          <p key="error" data-slot="error" id={errorId} className={cn("text-caption font-body text-danger before:block before:h-sm", lane)}>
+            {errorText}
+          </p>
+        ) : null}
+        {helperText ? (
+          <p key="helper" data-slot="helper" id={helperId} className={cn("text-caption font-body text-ink-muted before:block before:h-sm", lane)}>
+            {helperText}
+          </p>
+        ) : null}
+      </Presence>
     </div>
   );
 });

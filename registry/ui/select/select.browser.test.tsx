@@ -64,6 +64,12 @@ const ITEMS: SelectItem[] = [
 const trigger = () => document.querySelector<HTMLElement>('[data-slot="select-trigger"]')!;
 const panel = () => document.querySelector<HTMLElement>('[data-slot="select-panel"]');
 const options = () => Array.from(document.querySelectorAll<HTMLElement>('[data-slot="select-option"]'));
+const highlighted = () => options().find((o) => o.hasAttribute("data-highlighted")) ?? null;
+
+function tokenMs(name: string) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+}
 
 describe("Select is a named listbox, and Base UI provides the behaviour", () => {
   test("the trigger is named by the LABEL, not by the placeholder", () => {
@@ -118,6 +124,22 @@ describe("Select is a named listbox, and Base UI provides the behaviour", () => 
     // in the DOM after closing, so "closed" is read from the trigger.
     await vi.waitFor(() => expect(t.getAttribute("aria-expanded")).toBe("false"), { timeout: 2000 });
     await vi.waitFor(() => expect(document.activeElement).toBe(t), { timeout: 2000 });
+  });
+
+  test("the highlight fill EASES at micro, as Menu's and Combobox's rows do", async () => {
+    mount(<Select label="Services" items={ITEMS} />);
+    trigger().focus();
+    await userEvent.keyboard("{Enter}");
+    await settled(panel()!);
+    await expect.poll(() => highlighted()).not.toBeNull();
+    const before = highlighted();
+
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.poll(() => highlighted()).not.toBe(before);
+    const row = highlighted()!;
+    const fill = row.getAnimations().find((a) => (a as CSSTransition).transitionProperty === "background-color");
+    expect(fill, "no background-color transition on the newly highlighted row").toBeDefined();
+    expect(fill!.effect!.getTiming().duration).toBe(tokenMs("--ui-duration-fast"));
   });
 
   test("errorText marks the field invalid and is announced", () => {

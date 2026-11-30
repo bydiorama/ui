@@ -35,6 +35,15 @@ const SWATCHES: readonly ColorSwatch[] = [
 
 const $ = <T extends Element = HTMLElement>(slot: string) => document.querySelector<T>(`[data-slot="${slot}"]`);
 const trigger = () => $<HTMLButtonElement>("color-picker-trigger")!;
+
+/** The trigger's chevron: one aria-hidden IconSwap, glyphs in key order (open, closed). */
+function chevron(host: Element) {
+  const swaps = host.querySelectorAll<HTMLElement>('[data-slot="icon-swap"]');
+  expect(swaps).toHaveLength(1);
+  const swap = swaps[0]!;
+  const [open, closed] = [...swap.querySelectorAll<HTMLElement>('[data-slot="icon-swap-glyph"]')];
+  return { swap, open: open!, closed: closed! };
+}
 const panel = () => $("color-picker-panel");
 const area = () => $("color-picker-area")!;
 const hue = () => document.querySelector<HTMLInputElement>('[data-slot="color-picker-hue"] input[type="range"]')!;
@@ -199,6 +208,18 @@ describe("Opening the editor", () => {
     await userEvent.keyboard("{Escape}");
     await expect.poll(() => document.activeElement).toBe(trigger());
     await expect.poll(() => panel()).toBeNull();
+  });
+
+  test("opening cross-fades the chevron from closed to open, through an aria-hidden IconSwap", async () => {
+    mount(<ColorPicker label="Accent colour" defaultValue="#1B6C84" />);
+    const { swap, open, closed } = chevron(trigger());
+    expect(swap.getAttribute("aria-hidden")).toBe("true");
+    expect(closed.dataset.state).toBe("shown");
+    expect(open.dataset.state).toBe("hidden");
+    await userEvent.click(trigger());
+    await expect.poll(() => panel()).not.toBeNull();
+    expect(open.dataset.state).toBe("shown");
+    expect(closed.dataset.state).toBe("hidden");
   });
 
   test("its cap is the positioner's MEASUREMENT, not a constant (§7c)", async () => {

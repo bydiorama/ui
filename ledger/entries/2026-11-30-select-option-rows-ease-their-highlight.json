@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-select-option-rows-ease-their-highlight",
+  "date": "2026-11-30",
+  "item": "select",
+  "kind": "visual",
+  "summary": "Option rows ease their highlight fill on motionMicro, as Menu's and Combobox's do. No API change.",
+  "affects": []
+}

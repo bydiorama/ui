@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { fieldLane } from "@/lib/field-lane";
 import { motionMicro } from "@/lib/motion";
 import { Calendar } from "@/ui/calendar";
+import { IconSwap } from "@/ui/icon-swap";
 import { useControllableState } from "@/hooks/use-controllable-state";
 
 import type { OwnedSlot } from "@/lib/data-slot";
@@ -19,6 +20,13 @@ import type { OwnedSlot } from "@/lib/data-slot";
  * the one file `check:boundaries` already isolates.
  */
 const forBaseUI = <T,>(props: object) => props as T;
+
+/**
+ * The open/closed chevron, both kept rendered by IconSwap so opening
+ * cross-fades rather than snaps (ADR 0028). The swap is aria-hidden as a
+ * whole; the trigger's expanded state says the rest.
+ */
+const OPEN_GLYPHS = { open: <ChevronUp />, closed: <ChevronDown /> };
 
 /**
  * Input's control geometry at `lg`, character for character.
@@ -204,7 +212,7 @@ export function DatePicker({
             {display ?? <span className="text-ink-placeholder">{placeholder}</span>}
           </span>
           <span data-slot="date-picker-icon" className="shrink-0 text-ink-muted">
-            {open ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+            <IconSwap icons={OPEN_GLYPHS} show={open ? "open" : "closed"} />
           </span>
         </BasePopover.Trigger>
 

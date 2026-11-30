@@ -16,6 +16,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "griddy-icons"
 import { cn } from "@/lib/cn";
 import { motionMicro } from "@/lib/motion";
 import { chromeControl } from "@/lib/chrome-control";
+import { IconSwap } from "@/ui/icon-swap";
 import { useControllableState } from "@/hooks/use-controllable-state";
 
 import type { OwnedSlot } from "@/lib/data-slot";
@@ -637,6 +638,13 @@ interface ViewTriggerProps {
   onClick: () => void;
 }
 
+/**
+ * The open/closed chevron, both kept rendered by IconSwap so opening
+ * cross-fades rather than snaps (ADR 0028). The swap is aria-hidden as a
+ * whole; the trigger's expanded state says the rest.
+ */
+const OPEN_GLYPHS = { open: <ChevronUp />, closed: <ChevronDown /> };
+
 /** One of the header's two disclosures. */
 function ViewTrigger({ ref, slot, label, accessibleName, controls, isOpen, onClick }: ViewTriggerProps) {
   return (
@@ -671,7 +679,7 @@ function ViewTrigger({ ref, slot, label, accessibleName, controls, isOpen, onCli
       )}
     >
       {label}
-      {isOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+      <IconSwap icons={OPEN_GLYPHS} show={isOpen ? "open" : "closed"} />
     </button>
   );
 }

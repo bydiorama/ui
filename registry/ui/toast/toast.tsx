@@ -7,6 +7,7 @@ import { useMemo, type ComponentPropsWithoutRef, type HTMLAttributes, type React
 import { cn } from "@/lib/cn";
 import { motionMicro, motionStandard } from "@/lib/motion";
 import { Button } from "@/ui/button";
+import { IconSwap } from "@/ui/icon-swap";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 /**
@@ -222,36 +223,31 @@ function ToastViewport({ label, dismissLabel, container, className, ...rest }: T
   );
 }
 
-/** The glyph is the ONLY thing intent changes — the surface never tints. */
-const TYPE_INK = {
-  info: "text-info",
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-  loading: "text-ink-muted",
-} as const satisfies Record<ToastType, string>;
-
-function typeIcon(type: ToastType): ReactNode {
-  switch (type) {
-    case "info":
-      return <InfoCircle size={16} />;
-    case "success":
-      return <CheckCircle size={16} />;
-    case "warning":
-      return <AlertTriangle size={16} />;
-    case "danger":
-      return <AlertCircle size={16} />;
-    case "loading":
-      // Button's busy spinner, verbatim: border-drawn so it inherits the ink,
-      // guarded because reduced motion must stop a spinner that never ends.
-      return (
-        <span
-          data-slot="toast-spinner"
-          className="size-4 shrink-0 animate-spin rounded-full border-thick border-current/30 border-r-current motion-reduce:animate-none"
-        />
-      );
-  }
-}
+/**
+ * The glyph is the ONLY thing intent changes — the surface never tints.
+ *
+ * Every typed toast renders all five, stacked in one IconSwap, so an
+ * `update()` or a settling `promise()` reads as ONE glyph changing rather than
+ * a slot repainting. The ink sits on each glyph, not on the slot: a glyph
+ * fading out keeps its own colour instead of flashing to the arriving one's.
+ * Hoisted, so the record is the same object on every render.
+ */
+const TOAST_GLYPHS = {
+  info: <InfoCircle size={16} className="text-info" />,
+  success: <CheckCircle size={16} className="text-success" />,
+  warning: <AlertTriangle size={16} className="text-warning" />,
+  danger: <AlertCircle size={16} className="text-danger" />,
+  // Button's busy spinner, border-drawn so it inherits the ink. It spins only
+  // while its glyph is SHOWN and only at `full` — a spinner that never ends
+  // is a loop, which `reduced` stops (ADR 0028), and a hidden one turning at
+  // opacity 0 is work nobody sees.
+  loading: (
+    <span
+      data-slot="toast-spinner"
+      className="size-4 shrink-0 rounded-full border-thick border-current/30 border-r-current text-ink-muted in-data-[state=shown]:motion-safe:animate-spin"
+    />
+  ),
+} as const satisfies Record<ToastType, ReactNode>;
 
 function ToastList({ dismissLabel }: { dismissLabel: string }) {
   const { toasts } = BaseToast.useToastManager();
@@ -269,7 +265,6 @@ function ToastRoot({
 }) {
   // `promise()` stamps `error`; this library's name for that intent is danger.
   const type = (toast.type === "error" ? "danger" : toast.type) as ToastType | undefined;
-  const icon = type ? typeIcon(type) : null;
 
   return (
     <BaseToast.Root
@@ -352,7 +347,7 @@ function ToastRoot({
           "data-[behind]:opacity-0 data-[expanded]:opacity-100",
         )}
       >
-        {icon && type ? (
+        {type ? (
           <span
             data-slot="toast-icon"
             aria-hidden="true"
@@ -363,10 +358,9 @@ function ToastRoot({
               "flex w-4 shrink-0 items-center justify-center self-start",
               "h-[1lh] text-body-lg",
               "[&_svg]:size-4 [&_svg]:shrink-0",
-              TYPE_INK[type],
             )}
           >
-            {icon}
+            <IconSwap icons={TOAST_GLYPHS} show={type} />
           </span>
         ) : null}
         <div data-slot="toast-text" className="flex min-w-0 flex-1 flex-col gap-xs">

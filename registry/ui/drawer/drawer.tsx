@@ -328,13 +328,18 @@ function DrawerPanel({
           // cap, and applying both would silently truncate a 0.9 snap point.
           !detents && "max-h-4/5",
           "bg-base text-ink-primary border border-edge-subtle shadow-md",
-          "transition-[translate,opacity]", motionStandard,
+          // Height is in the list for the detents: a step between resting
+          // heights is a change in place, so it eases at `full` and `reduced`
+          // alike (ADR 0028 §1). The mount is unaffected — the height is
+          // inline from the first render, so there is no "before" to leave.
+          "transition-[translate,opacity,height]", motionStandard,
           "data-[starting-style]:translate-y-[calc(100%*var(--ui-motion-travel))] data-[ending-style]:translate-y-[calc(100%*var(--ui-motion-travel))]",
           // Opaque while it slides, as it always was; at `reduced` there is
           // no slide, so it fades in place instead (ADR 0028).
           "data-[starting-style]:opacity-(--ui-motion-travel) data-[ending-style]:opacity-(--ui-motion-travel)",
           // While a finger is down the panel must track it exactly. A
           // transition here would lag the drag by a frame and feel like syrup.
+          // It takes the height transition with it, so no step eases mid-drag.
           isDragging && "transition-none",
           className,
         )}

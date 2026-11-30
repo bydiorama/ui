@@ -173,6 +173,21 @@ describe("Sidebar is navigation, and the platform provides the behaviour", () =>
     expect(c.contains(sublist)).toBe(true);
   });
 
+  test("the fold is the library's panel recipe: ONE height transition, on base", async () => {
+    const c = mount(<Basic />);
+    const header = c.querySelector<HTMLElement>('[data-slot="sidebar-section-label"]')!;
+    const sublist = c.querySelector<HTMLElement>('[data-slot="sidebar-sublist"]')!;
+    await userEvent.click(header);
+    // Only the height moves: margin-top is in the recipe's transition list
+    // for panels under a gap, and this section has none to fold.
+    const transitions = sublist.getAnimations().filter((a): a is CSSTransition => a instanceof CSSTransition);
+    expect(transitions.map((t) => t.transitionProperty)).toEqual(["height"]);
+    const raw = getComputedStyle(document.documentElement).getPropertyValue("--ui-duration-base").trim();
+    const baseMs = raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+    expect(transitions[0]!.effect!.getTiming().duration).toBe(baseMs);
+    await settled(sublist);
+  });
+
   test("aria-controls RESOLVES — the disclosure actually points at its panel", () => {
     const c = mount(<Basic />);
     const header = c.querySelector<HTMLElement>('[data-slot="sidebar-section-label"]')!;

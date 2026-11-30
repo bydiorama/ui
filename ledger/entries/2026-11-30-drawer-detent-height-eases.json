@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-drawer-detent-height-eases",
+  "date": "2026-11-30",
+  "item": "drawer",
+  "kind": "visual",
+  "summary": "A change of detent (snap point) now eases the panel's height on its existing motionStandard transition instead of snapping. It keeps its ease at Reduced (change in place) and runs at 1ms at Off. No height transition runs while a finger is down (data-dragging). No API change.",
+  "affects": [
+    "slot:drawer-panel"
+  ]
+}

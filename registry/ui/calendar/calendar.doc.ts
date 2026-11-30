@@ -13,7 +13,7 @@ export const calendarDoc = {
     { part: "heading", slot: "calendar-heading", notes: "The visible month and year, VISUALLY HIDDEN and aria-live: the two triggers name themselves, so without it an arrow press changes the date silently." },
     { part: "prev / next", slot: "calendar-prev, calendar-next", notes: "32px chrome controls. They step whatever panel is open — a month, a year, or a page of years — and their names change with it." },
     { part: "selects", slot: "calendar-selects", notes: "The month and year triggers, gap-xs." },
-    { part: "month / year trigger", slot: "calendar-month-trigger, calendar-year-trigger", notes: "Disclosures at h-6. aria-expanded plus a chevron that flips; the open one is inked text-link, so state is never colour alone. data-open for styling." },
+    { part: "month / year trigger", slot: "calendar-month-trigger, calendar-year-trigger", notes: "Disclosures at h-6. aria-expanded plus a chevron that cross-fades through IconSwap (aria-hidden); the open one is inked text-link, so state is never colour alone. data-open for styling." },
     { part: "month / year list", slot: "calendar-month-list, calendar-year-list", notes: "role=listbox replacing the grid IN PLACE, at the grid's own height. Months are one column, years are three." },
     { part: "month / year option", slot: "calendar-month-option, calendar-year-option", notes: "role=option, min-h-8. Carries data-selected and data-current, drawn exactly as the day grid draws selected and today." },
     { part: "grid", slot: "calendar-grid", notes: "role=grid, 7 columns, gap-xs. Rows and cells use display:contents so the grid template reaches the days." },
@@ -102,7 +102,7 @@ Calendar   label (required)
   ],
 
   motion:
-    "Day cells and the weekday header transition `background-color` and `color` at --ui-duration-fast with --ui-ease-out; the previous/next month arrows take theirs from `@/lib/chrome-control` rather than declaring their own. The month CHANGE is not animated — a new grid replaces the old one in place, so nothing slides between months.",
+    "Day cells and the weekday header transition `background-color` and `color` at --ui-duration-fast with --ui-ease-out; the previous/next month arrows take theirs from `@/lib/chrome-control` rather than declaring their own. The month and year triggers' open/closed chevron cross-fades through IconSwap (its own timing: the arriving glyph on --ui-duration-base, the leaving one on --ui-duration-fast, a reversed toggle turning around mid-swap); the swap is aria-hidden and aria-expanded carries the state. The month CHANGE is not animated — a new grid replaces the old one in place, so nothing slides between months.",
 
   design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/CZN-0",
 } as const;

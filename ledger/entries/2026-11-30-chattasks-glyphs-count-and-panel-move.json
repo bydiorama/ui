@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-chattasks-glyphs-count-and-panel-move",
+  "date": "2026-11-30",
+  "item": "chat-tasks",
+  "kind": "visual",
+  "summary": "Row glyphs and the folded header glyph cross-fade through IconSwap; the header count swaps in place through TextSwap, its leaving copy aria-hidden so the trigger's name reads the new count; the panel eases its height (motionCollapsiblePanel) and the card's gap folds with it. Adds icon-swap and text-swap to registryDependencies.",
+  "affects": [
+    "slot:chat-tasks-count",
+    "item:icon-swap",
+    "component:icon-swap",
+    "item:text-swap",
+    "component:text-swap"
+  ]
+}

@@ -3,6 +3,9 @@ import type { HTMLAttributes, ReactElement, ReactNode, Ref } from "react";
 import { Minus, TrendDown, TrendUp } from "griddy-icons";
 
 import { cn } from "@/lib/cn";
+import { motionMicro } from "@/lib/motion";
+import { Count } from "@/ui/count";
+import { IconSwap } from "@/ui/icon-swap";
 import { Skeleton } from "@/ui/skeleton";
 
 import type { OwnedSlot } from "@/lib/data-slot";
@@ -18,6 +21,24 @@ export type StatPolarity = "up-is-good" | "down-is-good";
 
 /** Literal class maps: Tailwind sees only whole class names. */
 const TONE = { good: "text-success", bad: "text-danger", flat: "text-ink-muted" } as const;
+
+/**
+ * The default formats, hoisted: Count memoises its formatter on the `format`
+ * object's identity, so a literal default would rebuild it every render.
+ */
+const PERCENT_FORMAT: Intl.NumberFormatOptions = { style: "percent", maximumFractionDigits: 0 };
+const POINTS_FORMAT: Intl.NumberFormatOptions = { maximumFractionDigits: 1 };
+
+/**
+ * The three direction glyphs, all rendered in one IconSwap so a change of
+ * direction cross-fades in place instead of replacing the element. The box
+ * is aria-hidden; the sr-only word beside the figure says which way.
+ */
+const TREND_GLYPHS = {
+  up: <TrendUp size={16} />,
+  down: <TrendDown size={16} />,
+  flat: <Minus size={16} />,
+} as const;
 
 export interface StatDeltaProps extends OwnedSlot {
   /**
@@ -64,7 +85,7 @@ export function StatDelta({
   comparison,
   polarity = "up-is-good",
   unit = "percent",
-  format = unit === "points" ? { maximumFractionDigits: 1 } : { style: "percent", maximumFractionDigits: 0 },
+  format = unit === "points" ? POINTS_FORMAT : PERCENT_FORMAT,
   pointsSuffix = "pp",
   pointsLabel = "percentage points",
   locale,
@@ -75,7 +96,6 @@ export function StatDelta({
   const formatter = new Intl.NumberFormat(locale, format);
   // Points are the fraction scaled to the percent it is a change of.
   const magnitude = Math.abs(unit === "points" ? change * 100 : change);
-  const formatted = formatter.format(magnitude);
   // A change that rounds to zero in the printed format IS no change to the
   // reader: "↗ 0%" in green would claim a movement nobody can see. Read off
   // the formatted digits, so it holds for any `format` the caller passes.
@@ -88,11 +108,17 @@ export function StatDelta({
   ) === 0;
   const direction = !Number.isFinite(change) || printsZero ? "flat" : change > 0 ? "up" : "down";
   const tone = direction === "flat" ? "flat" : (direction === "up") === (polarity === "up-is-good") ? "good" : "bad";
-  const Glyph = direction === "up" ? TrendUp : direction === "down" ? TrendDown : Minus;
 
   return (
-    <span data-slot="stat-delta" data-direction={direction} data-tone={tone} className={cn("flex items-center gap-xs", TONE[tone])}>
-      <Glyph size={16} aria-hidden="true" className="shrink-0" />
+    <span
+      data-slot="stat-delta"
+      data-direction={direction}
+      data-tone={tone}
+      // The tone eases with the glyph's cross-fade — a colour change in
+      // place, so it keeps its ease at `reduced` (ADR 0028 §1).
+      className={cn("flex items-center gap-xs", TONE[tone], "transition-[color]", motionMicro)}
+    >
+      <IconSwap icons={TREND_GLYPHS} show={direction} className="shrink-0" />
       {direction === "flat" ? (
         <span data-slot="stat-comparison" className="font-body text-footnote text-ink-muted">
           {flatLabel} {comparison}
@@ -101,7 +127,9 @@ export function StatDelta({
         <>
           <span data-slot="stat-change" className="font-body text-label-sm tabular-nums">
             <span className="sr-only">{direction === "up" ? upLabel : downLabel} </span>
-            {formatted}
+            {/* Count owns data-slot="count"; the slot above stays on the
+                wrapper. Its text is the formatted value at every frame. */}
+            <Count value={magnitude} format={format} locale={locale} />
             {unit === "points" && (
               <>
                 <span aria-hidden="true">{`\u2009${pointsSuffix}`}</span>

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "cc39b8f05f6339837396fcce0a6d4e3c5c3580e17b8f390839143aa859c402c5",
+  "sourceHash": "5c1b38db9b66dcd0320ba6d89ac8afbcb737cab29fafc1ffff3eed386f4cd4c2",
   "categories": [
     "Actions",
     "Forms",
@@ -2372,7 +2372,7 @@
           "The component sheet draws ONE Disabled frame — the elevated chip — for every type. The ghost exception (no fill, no ring, disabled ink only; #27) comes from a product frame (service-portal, Brand Profile › Fonts, each style's Delete), not from the sheet. Draw a disabled ghost in the handoff sheet so the two agree.",
           "Ghost Large draws paddingInline xl where the other three large buttons draw lg. Corrected to lg in Paper — confirm."
         ],
-        "motion": "Press feedback is scale(--ui-press-scale) with a staticTap opt-out; colour and ring transitions use --ui-duration-fast with --ui-ease-out. Scale is excluded from the transition list so the press snaps. prefers-reduced-motion collapses durations at the token layer and cancels the scale here.",
+        "motion": "Press feedback is scale(--ui-press-scale); colour and ring transitions use --ui-duration-fast with --ui-ease-out. Scale is excluded from the transition list so the press snaps. The press is kept at every motion level — full, reduced and off (ADR 0028 §1): it is an instant snap tied to the reader's own press, not movement across the screen, so there is nothing for a level to remove. staticTap is the opt-out, and a busy button never scales. The levels shorten only the colour and ring durations, at the token layer.",
         "designInverse": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3QET-0",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/XK7-0"
       },
@@ -2524,6 +2524,18 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-button-press-scale-kept-at-every-motion-level",
+          "date": "2026-11-30",
+          "item": "button",
+          "kind": "decision",
+          "summary": "The press scale (--ui-press-scale) is press feedback, kept at Full, Reduced and Off and under the OS reduce preference (ADR 0028 §1). Removed `motion-reduce:active:scale-100`, which never applied: it lost on specificity to `not-data-disabled:active:scale-(--ui-press-scale)`, so reduced-motion users already got the press. No rendered change. staticTap is the opt-out and a busy button never scales; motion.browser now pins all of this per level.",
+          "affects": [
+            "class:motion-reduce:active:scale-100",
+            "prop:staticTap"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-27-adr-0029-proposed-a-button-s",
@@ -3099,7 +3111,7 @@
           {
             "part": "month / year trigger",
             "slot": "calendar-month-trigger, calendar-year-trigger",
-            "notes": "Disclosures at h-6. aria-expanded plus a chevron that flips; the open one is inked text-link, so state is never colour alone. data-open for styling."
+            "notes": "Disclosures at h-6. aria-expanded plus a chevron that cross-fades through IconSwap (aria-hidden); the open one is inked text-link, so state is never colour alone. data-open for styling."
           },
           {
             "part": "month / year list",
@@ -3284,7 +3296,7 @@
           "No min/max props. `isDateDisabled` covers the same ground and is the more general of the two, but a range would be more convenient.",
           "Day cells are square and fill the column, so their size follows the card's width rather than a token. At the sheet's 320px card they are 38px, comfortably over SC 2.5.8's floor, but a narrower container would shrink them."
         ],
-        "motion": "Day cells and the weekday header transition `background-color` and `color` at --ui-duration-fast with --ui-ease-out; the previous/next month arrows take theirs from `@/lib/chrome-control` rather than declaring their own. The month CHANGE is not animated — a new grid replaces the old one in place, so nothing slides between months.",
+        "motion": "Day cells and the weekday header transition `background-color` and `color` at --ui-duration-fast with --ui-ease-out; the previous/next month arrows take theirs from `@/lib/chrome-control` rather than declaring their own. The month and year triggers' open/closed chevron cross-fades through IconSwap (its own timing: the arriving glyph on --ui-duration-base, the leaving one on --ui-duration-fast, a reversed toggle turning around mid-swap); the swap is aria-hidden and aria-expanded carries the state. The month CHANGE is not animated — a new grid replaces the old one in place, so nothing slides between months.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/CZN-0"
       },
       "files": [
@@ -3305,6 +3317,7 @@
         "use-controllable-state",
         "chrome-control",
         "motion",
+        "icon-swap",
         "data-slot"
       ],
       "contrast": [
@@ -3366,6 +3379,27 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-picker-chevrons-cross-fade-through-iconswap",
+          "date": "2026-11-30",
+          "item": "combobox",
+          "kind": "visual",
+          "summary": "Combobox, DatePicker, ColorPicker and Calendar (its month and year triggers): the open/closed chevron now cross-fades through an aria-hidden IconSwap instead of swapping glyphs. Each trigger holds two stacked glyphs where it held one svg; the rest state looks the same. Adds icon-swap to registryDependencies of all four.",
+          "affects": [
+            "slot:icon",
+            "item:combobox",
+            "component:combobox",
+            "item:date-picker",
+            "component:date-picker",
+            "item:color-picker",
+            "component:color-picker",
+            "item:calendar",
+            "component:calendar",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -3647,7 +3681,7 @@
           {
             "part": "body",
             "slot": "card-body",
-            "notes": "Optional region between header and footer, and what collapsible collapses (hidden, kept in the DOM). Cap its height with className and it scrolls under a bottom Fade (md, ground elevated) bound to the scroller: full while there is more below, easing out over the last 48px of scroll, and inset off a classic scrollbar instead of veiling it."
+            "notes": "Optional region between header and footer, and what collapsible collapses — on a collapsible card, Base UI's Collapsible.Panel, its height folding and then hidden, kept in the DOM so aria-controls resolves. Cap its height with className and it scrolls under a bottom Fade (md, ground elevated) bound to the scroller: full while there is more below, easing out over the last 48px of scroll, and inset off a classic scrollbar instead of veiling it."
           },
           {
             "part": "actions",
@@ -3742,11 +3776,11 @@
         "knownGaps": [
           "ALIGNMENT GAP, open: Header and Footer take the unboxed inset, but an Input's own label does not — an Input placed directly in a Card has its label 8px to the left of the card title. The sheet wraps each field label in its own inset frame. Either Input grows an inset-aware mode or Card grows a field wrapper; a wrapper that only re-declares flex-col was tried and removed for earning nothing.",
           "No media/image region — not drawn.",
-          "Collapsible open/close has no motion yet: the body toggles with `hidden`. The sheet defers to Accordion's motion and does not draw it.",
+          "A COLLAPSIBLE body is capped with `max-h-*`, never a fixed `h-*`: a fixed height replaces the fold's own height (no ease), and the scroller, which does not shrink inside a fold so the fold clips rather than squashes it, would then overflow instead of scrolling. A plain body takes either.",
           "CONCENTRICITY, accepted: radius-lg (16) over a radius-md (8) boxed child at p-lg (16) is not concentric — §6 would ask for 24. The 2026-10-29 owner review chose 16 for cards, popovers and dialogs platform-wide (issue #40).",
           "The sheet's icon-only action button carries a raw 8px radius and a 16px padding on a 32px box; that is Button's territory and was not transcribed."
         ],
-        "motion": "The collapsible chevron rotates 180° over --ui-duration-fast (motionMicro, the standalone `rotate` property, as Accordion's). The body itself toggles with `hidden` and does not animate. Card.Body's Fade appears and disappears by opacity (Fade's own motion). Reduced motion collapses both durations at the token layer.",
+        "motion": "A collapsible body folds its height over --ui-duration-base with --ui-ease-out — `motionCollapsiblePanel`, the library's one panel-height recipe, on Base UI's Collapsible.Panel (keepMounted), against the `--collapsible-panel-height` it measures. Base UI keeps `hidden` off until the fold has run and puts it back afterwards, and hands the height back to `auto` once open, so a body that grows or is capped with `max-h-*` is never clipped by a stale measurement. The card is a column at gap-lg, so the body's margin-top folds with it (-gap-lg at the starting and ending style): a closed body contributes nothing and `hidden` landing moves nothing. While it folds, the scroller is clipped, not squashed. The chevron rotates 180° over --ui-duration-fast (motionMicro, the standalone `rotate` property, as Accordion's). Card.Body's Fade appears and disappears by opacity (Fade's own motion). Motion levels (ADR 0028): the fold is change in place, so it keeps its ease at `reduced` (no longer than base), and at `off` every duration is 1ms — the fold still runs, so `hidden` still lands after it. A non-collapsible body has none of this.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/DTF-0",
         "designAdditions": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3P20-0"
       },
@@ -3761,6 +3795,7 @@
         }
       ],
       "dependencies": [
+        "@base-ui/react@1.7.0",
         "griddy-icons@^0.2.0"
       ],
       "registryDependencies": [
@@ -3791,6 +3826,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",
+          "date": "2026-11-30",
+          "item": "motion",
+          "kind": "addition",
+          "summary": "New export motionCollapsiblePanel: the one recipe for a Base UI Collapsible.Panel folding its height — h-(--collapsible-panel-height), transition-[height,margin-top] on --ui-duration-base / --ui-ease-out, 0 at the starting and ending style. Height is change in place, so it keeps its ease at Reduced; 1ms at Off. A panel in a flex parent with a gap also takes data-[starting-style]:-mt-<gap> data-[ending-style]:-mt-<gap> so a closed panel contributes nothing. Consumers: Sidebar, Card, ChatSources, ChatProgress, ChatTasks. Additive; no existing export changed.",
+          "affects": [
+            "export:motionCollapsiblePanel",
+            "item:sidebar",
+            "component:sidebar",
+            "item:card",
+            "component:card",
+            "item:chat-sources",
+            "component:chat-sources",
+            "item:chat-progress",
+            "component:chat-progress",
+            "item:chat-tasks",
+            "component:chat-tasks"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-card-collapsible-body-folds-its-height",
+          "date": "2026-11-30",
+          "item": "card",
+          "kind": "visual",
+          "summary": "A collapsible Card's body is now Base UI's Collapsible.Panel (keepMounted) and folds its height through motionCollapsiblePanel instead of toggling `hidden`; its margin folds with it, so a closed body contributes no gap. aria-controls resolves open and closed; a non-collapsible card's DOM is unchanged. Cap a collapsible body with max-h-*, not a fixed h-*. Card now declares @base-ui/react as a dependency, so a re-sync installs it.",
+          "affects": [
+            "slot:card-body",
+            "prop:isCollapsible",
+            "dependency:@base-ui/react"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -5719,12 +5788,12 @@
           {
             "part": "send",
             "slot": "chat-composer-send",
-            "notes": "Button primary · md · full with an ArrowUp glyph — the single filled action in the frame (ui-craft 18). Disabled while the value is blank, with the sheet's bg-sunken fill rather than Button's own bg-elevated."
+            "notes": "Button primary · md · full with an ArrowUp glyph — the single filled action in the frame (ui-craft 18). Disabled while the value is blank, with the sheet's bg-sunken fill rather than Button's own bg-elevated. Its glyph is an IconSwap (data-slot icon-swap) holding both ArrowUp and Stop's square."
           },
           {
             "part": "stop",
             "slot": "chat-composer-stop",
-            "notes": "Replaces Send while isGenerating. Button md · full filled --ui-bg-inverse with --ui-text-inverse ink, and a filled SquareRounded glyph — griddy's Stop hard-codes fill=\"black\" and cannot take the ink."
+            "notes": "Replaces Send while isGenerating. Button md · full filled --ui-bg-inverse with --ui-text-inverse ink, and a filled SquareRounded glyph — griddy's Stop hard-codes fill=\"black\" and cannot take the ink. The same Button instance as Send (both branches render a Button in one place), so its IconSwap persists and the glyph cross-fades; data-slot, aria-label, onClick and isDisabled change with the state."
           },
           {
             "part": "error",
@@ -5921,7 +5990,7 @@
           "className": "The outermost node, so a width sizes the tray, the frame and the captions together.",
           "native props": "The remaining textarea attributes (name, maxLength, autoFocus, spellCheck, …) go to the textarea, which is the element that owns them. onKeyDown is composed with the Enter contract, consumer first — preventDefault() opts out of submission."
         },
-        "motion": "Two layers, one clock each. Interaction feedback is a transition on the frame — border-color, box-shadow and background-color at duration-fast / ease-out. The inline↔stacked flip is a measured FLIP at duration-base / ease-out via the Web Animations API: the frame's height, its border-radius and the start/actions slots are captured before the re-arrangement and animated from where they were to where they land, the frame clipped in flight. The radius rides the FLIP rather than the transition list deliberately: rounded-full computes to 999px and only the painted value is clamped to the box, so a CSS transition from it sits above the clamp for ~99% of its duration and snaps at the end — the FLIP animates measured visual radius to measured visual radius instead. It fires ONLY when measured auto layout crosses arrangements: never on mount (no entrance animation), never for an explicit layout prop (stories and visual baselines stay static), and never on ordinary line growth — the field's height is still set imperatively and deliberately NOT transitioned, because a height that eases behind the caret puts the caret outside the box while it catches up. The text row snaps on the flip for the same reason: its width change re-wraps the draft instantly either way, and glyphs gliding under a still-moving Send button read as a glitch. Motion levels (ADR 0028): a height growing in place is change rather than travel, so it still eases at `reduced`, where --ui-duration-base is already capped; at `off` it is skipped, checked twice — the WAAPI reads its duration from the computed --ui-duration-base, which `off` collapses to 1ms, and asks motionLevel() at the frame explicitly besides.",
+        "motion": "Three layers. The Send/Stop glyph cross-fades through IconSwap when isGenerating changes — the arriving glyph fades in, grows from 0.8 and sharpens on duration-base, the leaving one fades, shrinks and blurs on duration-fast; at `reduced` the scale and blur are gone (travel 0) and the cross-fade stays, at `off` both run at 1ms. The control's name changes with it, so the glyph is never the only channel. Interaction feedback is a transition on the frame — border-color, box-shadow and background-color at duration-fast / ease-out. The inline↔stacked flip is a measured FLIP at duration-base / ease-out via the Web Animations API: the frame's height, its border-radius and the start/actions slots are captured before the re-arrangement and animated from where they were to where they land, the frame clipped in flight. The radius rides the FLIP rather than the transition list deliberately: rounded-full computes to 999px and only the painted value is clamped to the box, so a CSS transition from it sits above the clamp for ~99% of its duration and snaps at the end — the FLIP animates measured visual radius to measured visual radius instead. It fires ONLY when measured auto layout crosses arrangements: never on mount (no entrance animation), never for an explicit layout prop (stories and visual baselines stay static), and never on ordinary line growth — the field's height is still set imperatively and deliberately NOT transitioned, because a height that eases behind the caret puts the caret outside the box while it catches up. The text row snaps on the flip for the same reason: its width change re-wraps the draft instantly either way, and glyphs gliding under a still-moving Send button read as a glitch. Motion levels (ADR 0028): a height growing in place is change rather than travel, so it still eases at `reduced`, where --ui-duration-base is already capped; at `off` it is skipped, checked twice — the WAAPI reads its duration from the computed --ui-duration-base, which `off` collapses to 1ms, and asks motionLevel() at the frame explicitly besides.",
         "needsDesign": [
           "The empty Send control's fill. The sheet draws --ui-bg-sunken; Button's own disabled treatment is --ui-bg-elevated, which measures 1.03:1 against a white field and disappears. Shipped as the sheet's, overriding Button in one place — the two should agree, and this is the third component to want a quieter disabled fill on a light field.",
           "The Stop control is a filled type Button has no variant for (an inverse fill with a matching edge). Written as a local recipe here; if a second component needs it, Button should grow the variant rather than the recipe being copied.",
@@ -5957,6 +6026,7 @@
         "compose-event-handlers",
         "use-controllable-state",
         "button",
+        "icon-swap",
         "data-slot"
       ],
       "contrast": [
@@ -6050,6 +6120,20 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-chatcomposer-send-and-stop-glyph-cross-fades",
+          "date": "2026-11-30",
+          "item": "chat-composer",
+          "kind": "visual",
+          "summary": "Send and Stop are now one persistent Button whose glyph cross-fades through IconSwap between ArrowUp and the filled square when isGenerating changes; data-slot, aria-label, onClick and isDisabled change with the state, and focus stays on the same element. Adds icon-swap to registryDependencies.",
+          "affects": [
+            "slot:chat-composer-send",
+            "slot:chat-composer-stop",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-24-inline-with-no-startaction-the-text",
@@ -6656,7 +6740,7 @@
           {
             "part": "status row",
             "slot": "chat-progress-thinking",
-            "notes": "The live edge: a 16px StatusMatrix (waiting, thinking or streaming), a body-sm muted line, an optional clock (a MINIMUM 40px, because a long wait reads \"1 min 12 s\") and an optional Stop. Failing or stopping re-renders THIS row — slot `chat-progress-failure` once failed — so the same matrix draws its ending in place. The `icon` slot replaces the matrix with a product's own mark."
+            "notes": "The live edge: a 16px StatusMatrix (waiting, thinking or streaming), a body-sm muted line (a TextSwap while live, so a new label replaces the old in place; plain text once failed, because a reason can wrap), an optional clock (a MINIMUM 40px, because a long wait reads \"1 min 12 s\") and an optional Stop. Failing or stopping re-renders THIS row — slot `chat-progress-failure` once failed — so the same matrix draws its ending in place. The `icon` slot replaces the matrix with a product's own mark."
           },
           {
             "part": "presence row",
@@ -6889,7 +6973,7 @@
           "className": "The outermost node, so a width or a margin sizes the whole log.",
           "native props": "The remaining div props land on the same node. The form's own data — label, who, steps, lanes, reasoning, meta, duration, value — is destructured out deliberately: a stray `steps={[…]}` reaching the div would be serialised onto the DOM."
         },
-        "motion": "Every moving thing is a StatusMatrix, on its one shared clock (see StatusMatrix's motion note), and at most one of them moves: the deepest running node of a chain, the root of a parallel or folded run, the thinking root, or the status row — and none when `isHeld`. Reduced motion is StatusMatrix's: the key frame, no clock. The disclosure chevrons rotate on duration-fast / ease-out — `transition-[rotate]`, not `transform`, because v4 writes the standalone property; the panel's height is Base UI's. The receipt's hover is a colour transition. The CSS ring spinner of the first release is gone.",
+        "motion": "Every moving thing is a StatusMatrix, on its one shared clock (see StatusMatrix's motion note), and at most one of them moves: the deepest running node of a chain, the root of a parallel or folded run, the thinking root, or the status row — and none when `isHeld`. Reduced motion is StatusMatrix's: the key frame, no clock. The disclosure chevrons rotate on duration-fast / ease-out — `transition-[rotate]`, not `transform`, because v4 writes the standalone property. Panels ease their height: the run's body and a lane's chain take `motionCollapsiblePanel` from @/lib/motion — height between 0 and Base UI's measured `--collapsible-panel-height` on duration-base / ease-out — and Base UI releases the height to auto once a panel has opened, so steps and thought streaming into an open panel are never clipped. At reduced the panel height still eases (change in place); at off it runs at 1ms. The status row's words swap through TextSwap: when `label` changes, or a stop replaces it with `stoppedText`, the old words fade out on duration-fast, the new ones rise in on duration-base and the line's width eases between the two; the leaving copy is inert and aria-hidden. At reduced the rise is gone and the cross-fade stays; at off it runs at 1ms. A failure is not swapped: `errorText` replaces the line as plain text. Nothing animates on the first render. The receipt's hover is a colour transition. The CSS ring spinner of the first release is gone.",
         "needsDesign": [
           "The sheet's live-edge table draws Waiting as a matrix with NO words. Here every status row has its line, because a role=status whose only change is a dot pattern announces nothing and carries the state by shape alone (1.4.1). Draw the words, or name where the announcement comes from.",
           "Two drawings for one stop: the edge-cases card ends a status row with the matrix's Stopped square, and the Reasoning sheet's folded root uses MinusCircle. Built as: a one-line form ends in the matrix (the live line drawing its own ending), a run with a body folds to the MinusCircle receipt. Confirm that is the rule.",
@@ -6897,10 +6981,12 @@
           "The ~5 s clock and ~30 s Stop thresholds and the 'a form never downgrades' rule are the sheet's readings, not product decisions — and they are the caller's to apply."
         ],
         "knownGaps": [
+          "A run that settles while mounted snaps to its receipt rather than folding: the disclosure is re-keyed by phase so `defaultIsOpen` is re-read, and a remounted panel has nothing to animate from. Animating that fold means driving it from the status change instead of the remount, which changes what `defaultIsOpen` promises — a maintainer's API call.",
           "The escalation and the precedence between forms are the caller's: this component renders the form it is given and never moves up the axis on its own.",
           "Branches go one level deep. The lanes have a text edge for a branch and none for a branch's branch; deeper work is a lane that opens to its own chain.",
           "The background-run dock lives in ChatRunDock and the queued sender caption is ChatMessage's. Presence is `form=\"typing\"` here, but PLACING it on the composer's top edge is the caller's: ChatComposer has no slot for it yet.",
           "A lane's open state is internal and uncontrolled. Nothing on the sheet needs a parent to open a lane; say so if a product does.",
+          "The live status line is one line now: it swaps through TextSwap, which does not wrap, and is capped at the row's width with `max-w-full`, so a label longer than the row is clipped at its edge rather than wrapping or ending in an ellipsis. Every label in the sheet fits; a product with long live labels should say so.",
           "Retry on the failure line, on a step and on a lane ships as Button ghost · sm. The sheet draws it as bare text in the step's clock lane, 24px tall over a 16px row; built with `-my-xs` so the row keeps its height."
         ],
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3Z89-0"
@@ -6927,6 +7013,7 @@
         "fade",
         "progress",
         "status-matrix",
+        "text-swap",
         "data-slot"
       ],
       "contrast": [
@@ -7036,6 +7123,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",
+          "date": "2026-11-30",
+          "item": "motion",
+          "kind": "addition",
+          "summary": "New export motionCollapsiblePanel: the one recipe for a Base UI Collapsible.Panel folding its height — h-(--collapsible-panel-height), transition-[height,margin-top] on --ui-duration-base / --ui-ease-out, 0 at the starting and ending style. Height is change in place, so it keeps its ease at Reduced; 1ms at Off. A panel in a flex parent with a gap also takes data-[starting-style]:-mt-<gap> data-[ending-style]:-mt-<gap> so a closed panel contributes nothing. Consumers: Sidebar, Card, ChatSources, ChatProgress, ChatTasks. Additive; no existing export changed.",
+          "affects": [
+            "export:motionCollapsiblePanel",
+            "item:sidebar",
+            "component:sidebar",
+            "item:card",
+            "component:card",
+            "item:chat-sources",
+            "component:chat-sources",
+            "item:chat-progress",
+            "component:chat-progress",
+            "item:chat-tasks",
+            "component:chat-tasks"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-chatprogress-panels-fold-and-the-status-line-swaps",
+          "date": "2026-11-30",
+          "item": "chat-progress",
+          "kind": "visual",
+          "summary": "The run body and a lane's chain now ease their height open and shut (motionCollapsiblePanel); content streaming into an open panel is never clipped. The live status label swaps its words through TextSwap on a label change or a stop; a failure stays plain text because a reason can wrap. The live line is now one line, capped at the row's width, so a label longer than the row is clipped (knownGap). The settle fold still snaps. Adds text-swap to registryDependencies.",
+          "affects": [
+            "slot:chat-progress-thinking",
+            "item:text-swap",
+            "component:text-swap"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-chat-progress-clock-never-wraps",
@@ -7688,7 +7809,7 @@
           {
             "part": "root",
             "slot": "chat-run-dock",
-            "notes": "A <div role=\"region\"> named by the required aria-label. bg-elevated, radius-lg, p-xs, and inset mx-xl — space-xl each side of the composer's pill, so it reads as tucked behind it. className, ref and native props land here (§5). data-held while the matrices are held. Renders nothing when `runs` is empty."
+            "notes": "A <div role=\"region\"> named by the required aria-label. bg-elevated, radius-lg, p-xs, and inset mx-xl — space-xl each side of the composer's pill, so it reads as tucked behind it. className, ref and native props land here (§5). data-held while the matrices are held. A Presence collapse item: it folds in with the first run and out with the last, and renders nothing once `runs` is empty and that fold has finished."
           },
           {
             "part": "list",
@@ -7698,7 +7819,7 @@
           {
             "part": "row",
             "slot": "chat-run-dock-row",
-            "notes": "An <li>, 32px, ps-md pe-xs, gap-sm. data-measured when the run carries a value."
+            "notes": "An <li>, 32px, ps-md pe-xs, gap-sm. data-measured when the run carries a value. A Presence collapse item: data-presence is entering, present or leaving, and a leaving row stays — inert and aria-hidden — until its fold ends."
           },
           {
             "part": "matrix",
@@ -7756,7 +7877,7 @@
           "runs": {
             "type": "ChatRun[] — { id; name; activity; elapsed?; value?; max? }",
             "required": true,
-            "notes": "One row per run. `value` present makes the row's matrix a Progress meter at value/max (default max 100); absent, it is Working — a run that cannot say how far it is never pretends to. `elapsed` is preformatted (\"1:48\"); the component owns no clock. An empty list renders nothing, so the composer's block collapses back to the composer alone."
+            "notes": "One row per run. `value` present makes the row's matrix a Progress meter at value/max (default max 100); absent, it is Working — a run that cannot say how far it is never pretends to. `elapsed` is preformatted (\"1:48\"); the component owns no clock. An empty list folds the dock away, so the composer's block closes back to the composer alone."
           },
           "aria-label": {
             "type": "string",
@@ -7770,7 +7891,7 @@
           },
           "onStopAction": {
             "type": "(id: string) => void",
-            "notes": "Called with the run's id. Comes with `stopLabel` or not at all (a union). The caller removes the run from `runs` when it has actually stopped; the dock moves focus to the neighbouring Stop when the row goes."
+            "notes": "Called with the run's id. Comes with `stopLabel` or not at all (a union). The caller removes the run from `runs` when it has actually stopped; the leaving row hands focus to the neighbouring Stop before it turns inert."
           },
           "stopLabel": {
             "type": "(run: ChatRun) => string",
@@ -7808,7 +7929,7 @@
         "a11y": {
           "role": "The dock is a named region (role=region, aria-label required) holding a list, so its runs are reachable as a landmark and counted. Its matrices are decorative (aria-hidden); the activity line carries the state in words. A mark is a line of text — its glyph is aria-hidden and its words say the outcome.",
           "name": "Dock: `aria-label`. Each Stop: `stopLabel(run)`. A mark's action and Retry are labelled buttons.",
-          "focus": "Stop ends a run and its row leaves with the focused button. The dock remembers the index at the click and, when the row actually goes, moves focus to the Stop now at that index (or the last one) — but only if focus was lost, so a reader who has moved on is not pulled back. Stopping the LAST run unmounts the dock; moving focus to the composer is the caller's (see knownGaps).",
+          "focus": "Stop ends a run and its row leaves with the focused button. The leaving row (Presence) moves focus to the next row's Stop — the previous one at the end of the list — before it turns inert, so focus never drops to the body. As a fallback, the dock remembers the index at the click and, if focus is on the body when the row actually goes (a browser that does not focus a clicked button), moves it to the Stop now at that index (or the last one); a reader who has moved on is not pulled back. Stopping the LAST run folds the dock away with nothing left to focus; moving focus to the composer is the caller's (see knownGaps).",
           "keyboard": [
             {
               "key": "Tab",
@@ -7873,12 +7994,13 @@
         "forwarding": {
           "className": "ChatRunDock: root (the region). ChatRunMark: root.",
           "ref": "root — an HTMLDivElement for both; there is no single inner control",
-          "rest": "root — every div attribute except children. ChatRunDock owns `role` and takes its name only as the required `aria-label` (aria-labelledby is refused, so the name cannot be left out)."
+          "rest": "root — every div attribute except children. ChatRunDock owns `role` and takes its name only as the required `aria-label` (aria-labelledby is refused, so the name cannot be left out). The dock's fold owns its height, vertical padding and vertical margin: set them inline in `style` and the fold overwrites them — use className."
         },
-        "motion": "None of its own. The FIRST row's matrix moves on StatusMatrix's shared clock while `isHeld` is false — every other row holds, so the dock is one moving thing however many runs it carries — and all of them hold their key frame while it is true — and a held matrix never subscribes to the clock. Rows arrive and leave without a transition: the sheet draws no motion for either.",
+        "motion": "Rows fold: each row is a Presence collapse item, so a run that arrives opens its room on --ui-duration-base and a run that ends fades on --ui-duration-fast while its row folds on base, and the rows below glide instead of jumping. The dock itself is one more collapse item — it opens with its first run and folds away, keeping its last row, after the last. Collapse, not fade, although the caller's block has gap-xs: a faded dock would still snap its whole height away on unmount, where a fold leaves only the 4px gap (see knownGaps). Rows present on the first render do not animate. At Reduced the folds still ease (change in place); at Off every duration is 1ms and a leaving row is still removed only once that 1ms transition ends. The FIRST row's matrix moves on StatusMatrix's shared clock while `isHeld` is false — every other row holds, so the dock is one moving thing however many runs it carries — and all of them hold their key frame while it is true — and a held matrix never subscribes to the clock.",
         "needsDesign": [],
         "knownGaps": [
-          "Stopping the last run unmounts the dock with the focused Stop in it; the dock cannot reach the composer, so moving focus there is the caller's job.",
+          "Stopping the last run folds the dock away with the focused Stop in it; the dock cannot reach the composer, so moving focus there is the caller's job.",
+          "The caller's block puts gap-xs between the dock and the composer. Presence folds the dock's own box (height, padding, margin) but not its parent's gap, so the last 4px close in one step when the folded dock unmounts, and open in one step when it arrives.",
           "A mark arriving in the thread is not announced by the mark itself — inserting a live region does not reliably announce its content. The thread's own log (or the caller's live region) announces it, as Chat Progress's role=status does for a turn.",
           "The clock is a string the caller formats and re-renders; the dock owns no timer."
         ],
@@ -7895,12 +8017,14 @@
         }
       ],
       "dependencies": [
+        "@base-ui/react@1.7.0",
         "griddy-icons@^0.2.0"
       ],
       "registryDependencies": [
         "cn",
         "button",
         "status-matrix",
+        "presence",
         "data-slot"
       ],
       "contrast": [
@@ -7969,6 +8093,21 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-chatrundock-rows-and-dock-fold",
+          "date": "2026-11-30",
+          "item": "chat-run-dock",
+          "kind": "visual",
+          "summary": "Rows are Presence collapse items: a run that arrives opens its room and one that ends folds away, inert and aria-hidden while it leaves, handing focus to the neighbouring Stop. The dock folds in with its first run and out with its last, keeping its last row while it leaves; the forwarded ref is null once it has folded away. The dock's fold owns its height, vertical padding and margin, so set those with className, not inline style. Adds presence to registryDependencies and declares @base-ui/react (useRender).",
+          "affects": [
+            "slot:chat-run-dock",
+            "slot:chat-run-dock-row",
+            "dependency:@base-ui/react",
+            "item:presence",
+            "component:presence"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -8162,7 +8301,7 @@
           {
             "part": "panel",
             "slot": "chat-sources-panel",
-            "notes": "The Collapsible panel holding the list."
+            "notes": "The Collapsible panel holding the list. Its height folds (motionCollapsiblePanel) and it clips while it does, with `overflow-clip` rather than the recipe's `overflow-hidden`, so it is never a scroll container a marker's press could scroll; it is unmounted when folded, so it is not keepMounted."
           },
           {
             "part": "list",
@@ -8172,7 +8311,7 @@
           {
             "part": "row",
             "slot": "chat-sources-row",
-            "notes": "32px, px-sm, gap-sm, radius-md. Lanes: 16px index (caption, tabular, end-aligned) · 16px kind glyph · title (label-md, truncates) · 168px origin (caption, truncates) · 24px link slot. An <a> when the source has an href (or the source's own `render` element), a div when it does not. Hover is bg-elevated; the row whose marker is hovered or open takes bg-accent-subtle and an accent index (data-cited)."
+            "notes": "32px, px-sm, gap-sm, radius-md. Lanes: 16px index (caption, tabular, end-aligned) · 16px kind glyph · title (label-md, truncates) · 168px origin (caption, truncates) · 24px link slot. An <a> when the source has an href (or the source's own `render` element), a div when it does not. Hover is bg-elevated; the row whose marker is hovered or open takes bg-accent-subtle and an accent index (data-cited). The focus ring is drawn INSIDE the row (a negative outline offset): rows sit flush with the clipping panel, which would cut an outward ring."
           },
           {
             "part": "row-link",
@@ -8415,13 +8554,13 @@
               "fg": "--ui-border-focus",
               "bg": "--ui-bg-base",
               "floor": "non-text",
-              "role": "the focus ring on a marker, the summary and a row"
+              "role": "the focus ring on a marker and the summary; inside a resting row"
             },
             {
               "fg": "--ui-border-focus",
               "bg": "--ui-bg-elevated",
               "floor": "non-text",
-              "role": "the focus ring on a card and inside the preview"
+              "role": "the focus ring on a card and inside the preview; inside a hovered row"
             },
             {
               "fg": "--ui-text-disabled",
@@ -8451,7 +8590,7 @@
           "ref": "Block: the root div. Citation: the <button> — the one control, so a caller can focus or measure it.",
           "rest": "Block: native div props on the root; the block's own props (label, layout, moreLabel, cardCount, isGathering, isHeld, the disclosure trio) are destructured out so none reaches the DOM as an attribute. Citation: native button props on the button, with its own pointer, key, click and focus handlers composed after the caller's (composeEventHandlers) — a caller that calls preventDefault() opts out. `type` and `disabled` are the component's."
         },
-        "motion": "Four transitions, all on motionMicro (duration-fast, ease-out): the marker's background-color and color between rest, hover·open and pressed; a row's and a card's background-color as it takes the hover fill or the cited wash; the row's link slot fading in; and the disclosure chevron's `rotate` (Accordion's recipe — `transition-[rotate]`, never `transform`). The preview's own fade-and-scale is the Popover's. Hover intent reuses Tooltip's constants: the preview opens after HOVER_INTENT_DELAY_MS, and because it holds a link it lingers for HOVER_INTENT_SKIP_MS after the pointer leaves the marker so the pointer can cross into it — entering the panel cancels the close. A marker's press scrolls the cited row into view smoothly, or instantly under prefers-reduced-motion (scrollIntoView is JavaScript, outside the token layer's duration collapse, so the component asks the media query itself). The gathering StatusMatrix is the only loop, and it carries its own reduced-motion handling. Motion levels (ADR 0028): revealing a cited row scrolls it into view smoothly only at `full` — a smooth scroll moves the whole list — and jumps below it.",
+        "motion": "Four transitions on motionMicro (duration-fast, ease-out): the marker's background-color and color between rest, hover·open and pressed; a row's and a card's background-color as it takes the hover fill or the cited wash; the row's link slot fading in; and the disclosure chevron's `rotate` (Accordion's recipe — `transition-[rotate]`, never `transform`). The list panel's height eases open and shut over duration-base / ease-out — motionCollapsiblePanel, the library's one panel-height recipe, against the `--collapsible-panel-height` Base UI measures (handed back to `auto` once open, so a list that grows is never clipped); the block is a column at gap-sm, so the panel's margin-top folds with it and its unmount moves nothing. It used to snap. The preview's own fade-and-scale is the Popover's. Hover intent reuses Tooltip's constants: the preview opens after HOVER_INTENT_DELAY_MS, and because it holds a link it lingers for HOVER_INTENT_SKIP_MS after the pointer leaves the marker so the pointer can cross into it — entering the panel cancels the close. A marker's press scrolls the cited row into view (the page, never the unfolding panel: the panel clips without being a scroll container, so its list cannot slide up and back mid-fold) smoothly, or instantly under prefers-reduced-motion (scrollIntoView is JavaScript, outside the token layer's duration collapse, so the component asks the media query itself). The gathering StatusMatrix is the only loop, and it carries its own reduced-motion handling. Motion levels (ADR 0028): the panel's height is change in place, so it keeps its ease at `reduced` (no longer than base) and takes 1ms at `off` (§1); revealing a cited row scrolls it into view smoothly only at `full` — a smooth scroll moves the whole list — and jumps below it.",
         "needsDesign": [
           "No linger constant: the preview's close-after-leave reuses HOVER_INTENT_SKIP_MS, which motion.ts defines for the skip window between tooltips, not for crossing a gap into a panel. A hover-card linger should be named in the motion layer.",
           "The `file` kind is drawn with Image, which reads as image-specific. A generic attachment glyph (File, Paperclip) may be meant.",
@@ -8465,7 +8604,8 @@
           "Opening the preview without moving focus into it passes `initialFocus: false` to Base UI's popup through the Popover panel's rest spread, which Popover's own props do not name. If Popover grows an `initialFocus` prop, this should use it.",
           "On touch the preview opens from a tap; there is no bottom-sheet form for narrow screens.",
           "Markers are not announced as sources arrive while streaming; they become operable when `isStreaming` turns off.",
-          "A source's `render` element replaces every link that source draws (row, card, preview action). A per-surface slot is not modelled."
+          "A source's `render` element replaces every link that source draws (row, card, preview action). A per-surface slot is not modelled.",
+          "A row's focus ring is drawn inside the row, so on the cited row it sits on bg-accent-subtle. --ui-border-focus on --ui-bg-accent-subtle is not in the theme contrast contract, so no theme audit covers that pairing; it arises only while a marker is hovered or open AND a row holds keyboard focus."
         ],
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3ZK8-0"
       },
@@ -8612,7 +8752,7 @@
           "floor": "non-text",
           "light": 5.96,
           "dark": 12.13,
-          "role": "the focus ring on a marker, the summary and a row"
+          "role": "the focus ring on a marker and the summary; inside a resting row"
         },
         {
           "fg": "--ui-border-focus",
@@ -8620,7 +8760,7 @@
           "floor": "non-text",
           "light": 5.39,
           "dark": 9.82,
-          "role": "the focus ring on a card and inside the preview"
+          "role": "the focus ring on a card and inside the preview; inside a hovered row"
         },
         {
           "fg": "--ui-text-disabled",
@@ -8648,6 +8788,50 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",
+          "date": "2026-11-30",
+          "item": "motion",
+          "kind": "addition",
+          "summary": "New export motionCollapsiblePanel: the one recipe for a Base UI Collapsible.Panel folding its height — h-(--collapsible-panel-height), transition-[height,margin-top] on --ui-duration-base / --ui-ease-out, 0 at the starting and ending style. Height is change in place, so it keeps its ease at Reduced; 1ms at Off. A panel in a flex parent with a gap also takes data-[starting-style]:-mt-<gap> data-[ending-style]:-mt-<gap> so a closed panel contributes nothing. Consumers: Sidebar, Card, ChatSources, ChatProgress, ChatTasks. Additive; no existing export changed.",
+          "affects": [
+            "export:motionCollapsiblePanel",
+            "item:sidebar",
+            "component:sidebar",
+            "item:card",
+            "component:card",
+            "item:chat-sources",
+            "component:chat-sources",
+            "item:chat-progress",
+            "component:chat-progress",
+            "item:chat-tasks",
+            "component:chat-tasks"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-chatsources-list-panel-folds-without-scrolling",
+          "date": "2026-11-30",
+          "item": "chat-sources",
+          "kind": "visual",
+          "summary": "The sources list panel folds its height through motionCollapsiblePanel and clips with overflow-clip, so it is never a scroll container: a marker's press scrolls the page to the cited row, never the unfolding panel. A row's focus ring is now drawn inside the row, since rows sit flush with the clipping panel.",
+          "affects": [
+            "slot:chat-sources-panel",
+            "slot:chat-sources-row"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-chatsources-a-hover-preview-closes-and-stays",
+          "date": "2026-11-30",
+          "item": "chat-sources",
+          "kind": "fix",
+          "summary": "A citation preview opened by hover now closes and stays closed when the pointer leaves. Closing used to hand focus from the page back to the marker; when the last input had been the keyboard that focus was :focus-visible, and focus on the marker reopens its preview, so it reopened ~150ms after closing and never went away by pointer. The preview now returns focus to the marker only when focus was inside it (Escape from its link, as before). The existing hover-intent test, which had been failing, now passes.",
+          "affects": [
+            "slot:chat-sources-citation"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-citation-tap-close-stays-closed",
@@ -8816,7 +9000,7 @@
           {
             "part": "header-glyph",
             "slot": "chat-tasks-header-glyph",
-            "notes": "The 16px lane. ListBulleted (text-muted) while open or proposed. Folded it becomes the list's status: the held Working matrix (running), CheckCircle in success (complete), MinusCircle in muted (stopped). data-glyph says which."
+            "notes": "The 16px lane. ListBulleted (text-muted) while open or proposed. Folded it becomes the list's status: the held Working matrix (running), CheckCircle in success (complete), MinusCircle in muted (stopped). data-glyph says which. All four are kept in an IconSwap (data-slot icon-swap), so a fold cross-fades the list into the status."
           },
           {
             "part": "title",
@@ -8826,7 +9010,7 @@
           {
             "part": "count",
             "slot": "chat-tasks-count",
-            "notes": "caption in text-muted, tabular-nums, never shrinks. Caller-worded: \"2 of 5\", \"5 of 5 · 3 min\", \"Stopped at 2 of 5\", \"2 of 5 · revised\", \"5 steps · about 3 min\"."
+            "notes": "caption in text-muted, tabular-nums, never shrinks. Holds a TextSwap, so a new count replaces the old in place. Caller-worded: \"2 of 5\", \"5 of 5 · 3 min\", \"Stopped at 2 of 5\", \"2 of 5 · revised\", \"5 steps · about 3 min\"."
           },
           {
             "part": "chevron",
@@ -8836,7 +9020,7 @@
           {
             "part": "panel",
             "slot": "chat-tasks-panel",
-            "notes": "The Collapsible panel holding the list. Unmounted while folded."
+            "notes": "The Collapsible panel holding the list. Its height eases open and shut (motionCollapsiblePanel), and it unmounts once folded. Its starting and ending styles take -mt-xs, so the card's gap-xs folds with it."
           },
           {
             "part": "list",
@@ -8851,7 +9035,7 @@
           {
             "part": "glyph",
             "slot": "chat-tasks-glyph",
-            "notes": "The row's lane. done: CheckCircle, success. current: StatusMatrix status=\"working\" size=\"md\" isHeld. pending: a 16px border-default ring. needs-you: the same ring in the warning ink. failed: CloseCircle, danger. skipped: MinusCircle, muted."
+            "notes": "The row's lane. done: CheckCircle, success. current: StatusMatrix status=\"working\" size=\"md\" isHeld. pending: a 16px border-default ring. needs-you: the same ring in the warning ink. failed: CloseCircle, danger. skipped: MinusCircle, muted. All six are kept in an IconSwap (data-slot icon-swap); data-glyph names the one shown, so a status change cross-fades in place."
           },
           {
             "part": "ring",
@@ -9085,7 +9269,7 @@
           "className": "The outermost node, merged after the card's own gap-xs, so a width or a margin sizes the whole card.",
           "native props": "The remaining div props land on the same node. The plan's own data — label, count, tasks, statusLabels and the handlers — is destructured out deliberately: a stray `tasks={[…]}` reaching the div would be serialised onto the DOM as an attribute. `title` is omitted from the accepted props because `label` is the plan's name."
         },
-        "motion": "Almost none, deliberately — the plan never moves. The current task and the folded running header hold StatusMatrix's Working key frame (`isHeld`), because only the turn's live edge animates and that edge is elsewhere; a held matrix subscribes to no clock. The header's hover fill transitions background-color on duration-fast / ease-out (motionMicro). The chevron rotates on the same timing — `transition-[rotate]`, not `transform`, because v4 writes the standalone property. A droppable proposed row fades its hover fill and its Close in on motionMicro too, opacity rather than mounting so the tab order never changes. The panel opens and closes without a height animation, as Chat Progress's does. All of it collapses under prefers-reduced-motion at the token layer.",
+        "motion": "Almost none, deliberately — the plan never moves. The current task and the folded running header hold StatusMatrix's Working key frame (`isHeld`), because only the turn's live edge animates and that edge is elsewhere; a held matrix subscribes to no clock. The header's hover fill transitions background-color on duration-fast / ease-out (motionMicro). The chevron rotates on the same timing — `transition-[rotate]`, not `transform`, because v4 writes the standalone property. A droppable proposed row fades its hover fill and its Close in on motionMicro too, opacity rather than mounting so the tab order never changes. The glyphs cross-fade: a row whose status changes (current → done) and the header glyph when the plan folds (list → its status) swap through IconSwap — the arriving glyph fades in, grows from 0.8 and sharpens on duration-base, the leaving one fades out on duration-fast. The header count swaps through TextSwap: the old words fade out on duration-fast, the new ones rise in on duration-base, and the count's width eases between the two, so \"2 of 5\" becoming \"3 of 5 · revised\" does not jolt the title beside it; the leaving copy is aria-hidden, so the header's name reads the new count at once. The panel eases its height (motionCollapsiblePanel, duration-base / ease-out), with a -mt-xs starting and ending margin so the card's gap folds with it; Base UI releases the height to auto once open, so rows added to an open plan are never clipped. Nothing animates on the first render. Motion levels (ADR 0028): at reduced the glyphs' scale and blur and the count's rise are gone, the cross-fades stay, and the panel height still eases (change in place); at off every one of them runs at 1ms.",
         "needsDesign": [
           "A failed row's line: the sheet draws one string, \"the reason, in one line\", and no task label. Shipped as the reason REPLACING the label on screen, with the label read out first for a screen reader. If the label should stay visible with the reason beside or under it (as Chat Progress's failed step does), the row needs a second line or a separator the sheet does not draw.",
           "Type weights follow the role table, not the sheet: done, pending and skipped labels render at body-sm's 500 (the sheet sets no weight), and the count and activity at caption's 600 (the sheet draws 400). The needs-you label is label-md — the role that is 13px at 600 — instead of body-sm with a weight override, so no type-role exception is needed.",
@@ -9124,6 +9308,8 @@
         "badge",
         "chat-widget",
         "status-matrix",
+        "icon-swap",
+        "text-swap",
         "data-slot"
       ],
       "contrast": [
@@ -9265,6 +9451,42 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",
+          "date": "2026-11-30",
+          "item": "motion",
+          "kind": "addition",
+          "summary": "New export motionCollapsiblePanel: the one recipe for a Base UI Collapsible.Panel folding its height — h-(--collapsible-panel-height), transition-[height,margin-top] on --ui-duration-base / --ui-ease-out, 0 at the starting and ending style. Height is change in place, so it keeps its ease at Reduced; 1ms at Off. A panel in a flex parent with a gap also takes data-[starting-style]:-mt-<gap> data-[ending-style]:-mt-<gap> so a closed panel contributes nothing. Consumers: Sidebar, Card, ChatSources, ChatProgress, ChatTasks. Additive; no existing export changed.",
+          "affects": [
+            "export:motionCollapsiblePanel",
+            "item:sidebar",
+            "component:sidebar",
+            "item:card",
+            "component:card",
+            "item:chat-sources",
+            "component:chat-sources",
+            "item:chat-progress",
+            "component:chat-progress",
+            "item:chat-tasks",
+            "component:chat-tasks"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-chattasks-glyphs-count-and-panel-move",
+          "date": "2026-11-30",
+          "item": "chat-tasks",
+          "kind": "visual",
+          "summary": "Row glyphs and the folded header glyph cross-fade through IconSwap; the header count swaps in place through TextSwap, its leaving copy aria-hidden so the trigger's name reads the new count; the panel eases its height (motionCollapsiblePanel) and the card's gap folds with it. Adds icon-swap and text-swap to registryDependencies.",
+          "affects": [
+            "slot:chat-tasks-count",
+            "item:icon-swap",
+            "component:icon-swap",
+            "item:text-swap",
+            "component:text-swap"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -10340,7 +10562,7 @@
           {
             "part": "icon",
             "slot": "color-picker-icon",
-            "notes": "ChevronDown closed, ChevronUp open — Combobox's convention."
+            "notes": "ChevronDown closed, ChevronUp open — Combobox's convention, cross-faded by IconSwap, which is aria-hidden."
           },
           {
             "part": "panel",
@@ -10627,7 +10849,7 @@
           "Hex only. No RGB / HSL fields, no format switch, no saved or recent swatches.",
           "An empty picker opens on white at hue 0 and emits nothing until a control moves."
         ],
-        "motion": "The field transitions border-color and box-shadow at --ui-duration-fast / --ui-ease-out; the panel fades and scales from 98% via data-[starting-style] / data-[ending-style], with `scale` named in the list. Thumb and swatch rings transition box-shadow on the same timing. The thumbs themselves do not animate position — they follow the pointer. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
+        "motion": "The field transitions border-color and box-shadow at --ui-duration-fast / --ui-ease-out; the panel fades and scales from 98% via data-[starting-style] / data-[ending-style], with `scale` named in the list. Thumb and swatch rings transition box-shadow on the same timing. The thumbs themselves do not animate position — they follow the pointer. The open/closed chevron cross-fades through IconSwap (its own timing: the arriving glyph on --ui-duration-base, the leaving one on --ui-duration-fast, a reversed toggle turning around mid-swap); the swap is aria-hidden and aria-expanded carries the state. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/476R-0"
       },
       "files": [
@@ -10650,6 +10872,7 @@
         "motion",
         "button",
         "input",
+        "icon-swap",
         "data-slot"
       ],
       "contrast": [
@@ -10751,6 +10974,27 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-picker-chevrons-cross-fade-through-iconswap",
+          "date": "2026-11-30",
+          "item": "combobox",
+          "kind": "visual",
+          "summary": "Combobox, DatePicker, ColorPicker and Calendar (its month and year triggers): the open/closed chevron now cross-fades through an aria-hidden IconSwap instead of swapping glyphs. Each trigger holds two stacked glyphs where it held one svg; the rest state looks the same. Adds icon-swap to registryDependencies of all four.",
+          "affects": [
+            "slot:icon",
+            "item:combobox",
+            "component:combobox",
+            "item:date-picker",
+            "component:date-picker",
+            "item:color-picker",
+            "component:color-picker",
+            "item:calendar",
+            "component:calendar",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-menu-option-sidebar-rows-and-field",
@@ -10869,7 +11113,7 @@
           {
             "part": "trigger",
             "slot": "combobox-trigger",
-            "notes": "ChevronDown, ChevronUp while open, 16px in text-muted with a 24px hit area. Opens the full list without typing. Out of the tab order; named by triggerLabel. Omit with hasTrigger={false}."
+            "notes": "ChevronDown, ChevronUp while open, cross-faded by IconSwap (aria-hidden as a whole), 16px in text-muted with a 24px hit area. Opens the full list without typing. Out of the tab order; named by triggerLabel. Omit with hasTrigger={false}."
           },
           {
             "part": "panel",
@@ -11188,7 +11432,7 @@
           "No virtualisation: every row is in the DOM. Long async lists should be capped by the caller.",
           "Matched text is not emphasised (see needsDesign)."
         ],
-        "motion": "The control transitions border-color, box-shadow and background-color; rows and the clear square transition background-color; the panel fades and scales from 98% through data-[starting-style]/data-[ending-style] — all at --ui-duration-fast with --ui-ease-out (motionMicro). The Fade's visibility is an opacity transition (Fade's own). The loading spinner is Button's animate-spin, stopped under prefers-reduced-motion. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
+        "motion": "The control transitions border-color, box-shadow and background-color; rows and the clear square transition background-color; the panel fades and scales from 98% through data-[starting-style]/data-[ending-style] — all at --ui-duration-fast with --ui-ease-out (motionMicro). The open/closed chevron cross-fades through IconSwap (its own timing: the arriving glyph on --ui-duration-base, the leaving one on --ui-duration-fast, a reversed toggle turning around mid-swap); the swap is aria-hidden and aria-expanded carries the state. The Fade's visibility is an opacity transition (Fade's own). The loading spinner is Button's animate-spin, stopped under prefers-reduced-motion. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3O8K-0"
       },
       "files": [
@@ -11212,6 +11456,7 @@
         "fade",
         "use-controllable-state",
         "use-scroll-edges",
+        "icon-swap",
         "data-slot",
         "field-lane"
       ],
@@ -11322,6 +11567,27 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-picker-chevrons-cross-fade-through-iconswap",
+          "date": "2026-11-30",
+          "item": "combobox",
+          "kind": "visual",
+          "summary": "Combobox, DatePicker, ColorPicker and Calendar (its month and year triggers): the open/closed chevron now cross-fades through an aria-hidden IconSwap instead of swapping glyphs. Each trigger holds two stacked glyphs where it held one svg; the rest state looks the same. Adds icon-swap to registryDependencies of all four.",
+          "affects": [
+            "slot:icon",
+            "item:combobox",
+            "component:combobox",
+            "item:date-picker",
+            "component:date-picker",
+            "item:color-picker",
+            "component:color-picker",
+            "item:calendar",
+            "component:calendar",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-menu-option-sidebar-rows-and-field",
@@ -11983,6 +12249,34 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-stattiles-delta-rolls-and-cross-fades",
+          "date": "2026-11-30",
+          "item": "stat-tiles",
+          "kind": "visual",
+          "summary": "StatDelta's figure now renders through Count and its trend glyph through IconSwap: when the delta changes, only the changed digits roll, the glyph cross-fades between up, down and flat, and the tone eases on motionMicro. The DOM text and the sr-only words are unchanged; the first render does not animate. Adds count, icon-swap and motion to registryDependencies.",
+          "affects": [
+            "slot:stat-change",
+            "item:count",
+            "component:count",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-multiselect-count-rolls-and-rows-ease",
+          "date": "2026-11-30",
+          "item": "multiselect",
+          "kind": "visual",
+          "summary": "The trigger's '<n> selected' renders its number through Count, so only the changed digit rolls. Option rows ease their highlight fill and the option box eases its fill and edge on motionMicro, as Checkbox's does. Chips still have no motion. Adds count to registryDependencies.",
+          "affects": [
+            "slot:multiselect-option-box",
+            "item:count",
+            "component:count"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-27-tabs-a-changing-count-moves-through",
           "date": "2026-11-27",
           "item": "tabs",
@@ -12048,7 +12342,7 @@
           {
             "part": "icon",
             "slot": "date-picker-icon",
-            "notes": "Chevron down closed, up open. A second channel beside aria-expanded."
+            "notes": "Chevron down closed, up open, cross-faded by IconSwap. A second channel beside aria-expanded; the swap itself is aria-hidden."
           },
           {
             "part": "panel",
@@ -12254,7 +12548,7 @@
           "No min/max props. `isDateDisabled` covers the same ground and is the more general of the two.",
           "The trigger is not a text input — a date cannot be typed. That is the sheet's design, and it costs keyboard users the fastest path to a distant date; the year select is the mitigation."
         ],
-        "motion": "The field transitions `border-color` and `box-shadow` on focus at --ui-duration-fast with --ui-ease-out; the calendar panel fades and scales from 98% through `data-[starting-style]`/`data-[ending-style]` over the same timing. `scale` is named in the transition list — Tailwind v4 writes `scale-*` standalone, so a list naming `transform` animates nothing. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
+        "motion": "The field transitions `border-color` and `box-shadow` on focus at --ui-duration-fast with --ui-ease-out; the calendar panel fades and scales from 98% through `data-[starting-style]`/`data-[ending-style]` over the same timing. `scale` is named in the transition list — Tailwind v4 writes `scale-*` standalone, so a list naming `transform` animates nothing. The open/closed chevron cross-fades through IconSwap (its own timing: the arriving glyph on --ui-duration-base, the leaving one on --ui-duration-fast, a reversed toggle turning around mid-swap); the swap is aria-hidden and aria-expanded carries the state. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/JI1-0"
       },
       "files": [
@@ -12276,6 +12570,7 @@
         "use-controllable-state",
         "calendar",
         "motion",
+        "icon-swap",
         "data-slot",
         "field-lane"
       ],
@@ -12338,6 +12633,27 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-picker-chevrons-cross-fade-through-iconswap",
+          "date": "2026-11-30",
+          "item": "combobox",
+          "kind": "visual",
+          "summary": "Combobox, DatePicker, ColorPicker and Calendar (its month and year triggers): the open/closed chevron now cross-fades through an aria-hidden IconSwap instead of swapping glyphs. Each trigger holds two stacked glyphs where it held one svg; the rest state looks the same. Adds icon-swap to registryDependencies of all four.",
+          "affects": [
+            "slot:icon",
+            "item:combobox",
+            "component:combobox",
+            "item:date-picker",
+            "component:date-picker",
+            "item:color-picker",
+            "component:color-picker",
+            "item:calendar",
+            "component:calendar",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-menu-option-sidebar-rows-and-field",
@@ -12887,7 +13203,7 @@
           "ref": "root (the figure), as a prop — React 19, so the node-data generic survives",
           "rest": "root — every HTML attribute except children and onSelect, which the component owns"
         },
-        "motion": "The world layer's transform eases at --ui-duration-base with --ui-ease-out, so zoom, fit and follow-focus glide; a drag drops the transition so the drawing tracks the pointer. Under prefers-reduced-motion the duration token collapses and every move is instant.",
+        "motion": "The world layer's transform glides on zoom, fit and follow-focus; a drag drops the transition so the drawing tracks the pointer. Motion levels (ADR 0028): at `full` the transform eases at --ui-duration-base with --ui-ease-out (`motion-safe:` on the transition and its timing); at `reduced` there is no transition at all — zooming is the vestibular trigger §1 names, so zoom and fit cut to the new view instead of gliding; at `off` the same. A pan follows the pointer untransitioned at every level, because the user is moving it.",
         "needsDesign": [
           "The expanded group's collapse control: the sheet draws only the collapsed group's expand button. The title doubles as the toggle, with a ChevronDownSmall after it — the library's reading (sheet Gaps: Not built).",
           "The adjacency list is not drawn; it is the plan's alternative (§3.6), set in the library's type roles.",
@@ -13010,6 +13326,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-diagram-zoom-and-fit-glide-only-at-full",
+          "date": "2026-11-30",
+          "item": "diagram",
+          "kind": "visual",
+          "summary": "Behaviour change at Reduced. The world layer's zoom, fit and follow-focus glide now runs only at Full (motion-safe: on transition, duration and ease, ADR 0028 §1 — zooming is not change in place). At Reduced and Off the view cuts straight to its new transform; before, it glided at Reduced too. Panning stays untransitioned. No API change.",
+          "affects": [
+            "slot:diagram-world"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-diagram-supporting-text-is-footnote",
@@ -13511,7 +13838,7 @@
           "Drawer.Header SHIPPED 2026-08-25 — the 48px chrome band this component's own sheet draws and had never had. \"Drawer Desktop\" opens with it: back and forward chrome controls at the leading edge, a close at the trailing one, `p-sm` uniform so 8 + 32 + 8 = 48 agrees with the pinned height. Sheet.Header's values exactly, which is unsurprising — both were drawn on this artboard. It does NOT carry Sheet.Header's scrolled hairline: this sheet draws no scrolled state, and inventing one is how a drawing stops being a contract.",
           "No visual-regression baseline — the matrix renders inline and a Drawer portals to document.body, the same exclusion Modal, Popover and Sheet have."
         ],
-        "motion": "Two tiers, and this is the only component in the library with the second. CSS: the scrim fades and the panel translates from `translate-y-full` through `data-[starting-style]`/`data-[ending-style]`, both `transition-[translate,opacity]` at --ui-duration-base with --ui-ease-out. JavaScript: while a finger is down the transition is switched off (`transition-none`) and the panel's `translate` is written directly from pointer state, so it tracks the finger exactly instead of lagging a frame behind it. No motion runtime is involved. The drag deliberately does not consult prefers-reduced-motion — the panel is being moved BY the user, not animated at them; the token-layer collapse still governs the enter, exit and snap-back. Motion levels (ADR 0028): the CSS offset is times --ui-motion-travel and the panel's opacity starts at the travel factor itself, so at `full` it slides opaque as it always has, at `reduced` it fades in place, and at `off` both are 1ms. A finger dragging it is followed at every level — the user is moving it.",
+        "motion": "Two tiers, and this is the only component in the library with the second. CSS: the scrim fades and the panel translates from `translate-y-full` through `data-[starting-style]`/`data-[ending-style]`, the panel on `transition-[translate,opacity,height]` and the scrim on `transition-opacity`, both at --ui-duration-base with --ui-ease-out. Detent steps ease the panel's height on the same transition — a tap on the handle, or a drag released past a step, glides between resting heights instead of snapping. JavaScript: while a finger is down the transition is switched off (`transition-none`) and the panel's `translate` is written directly from pointer state, so it tracks the finger exactly instead of lagging a frame behind it. No motion runtime is involved. The drag deliberately does not consult prefers-reduced-motion — the panel is being moved BY the user, not animated at them; the token-layer collapse still governs the enter, exit and snap-back. Motion levels (ADR 0028): the CSS offset is times --ui-motion-travel and the panel's opacity starts at the travel factor itself, so at `full` it slides opaque as it always has, at `reduced` it fades in place, and at `off` both are 1ms. A detent step's height is change in place, so it keeps its ease at `reduced` (base duration) and is 1ms at `off`. A finger dragging it is followed at every level — the user is moving it — and `transition-none` while `data-dragging` is set removes the height transition with the rest.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/D9O-0",
         "designHalfOpen": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/J88-0"
       },
@@ -13553,6 +13880,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-drawer-detent-height-eases",
+          "date": "2026-11-30",
+          "item": "drawer",
+          "kind": "visual",
+          "summary": "A change of detent (snap point) now eases the panel's height on its existing motionStandard transition instead of snapping. It keeps its ease at Reduced (change in place) and runs at 1ms at Off. No height transition runs while a finger is down (data-dragging). No API change.",
+          "affects": [
+            "slot:drawer-panel"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -15274,6 +15612,85 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-toast-type-glyph-cross-fades-through-iconswap",
+          "date": "2026-11-30",
+          "item": "toast",
+          "kind": "visual",
+          "summary": "A typed toast's glyph now renders through IconSwap, so update() or promise() changing the type cross-fades the glyph instead of swapping it. Each glyph carries its own intent ink (text-info, text-success, text-warning, text-danger; the spinner text-ink-muted): the toast-icon slot is no longer tinted, so a consumer that coloured that slot should colour the glyph. The loading spinner spins only while it is the shown glyph and only at Full. Untyped toasts are unchanged. Adds icon-swap to registryDependencies.",
+          "affects": [
+            "slot:toast-icon",
+            "slot:toast-spinner",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-stattiles-delta-rolls-and-cross-fades",
+          "date": "2026-11-30",
+          "item": "stat-tiles",
+          "kind": "visual",
+          "summary": "StatDelta's figure now renders through Count and its trend glyph through IconSwap: when the delta changes, only the changed digits roll, the glyph cross-fades between up, down and flat, and the tone eases on motionMicro. The DOM text and the sr-only words are unchanged; the first render does not animate. Adds count, icon-swap and motion to registryDependencies.",
+          "affects": [
+            "slot:stat-change",
+            "item:count",
+            "component:count",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-picker-chevrons-cross-fade-through-iconswap",
+          "date": "2026-11-30",
+          "item": "combobox",
+          "kind": "visual",
+          "summary": "Combobox, DatePicker, ColorPicker and Calendar (its month and year triggers): the open/closed chevron now cross-fades through an aria-hidden IconSwap instead of swapping glyphs. Each trigger holds two stacked glyphs where it held one svg; the rest state looks the same. Adds icon-swap to registryDependencies of all four.",
+          "affects": [
+            "slot:icon",
+            "item:combobox",
+            "component:combobox",
+            "item:date-picker",
+            "component:date-picker",
+            "item:color-picker",
+            "component:color-picker",
+            "item:calendar",
+            "component:calendar",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-chattasks-glyphs-count-and-panel-move",
+          "date": "2026-11-30",
+          "item": "chat-tasks",
+          "kind": "visual",
+          "summary": "Row glyphs and the folded header glyph cross-fade through IconSwap; the header count swaps in place through TextSwap, its leaving copy aria-hidden so the trigger's name reads the new count; the panel eases its height (motionCollapsiblePanel) and the card's gap folds with it. Adds icon-swap and text-swap to registryDependencies.",
+          "affects": [
+            "slot:chat-tasks-count",
+            "item:icon-swap",
+            "component:icon-swap",
+            "item:text-swap",
+            "component:text-swap"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-chatcomposer-send-and-stop-glyph-cross-fades",
+          "date": "2026-11-30",
+          "item": "chat-composer",
+          "kind": "visual",
+          "summary": "Send and Stop are now one persistent Button whose glyph cross-fades through IconSwap between ArrowUp and the filled square when isGenerating changes; data-slot, aria-label, onClick and isDisabled change with the state, and focus stays on the same element. Adds icon-swap to registryDependencies.",
+          "affects": [
+            "slot:chat-composer-send",
+            "slot:chat-composer-stop",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-27-mediatoggle-the-glyph-cross-fades-through",
           "date": "2026-11-27",
           "item": "media-toggle",
@@ -16639,7 +17056,7 @@
           {
             "part": "field",
             "slot": "field",
-            "notes": "The wrapper. Owns the vertical rhythm between label, control and messages."
+            "notes": "The wrapper. A flex column with no gap of its own: the control carries 8px above it when the label is in flow, and each message carries its 8px inside its own box, so the room folds with the message."
           },
           {
             "part": "label",
@@ -16659,12 +17076,12 @@
           {
             "part": "error",
             "slot": "error",
-            "notes": "Rendered before helper so the correction is read first."
+            "notes": "Rendered before helper so the correction is read first. Folds in and out (see motion); its 8px of room is a ::before spacer inside the row, so it carries data-presence while it moves and its rect starts at the control's bottom edge."
           },
           {
             "part": "helper",
             "slot": "helper",
-            "notes": "Persistent guidance; stays visible alongside an error."
+            "notes": "Persistent guidance; stays visible alongside an error. Folds in and out like the error."
           }
         ],
         "composition": "Input   size? lg|md|sm · shape? soft|full\n├─ label        string (required) — visually hidden via isLabelHidden\n├─ control\n│  ├─ icon?     ReactElement — griddy-icons only\n│  ├─ input     native <input>\n│  └─ iconEnd?  ReactElement — reveal toggle, unit, clear button,\n│                or a round submit: <Button isIconOnly shape=\"full\"> on a full field\n├─ errorText?   string — presence marks the field invalid\n└─ helperText?  string",
@@ -16813,7 +17230,7 @@
           "No read-only visual state; native readOnly renders as default today.",
           "A round submit at sm (Button sm in a 32px field) sits 4px from the edge, and the control clips its overflow — so the outermost pixel of that Button's 2px focus outline (offset 2px) is clipped. The field's own focus-within ring still shows. At lg and md the 8px gap holds the whole outline."
         ],
-        "motion": "The field transitions `border-color`, `box-shadow` and `background-color` at --ui-duration-fast with --ui-ease-out, so focus and a validity change arrive as a settle rather than a flash. Nothing else moves; the label and helper text are static.",
+        "motion": "The field transitions `border-color`, `box-shadow` and `background-color` at --ui-duration-fast with --ui-ease-out, so focus and a validity change arrive as a settle rather than a flash. The message rows — error and helper — open and fold through Presence (kind collapse), so validation appearing or clearing never shoves what sits below the field: the row's whole box, height and its 8px of room above it, opens on --ui-duration-base with --ui-ease-out, and on the way out its fade runs on --ui-duration-fast while the fold closes on base. A message that changes text ('Required' to 'Too short') updates in place rather than replaying. A leaving row stays rendered — inert and aria-hidden — until its fold has finished, and aria-describedby drops it the moment it is cleared. Messages present on the first render do not animate. Levels (ADR 0028): the fold is change in place, so it still eases at reduced; at off every duration is 1ms. No shake: the library keeps that for a rejected action, and a validation message is not one.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/CLH-0"
       },
       "files": [
@@ -16830,6 +17247,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "presence",
         "data-slot",
         "field-lane"
       ],
@@ -16900,6 +17318,28 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-field-messages-fold-in-and-out",
+          "date": "2026-11-30",
+          "item": "input",
+          "kind": "visual",
+          "summary": "Input, Textarea and RadioGroup: the error and helper rows now fold in and out through Presence (kind collapse, constant keys), so nothing below the field jumps and a changed message updates in place. The root's gap became the control's margin (only when the label is in flow) plus a ::before spacer inside each message row (8px; 12px for RadioGroup); the resting layout is unchanged in both densities and with a hidden label. A consumer measuring [data-slot=error] now sees a box 8px (12px) taller with the text lower inside it. A leaving row is inert and aria-hidden; aria-describedby drops its id at once. Adds presence to registryDependencies of all three.",
+          "affects": [
+            "slot:error",
+            "slot:helper",
+            "slot:radio-group-error",
+            "slot:radio-group-helper",
+            "item:input",
+            "component:input",
+            "item:textarea",
+            "component:textarea",
+            "item:radio",
+            "component:radio",
+            "item:presence",
+            "component:presence"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-menu-option-sidebar-rows-and-field",
@@ -19230,7 +19670,7 @@
           "No grouping, no async loading, no create-on-the-fly. None are drawn.",
           "The panel is radius-md over a 4px inset around radius-sm children — the search field and every row — so §6 closes at 4 + 4 = 8. The sheet draws an 8px inset (J3M-0), which does not close on any radius the scale has; see the same note in select.doc.ts."
         ],
-        "motion": "The trigger transitions `border-color` and `box-shadow` at --ui-duration-fast with --ui-ease-out; the list fades on `opacity` through `data-[starting-style]`/`data-[ending-style]` over the same timing. Chips have no enter or exit animation — a selection appears and disappears immediately, which keeps a fast multi-select from queueing motion behind itself.",
+        "motion": "The trigger transitions `border-color` and `box-shadow` at --ui-duration-fast with --ui-ease-out; the list fades on `opacity` through `data-[starting-style]`/`data-[ending-style]` over the same timing. Option rows ease their highlight and selection fills (`background-color`), and the option box eases its fill and edge (`background-color`, `border-color`) as Checkbox does, all at micro. The trigger's `<n> selected` count is a Count: only the digit that changed rolls (rising on --ui-duration-base, the old digit fading on --ui-duration-fast), its text is always the plain number, and the first render is still. Motion levels (ADR 0028): at `reduced` the rise is gone and the cross-fade stays; at `off` every duration is 1ms. Chips have no enter or exit animation — a selection appears and disappears immediately, which keeps a fast multi-select from queueing motion behind itself.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/J2X-0"
       },
       "files": [
@@ -19251,6 +19691,7 @@
         "cn",
         "badge",
         "motion",
+        "count",
         "data-slot"
       ],
       "contrast": [
@@ -19280,6 +19721,19 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-multiselect-count-rolls-and-rows-ease",
+          "date": "2026-11-30",
+          "item": "multiselect",
+          "kind": "visual",
+          "summary": "The trigger's '<n> selected' renders its number through Count, so only the changed digit rolls. Option rows ease their highlight fill and the option box eases its fill and edge on motionMicro, as Checkbox's does. Chips still have no motion. Adds count to registryDependencies.",
+          "affects": [
+            "slot:multiselect-option-box",
+            "item:count",
+            "component:count"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-27-keep-the-field-stationary-when-its",
@@ -20340,7 +20794,7 @@
           "ref": "root (the figure), as a prop — React 19, so the node-data generic survives",
           "rest": "root — every HTML attribute except children and onSelect, which the component owns"
         },
-        "motion": "The world layer's transform eases at --ui-duration-base with --ui-ease-out, so zoom, fit and follow-focus glide; a drag drops the transition. The layout itself never animates: positions are computed to completion before anything paints, so a new node appears in place rather than flying in. Under prefers-reduced-motion the duration token collapses.",
+        "motion": "The world layer's transform glides on zoom, fit and follow-focus; a drag drops the transition. The layout itself never animates: positions are computed to completion before anything paints, so a new node appears in place rather than flying in. Motion levels (ADR 0028): at `full` the transform eases at --ui-duration-base with --ui-ease-out (`motion-safe:` on the transition and its timing); at `reduced` there is no transition at all — zooming is the vestibular trigger §1 names, so zoom and fit cut to the new view instead of gliding; at `off` the same. A pan follows the pointer untransitioned at every level, because the user is moving it.",
         "needsDesign": [
           "The relation focus state — a 6px border-focus halo under the edge — is Diagram's reading; the Network sheet draws focus on nodes only.",
           "The table view is not drawn; it is the plan's alternative (§3.6), as Table sm.",
@@ -20515,6 +20969,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-network-zoom-and-fit-glide-only-at-full",
+          "date": "2026-11-30",
+          "item": "network",
+          "kind": "visual",
+          "summary": "Behaviour change at Reduced. The world layer's zoom, fit and follow-focus glide now runs only at Full (motion-safe: on transition, duration and ease, ADR 0028 §1 — zooming is not change in place). At Reduced and Off the view cuts straight to its new transform; before, it glided at Reduced too. Panning stays untransitioned. No API change.",
+          "affects": [
+            "slot:network-world"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-network-edge-label-is-footnote",
@@ -21412,6 +21877,43 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-field-messages-fold-in-and-out",
+          "date": "2026-11-30",
+          "item": "input",
+          "kind": "visual",
+          "summary": "Input, Textarea and RadioGroup: the error and helper rows now fold in and out through Presence (kind collapse, constant keys), so nothing below the field jumps and a changed message updates in place. The root's gap became the control's margin (only when the label is in flow) plus a ::before spacer inside each message row (8px; 12px for RadioGroup); the resting layout is unchanged in both densities and with a hidden label. A consumer measuring [data-slot=error] now sees a box 8px (12px) taller with the text lower inside it. A leaving row is inert and aria-hidden; aria-describedby drops its id at once. Adds presence to registryDependencies of all three.",
+          "affects": [
+            "slot:error",
+            "slot:helper",
+            "slot:radio-group-error",
+            "slot:radio-group-helper",
+            "item:input",
+            "component:input",
+            "item:textarea",
+            "component:textarea",
+            "item:radio",
+            "component:radio",
+            "item:presence",
+            "component:presence"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-chatrundock-rows-and-dock-fold",
+          "date": "2026-11-30",
+          "item": "chat-run-dock",
+          "kind": "visual",
+          "summary": "Rows are Presence collapse items: a run that arrives opens its room and one that ends folds away, inert and aria-hidden while it leaves, handing focus to the neighbouring Stop. The dock folds in with its first run and out with its last, keeping its last row while it leaves; the forwarded ref is null once it has folded away. The dock's fold owns its height, vertical padding and margin, so set those with className, not inline style. Adds presence to registryDependencies and declares @base-ui/react (useRender).",
+          "affects": [
+            "slot:chat-run-dock",
+            "slot:chat-run-dock-row",
+            "dependency:@base-ui/react",
+            "item:presence",
+            "component:presence"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-27-stagger-a-group-arriving-in-order",
           "date": "2026-11-27",
           "item": "stagger",
@@ -21929,7 +22431,7 @@
           {
             "part": "group",
             "slot": "radio-group",
-            "notes": "The <fieldset>. Owns className, the ref and the 12px column. `min-w-0` is not decoration: a fieldset defaults to min-width:min-content, so without it a group of long labels overflows a flex column instead of wrapping."
+            "notes": "The <fieldset>. Owns className and the ref. A flex column with no gap of its own: each message carries its 12px inside its own box, so the room folds with the message. `min-w-0` is not decoration: a fieldset defaults to min-width:min-content, so without it a group of long labels overflows a flex column instead of wrapping."
           },
           {
             "part": "legend",
@@ -21979,12 +22481,12 @@
           {
             "part": "error",
             "slot": "radio-group-error",
-            "notes": "caption / danger, under the last option. Wired to every input by aria-describedby."
+            "notes": "caption / danger, 12px under the last option. Wired to every input by aria-describedby. Folds in and out (see motion); its 12px is a ::before spacer inside the row."
           },
           {
             "part": "helper",
             "slot": "radio-group-helper",
-            "notes": "caption / muted. Same wiring."
+            "notes": "caption / muted, 12px under what precedes it. Same wiring, and folds in and out like the error."
           }
         ],
         "composition": "RadioGroup\n├─ label            string (required) — the legend, and the group's name\n├─ isLabelHidden?   keeps it for assistive tech, takes it off the screen\n├─ name?            generated if omitted — see props.name\n├─ value?           controlled, by option value\n├─ defaultValue?    uncontrolled\n├─ onValueChange?   (value: string) => void\n├─ orientation?     \"vertical\" (default) | \"horizontal\"\n├─ isDisabled?      disables every option\n├─ isInvalid?       errorText implies it\n├─ errorText?       string\n├─ helperText?      string\n└─ children         <Radio> items\n   Radio\n   ├─ value         string (required)\n   ├─ children      ReactNode (required) — the label AND the accessible name\n   ├─ description?  string\n   └─ isDisabled?   this option only",
@@ -22110,7 +22612,7 @@
           "className": "Lands on the outermost node of each: the fieldset and the option's <label>. Reach anything inside through data-slot.",
           "rest": "Native fieldset props go to the fieldset; native input props (name excepted — the group owns it) go to the input."
         },
-        "motion": "The circle transitions `background-color`, `border-color` and `box-shadow` at --ui-duration-fast with --ui-ease-out — the micro recipe, identical to Checkbox's box. The dot is not separately animated: it is present or it is not, so the selection is readable the instant it changes rather than a frame later.",
+        "motion": "The circle transitions `background-color`, `border-color` and `box-shadow` at --ui-duration-fast with --ui-ease-out — the micro recipe, identical to Checkbox's box. The dot is not separately animated: it is present or it is not, so the selection is readable the instant it changes rather than a frame later. The message rows — error and helper — open and fold through Presence (kind collapse), so validation appearing or clearing never shoves what sits below the group: the row's whole box, height and its 12px of room above it, opens on --ui-duration-base with --ui-ease-out, and on the way out its fade runs on --ui-duration-fast while the fold closes on base. A message that changes text ('Required' to 'Too short') updates in place rather than replaying. A leaving row stays rendered — inert and aria-hidden — until its fold has finished, and aria-describedby drops it the moment it is cleared. Messages present on the first render do not animate. Levels (ADR 0028): the fold is change in place, so it still eases at reduced; at off every duration is 1ms. No shake: the library keeps that for a rejected action, and a validation message is not one.",
         "needsDesign": [
           "Hover, focus and disabled are taken from Checkbox rather than drawn on the sheet. They are consistent by construction rather than by decision, and if Checkbox's are ever redrawn these move with them.",
           "No pressed state, on either this or Checkbox. A fill step on an 18px control that flips instantly is not something anybody sees — recorded rather than invented, so the next sheet does not re-derive it.",
@@ -22118,6 +22620,7 @@
           "The label-to-description gap is `space-xs` 4, where the sheet drew 2px. 2 is off the 4px scale and the scale has no step below xs; 4 is the nearest legal value and reads the same at 13/12. Confirm, or add a 2px step."
         ],
         "knownGaps": [
+          "The legend sits flush on the options, 0px apart, not on the group's old 12px column. Measured 2026-11-30: a fieldset's rendered <legend> is laid out OUTSIDE the fieldset's flex content box, so the column's gap never reached it — the source comment claimed it did. Kept as it renders, because moving the gap into per-message room promised an identical resting layout. Whether the legend wants 8 or 12px above the options is a design call; it would be `mt-*` on the options when the legend is in flow.",
           "A wrapped label centres against the circle instead of aligning to its first line — unless the option has a description, which switches the row to top alignment and fixes it. Checkbox records the identical defect and has no equivalent escape. Two components asking for one fix.",
           "No indeterminate equivalent, and there should not be one: a set where nothing is chosen is the resting state of every radio group, not a third value.",
           "The group cannot be cleared once a choice is made, which is the platform's behaviour and not a decision made here. An optional question needs an explicit option that means 'none'."
@@ -22140,6 +22643,7 @@
         "use-controllable-state",
         "compose-event-handlers",
         "motion",
+        "presence",
         "data-slot"
       ],
       "contrast": [
@@ -22200,6 +22704,28 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-field-messages-fold-in-and-out",
+          "date": "2026-11-30",
+          "item": "input",
+          "kind": "visual",
+          "summary": "Input, Textarea and RadioGroup: the error and helper rows now fold in and out through Presence (kind collapse, constant keys), so nothing below the field jumps and a changed message updates in place. The root's gap became the control's margin (only when the label is in flow) plus a ::before spacer inside each message row (8px; 12px for RadioGroup); the resting layout is unchanged in both densities and with a hidden label. A consumer measuring [data-slot=error] now sees a box 8px (12px) taller with the text lower inside it. A leaving row is inert and aria-hidden; aria-describedby drops its id at once. Adds presence to registryDependencies of all three.",
+          "affects": [
+            "slot:error",
+            "slot:helper",
+            "slot:radio-group-error",
+            "slot:radio-group-helper",
+            "item:input",
+            "component:input",
+            "item:textarea",
+            "component:textarea",
+            "item:radio",
+            "component:radio",
+            "item:presence",
+            "component:presence"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-density-bound-choice-row-floor-and",
@@ -22922,7 +23448,7 @@
           "No option groups and no icons in a row. A per-option description is supported (#26) but is DERIVED — the sheet draws a flat list of labels; the second line follows Radio's description (caption, muted, 4px under the label).",
           "The panel does not re-skin under a brand scope without `container` — the portal-theming gap shared with Modal, Popover, Sheet and Drawer."
         ],
-        "motion": "The trigger transitions `border-color` and `box-shadow`; the list fades and scales from 98% through `data-[starting-style]`/`data-[ending-style]`. Both at --ui-duration-fast with --ui-ease-out. `scale` is named in the transition list — Tailwind v4 writes it standalone. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
+        "motion": "The trigger transitions `border-color` and `box-shadow`; option rows transition `background-color`, so the highlight fill eases as Menu's and Combobox's rows do; the list fades and scales from 98% through `data-[starting-style]`/`data-[ending-style]`. Both at --ui-duration-fast with --ui-ease-out. `scale` is named in the transition list — Tailwind v4 writes it standalone. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/EVQ-0"
       },
       "files": [
@@ -22996,6 +23522,15 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-select-option-rows-ease-their-highlight",
+          "date": "2026-11-30",
+          "item": "select",
+          "kind": "visual",
+          "summary": "Option rows ease their highlight fill on motionMicro, as Menu's and Combobox's do. No API change.",
+          "affects": []
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-select-list-carries-its-trigger-density",
@@ -23981,7 +24516,7 @@
           "Hover and focus are DERIVED — the sheet draws rest and current only. Hover moved off --ui-nav-active-bg onto its own --ui-nav-hover-bg step, so rest, hover and current are three fills rather than two; the weight change on current stays.",
           "No section dividers. An Avatar and account menu are drawn in the mobile examples but belong to the composition around the rail, not to it."
         ],
-        "motion": "Rows and the section trigger transition `background-color` and `color`, the section chevron rotates, and the search field transitions `outline-color` and `box-shadow` — all `motionMicro` (--ui-duration-fast, --ui-ease-out). A collapsible SECTION animates its height at `motionStandard` against `--collapsible-panel-height`, the measurement Base UI publishes: `height: auto` cannot be transitioned and a constant would clip a section with more rows than the artboard drew. It used to snap, shown and hidden with the `hidden` attribute, while Accordion animated the identical interaction one component over — the divergence is closed by taking the behaviour layer's answer rather than writing a third. The hard part is not the height but the ORDERING: `hidden` must stay off until the closing animation finishes, or the rows blank before the space closes, and must go back on afterwards, or a collapsed section is flat but still in the tab order. Both halves are asserted. A non-collapsible section has none of this — it is a heading and a list.",
+        "motion": "Rows and the section trigger transition `background-color` and `color`, the section chevron rotates, and the search field transitions `outline-color` and `box-shadow` — all `motionMicro` (--ui-duration-fast, --ui-ease-out). A collapsible SECTION animates its height through `motionCollapsiblePanel` (--ui-duration-base, --ui-ease-out; the library's one panel-height recipe, shared with Card, ChatSources, ChatProgress and ChatTasks) against `--collapsible-panel-height`, the measurement Base UI publishes: `height: auto` cannot be transitioned and a constant would clip a section with more rows than the artboard drew. It used to snap, shown and hidden with the `hidden` attribute, while Accordion animated the identical interaction one component over — the divergence is closed by taking the behaviour layer's answer rather than writing a third. The hard part is not the height but the ORDERING: `hidden` must stay off until the closing animation finishes, or the rows blank before the space closes, and must go back on afterwards, or a collapsed section is flat but still in the tab order. Both halves are asserted. A non-collapsible section has none of this — it is a heading and a list.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/ZCP-0"
       },
       "files": [
@@ -24040,6 +24575,27 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",
+          "date": "2026-11-30",
+          "item": "motion",
+          "kind": "addition",
+          "summary": "New export motionCollapsiblePanel: the one recipe for a Base UI Collapsible.Panel folding its height — h-(--collapsible-panel-height), transition-[height,margin-top] on --ui-duration-base / --ui-ease-out, 0 at the starting and ending style. Height is change in place, so it keeps its ease at Reduced; 1ms at Off. A panel in a flex parent with a gap also takes data-[starting-style]:-mt-<gap> data-[ending-style]:-mt-<gap> so a closed panel contributes nothing. Consumers: Sidebar, Card, ChatSources, ChatProgress, ChatTasks. Additive; no existing export changed.",
+          "affects": [
+            "export:motionCollapsiblePanel",
+            "item:sidebar",
+            "component:sidebar",
+            "item:card",
+            "component:card",
+            "item:chat-sources",
+            "component:chat-sources",
+            "item:chat-progress",
+            "component:chat-progress",
+            "item:chat-tasks",
+            "component:chat-tasks"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-menu-option-sidebar-rows-and-field",
@@ -26322,7 +26878,7 @@
         "lead": "Pairs a key figure with the context needed to read it.",
         "name": "StatTiles",
         "status": "experimental",
-        "summary": "A row of headline numbers in one surface frame, tiles separated by hairlines. Each tile is a label, a figure at the fixed `figure` role, a change line whose glyph says which way and whose colour says whether that is good, and an optional sparkline. A block: it composes Skeleton and takes a Sparkline element; it formats and computes nothing.",
+        "summary": "A row of headline numbers in one surface frame, tiles separated by hairlines. Each tile is a label, a figure at the fixed `figure` role, a change line whose glyph says which way and whose colour says whether that is good, and an optional sparkline. A block: it composes Skeleton, Count and IconSwap and takes a Sparkline element; it formats and computes nothing.",
         "anatomy": [
           {
             "part": "root",
@@ -26352,7 +26908,7 @@
           {
             "part": "change line",
             "slot": "stat-delta",
-            "notes": "16px TrendUp / TrendDown / Minus glyph, 4px gap, the change in label-sm 600 in success or danger ink, the comparison in footnote muted. A zero change is the Minus glyph and \"No change vs …\", all muted."
+            "notes": "16px TrendUp / TrendDown / Minus glyph, 4px gap, the change in label-sm 600 in success or danger ink, the comparison in footnote muted. A zero change is the Minus glyph and \"No change vs …\", all muted. The glyph is an IconSwap holding all three; the figure is a Count inside the stat-change span, which keeps its slot (Count owns data-slot=\"count\")."
           },
           {
             "part": "trend",
@@ -26469,11 +27025,12 @@
           "ref": "StatTiles: root. StatTiles.Tile: the tile.",
           "rest": "Each to the element its className lands on."
         },
+        "motion": "Still on the first render; it moves only when a delta changes. The figure is a Count: only the changed digits roll, rising on --ui-duration-base (dropping when the value shrank) over a fading ghost of the old digit, and the element's text is the plain formatted value at every frame, so the sr-only direction word, the pp suffix and its spoken words read exactly as before. The direction glyph is an IconSwap: up, down and flat are all rendered and a change of direction cross-fades them in place (the old one shrinking and blurring away on --ui-duration-fast, the new one re-forming on --ui-duration-base). The line's tone eases with it on `transition-[color]` at motionMicro (--ui-duration-fast, --ui-ease-out), so the ink and the glyph change together. Motion levels (ADR 0028): at `full` all of that; at `reduced` the digits fade in place and the glyph is a plain cross-fade (travel and blur are times --ui-motion-travel), and the colour still eases — a change in place; at `off` every transition is 1ms. A change that prints as zero swaps the figure for the flat words without animating the text, since the flat line is different words, not a different number.",
         "needsDesign": [
           "Forced colours: both intent inks become CanvasText, so good and bad read the same; the glyph and the words carry the rest. Described, not drawn (sheet Gaps: Derived)."
         ],
         "knownGaps": [
-          "No tabular figures: Aspekta ships no `tnum` feature and its digits are proportional (367–602 units), so `tabular-nums` is a no-op in this face — figures right-align on their last digit but do not line up digit by digit, and a figure that changes in place changes width. Filed against the face (ADR 0011 item 5); pinned by registry/fonts/aspekta/aspekta.test.ts.",
+          "No tabular figures: Aspekta ships no `tnum` feature and its digits are proportional (367–602 units), so `tabular-nums` is a no-op in this face — figures right-align on their last digit but do not line up digit by digit, and a figure that changes in place changes width — Count rolls each changed digit in its own cell, so a delta whose digits change can shift by a few pixels while it rolls. Filed against the face (ADR 0011 item 5); pinned by registry/fonts/aspekta/aspekta.test.ts.",
           "The row's thresholds are container queries on the row itself (four across from 1120px, three from 840px), so they hold in any panel; the tile's sparkline moves under the text below 220px of tile content, which is read from the tile. A label longer than the sheet's 84px text column still wraps in a tile that keeps its sparkline beside it.",
           "The good/bad judgement is colour only for a screen reader: the direction is spoken (\"Up 12%\") and the polarity is not. A reader who needs it reads the label.",
           "Label, comparison and empty text are set in the footnote role (12px, 400, #59), as Chart's ticks are."
@@ -26496,6 +27053,9 @@
       "registryDependencies": [
         "cn",
         "skeleton",
+        "motion",
+        "count",
+        "icon-swap",
         "data-slot"
       ],
       "contrast": [
@@ -26541,6 +27101,21 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-stattiles-delta-rolls-and-cross-fades",
+          "date": "2026-11-30",
+          "item": "stat-tiles",
+          "kind": "visual",
+          "summary": "StatDelta's figure now renders through Count and its trend glyph through IconSwap: when the delta changes, only the changed digits roll, the glyph cross-fades between up, down and flat, and the tone eases on motionMicro. The DOM text and the sr-only words are unchanged; the first render does not animate. Adds count, icon-swap and motion to registryDependencies.",
+          "affects": [
+            "slot:stat-change",
+            "item:count",
+            "component:count",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-stat-supporting-text-is-footnote",
@@ -28822,7 +29397,7 @@
           {
             "part": "field",
             "slot": "field",
-            "notes": "The wrapper. Owns the vertical rhythm between label, control and messages."
+            "notes": "The wrapper. A flex column with no gap of its own, as Input's: the control carries 8px above it when the label is in flow, and each message carries its 8px inside its own box, so the room folds with the message."
           },
           {
             "part": "label",
@@ -28842,12 +29417,12 @@
           {
             "part": "error",
             "slot": "error",
-            "notes": "Rendered before helper so the correction is read first."
+            "notes": "Rendered before helper so the correction is read first. Folds in and out (see motion); its 8px of room is a ::before spacer inside the row."
           },
           {
             "part": "helper",
             "slot": "helper",
-            "notes": "Persistent guidance; stays visible alongside an error."
+            "notes": "Persistent guidance; stays visible alongside an error. Folds in and out like the error."
           }
         ],
         "composition": "Textarea\n├─ label        string (required) — visually hidden via isLabelHidden\n├─ control\n│  └─ textarea  native <textarea> — rows, maxLength, placeholder go here\n├─ errorText?   string — presence marks the field invalid\n└─ helperText?  string",
@@ -29026,7 +29601,7 @@
           "A DISABLED field's placeholder does not change ink. Measured: the value drops from rgb(29,27,25) to rgb(183,176,169) as it should, while the placeholder stays at rgb(105,99,93) in both states — `disabled:text-ink-disabled` sets the colour property, and the ::placeholder pseudo has its own from `placeholder:text-ink-placeholder`. So an EMPTY disabled field is distinguished only by its sunken fill and its cursor. It is a one-class fix (disabled:placeholder:text-ink-disabled) and is deliberately NOT applied here, because Input, Select and DatePicker all behave the same way and fixing one field alone would reintroduce exactly the seam the size scale was added to remove. It wants doing across the four together.",
           "The resize grip is the browser's, so it is drawn in the UA's colours rather than the theme's. Styling it means ::-webkit-resizer, which is one engine only."
         ],
-        "motion": "Transitions `border-color`, `box-shadow` and `background-color` at --ui-duration-fast with --ui-ease-out — the same list as Input, deliberately, because it is the same field wearing a different height.",
+        "motion": "Transitions `border-color`, `box-shadow` and `background-color` at --ui-duration-fast with --ui-ease-out — the same list as Input, deliberately, because it is the same field wearing a different height. The message rows — error and helper — open and fold through Presence (kind collapse), so validation appearing or clearing never shoves what sits below the field: the row's whole box, height and its 8px of room above it, opens on --ui-duration-base with --ui-ease-out, and on the way out its fade runs on --ui-duration-fast while the fold closes on base. A message that changes text ('Required' to 'Too short') updates in place rather than replaying. A leaving row stays rendered — inert and aria-hidden — until its fold has finished, and aria-describedby drops it the moment it is cleared. Messages present on the first render do not animate. Levels (ADR 0028): the fold is change in place, so it still eases at reduced; at off every duration is 1ms. No shake: the library keeps that for a rejected action, and a validation message is not one.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/D7G-0"
       },
       "files": [
@@ -29043,6 +29618,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "presence",
         "data-slot",
         "field-lane"
       ],
@@ -29128,6 +29704,28 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-field-messages-fold-in-and-out",
+          "date": "2026-11-30",
+          "item": "input",
+          "kind": "visual",
+          "summary": "Input, Textarea and RadioGroup: the error and helper rows now fold in and out through Presence (kind collapse, constant keys), so nothing below the field jumps and a changed message updates in place. The root's gap became the control's margin (only when the label is in flow) plus a ::before spacer inside each message row (8px; 12px for RadioGroup); the resting layout is unchanged in both densities and with a hidden label. A consumer measuring [data-slot=error] now sees a box 8px (12px) taller with the text lower inside it. A leaving row is inert and aria-hidden; aria-describedby drops its id at once. Adds presence to registryDependencies of all three.",
+          "affects": [
+            "slot:error",
+            "slot:helper",
+            "slot:radio-group-error",
+            "slot:radio-group-helper",
+            "item:input",
+            "component:input",
+            "item:textarea",
+            "component:textarea",
+            "item:radio",
+            "component:radio",
+            "item:presence",
+            "component:presence"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-textarea-label-on-text-lane",
@@ -29475,6 +30073,34 @@
       ],
       "contrast": [],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-chattasks-glyphs-count-and-panel-move",
+          "date": "2026-11-30",
+          "item": "chat-tasks",
+          "kind": "visual",
+          "summary": "Row glyphs and the folded header glyph cross-fade through IconSwap; the header count swaps in place through TextSwap, its leaving copy aria-hidden so the trigger's name reads the new count; the panel eases its height (motionCollapsiblePanel) and the card's gap folds with it. Adds icon-swap and text-swap to registryDependencies.",
+          "affects": [
+            "slot:chat-tasks-count",
+            "item:icon-swap",
+            "component:icon-swap",
+            "item:text-swap",
+            "component:text-swap"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-chatprogress-panels-fold-and-the-status-line-swaps",
+          "date": "2026-11-30",
+          "item": "chat-progress",
+          "kind": "visual",
+          "summary": "The run body and a lane's chain now ease their height open and shut (motionCollapsiblePanel); content streaming into an open panel is never clipped. The live status label swaps its words through TextSwap on a label change or a stop; a failure stays plain text because a reason can wrap. The live line is now one line, capped at the row's width, so a label longer than the row is clipped (knownGap). The settle fold still snaps. Adds text-swap to registryDependencies.",
+          "affects": [
+            "slot:chat-progress-thinking",
+            "item:text-swap",
+            "component:text-swap"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-26-textswap-a-label-replaced-in-place",
@@ -29877,7 +30503,7 @@
           {
             "part": "icon",
             "slot": "toast-icon",
-            "notes": "16px griddy glyph in a slot one title line tall (h-[1lh]), top-aligned so it centres on the first line however far the description wraps. Colour is the type's intent ink; the default type renders no icon. Loading renders Button's border-drawn spinner (slot toast-spinner)."
+            "notes": "16px griddy glyph in a slot one title line tall (h-[1lh]), top-aligned so it centres on the first line however far the description wraps. The glyph is an IconSwap holding all five type glyphs, with the shown one picked by type, so a toast that update() or promise() moves to another type changes ONE glyph in place. Each glyph carries its own intent ink (the slot is not tinted), so a glyph fading out keeps its colour. The default type renders no slot at all. Loading is Button's border-drawn spinner (slot toast-spinner), which spins only while it is the shown glyph."
           },
           {
             "part": "title",
@@ -30026,7 +30652,7 @@
         "forwarding": {
           "Toast.Viewport": "className and remaining div props land on the viewport element (the outermost node this component owns). label → aria-label; dismissLabel is threaded to every toast's close button. No refs are exposed — there is no stable per-toast node to hold one on."
         },
-        "motion": "Enter from translateY(150%) + fade; exit reverses toward the bottom edge, or along the swipe axis after a swipe. Transforms run duration-enter with ease-spring (the sheet's motion-choreographed pair), opacity on duration-slow, the stack's height settle on duration-fast — written as longhand transition properties because the split cannot be expressed in one shorthand. Behind-content cross-fades on duration-base. The loading spinner is animate-spin with the motion-reduce guard; every transition collapses under prefers-reduced-motion at the token layer. Motion levels (ADR 0028): every offset the toast travels on its own is times --ui-motion-travel, and it starts at the travel factor as its opacity, so at `reduced` it fades in and out in place; the distance a swipe already moved it is not scaled, because the user moved it.",
+        "motion": "Enter from translateY(150%) + fade; exit reverses toward the bottom edge, or along the swipe axis after a swipe. Transforms run duration-enter with ease-spring (the sheet's motion-choreographed pair), opacity on duration-slow, the stack's height settle on duration-fast — written as longhand transition properties because the split cannot be expressed in one shorthand. Behind-content cross-fades on duration-base. The type glyph is an IconSwap: when update() or a settling promise() changes the type, the old glyph shrinks, blurs and fades on duration-fast while the new one re-forms on duration-base — loading → success reads as one glyph changing, not a slot repainting. The loading spinner is `in-data-[state=shown]:motion-safe:animate-spin`: it turns only while it is the SHOWN glyph and only at `full`, so a spinner swapped out never keeps turning invisibly, and at `reduced` and `off` it holds still (a loop is what reduced stops). Every transition collapses at the token layer. Motion levels (ADR 0028): every offset the toast travels on its own is times --ui-motion-travel, and it starts at the travel factor as its opacity, so at `reduced` it fades in and out in place; the distance a swipe already moved it is not scaled, because the user moved it.",
         "needsDesign": [
           "Anchored toasts (Base UI's Toast.Positioner — transient 'Copied' chips on a trigger) are out of scope for the sheet and this component; they need their own design pass if a consumer asks.",
           "A shared Spinner primitive: loading reuses Button's private border-drawn spinner recipe for the third time. Three copies is the chrome-control story again."
@@ -30057,6 +30683,7 @@
         "cn",
         "motion",
         "button",
+        "icon-swap",
         "data-slot"
       ],
       "contrast": [
@@ -30118,6 +30745,20 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-11-30-toast-type-glyph-cross-fades-through-iconswap",
+          "date": "2026-11-30",
+          "item": "toast",
+          "kind": "visual",
+          "summary": "A typed toast's glyph now renders through IconSwap, so update() or promise() changing the type cross-fades the glyph instead of swapping it. Each glyph carries its own intent ink (text-info, text-success, text-warning, text-danger; the spinner text-ink-muted): the toast-icon slot is no longer tinted, so a consumer that coloured that slot should colour the glyph. The loading spinner spins only while it is the shown glyph and only at Full. Untyped toasts are unchanged. Adds icon-swap to registryDependencies.",
+          "affects": [
+            "slot:toast-icon",
+            "slot:toast-spinner",
+            "item:icon-swap",
+            "component:icon-swap"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",

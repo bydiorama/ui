@@ -35,6 +35,15 @@ const trigger = () => document.querySelector<HTMLButtonElement>('[data-slot="dat
 const panel = () => document.querySelector<HTMLElement>('[data-slot="date-picker-panel"]');
 const value = () => document.querySelector<HTMLElement>('[data-slot="date-picker-value"]')!;
 const days = () => Array.from(document.querySelectorAll<HTMLElement>('[data-slot="calendar-day"]'));
+
+/** The trigger's chevron: one aria-hidden IconSwap, glyphs in key order (open, closed). */
+function chevron(host: Element) {
+  const swaps = host.querySelectorAll<HTMLElement>('[data-slot="icon-swap"]');
+  expect(swaps).toHaveLength(1);
+  const swap = swaps[0]!;
+  const [open, closed] = [...swap.querySelectorAll<HTMLElement>('[data-slot="icon-swap-glyph"]')];
+  return { swap, open: open!, closed: closed! };
+}
 const day = (n: number) => days().find((d) => d.textContent === String(n))!;
 
 /** A computed read taken mid-transition returns the value it is coming FROM. */
@@ -109,6 +118,17 @@ describe("DatePicker is a labelled field that opens a Calendar", () => {
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
     expect(panel()).not.toBeNull();
     expect(days()).toHaveLength(31);
+  });
+
+  test("opening cross-fades the chevron from closed to open, through an aria-hidden IconSwap", async () => {
+    mount(<DatePicker label="Deadline" defaultMonth={AUGUST} today={TODAY} />);
+    const { swap, open, closed } = chevron(trigger());
+    expect(swap.getAttribute("aria-hidden")).toBe("true");
+    expect(closed.dataset.state).toBe("shown");
+    expect(open.dataset.state).toBe("hidden");
+    await userEvent.click(trigger());
+    expect(open.dataset.state).toBe("shown");
+    expect(closed.dataset.state).toBe("hidden");
   });
 
   test("a chosen date is FORMATTED, not stringified", () => {

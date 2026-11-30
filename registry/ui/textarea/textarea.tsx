@@ -3,6 +3,7 @@ import { forwardRef, useId, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { fieldLane } from "@/lib/field-lane";
 import { motionMicro } from "@/lib/motion";
+import { Presence } from "@/ui/presence";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 export type TextareaSize = "lg" | "md" | "sm";
@@ -156,7 +157,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     // control: `<Textarea className="w-64" />` should size the whole field,
     // and the control's `w-full` follows it. Reaching a specific part from
     // outside is what the `data-slot` attributes are for.
-    <div data-slot="field" className={cn("flex flex-col gap-sm", className)}>
+    //
+    // No gap on the root: a gap cannot fold, so a message arriving or leaving
+    // would move everything below by 8px in one frame. The control and each
+    // message carry their own 8px instead — Input's pattern.
+    <div data-slot="field" className={cn("flex flex-col", className)}>
       <label
         data-slot="label"
         htmlFor={textareaId}
@@ -212,6 +217,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           // stretched to a wrapper height, so the CHILD's height is the box's
           // height and a resize drag grows the box instead of being clipped.
           "flex w-full shrink-0 items-start overflow-clip rounded-md border-hairline",
+          // Under the label only when the label is in flow: an sr-only label
+          // is absolutely positioned, and never took part in the gap either.
+          !isLabelHidden && "mt-sm",
           "transition-[border-color,box-shadow,background-color]", motionMicro,
           "border-edge-subtle",
           // The fill comes from the GROUND-and-state pair, never from a surface
@@ -263,16 +271,35 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         />
       </div>
 
-      {errorText && (
-        <p data-slot="error" id={errorId} className={cn("text-caption font-body text-danger", fieldLane(size))}>
-          {errorText}
-        </p>
-      )}
-      {helperText && (
-        <p data-slot="helper" id={helperId} className={cn("text-caption font-body text-ink-muted", fieldLane(size))}>
-          {helperText}
-        </p>
-      )}
+      {/*
+        The message rows open and fold through Presence, exactly as Input's do
+        — see the note there for why each row's 8px is a ::before spacer inside
+        the folding box rather than a margin. Constant keys: a changed message
+        updates in place. No shake: a validation message is not a rejected
+        action.
+      */}
+      <Presence kind="collapse">
+        {errorText ? (
+          <p
+            key="error"
+            data-slot="error"
+            id={errorId}
+            className={cn("text-caption font-body text-danger before:block before:h-sm", fieldLane(size))}
+          >
+            {errorText}
+          </p>
+        ) : null}
+        {helperText ? (
+          <p
+            key="helper"
+            data-slot="helper"
+            id={helperId}
+            className={cn("text-caption font-body text-ink-muted before:block before:h-sm", fieldLane(size))}
+          >
+            {helperText}
+          </p>
+        ) : null}
+      </Presence>
     </div>
   );
 });

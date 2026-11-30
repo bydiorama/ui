@@ -47,6 +47,26 @@ export const motionStandard = "duration-(--ui-duration-base) ease-(--ui-ease-out
 export const motionDeliberate = "duration-(--ui-duration-slow) ease-(--ui-ease-out)";
 
 /**
+ * A Base UI `Collapsible.Panel` opening and closing its height — one recipe,
+ * so every disclosure folds the same way (ADR 0028 §6, one implementation).
+ *
+ * Reads `--collapsible-panel-height`, the measurement Base UI publishes; it
+ * resets the variable to `auto` once a panel has opened, so content that grows
+ * afterwards (a streamed list) is never clipped. Height is change in place, so
+ * it keeps its ease at `reduced` (ADR 0028 §1).
+ *
+ * A panel inside a flex parent with a `gap` also takes
+ * `data-[starting-style]:-mt-<gap> data-[ending-style]:-mt-<gap>`, so a closed
+ * panel contributes nothing and its unmount does not snap the gap away —
+ * `margin-top` is in the transition list for exactly that.
+ *
+ * Accordion is not a consumer: it reads `--accordion-panel-height`. One literal
+ * string on purpose — Tailwind only compiles class names it finds in source.
+ */
+export const motionCollapsiblePanel =
+  "overflow-hidden h-(--collapsible-panel-height) transition-[height,margin-top] duration-(--ui-duration-base) ease-(--ui-ease-out) data-[starting-style]:h-0 data-[ending-style]:h-0";
+
+/**
  * Hover intent — the wait BEFORE anything happens.
  *
  * These are the first timings in the library that are not durations, and the

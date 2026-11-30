@@ -265,6 +265,99 @@ stubbed.
       own motion setting (stored with the appearance), live specimens per
       level, slow playback, and the four intent tokens side by side for the
       step 3 decision. Not yet through a Paper review.
+- [x] **2026-11-30 · adoption wave.** Existing components moved onto the six
+      primitives instead of hard swaps and snaps. Each change carries a
+      browser test that asserts the running transition, not the class;
+      ledger entries dated 2026-11-30.
+      - **Presence** (collapse): Input, Textarea and RadioGroup error and
+        helper rows; ChatRunDock rows and the dock itself.
+      - **IconSwap**: the open/closed chevron of Combobox, DatePicker,
+        ColorPicker and Calendar (month and year); Toast's type glyph;
+        ChatComposer's Send/Stop (one persistent Button); ChatTasks' row and
+        header glyphs; StatDelta's trend glyph.
+      - **TextSwap**: ChatProgress's live status line (a failure stays
+        plain text); ChatTasks' header count.
+      - **Count**: Multiselect's "<n> selected"; StatDelta's figure.
+      - **`motionCollapsiblePanel`**, new in `lib/motion`: one recipe for a
+        Base UI `Collapsible.Panel` folding its height, with a `-mt-<gap>`
+        fold for panels in a gapped column. Sidebar, Card (its collapsible
+        body is now a `Collapsible.Panel`), ChatSources, ChatProgress and
+        ChatTasks. Card and ChatSources override its `overflow-hidden` with
+        `overflow-clip` so a panel is never scrolled mid-fold.
+      - **Field messages**: the root's `gap` became the control's `mt-sm`
+        (only when the label is in flow) plus a `before:block before:h-*`
+        spacer inside each message row, so the row's room folds with its
+        height. Not `mt-*` on the row: Presence's collapse arrival does not
+        fold margin, padding or border (below). Resting layout unchanged,
+        pinned by geometry tests.
+      - Also: Drawer detent height eases; Select and Multiselect rows ease
+        their highlight on `motionMicro`.
+      - Two behaviour changes for users. Button's press scale is kept at
+        every level — `motion-reduce:active:scale-100` was dead code (lost on
+        specificity), so nothing renders differently; `motion.browser` now
+        pins it. Network's and Diagram's zoom/fit glide is now Full only and
+        cuts at Reduced, per ADR 0028 §1.
+
+**Open after the adoption wave** — decisions for the maintainer, not tasks:
+
+- [ ] **Presence collapse arrival does not fold margin, padding or border.**
+      The measuring read starts a transition towards the closed box and
+      reopening cancels it, so they snap open in one frame while only height
+      eases; the exit is correct. Fix in `presence.tsx`: suspend the
+      transition while closing the box on arrival. The field-message spacer
+      is the workaround until then.
+- [ ] **`motionCollapsiblePanel` clips with `overflow-hidden`**, which makes
+      every panel a scroll container that `scrollIntoView` or `focus()` can
+      scroll mid-fold. Card and ChatSources already override to
+      `overflow-clip`; switching the recipe would make the override
+      unnecessary.
+- [ ] **RadioGroup's legend sits flush on its options (0px).** A fieldset's
+      rendered legend is outside its flex box, so `gap-md` never reached it.
+      Recorded as a knownGap; 8 or 12px is a design call.
+- [ ] Calendar's month and year label through TextSwap. `calendar.doc.ts`
+      records month paging as deliberately not animated and CONVENTIONS §8
+      keeps routine updates quiet; the alternative is a fixed-width trigger.
+      Reverses a documented decision.
+- [ ] Chart, Network and Diagram emphasis dimming (`opacity-32`, instant).
+      `chart.tsx` calls it deliberate. Interaction feedback (`motionMicro`)
+      or a data change — decide together with data morphs (paths
+      transitioning on `d`).
+- [ ] ImageUpload shake on entering `rejected`. The component cannot tell a
+      rejected drop from any other `errorText`, and Feedback reserves the
+      shake for a rejected action. Owned by ImageUpload or by the caller.
+- [ ] ChatProgress settle fold. Animating it means dropping the `key` remount
+      on status and driving the fold from a status effect, as ChatTasks does
+      — which changes `defaultIsOpen`'s "re-read when the run settles"
+      semantics. API decision.
+- [ ] Skeleton and the loading reveal (TODO "Replace skeleton/Default UI
+      animation pattern", ADR 0028 §8): a Presence fade for StatTile and
+      StatFigure skeleton → value; one placeholder for Chart, Sparkline and
+      Table's select column; pulse or shimmer; a shared phase clock. No sheet
+      exists. Design decision and an ADR 0028 §8 note before code.
+- [ ] StatTile and StatFigure `value: string | number` with `format` and
+      `locale`, so the figure can use Count. Widens a deliberately
+      string-only contract ("the block does not format").
+- [ ] Presence inline-axis collapse (`axis` prop or a `collapse-inline`
+      kind) for Multiselect chips, Thumbnail.Group, Avatar.Group and the
+      ImageUpload.Grid removal. New API on an owned primitive: Paper sheet
+      first (ADR 0028 §6).
+- [ ] Swap — a block-level cross-fade with an eased height for keyed rich
+      content (Sidebar layer swap, questionnaire options → receipt,
+      KnowledgeGraphExplorer detail, skeleton → content). A seventh item or
+      a Presence mode; needs a Paper spec, focus handling in scroll
+      containers, and a case for how it differs from Presence and TextSwap.
+- [ ] Reorder / FLIP primitive for CardSorting (`card-sorting.doc.ts`, "a
+      declared refinement"). New primitive, an ADR 0028 §8 amendment (view
+      transitions tried first), and no animation during a pointer drag.
+- [ ] EmptyState arrival through Stagger. Stagger plays on every mount and
+      EmptyState remounts often (filtered tables, search): an opt-in prop
+      (API) or left to the caller.
+- [ ] SiteHeader mobile menu through Stagger. Opened by a tap, so repeated
+      rather than a first load; a CONVENTIONS §8 judgment call.
+- [ ] Overlay timing. Modal's scrim and panel use `motionMicro`, Sheet and
+      Drawer `motionStandard`; overlay exits run as long as their enters
+      while Presence exits on fast. Confirm "a small surface is fast" and
+      "Base UI surfaces exit symmetrically" as rules and record them.
 
 ### Effects layer (ADR 0022) · **shipped experimental, not yet on a device**
 

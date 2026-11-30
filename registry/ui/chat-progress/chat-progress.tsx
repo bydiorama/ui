@@ -5,12 +5,13 @@ import { Collapsible } from "@base-ui/react/collapsible";
 import { AlertTriangle, CheckCircle, ChevronDown, CloseCircle, MinusCircle } from "griddy-icons";
 
 import { cn } from "@/lib/cn";
-import { motionMicro } from "@/lib/motion";
+import { motionCollapsiblePanel, motionMicro } from "@/lib/motion";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Button } from "@/ui/button";
 import { Fade } from "@/ui/fade";
 import { Progress } from "@/ui/progress";
 import { StatusMatrix, type StatusMatrixStatus } from "@/ui/status-matrix";
+import { TextSwap } from "@/ui/text-swap";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 /**
@@ -436,7 +437,11 @@ export const ChatProgress = forwardRef<HTMLDivElement, ChatProgressProps>(functi
             hasRail={open && form === "steps"}
           />
         )}
-        <Collapsible.Panel data-slot="chat-progress-body">
+        {/* The height eases (motionCollapsiblePanel); the Root is a column
+            with no gap, so the closed panel needs no margin to cancel. Base
+            UI releases the height to auto once open, so streamed steps and
+            thought are never clipped. */}
+        <Collapsible.Panel data-slot="chat-progress-body" className={motionCollapsiblePanel}>
           {form === "thinking" ? (
             <ReasoningBody paragraphs={reasoning ?? []} isCapped={status === "running"} />
           ) : form === "parallel" ? (
@@ -655,7 +660,9 @@ function StatusRow({
           status === "failed" ? "font-medium text-danger" : "text-ink-muted",
         )}
       >
-        {text}
+        {/* A live label swaps in place. The failure stays plain: errorText can
+            run to a sentence that wraps, and TextSwap is one line. */}
+        {status === "failed" ? text : <TextSwap className="max-w-full">{text}</TextSwap>}
       </span>
       {duration ? (
         // A status row's clock can read "1 min 12 s", so it is the lane's
@@ -1088,7 +1095,8 @@ function Lane({ lane }: { lane: ChatProgressLane }) {
           </ChevronSlot>
         </Collapsible.Trigger>
       )}
-      <Collapsible.Panel>
+      {/* The lane's pill is a column with no gap: the recipe alone. */}
+      <Collapsible.Panel className={motionCollapsiblePanel}>
         <Chain steps={lane.steps ?? []} liveId={null} />
       </Collapsible.Panel>
     </Collapsible.Root>

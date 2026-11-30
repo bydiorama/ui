@@ -331,3 +331,68 @@ describe("The adjacency list holds every fact", () => {
     expect(list.textContent).toContain("In Print run");
   });
 });
+
+/**
+ * The zoom, fit and follow-focus glide is FULL-level only (ADR 0028 §1:
+ * zooming is the vestibular trigger). At `reduced` and `off` there is no
+ * transition at all — not a shorter one — and the view lands at once.
+ */
+describe("the world layer glides on zoom and fit only at full", () => {
+  const control = (c: HTMLElement, name: string) =>
+    c.querySelector<HTMLButtonElement>(`[data-slot="diagram-controls"] button[aria-label="${name}"]`)!;
+
+  /** The transitions an interaction STARTS, captured at `transitionrun` so a 200ms glide cannot finish first. */
+  async function startedBy(el: Element, interaction: () => Promise<void>) {
+    const seen = new Set<string>();
+    const capture = () => {
+      for (const a of el.getAnimations()) seen.add((a as CSSTransition).transitionProperty);
+    };
+    el.addEventListener("transitionrun", capture);
+    await interaction();
+    await frames();
+    capture();
+    el.removeEventListener("transitionrun", capture);
+    return [...seen];
+  }
+
+  /** What the world's inline transform resolves to with nothing in between. */
+  function finalTransform(world: HTMLElement) {
+    const probe = document.createElement("div");
+    probe.style.transform = world.style.transform;
+    probe.style.transformOrigin = world.style.transformOrigin;
+    world.parentElement!.appendChild(probe);
+    const value = getComputedStyle(probe).transform;
+    probe.remove();
+    return value;
+  }
+
+  test("at full, Zoom in and Fit each glide the world layer's transform", async () => {
+    const { q, container: c } = await mount(pipeline());
+    const world = q("diagram-world");
+    await settled(world);
+    const zoom = await startedBy(world, () => userEvent.click(control(c, "Zoom in")));
+    expect(zoom, "zoom snapped at full").toContain("transform");
+    await settled(world);
+    const fit = await startedBy(world, () => userEvent.click(control(c, "Fit")));
+    expect(fit, "fit snapped at full").toContain("transform");
+  });
+
+  for (const level of ["reduced", "off"] as const) {
+    test(`at ${level}, Zoom in and Fit cut straight to the new view`, async () => {
+      const { q, container: c } = await mount(pipeline());
+      c.setAttribute("data-ui-motion", level);
+      const world = q("diagram-world");
+      await settled(world);
+      const before = world.style.transform;
+      await userEvent.click(control(c, "Zoom in"));
+      expect(world.style.transform).not.toBe(before);
+      expect(world.getAnimations()).toHaveLength(0);
+      expect(getComputedStyle(world).transform).toBe(finalTransform(world));
+      const zoomed = world.style.transform;
+      await userEvent.click(control(c, "Fit"));
+      expect(world.style.transform).not.toBe(zoomed);
+      expect(world.getAnimations()).toHaveLength(0);
+      expect(getComputedStyle(world).transform).toBe(finalTransform(world));
+    });
+  }
+});

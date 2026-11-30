@@ -83,6 +83,7 @@
       "@/ui/status-matrix": ["./registry/ui/status-matrix/status-matrix.tsx"],
       "@/ui/presence": ["./registry/ui/presence/presence.tsx"],
       "@/ui/icon-swap": ["./registry/ui/icon-swap/icon-swap.tsx"],
+      "@/ui/text-swap": ["./registry/ui/text-swap/text-swap.tsx"],
       "@/ui/count": ["./registry/ui/count/count.tsx"],
       "@/ui/popover": ["./registry/ui/popover/popover.tsx"],
       "@/ui/chat-widget": ["./registry/ui/chat-widget/chat-widget.tsx"],

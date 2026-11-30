@@ -110,7 +110,9 @@ export async function checkPreviews(page, base, artifacts) {
   await page.getByRole("status").filter({ hasText: "Project archived" }).waitFor();
 
   await visit("toast");
-  await page.getByRole("button", { name: "Create toast", exact: true }).click();
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await page.getByText("Saving draft…", { exact: true }).waitFor();
+  // The same toast follows the promise: loading, then the result in place.
   await page.getByText("Draft saved", { exact: true }).waitFor();
   await page.locator('[data-slot="toast-close"]').click();
   await page.getByText("Draft saved", { exact: true }).waitFor({ state: "hidden" });
@@ -118,6 +120,25 @@ export async function checkPreviews(page, base, artifacts) {
   await page.getByRole("button", { name: "Save to collection", exact: true }).focus();
   await page.getByRole("tooltip").waitFor();
   await page.keyboard.press("Escape");
+
+  await visit("input");
+  const field = page.getByRole("textbox", { name: "Email", exact: true });
+  await field.fill("studio");
+  await page.getByText("Include an @ in the address.", { exact: true }).waitFor();
+  assert.equal(await field.getAttribute("aria-invalid"), "true");
+  await field.fill("name@studio.com");
+  await page.getByText("Include an @ in the address.", { exact: true }).waitFor({ state: "detached" });
+
+  await visit("stat-tiles");
+  await page.getByRole("button", { name: "Show November", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('.preview-frame [data-slot="stat-value"]')?.textContent === "27");
+  await page.getByRole("button", { name: "Show October", exact: true }).waitFor();
+
+  await visit("chat-tasks");
+  await page.getByRole("button", { name: "Finish this step", exact: true }).click();
+  await page.getByRole("button", { name: "Finish this step", exact: true }).click();
+  await page.getByRole("button", { name: "Start again", exact: true }).click();
+  await page.getByRole("button", { name: "Finish this step", exact: true }).waitFor();
 
   await visit("combobox");
   await page.getByRole("combobox", { name: "Find a project", exact: true }).fill("Website");
@@ -159,13 +180,20 @@ export async function checkPreviews(page, base, artifacts) {
   await page.getByRole("textbox", { name: "Message the assistant", exact: true }).fill("Make a project brief");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "Sent: Make a project brief" }).waitFor();
+  // Send becomes Stop in place while the reply runs.
+  await page.getByRole("button", { name: "Stop response", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "Response stopped" }).waitFor();
+  await page.getByRole("button", { name: "Send message", exact: true }).waitFor();
   await visit("chat-questionnaire");
   await page.getByText("Warm and personal", { exact: true }).click();
   await page.getByRole("button", { name: "Choose again", exact: true }).click();
   await page.getByText("Clear and direct", { exact: true }).waitFor();
   await visit("chat-run-dock");
   await page.getByRole("button", { name: "Stop Project draft", exact: true }).click();
-  await page.getByRole("status").filter({ hasText: "Run stopped" }).waitFor();
+  // The stopped row folds out of the dock; the other run stays.
+  await page.getByRole("button", { name: "Stop Project draft", exact: true }).waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Stop Image set", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "All runs stopped" }).waitFor();
   await page.getByRole("button", { name: "Restart preview", exact: true }).click();
   await page.getByRole("button", { name: "Stop Project draft", exact: true }).waitFor();
 

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-button-press-scale-kept-at-every-motion-level",
+  "date": "2026-11-30",
+  "item": "button",
+  "kind": "decision",
+  "summary": "The press scale (--ui-press-scale) is press feedback, kept at Full, Reduced and Off and under the OS reduce preference (ADR 0028 §1). Removed `motion-reduce:active:scale-100`, which never applied: it lost on specificity to `not-data-disabled:active:scale-(--ui-press-scale)`, so reduced-motion users already got the press. No rendered change. staticTap is the opt-out and a busy button never scales; motion.browser now pins all of this per level.",
+  "affects": [
+    "class:motion-reduce:active:scale-100",
+    "prop:staticTap"
+  ]
+}

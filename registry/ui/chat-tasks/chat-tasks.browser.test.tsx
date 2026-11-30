@@ -62,7 +62,23 @@ function unmount() {
   container = null;
 }
 
-afterEach(unmount);
+afterEach(() => {
+  unmount();
+  document.documentElement.removeAttribute("data-ui-motion");
+});
+
+const frames = (n = 2) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve());
+    step(n);
+  });
+function tokenMs(name: string) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+}
+/** The CSS transition running on `el` itself for one property. */
+const transitionOf = (el: Element, property: string) =>
+  el.getAnimations().find((a): a is CSSTransition => a instanceof CSSTransition && a.transitionProperty === property);
 
 /** The ink a token resolves to, read the way the browser paints it. */
 function tokenColor(token: string): string {
@@ -75,7 +91,15 @@ function tokenColor(token: string): string {
 }
 
 const rect = (el: Element) => el.getBoundingClientRect();
-const matrices = (c: Element) => Array.from(c.querySelectorAll<SVGSVGElement>('[data-slot="status-matrix"]'));
+/**
+ * The matrices a reader can see. Every glyph lane is an IconSwap that keeps
+ * all its glyphs rendered, so a hidden held matrix sits in every row; only
+ * the shown one counts.
+ */
+const matrices = (c: Element) =>
+  Array.from(c.querySelectorAll<SVGSVGElement>('[data-slot="status-matrix"]')).filter((m) => !m.closest('[data-state="hidden"]'));
+/** The glyph a lane is showing — the IconSwap layer whose state is shown. */
+const shownGlyph = (lane: Element) => lane.querySelector<HTMLElement>('[data-slot="icon-swap-glyph"][data-state="shown"]')!;
 const row = (c: Element, status: string) => c.querySelector<HTMLElement>(`[data-slot="chat-tasks-row"][data-task-status="${status}"]`)!;
 const labelOf = (r: Element) => r.querySelector<HTMLElement>('[data-slot="chat-tasks-label"]')!;
 
@@ -215,7 +239,8 @@ describe("ChatTasks — the disclosure", () => {
 
     await userEvent.keyboard("{Enter}");
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(q("chat-tasks-list")).toBeNull();
+    // The panel folds its height before Base UI unmounts it.
+    await expect.poll(() => q("chat-tasks-list")).toBeNull();
 
     await userEvent.keyboard(" ");
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
@@ -266,7 +291,8 @@ describe("ChatTasks — the disclosure", () => {
     expect(q("chat-tasks-list")).not.toBeNull();
 
     rerender(live({ status: "complete", count: "3 of 3 · 3 min", tasks: COMPLETE }));
-    expect(q("chat-tasks-list")).toBeNull();
+    expect(q<HTMLButtonElement>("chat-tasks-header")!.getAttribute("aria-expanded")).toBe("false");
+    await expect.poll(() => q("chat-tasks-list")).toBeNull();
 
     await userEvent.click(q<HTMLButtonElement>("chat-tasks-header")!);
     expect(q("chat-tasks-list")).not.toBeNull();
@@ -310,12 +336,12 @@ describe("ChatTasks — folded", () => {
 
     mount(live({ status: "complete", count: "3 of 3", tasks: COMPLETE }));
     expect(glyph().dataset.glyph).toBe("complete");
-    expect(getComputedStyle(glyph().querySelector("svg")!).color).toBe(tokenColor("--ui-intent-success-fg"));
+    expect(getComputedStyle(shownGlyph(glyph()).querySelector("svg")!).color).toBe(tokenColor("--ui-intent-success-fg"));
     unmount();
 
     mount(live({ status: "stopped", count: "Stopped at 1 of 3", defaultIsOpen: false }));
     expect(glyph().dataset.glyph).toBe("stopped");
-    expect(getComputedStyle(glyph().querySelector("svg")!).color).toBe(tokenColor("--ui-text-muted"));
+    expect(getComputedStyle(shownGlyph(glyph()).querySelector("svg")!).color).toBe(tokenColor("--ui-text-muted"));
   });
 
   test("folded mid-run, the title gives way to the current task; the plan's name stays in the button's name", () => {
@@ -366,8 +392,9 @@ describe("ChatTasks — row states", () => {
 
   test("glyph inks: done success, failed danger, skipped muted; rings are 1.5px border-default or warning (3ZSL-0, 3ZUB-0)", () => {
     const { container: c } = mount(live({ tasks: ROWS }));
-    const svgColor = (status: string) => getComputedStyle(row(c, status).querySelector("svg")!).color;
-    const ring = (status: string) => getComputedStyle(row(c, status).querySelector('[data-slot="chat-tasks-ring"]')!);
+    const lane = (status: string) => shownGlyph(row(c, status).querySelector('[data-slot="chat-tasks-glyph"]')!);
+    const svgColor = (status: string) => getComputedStyle(lane(status).querySelector("svg")!).color;
+    const ring = (status: string) => getComputedStyle(lane(status).querySelector('[data-slot="chat-tasks-ring"]')!);
 
     expect(svgColor("done")).toBe(tokenColor("--ui-intent-success-fg"));
     expect(svgColor("failed")).toBe(tokenColor("--ui-intent-danger-fg"));
@@ -499,6 +526,131 @@ describe("ChatTasks — row states", () => {
     expect(new Set([ink("done"), ink("pending"), ink("current")]).size).toBe(3);
     expect(getComputedStyle(q("chat-tasks")!).backgroundColor).toBe(tokenColor("--ui-bg-elevated"));
     expect(getComputedStyle(q("chat-tasks")!).backgroundColor).not.toBe(getComputedStyle(c).backgroundColor);
+  });
+});
+
+describe("ChatTasks — motion", () => {
+  const glyphOf = (r: Element, name: string) =>
+    r.querySelector<HTMLElement>(`[data-slot="chat-tasks-glyph"] [data-slot="icon-swap-glyph"]:nth-child(${["pending", "current", "needsYou", "failed", "skipped", "done"].indexOf(name) + 1})`)!;
+
+  test("nothing moves on the first render", async () => {
+    // An earlier test clicked Retry, and the pointer is still resting where
+    // this card's Retry is about to mount: its hover fill would be the one
+    // thing moving. Park it first, so only the component is measured.
+    await userEvent.unhover(document.body);
+    const { q } = mount(live({ tasks: ROWS }));
+    await frames(1);
+    expect(q("chat-tasks")!.getAnimations({ subtree: true })).toHaveLength(0);
+    expect(q("chat-tasks-panel")!.hasAttribute("data-starting-style")).toBe(false);
+  });
+
+  test("a task that moves on cross-fades its glyph in place: current → done", async () => {
+    const { container: c } = mount(live());
+    await frames();
+    const draft = c.querySelector<HTMLElement>('[data-slot="chat-tasks-row"][data-task-status="current"]')!;
+    const lane = draft.querySelector<HTMLElement>('[data-slot="chat-tasks-glyph"]')!;
+    const swap = lane.querySelector('[data-slot="icon-swap"]');
+    const next = RUNNING.map((t) => (t.id === "draft" ? { id: t.id, label: t.label, status: "done" as const } : t));
+    rerender(live({ tasks: next, count: "2 of 3" }));
+
+    // The same lane, the same swap — only its state changed.
+    expect(lane.isConnected).toBe(true);
+    expect(lane.querySelector('[data-slot="icon-swap"]')).toBe(swap);
+    expect(lane.dataset.glyph).toBe("done");
+    expect(glyphOf(draft, "done").dataset.state).toBe("shown");
+    expect(glyphOf(draft, "current").dataset.state).toBe("hidden");
+    await frames(1);
+    const arriving = transitionOf(glyphOf(draft, "done"), "opacity");
+    expect(arriving, "the done glyph is not fading in").toBeDefined();
+    expect(arriving!.effect!.getTiming().duration).toBe(tokenMs("--ui-duration-base"));
+    expect(transitionOf(glyphOf(draft, "current"), "opacity")!.effect!.getTiming().duration).toBe(tokenMs("--ui-duration-fast"));
+  });
+
+  test("a plan that completes folds: the header glyph swaps list → complete and the panel eases its height shut", async () => {
+    const { q } = mount(live());
+    await frames();
+    const header = q("chat-tasks-header-glyph")!;
+    const panel = q("chat-tasks-panel")!;
+    rerender(live({ status: "complete", count: "3 of 3 · 3 min", tasks: COMPLETE }));
+
+    expect(header.dataset.glyph).toBe("complete");
+    const layer = (i: number) => header.querySelectorAll<HTMLElement>('[data-slot="icon-swap-glyph"]')[i]!;
+    // Key order: list, running, complete, stopped.
+    expect(layer(2).dataset.state).toBe("shown");
+    expect(layer(0).dataset.state).toBe("hidden");
+    await frames(1);
+    expect(transitionOf(layer(2), "opacity"), "the complete glyph is not fading in").toBeDefined();
+    expect(transitionOf(layer(0), "opacity"), "the list glyph is not fading out").toBeDefined();
+
+    await expect.poll(() => transitionOf(panel, "height"), { timeout: 1000 }).toBeDefined();
+    const height = transitionOf(panel, "height")!;
+    expect(height.effect!.getTiming().duration).toBe(tokenMs("--ui-duration-base"));
+    expect(String((height.effect as KeyframeEffect).getKeyframes().at(-1)!.height)).toBe("0px");
+    // The card's gap-xs folds with it: margin-top runs to -4px.
+    const margin = transitionOf(panel, "margin-top");
+    expect(margin, "the gap does not fold with the panel").toBeDefined();
+    expect(String((margin!.effect as KeyframeEffect).getKeyframes().at(-1)!.marginTop)).toBe("-4px");
+    await expect.poll(() => q("chat-tasks-panel")).toBeNull();
+  });
+
+  test("folded, the card is the header alone: the closed panel leaves no gap behind", async () => {
+    const { q } = mount(live());
+    await frames();
+    act(() => q<HTMLButtonElement>("chat-tasks-header")!.click());
+    await expect.poll(() => q("chat-tasks-panel")).toBeNull();
+    const card = q("chat-tasks")!;
+    const style = getComputedStyle(card);
+    expect(rect(card).height).toBe(rect(q("chat-tasks-header")!).height + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom));
+  });
+
+  test("re-opening eases the height from 0 and then lets it go to auto, so added rows are never clipped", async () => {
+    const { q } = mount(live({ defaultIsOpen: false }));
+    await frames();
+    act(() => q<HTMLButtonElement>("chat-tasks-header")!.click());
+    const panel = q("chat-tasks-panel")!;
+    await expect.poll(() => transitionOf(panel, "height"), { timeout: 1000 }).toBeDefined();
+    expect(String((transitionOf(panel, "height")!.effect as KeyframeEffect).getKeyframes()[0]!.height)).toBe("0px");
+    await expect.poll(() => panel.style.getPropertyValue("--collapsible-panel-height")).toBe("auto");
+
+    const before = rect(panel).height;
+    rerender(live({ defaultIsOpen: false, tasks: [...RUNNING, { id: "alt", label: "Write alt text", status: "pending" }] }));
+    await frames();
+    expect(rect(panel).height).toBeGreaterThan(before);
+    expect(panel.scrollHeight).toBe(panel.clientHeight);
+  });
+
+  test("a count that moves on swaps in place, and the header is named by the new count at once", async () => {
+    const { q } = mount(live());
+    await frames();
+    const count = q("chat-tasks-count")!;
+    const swap = count.querySelector('[data-slot="text-swap"]');
+    expect(swap, "the count is not a TextSwap").not.toBeNull();
+    const next = RUNNING.map((t) => (t.id === "draft" ? { id: t.id, label: t.label, status: "done" as const } : t));
+    rerender(live({ tasks: next, count: "2 of 3" }));
+
+    expect(count.querySelector('[data-slot="text-swap"]')).toBe(swap);
+    const labels = () => Array.from(count.querySelectorAll<HTMLElement>('[data-slot="text-swap-label"]'));
+    expect(labels().map((l) => l.textContent)).toEqual(["1 of 3", "2 of 3"]);
+    // The leaving count is aria-hidden, so the trigger's name reads only the new one.
+    expect(labels()[0]!.getAttribute("aria-hidden")).toBe("true");
+    await frames(1);
+    expect(transitionOf(labels()[1]!, "opacity"), "the new count is not fading in").toBeDefined();
+    await expect.poll(() => labels().length, { timeout: 2000 }).toBe(1);
+    expect(count.textContent).toBe("2 of 3");
+  });
+
+  test("at Off the panel and the glyphs run at 1ms, and still land", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    const { q } = mount(live());
+    await frames();
+    const panel = q("chat-tasks-panel")!;
+    expect(getComputedStyle(panel).transitionDuration.split(", ").every((d) => d === "0.001s")).toBe(true);
+    rerender(live({ status: "complete", count: "3 of 3 · 3 min", tasks: COMPLETE }));
+    const layer = q("chat-tasks-header-glyph")!.querySelectorAll<HTMLElement>('[data-slot="icon-swap-glyph"]')[2]!;
+    expect(getComputedStyle(layer).transitionDuration).toBe("0.001s");
+    await expect.poll(() => q("chat-tasks-panel")).toBeNull();
+    await frames();
+    expect(getComputedStyle(layer).opacity).toBe("1");
   });
 });
 

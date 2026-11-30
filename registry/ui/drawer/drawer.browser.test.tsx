@@ -446,6 +446,104 @@ describe("Detents: a drawer can rest at more than one height", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  /**
+   * The height transitions a step STARTS, captured at `transitionrun` rather
+   * than read after the click resolves — at 200ms the read is a race with the
+   * transition finishing (see `transitionsStartedBy` in motion.browser.test).
+   */
+  async function heightTransitionsStartedBy(el: HTMLElement, interaction: () => Promise<void>) {
+    const seen = new Set<CSSTransition>();
+    const capture = () => {
+      for (const a of el.getAnimations()) {
+        if ((a as CSSTransition).transitionProperty === "height") seen.add(a as CSSTransition);
+      }
+    };
+    el.addEventListener("transitionrun", capture);
+    await interaction();
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    capture();
+    el.removeEventListener("transitionrun", capture);
+    return [...seen];
+  }
+
+  /** A token's resolved value in ms, read from the cascade rather than pinned. */
+  function tokenMs(token: string) {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+  }
+
+  /** The computed duration paired with `height` in the panel's transition lists. */
+  function heightDuration(el: HTMLElement) {
+    const style = getComputedStyle(el);
+    const properties = style.transitionProperty.split(",").map((p) => p.trim());
+    const durations = style.transitionDuration.split(",").map((d) => d.trim());
+    const i = properties.indexOf("height");
+    if (i < 0) return null;
+    return durations[i % durations.length]!;
+  }
+
+  test("a detent step EASES its height at full, and settles at the detent", async () => {
+    mount(<Detented />);
+    await settled(panel()!);
+    const started = await heightTransitionsStartedBy(panel()!, () => userEvent.click(handle()));
+    expect(started.length, "a step snapped instead of easing").toBeGreaterThan(0);
+    expect(started[0]!.effect!.getComputedTiming().duration).toBe(tokenMs("--ui-duration-base"));
+    await settled(panel()!);
+    // Asserted only once the glide has finished: mid-flight the panel is
+    // somewhere between the two detents by design.
+    expect(panel()!.getBoundingClientRect().height / window.innerHeight).toBeCloseTo(0.9, 1);
+  });
+
+  test("at reduced the step still eases — height is change in place (ADR 0028 §1)", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "reduced");
+    try {
+      mount(<Detented />);
+      await settled(panel()!);
+      const started = await heightTransitionsStartedBy(panel()!, () => userEvent.click(handle()));
+      expect(started.length).toBeGreaterThan(0);
+      expect(started[0]!.effect!.getComputedTiming().duration as number).toBeLessThanOrEqual(
+        tokenMs("--ui-duration-base"),
+      );
+      await settled(panel()!);
+      expect(panel()!.getBoundingClientRect().height / window.innerHeight).toBeCloseTo(0.9, 1);
+    } finally {
+      document.documentElement.removeAttribute("data-ui-motion");
+    }
+  });
+
+  test("at off the step is 1ms, and still lands on the detent", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    try {
+      mount(<Detented />);
+      await settled(panel()!);
+      // A 1ms transition can end before its own `transitionrun` is delivered,
+      // so the computed duration is the assertion, not the event.
+      expect(heightDuration(panel()!)).toBe("0.001s");
+      await userEvent.click(handle());
+      await settled(panel()!);
+      expect(panel()!.getBoundingClientRect().height / window.innerHeight).toBeCloseTo(0.9, 1);
+    } finally {
+      document.documentElement.removeAttribute("data-ui-motion");
+    }
+  });
+
+  test("while a finger is down there is NO height transition to lag the drag", async () => {
+    mount(<Detented />);
+    await settled(panel()!);
+    const box = handle().getBoundingClientRect();
+    const opts = { pointerId: 1, pointerType: "touch", bubbles: true, cancelable: true } as const;
+    const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
+    await act(async () => { handle().dispatchEvent(new PointerEvent("pointerdown", { ...opts, ...at })); });
+    expect(panel()!.hasAttribute("data-dragging")).toBe(true);
+    expect(heightDuration(panel()!), "height is still in the transition list mid-drag").toBeNull();
+    expect(
+      panel()!.getAnimations().filter((a) => (a as CSSTransition).transitionProperty === "height"),
+    ).toHaveLength(0);
+    await act(async () => { handle().dispatchEvent(new PointerEvent("pointerup", { ...opts, ...at })); });
+    expect(panel()!.hasAttribute("data-dragging")).toBe(false);
+    expect(heightDuration(panel()!)).not.toBeNull();
+  });
+
   test("an EMPTY snapPoints array falls back rather than rendering nothing", () => {
     mount(<Detented snapPoints={[]} />);
     // A caller computing this list can hand back an empty one, and honouring

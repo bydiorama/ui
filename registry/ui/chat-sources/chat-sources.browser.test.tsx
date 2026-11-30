@@ -415,6 +415,175 @@ describe("ChatSources block", () => {
   });
 });
 
+// ---------------------------------------------------------------- panel height
+
+describe("ChatSources panel height", () => {
+  const frames = (n = 2) =>
+    new Promise<void>((resolve) => {
+      const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve());
+      step(n);
+    });
+  const baseMs = () => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue("--ui-duration-base").trim();
+    return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+  };
+  /** The panel's height transition, if one is running. */
+  const heightRun = (panel: Element) =>
+    panel
+      .getAnimations()
+      .find((a): a is CSSTransition => a instanceof CSSTransition && a.transitionProperty === "height");
+
+  async function atLevel(level: "reduced" | "off" | null, run: () => Promise<void>) {
+    if (level) document.documentElement.setAttribute("data-ui-motion", level);
+    try {
+      await run();
+    } finally {
+      document.documentElement.removeAttribute("data-ui-motion");
+    }
+  }
+
+  test("at full the list eases open and shut on base, and the fold leaves no gap behind", async () => {
+    const { q } = mount(
+      <Block>
+        <ChatSources label="5 sources" />
+      </Block>,
+    );
+    await frames();
+    const block = q("chat-sources")!;
+    const folded = box(block).height;
+
+    await userEvent.click(q("chat-sources-summary")!);
+    const panel = q("chat-sources-panel")!;
+    await expect.poll(() => heightRun(panel)).toBeDefined();
+    expect(heightRun(panel)!.effect!.getTiming().duration).toBe(baseMs());
+    await settled(block);
+    // At rest Base UI hands the height back to `auto`: growing content is
+    // never clipped by a stale measurement.
+    expect(panel.style.getPropertyValue("--collapsible-panel-height")).toBe("auto");
+
+    await userEvent.click(q("chat-sources-summary")!);
+    await expect.poll(() => heightRun(panel)).toBeDefined();
+    // Still there while it folds; gone once the fold has run.
+    expect(q("chat-sources-list")).not.toBeNull();
+    const runs = panel.getAnimations().filter((a): a is CSSTransition => a instanceof CSSTransition);
+    expect(runs.map((a) => a.transitionProperty).sort()).toEqual(["height", "margin-top"]);
+    // The block's height on the fold's last frame, before the panel unmounts
+    // (that lands in the same task the transitions finish in, so hold them a
+    // hair short of their end). The gap-sm above the panel folded WITH it, so
+    // the unmount moves nothing.
+    for (const run of runs) {
+      run.pause();
+      run.currentTime = (run.effect!.getTiming().duration as number) * 0.999;
+    }
+    expect(Math.abs(box(block).height - folded)).toBeLessThan(0.5);
+    for (const run of runs) run.play();
+    await settled(block);
+    await expect.poll(() => q("chat-sources-list")).toBeNull();
+    expect(box(block).height).toBe(folded);
+  });
+
+  test("at reduced the height still eases — change in place — no longer than base", async () => {
+    await atLevel("reduced", async () => {
+      const { q } = mount(
+        <Block>
+          <ChatSources label="5 sources" />
+        </Block>,
+      );
+      await frames();
+      await userEvent.click(q("chat-sources-summary")!);
+      const panel = q("chat-sources-panel")!;
+      await expect.poll(() => heightRun(panel)).toBeDefined();
+      expect(heightRun(panel)!.effect!.getTiming().duration).toBeLessThanOrEqual(baseMs());
+      expect(heightRun(panel)!.effect!.getTiming().duration).toBeGreaterThan(1);
+      await settled(q("chat-sources")!);
+    });
+  });
+
+  test("at off the height takes 1ms, and the list still opens and closes", async () => {
+    await atLevel("off", async () => {
+      const { q } = mount(
+        <Block>
+          <ChatSources label="5 sources" />
+        </Block>,
+      );
+      await frames();
+      await userEvent.click(q("chat-sources-summary")!);
+      const panel = q("chat-sources-panel")!;
+      // A 1ms transition can end before any frame; read what it is declared as.
+      const style = getComputedStyle(panel);
+      expect(style.transitionProperty).toContain("height");
+      expect(style.transitionDuration).toBe("0.001s");
+      await userEvent.click(q("chat-sources-summary")!);
+      await expect.poll(() => q("chat-sources-list")).toBeNull();
+    });
+  });
+
+  test("a focused row's ring is not cut by the panel's clip", async () => {
+    const { q, all } = mount(
+      <Block>
+        <ChatSources label="5 sources" defaultIsOpen />
+      </Block>,
+    );
+    await frames();
+    const panel = q("chat-sources-panel")!;
+    const first = all("chat-sources-row")[0]!;
+    q<HTMLButtonElement>("chat-sources-summary")!.focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(first);
+    await settled(first);
+    // The panel clips — it must, to fold — and the first row sits flush with
+    // its edges, so an outward ring would lose its outer edge.
+    expect(getComputedStyle(panel).overflowX).not.toBe("visible");
+    expect(box(first).left).toBe(box(panel).left);
+    expect(box(first).top).toBe(box(panel).top);
+    // So the ring is painted wholly INSIDE the row: an inset at least as deep
+    // as the ring is wide.
+    const ring = getComputedStyle(first);
+    expect(ring.outlineStyle).not.toBe("none");
+    const width = Number.parseFloat(ring.outlineWidth);
+    const offset = Number.parseFloat(ring.outlineOffset);
+    expect(width).toBeGreaterThan(0);
+    expect(-offset).toBeGreaterThanOrEqual(width);
+  });
+
+  test("a marker's press reveals its row without scrolling the unfolding panel itself", async () => {
+    const { q, all } = mount((scope) => (
+      <Block scope={scope}>
+        <ChatSources.Citation sourceIds={["tate"]} />
+        <ChatSources label="5 sources" />
+      </Block>
+    ));
+    await frames();
+    // A slow fold, so the samples land mid-fold even when the browser is
+    // busy: under the full suite's load the round-trips to the driver alone
+    // can outlast a 250ms unfold, which then reads as one settled sample.
+    q("chat-sources")!.style.setProperty("--ui-duration-base", "1500ms");
+    // The real scrollIntoView, unmocked: the cited row is the LAST one, so it
+    // sits below the panel's bottom edge while the panel is still short.
+    q<HTMLButtonElement>("chat-sources-citation")!.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(() => q("chat-sources-panel")).not.toBeNull();
+    const panel = q("chat-sources-panel")!;
+    const block = q("chat-sources")!;
+    // Sample every frame of the unfold. A clipping panel that is a scroll
+    // container (`overflow: hidden`) would be scrolled to its row mid-fold and
+    // slide its contents up and back; the panel clips without scrolling.
+    const tops: number[] = [];
+    const rowOffsets: number[] = [];
+    let running = true;
+    void settled(block).then(() => (running = false));
+    while (running) {
+      tops.push(panel.scrollTop);
+      rowOffsets.push(box(all("chat-sources-row")[0]!).top - box(panel).top);
+      await frames(1);
+    }
+    expect(tops.length).toBeGreaterThan(2);
+    expect(Math.max(...tops)).toBe(0);
+    for (const offset of rowOffsets) expect(Math.abs(offset)).toBeLessThan(0.5);
+    expect(getComputedStyle(panel).overflowY).toBe("clip");
+  });
+});
+
 // ---------------------------------------------------------------- the marker
 
 describe("ChatSources.Citation", () => {

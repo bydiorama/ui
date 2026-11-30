@@ -13,12 +13,12 @@ export const inputDoc = {
     "Single-line text field with its label, helper text and error message as one accessible unit. Three sizes, two shapes, leading and trailing slots.",
 
   anatomy: [
-    { part: "field", slot: "field", notes: "The wrapper. Owns the vertical rhythm between label, control and messages." },
+    { part: "field", slot: "field", notes: "The wrapper. A flex column with no gap of its own: the control carries 8px above it when the label is in flow, and each message carries its 8px inside its own box, so the room folds with the message." },
     { part: "label", slot: "label", notes: "Always rendered. isLabelHidden makes it visually hidden, never absent. text-field-label: label-md (13/600) at default, label-sm (12/600) under compact density (ADR 0026). On the control's text lane (lib/field-lane): it starts where the typed text does, so label, value, helper and error share one edge at every size and density." },
     { part: "control", slot: "control", notes: "The bordered surface. Carries the border, background, focus ring and data-size/data-shape/data-invalid/data-disabled." },
     { part: "input", slot: "input", notes: "The native <input>. Transparent and borderless — the control draws the chrome." },
-    { part: "error", slot: "error", notes: "Rendered before helper so the correction is read first." },
-    { part: "helper", slot: "helper", notes: "Persistent guidance; stays visible alongside an error." },
+    { part: "error", slot: "error", notes: "Rendered before helper so the correction is read first. Folds in and out (see motion); its 8px of room is a ::before spacer inside the row, so it carries data-presence while it moves and its rect starts at the control's bottom edge." },
+    { part: "helper", slot: "helper", notes: "Persistent guidance; stays visible alongside an error. Folds in and out like the error." },
   ],
 
   composition: `
@@ -117,7 +117,7 @@ Input   size? lg|md|sm · shape? soft|full
   ],
 
   motion:
-    "The field transitions `border-color`, `box-shadow` and `background-color` at --ui-duration-fast with --ui-ease-out, so focus and a validity change arrive as a settle rather than a flash. Nothing else moves; the label and helper text are static.",
+    "The field transitions `border-color`, `box-shadow` and `background-color` at --ui-duration-fast with --ui-ease-out, so focus and a validity change arrive as a settle rather than a flash. The message rows — error and helper — open and fold through Presence (kind collapse), so validation appearing or clearing never shoves what sits below the field: the row's whole box, height and its 8px of room above it, opens on --ui-duration-base with --ui-ease-out, and on the way out its fade runs on --ui-duration-fast while the fold closes on base. A message that changes text ('Required' to 'Too short') updates in place rather than replaying. A leaving row stays rendered — inert and aria-hidden — until its fold has finished, and aria-describedby drops it the moment it is cleared. Messages present on the first render do not animate. Levels (ADR 0028): the fold is change in place, so it still eases at reduced; at off every duration is 1ms. No shake: the library keeps that for a rejected action, and a validation message is not one.",
 
   design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/CLH-0",
 } as const;

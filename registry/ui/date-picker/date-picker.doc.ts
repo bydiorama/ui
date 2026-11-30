@@ -12,7 +12,7 @@ export const datePickerDoc = {
     { part: "label", slot: "date-picker-label", notes: "Required. isLabelHidden renders it sr-only rather than omitting it. On the control's text lane (lib/field-lane): it starts where the typed text does, so label, value, helper and error share one edge at every size and density." },
     { part: "trigger", slot: "date-picker-trigger", notes: "Input's lg control, character for character: h-12, px-md, radius-md, 1.5px border-subtle on bg-field. The browser test compares it to a live Select rather than to a number." },
     { part: "value", slot: "date-picker-value", notes: "The formatted date, or the placeholder in ink-placeholder. Truncates rather than wrapping — the control has one line." },
-    { part: "icon", slot: "date-picker-icon", notes: "Chevron down closed, up open. A second channel beside aria-expanded." },
+    { part: "icon", slot: "date-picker-icon", notes: "Chevron down closed, up open, cross-faded by IconSwap. A second channel beside aria-expanded; the swap itself is aria-hidden." },
     { part: "panel", slot: "date-picker-panel", notes: "Positioning only — no fill, no edge, no radius. The Calendar card IS the panel; wrapping one surface in another would draw two boundaries where the sheet draws one." },
     { part: "error", slot: "date-picker-error", notes: "Rendered before the helper, so a correction is read first." },
     { part: "helper", slot: "date-picker-helper", notes: "Persistent guidance. Stays visible alongside an error." },
@@ -114,7 +114,7 @@ DatePicker   label (required)
   ],
 
   motion:
-    "The field transitions `border-color` and `box-shadow` on focus at --ui-duration-fast with --ui-ease-out; the calendar panel fades and scales from 98% through `data-[starting-style]`/`data-[ending-style]` over the same timing. `scale` is named in the transition list — Tailwind v4 writes `scale-*` standalone, so a list naming `transform` animates nothing. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
+    "The field transitions `border-color` and `box-shadow` on focus at --ui-duration-fast with --ui-ease-out; the calendar panel fades and scales from 98% through `data-[starting-style]`/`data-[ending-style]` over the same timing. `scale` is named in the transition list — Tailwind v4 writes `scale-*` standalone, so a list naming `transform` animates nothing. The open/closed chevron cross-fades through IconSwap (its own timing: the arriving glyph on --ui-duration-base, the leaving one on --ui-duration-fast, a reversed toggle turning around mid-swap); the swap is aria-hidden and aria-expanded carries the state. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
 
   design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/JI1-0",
 } as const;

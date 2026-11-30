@@ -58,6 +58,18 @@ afterEach(() => {
 /** The sheet's icon size, drawn identically at every control size. */
 const ICON = 16;
 
+/**
+ * Every svg a reader can see. An IconSwap keeps its hidden glyphs mounted at
+ * opacity 0 and its own resting dip (scale 0.8 at Full), so their painted box
+ * is smaller than the slot on purpose; the shown glyph is the one the slot
+ * sizes, and it is still measured here.
+ */
+function visibleSvgs(scope: ParentNode) {
+  return Array.from(scope.querySelectorAll<SVGElement>("svg")).filter(
+    (svg) => !svg.closest('[data-slot="icon-swap-glyph"][data-state="hidden"]'),
+  );
+}
+
 const CASES: Array<[name: string, ui: ReactElement]> = [
   ["Button lg", <Button size="lg" icon={<Search />} iconEnd={<Search />}>Go</Button>],
   ["Button md", <Button size="md" icon={<Search />}>Go</Button>],
@@ -168,7 +180,7 @@ describe("every icon slot is sized by the component, not by the icon library", (
   for (const [name, ui] of CASES) {
     test(`${name} renders its icons at ${ICON}px`, () => {
       const c = mount(ui);
-      const svgs = Array.from(c.querySelectorAll<SVGElement>("svg"));
+      const svgs = visibleSvgs(c);
       expect(svgs.length, "no icon rendered — the case is not testing anything").toBeGreaterThan(0);
       for (const svg of svgs) {
         const box = svg.getBoundingClientRect();
@@ -226,8 +238,8 @@ describe("every icon slot is sized by the component, not by the icon library", (
       </Toast.Provider>,
     );
     const toast = document.querySelector<HTMLElement>('[data-slot="toast"]')!;
-    const svgs = Array.from(toast.querySelectorAll<SVGElement>("svg"));
-    // The CheckCircle in the icon slot plus the Close glyph.
+    const svgs = visibleSvgs(toast);
+    // The CheckCircle shown in the icon slot's IconSwap plus the Close glyph.
     expect(svgs.length).toBe(2);
     for (const svg of svgs) {
       const box = svg.getBoundingClientRect();

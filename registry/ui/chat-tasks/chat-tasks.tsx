@@ -6,11 +6,13 @@ import { CheckCircle, ChevronDown, Close, CloseCircle, ListBulleted, MinusCircle
 
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { cn } from "@/lib/cn";
-import { motionMicro } from "@/lib/motion";
+import { motionCollapsiblePanel, motionMicro } from "@/lib/motion";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { ChatWidget } from "@/ui/chat-widget";
+import { IconSwap } from "@/ui/icon-swap";
 import { StatusMatrix } from "@/ui/status-matrix";
+import { TextSwap } from "@/ui/text-swap";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 /**
@@ -214,34 +216,43 @@ function HeldWorking() {
   return <StatusMatrix status="working" size="md" isHeld />;
 }
 
-/** The row's glyph by status. Settled glyphs are griddy icons, at the lane's 16px. */
+/**
+ * Every row glyph, by status. Settled glyphs are griddy icons, at the lane's
+ * 16px. All six stay rendered in an IconSwap, so a task that moves on —
+ * current to done — cross-fades its glyph in place. That costs nothing at
+ * rest: the rings are spans, and the current glyph is a HELD matrix, which
+ * never subscribes to StatusMatrix's clock. Built once, shared by every row.
+ */
+const TASK_GLYPHS = {
+  pending: <Ring tone="pending" />,
+  current: <HeldWorking />,
+  needsYou: <Ring tone="needsYou" />,
+  failed: <CloseCircle size={16} aria-hidden="true" className="size-4 shrink-0 text-danger" />,
+  skipped: <MinusCircle size={16} aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />,
+  done: <CheckCircle size={16} aria-hidden="true" className="size-4 shrink-0 text-success" />,
+} satisfies Record<ChatTaskStatus, ReactElement>;
+
+/** The row's glyph by status. data-glyph names the one shown. */
 function TaskGlyph({ status }: { status: ChatTaskStatus }) {
-  let glyph: ReactElement;
-  switch (status) {
-    case "done":
-      glyph = <CheckCircle size={16} aria-hidden="true" className="size-4 shrink-0 text-success" />;
-      break;
-    case "current":
-      glyph = <HeldWorking />;
-      break;
-    case "needsYou":
-      glyph = <Ring tone="needsYou" />;
-      break;
-    case "failed":
-      glyph = <CloseCircle size={16} aria-hidden="true" className="size-4 shrink-0 text-danger" />;
-      break;
-    case "skipped":
-      glyph = <MinusCircle size={16} aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />;
-      break;
-    default:
-      glyph = <Ring tone="pending" />;
-  }
   return (
     <span data-slot="chat-tasks-glyph" data-glyph={status} className={LANE}>
-      {glyph}
+      <IconSwap icons={TASK_GLYPHS} show={status} />
     </span>
   );
 }
+
+/**
+ * The header's glyphs. Open — and always while proposed — it names the
+ * object: a list. Folded, it becomes the list's STATUS, because the rows that
+ * would have said it are gone. All four stay rendered in an IconSwap, so
+ * folding cross-fades the list into the status rather than replacing it.
+ */
+const HEADER_GLYPHS = {
+  list: <ListBulleted size={16} aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />,
+  running: <HeldWorking />,
+  complete: <CheckCircle size={16} aria-hidden="true" className="size-4 shrink-0 text-success" />,
+  stopped: <MinusCircle size={16} aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />,
+} satisfies Record<string, ReactElement>;
 
 /**
  * The label's ink and weight by status. Ink follows the reader's interest
@@ -473,24 +484,13 @@ export const ChatTasks = forwardRef<HTMLDivElement, ChatTasksProps>(function Cha
   // own name stays in the trigger's accessible name.
   const isTitleSwapped = isFolded && status === "running" && current !== undefined;
 
-  // Open — and always while proposed — the header glyph names the object: a
-  // list. Folded, it becomes the list's STATUS, because the rows that would
-  // have said it are gone.
-  const headerGlyph =
-    !isFolded ? (
-      <ListBulleted size={16} aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
-    ) : status === "running" ? (
-      <HeldWorking />
-    ) : status === "complete" ? (
-      <CheckCircle size={16} aria-hidden="true" className="size-4 shrink-0 text-success" />
-    ) : (
-      <MinusCircle size={16} aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
-    );
+  // Open — and always while proposed — the list; folded, the plan's status.
+  const headerGlyph = isFolded ? status : "list";
 
   const headerContent = (
     <>
-      <span data-slot="chat-tasks-header-glyph" data-glyph={isFolded ? status : "list"} className={LANE}>
-        {headerGlyph}
+      <span data-slot="chat-tasks-header-glyph" data-glyph={headerGlyph} className={LANE}>
+        <IconSwap icons={HEADER_GLYPHS} show={headerGlyph} />
       </span>
       <span data-slot="chat-tasks-title" className="min-w-0 flex-1 truncate font-body text-label-md text-ink-primary">
         {isTitleSwapped ? (
@@ -503,7 +503,7 @@ export const ChatTasks = forwardRef<HTMLDivElement, ChatTasksProps>(function Cha
         )}
       </span>
       <span data-slot="chat-tasks-count" className="shrink-0 font-body text-caption text-ink-muted tabular-nums">
-        {count}
+        <TextSwap>{count}</TextSwap>
       </span>
     </>
   );
@@ -595,7 +595,15 @@ export const ChatTasks = forwardRef<HTMLDivElement, ChatTasksProps>(function Cha
           )}
         />
       </Collapsible.Trigger>
-      <Collapsible.Panel data-slot="chat-tasks-panel">
+      {/* The height eases (motionCollapsiblePanel). The card is a column at
+          gap-xs, so the panel's starting and ending styles take -mt-xs: a
+          closed panel adds nothing, and its unmount does not snap the gap
+          away. Base UI releases the height to auto once open, so rows added
+          to an open plan are never clipped. */}
+      <Collapsible.Panel
+        data-slot="chat-tasks-panel"
+        className={cn(motionCollapsiblePanel, "data-[starting-style]:-mt-xs data-[ending-style]:-mt-xs")}
+      >
         <ol data-slot="chat-tasks-list" className="flex flex-col">
           {(tasks as ChatTask[]).map((task) => (
             <TaskRow key={task.id} task={task} statusLabels={statusLabels!} />

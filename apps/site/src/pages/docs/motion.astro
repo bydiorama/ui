@@ -19,6 +19,20 @@ import { MotionLab, MotionIntents } from "../../components/MotionLab";
 </tbody></table></div>
 <p>With no setting, the system follows the operating system. Someone who asks their device for less motion gets Reduced. Nothing ever depends on motion alone: every animated change also changes a label, a colour or an icon.</p>
 
+<h2 id="shared-pieces">Shared pieces</h2>
+<p>The changes people see most often are built once and reused. Components use the same pieces you can use in your own screens, so a count, a label or a closing row moves the same way everywhere.</p>
+<div class="motion-table" role="region" aria-label="Shared motion pieces" tabindex="0"><table>
+<thead><tr><th scope="col">Piece</th><th scope="col">What it does</th><th scope="col">Where you will see it</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="/components/presence/">Presence</a></th><td>Lets something arrive and leave, including a row that folds away</td><td>Field messages in <a href="/components/input/">Input</a>, <a href="/components/textarea/">Textarea</a> and <a href="/components/radio/">Radio</a>; stopped runs in <a href="/components/chat-run-dock/">Chat run dock</a></td></tr>
+<tr><th scope="row"><a href="/components/icon-swap/">Icon swap</a></th><td>Cross-fades one icon into another</td><td>The open chevron in <a href="/components/combobox/">Combobox</a>, <a href="/components/date-picker/">Date picker</a>, <a href="/components/color-picker/">Color picker</a> and <a href="/components/calendar/">Calendar</a>; Send and Stop in <a href="/components/chat-composer/">Chat composer</a>; a <a href="/components/toast/">Toast</a> that finishes loading</td></tr>
+<tr><th scope="row"><a href="/components/text-swap/">Text swap</a></th><td>Replaces a short label in place</td><td>Live status in <a href="/components/chat-progress/">Chat progress</a> and <a href="/components/chat-tasks/">Chat tasks</a></td></tr>
+<tr><th scope="row"><a href="/components/count/">Count</a></th><td>Rolls only the digits that changed</td><td><a href="/components/tabs/">Tabs</a>, <a href="/components/multiselect/">Multiselect</a> and <a href="/components/stat-tiles/">Stat tiles</a></td></tr>
+<tr><th scope="row"><a href="/components/stagger/">Stagger</a></th><td>Brings a group in, one item after another</td><td>Moments that happen once, such as a first load</td></tr>
+<tr><th scope="row"><a href="/components/feedback/">Feedback</a></th><td>A shake for a rejected action, a check for success</td><td>Your own forms and actions</td></tr>
+</tbody></table></div>
+<p>Panels that open and close, such as a collapsible <a href="/components/card/">Card</a>, a <a href="/components/sidebar/">Sidebar</a> section or a list of <a href="/components/chat-sources/">sources</a>, share one height transition. Each piece follows the motion level on its own.</p>
+
 <h2 id="in-your-app">Offer the setting in your app</h2>
 <p>A level is one attribute. Put it on the <code>html</code> element for the whole app, or on any element for one region, such as a dashboard of live tiles that should stay calm.</p>
 <pre class="code-frame">{`<html data-ui-motion="reduced">`}</pre>

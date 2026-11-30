@@ -1,16 +1,12 @@
 "use client";
 
-import {
-  forwardRef,
-  useImperativeHandle,
-  useLayoutEffect,
-  useRef,
-  type HTMLAttributes,
-} from "react";
+import { forwardRef, useLayoutEffect, useRef, type HTMLAttributes } from "react";
+import { useRender } from "@base-ui/react/use-render";
 import { ArrowUpRight, CheckCircle, CloseCircle, MinusCircle, SquareRounded } from "griddy-icons";
 
 import { cn } from "@/lib/cn";
 import { Button } from "@/ui/button";
+import { Presence } from "@/ui/presence";
 import { StatusMatrix } from "@/ui/status-matrix";
 
 import type { OwnedSlot } from "@/lib/data-slot";
@@ -38,7 +34,7 @@ export interface ChatRun {
 
 interface ChatRunDockBaseProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label" | "aria-labelledby"> {
-  /** One row per run, in the order given. An empty list renders nothing. */
+  /** One row per run, in the order given. An empty list folds the dock away. */
   runs: ChatRun[];
   /**
    * Hold every row's matrix on its key frame. Set it while the THREAD has a
@@ -67,6 +63,9 @@ type ChatRunDockStopProps =
 
 export type ChatRunDockProps = ChatRunDockBaseProps & ChatRunDockStopProps & OwnedSlot;
 
+/** A Stop in a row that is staying — a leaving row is inert and cannot take focus. */
+const LIVE_STOP = '[data-slot="chat-run-dock-row"]:not([data-presence="leaving"]) [data-slot="chat-run-dock-stop"]';
+
 /**
  * The background-run dock: work that outlives its turn, shown above the
  * composer while the conversation carries on.
@@ -75,20 +74,21 @@ export type ChatRunDockProps = ChatRunDockBaseProps & ChatRunDockStopProps & Own
  * scrolls nowhere. Inset `space-xl` on each side of the composer's pill so
  * it reads as tucked behind it; the caller's block puts `gap-xs` between the
  * two. One 32px row per run: matrix · name · activity · clock · Stop. When a
- * run ends its row goes and a `ChatRunMark` arrives in the thread instead.
+ * run ends its row folds away (Presence collapse) and a `ChatRunMark` arrives
+ * in the thread instead; the dock itself folds in with its first run and out
+ * with its last.
  */
 export const ChatRunDock = forwardRef<HTMLDivElement, ChatRunDockProps>(function ChatRunDock(props, ref) {
   const { runs, isHeld = false, onStopAction, stopLabel, className, ...rest } = props;
 
   const rootRef = useRef<HTMLDivElement>(null);
-  useImperativeHandle(ref, () => rootRef.current!, []);
 
-  // FOCUS IS NEVER LOST (CONVENTIONS §10). Stop ends the run, and the run's
-  // row — the focused button with it — leaves when the caller drops it from
-  // `runs`. That may be a render later or a network round-trip later, so the
-  // index is remembered at the click and acted on when the row actually goes,
-  // and only if focus really was lost (it is still on the body): a reader who
-  // has moved on in the meantime is not pulled back.
+  // FOCUS IS NEVER LOST (CONVENTIONS §10). Presence hands focus from a
+  // leaving row to its neighbour's Stop before the row turns inert. This is
+  // the fallback for what it cannot see: focus already on the body when the
+  // stopped row finally leaves (a browser that does not focus a clicked
+  // button, or a row dropped a round-trip later). A reader who has moved on
+  // in the meantime is not pulled back.
   const stopped = useRef<{ id: string; index: number } | null>(null);
   useLayoutEffect(() => {
     const pending = stopped.current;
@@ -96,98 +96,116 @@ export const ChatRunDock = forwardRef<HTMLDivElement, ChatRunDockProps>(function
     stopped.current = null;
     const active = document.activeElement;
     if (active && active !== document.body) return;
-    const stops = rootRef.current?.querySelectorAll<HTMLElement>('[data-slot="chat-run-dock-stop"]');
-    if (stops?.length) stops[Math.min(pending.index, stops.length - 1)]!.focus();
+    const dock = rootRef.current;
+    if (!dock || dock.dataset.presence === "leaving") return;
+    const stops = dock.querySelectorAll<HTMLElement>(LIVE_STOP);
+    if (stops.length) stops[Math.min(pending.index, stops.length - 1)]!.focus();
   }, [runs]);
 
-  if (runs.length === 0) return null;
+  // The forwarded ref and our own, merged by the behaviour layer (ADR 0012):
+  // both follow the element Presence actually mounts, so both are null once
+  // the last run's dock has folded away.
+  const dock = useRender({
+    ref: [rootRef, ref],
+    render: (
+      <div
+        role="region"
+        data-slot="chat-run-dock"
+        {...(isHeld ? { "data-held": "" } : {})}
+        className={cn(
+          // Inset space-xl each side of the composer's pill (Chat Progress
+          // sheet, 3ZIP-0, drawn as calc(100% - 48px)): the dock is narrower
+          // than the pill it sits on, which is what makes it read as tucked
+          // behind it rather than as a second card. Owned here, not at the call
+          // site, so every composer block gets the same tuck.
+          "mx-xl rounded-lg bg-elevated p-xs",
+          className,
+        )}
+        {...rest}
+      >
+        <ul data-slot="chat-run-dock-list" className="flex flex-col">
+          {/* No gap between rows, so a fold closes cleanly. */}
+          <Presence kind="collapse">
+            {runs.map((run, index) => {
+              const isMeasured = run.value !== undefined;
+              // One live matrix per region: the first run moves, the rest hold.
+              const rowHeld = isHeld || index > 0;
+              return (
+                <li
+                  key={run.id}
+                  data-slot="chat-run-dock-row"
+                  data-measured={isMeasured ? "" : undefined}
+                  // 32px rows, ps-md / pe-xs: the trailing inset is the small one
+                  // because Stop is a 24px control with its own padding, and the
+                  // sheet lines its edge up 8px from the dock's (xs + xs). The
+                  // 32px comes from the clock lane, not an h-8 here: a fixed
+                  // height on the row is a computed length Presence cannot open
+                  // from (its closed box transitions, and reopening cancels it),
+                  // so an arriving row would pop in at full height.
+                  className="flex items-center gap-sm ps-md pe-xs"
+                >
+                  {isMeasured ? (
+                    <StatusMatrix status="progress" value={run.value!} {...(run.max !== undefined ? { max: run.max } : {})} size="sm" isHeld={rowHeld} />
+                  ) : (
+                    <StatusMatrix status="working" size="sm" isHeld={rowHeld} />
+                  )}
+                  <span
+                    data-slot="chat-run-dock-name"
+                    // Natural width, so the activity takes what is left. It can
+                    // still shrink (and truncate) as a last resort: the activity's
+                    // flex-basis is 0, so a long name only gives way once the
+                    // activity has nothing left to give.
+                    className="min-w-0 truncate font-body text-label-md text-ink-secondary"
+                  >
+                    {run.name}
+                  </span>
+                  <span
+                    data-slot="chat-run-dock-activity"
+                    className="min-w-0 flex-1 truncate font-body text-body-sm text-ink-muted"
+                  >
+                    {run.activity}
+                  </span>
+                  <span
+                    data-slot="chat-run-dock-clock"
+                    // A fixed 40px lane, right-aligned, tabular — the parallel
+                    // lane's clock (Chat Progress sheet, 04 Parallel), so "1:48"
+                    // and "0:12" stack and a ticking clock never nudges the row.
+                    // Always rendered, so it also carries the row's 32px.
+                    className="flex h-8 w-10 shrink-0 items-center justify-end text-end font-body text-caption tabular-nums text-ink-muted"
+                  >
+                    {run.elapsed}
+                  </span>
+                  {onStopAction && stopLabel ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      isIconOnly
+                      aria-label={stopLabel(run)}
+                      data-slot="chat-run-dock-stop"
+                      // `SquareRounded`, not the `Stop` the sheet names: griddy's
+                      // Stop hard-codes fill="black", so it cannot take the ink
+                      // and check:licensing rejects it (CONVENTIONS §7). The
+                      // regular weight is the drawn outline.
+                      icon={<SquareRounded />}
+                      onClick={() => {
+                        stopped.current = { id: run.id, index };
+                        onStopAction(run.id);
+                      }}
+                    />
+                  ) : null}
+                </li>
+              );
+            })}
+          </Presence>
+        </ul>
+      </div>
+    ),
+  });
 
-  return (
-    <div
-      ref={rootRef}
-      role="region"
-      data-slot="chat-run-dock"
-      {...(isHeld ? { "data-held": "" } : {})}
-      className={cn(
-        // Inset space-xl each side of the composer's pill (Chat Progress
-        // sheet, 3ZIP-0, drawn as calc(100% - 48px)): the dock is narrower
-        // than the pill it sits on, which is what makes it read as tucked
-        // behind it rather than as a second card. Owned here, not at the call
-        // site, so every composer block gets the same tuck.
-        "mx-xl rounded-lg bg-elevated p-xs",
-        className,
-      )}
-      {...rest}
-    >
-      <ul data-slot="chat-run-dock-list" className="flex flex-col">
-        {runs.map((run, index) => {
-          const isMeasured = run.value !== undefined;
-          // One live matrix per region: the first run moves, the rest hold.
-          const rowHeld = isHeld || index > 0;
-          return (
-            <li
-              key={run.id}
-              data-slot="chat-run-dock-row"
-              data-measured={isMeasured ? "" : undefined}
-              // 32px rows, ps-md / pe-xs: the trailing inset is the small one
-              // because Stop is a 24px control with its own padding, and the
-              // sheet lines its edge up 8px from the dock's (xs + xs).
-              className="flex h-8 items-center gap-sm ps-md pe-xs"
-            >
-              {isMeasured ? (
-                <StatusMatrix status="progress" value={run.value!} {...(run.max !== undefined ? { max: run.max } : {})} size="sm" isHeld={rowHeld} />
-              ) : (
-                <StatusMatrix status="working" size="sm" isHeld={rowHeld} />
-              )}
-              <span
-                data-slot="chat-run-dock-name"
-                // Natural width, so the activity takes what is left. It can
-                // still shrink (and truncate) as a last resort: the activity's
-                // flex-basis is 0, so a long name only gives way once the
-                // activity has nothing left to give.
-                className="min-w-0 truncate font-body text-label-md text-ink-secondary"
-              >
-                {run.name}
-              </span>
-              <span
-                data-slot="chat-run-dock-activity"
-                className="min-w-0 flex-1 truncate font-body text-body-sm text-ink-muted"
-              >
-                {run.activity}
-              </span>
-              <span
-                data-slot="chat-run-dock-clock"
-                // A fixed 40px lane, right-aligned, tabular — the parallel
-                // lane's clock (Chat Progress sheet, 04 Parallel), so "1:48"
-                // and "0:12" stack and a ticking clock never nudges the row.
-                className="w-10 shrink-0 text-end font-body text-caption tabular-nums text-ink-muted"
-              >
-                {run.elapsed}
-              </span>
-              {onStopAction && stopLabel ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  isIconOnly
-                  aria-label={stopLabel(run)}
-                  data-slot="chat-run-dock-stop"
-                  // `SquareRounded`, not the `Stop` the sheet names: griddy's
-                  // Stop hard-codes fill="black", so it cannot take the ink
-                  // and check:licensing rejects it (CONVENTIONS §7). The
-                  // regular weight is the drawn outline.
-                  icon={<SquareRounded />}
-                  onClick={() => {
-                    stopped.current = { id: run.id, index };
-                    onStopAction(run.id);
-                  }}
-                />
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
+  // collapse, not fade, although the caller's block has a gap: a faded dock
+  // still snaps its whole height away when it unmounts, where a folded one
+  // leaves only the block's 4px gap to close.
+  return <Presence kind="collapse">{runs.length ? dock : null}</Presence>;
 });
 
 // ---------------------------------------------------------------- thread marks

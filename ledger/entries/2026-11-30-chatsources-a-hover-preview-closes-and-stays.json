@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-chatsources-a-hover-preview-closes-and-stays",
+  "date": "2026-11-30",
+  "item": "chat-sources",
+  "kind": "fix",
+  "summary": "A citation preview opened by hover now closes and stays closed when the pointer leaves. Closing used to hand focus from the page back to the marker; when the last input had been the keyboard that focus was :focus-visible, and focus on the marker reopens its preview, so it reopened ~150ms after closing and never went away by pointer. The preview now returns focus to the marker only when focus was inside it (Escape from its link, as before). The existing hover-intent test, which had been failing, now passes.",
+  "affects": [
+    "slot:chat-sources-citation"
+  ]
+}

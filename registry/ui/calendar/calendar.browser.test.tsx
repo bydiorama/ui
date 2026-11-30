@@ -35,6 +35,15 @@ const cell = (n: number) => day(n).closest('[role="gridcell"]')!;
 const heading = () => document.querySelector<HTMLElement>('[data-slot="calendar-heading"]')!;
 const grid = () => document.querySelector<HTMLElement>('[data-slot="calendar-grid"]')!;
 
+/** The trigger's chevron: one aria-hidden IconSwap, glyphs in key order (open, closed). */
+function chevron(host: Element) {
+  const swaps = host.querySelectorAll<HTMLElement>('[data-slot="icon-swap"]');
+  expect(swaps).toHaveLength(1);
+  const swap = swaps[0]!;
+  const [open, closed] = [...swap.querySelectorAll<HTMLElement>('[data-slot="icon-swap-glyph"]')];
+  return { swap, open: open!, closed: closed! };
+}
+
 describe("Calendar is an ARIA grid, named and navigable", () => {
   test("it is a named grid of gridcells, with column headers", () => {
     const c = mount(<Calendar label="Choose a date" defaultMonth={AUGUST} />);
@@ -157,6 +166,27 @@ describe("The keyboard contract is the ARIA date-picker pattern", () => {
     expect(prev.getAttribute("aria-label")).toBe("Previous month");
     await userEvent.click(prev);
     expect(heading().textContent).toContain("July");
+  });
+});
+
+describe("The month and year triggers' chevrons cross-fade", () => {
+  test("each trigger holds one aria-hidden IconSwap, and opening the month view swaps its glyph", async () => {
+    const c = mount(<Calendar label="Choose a date" defaultMonth={AUGUST} />);
+    const month = c.querySelector<HTMLElement>('[data-slot="calendar-month-trigger"]')!;
+    const year = c.querySelector<HTMLElement>('[data-slot="calendar-year-trigger"]')!;
+    const m = chevron(month);
+    const y = chevron(year);
+    expect(m.swap.getAttribute("aria-hidden")).toBe("true");
+    expect(y.swap.getAttribute("aria-hidden")).toBe("true");
+    expect(m.closed.dataset.state).toBe("shown");
+    expect(m.open.dataset.state).toBe("hidden");
+
+    await userEvent.click(month);
+    expect(month.getAttribute("aria-expanded")).toBe("true");
+    expect(m.open.dataset.state).toBe("shown");
+    expect(m.closed.dataset.state).toBe("hidden");
+    // The other disclosure stays closed.
+    expect(y.closed.dataset.state).toBe("shown");
   });
 });
 

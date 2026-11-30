@@ -9,9 +9,10 @@ import {
   type ReactNode,
 } from "react";
 import { ChevronDown } from "griddy-icons";
+import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
 
 import { cn } from "@/lib/cn";
-import { motionMicro } from "@/lib/motion";
+import { motionCollapsiblePanel, motionMicro } from "@/lib/motion";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { useScrollEdges } from "@/hooks/use-scroll-edges";
 import { Button } from "@/ui/button";
@@ -101,6 +102,26 @@ const CardRoot = forwardRef<HTMLElement, CardProps>(function Card(
   });
   const isCollapsible = Boolean(collapsible);
 
+  const section = (
+    <section
+      ref={ref}
+      data-slot="card"
+      data-surface={surface}
+      data-open={isCollapsible ? (isOpen ? "" : undefined) : undefined}
+      // The subtitle describes the region; a consumer's own wins.
+      aria-describedby={hasSubtitle ? subtitleId : undefined}
+      className={cn(
+        "flex w-full flex-col gap-lg rounded-lg p-lg",
+        "bg-elevated border border-edge-subtle text-ink-primary",
+        SURFACE[surface],
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </section>
+  );
+
   return (
     <CardContext.Provider
       value={{
@@ -113,23 +134,18 @@ const CardRoot = forwardRef<HTMLElement, CardProps>(function Card(
         setHasSubtitle,
       }}
     >
-      <section
-        ref={ref}
-        data-slot="card"
-        data-surface={surface}
-        data-open={isCollapsible ? (isOpen ? "" : undefined) : undefined}
-        // The subtitle describes the region; a consumer's own wins.
-        aria-describedby={hasSubtitle ? subtitleId : undefined}
-        className={cn(
-          "flex w-full flex-col gap-lg rounded-lg p-lg",
-          "bg-elevated border border-edge-subtle text-ink-primary",
-          SURFACE[surface],
-          className,
-        )}
-        {...rest}
-      >
-        {children}
-      </section>
+      {isCollapsible ? (
+        // The behaviour layer for the body's fold — Sidebar's and Accordion's
+        // reason (ADR 0012): it keeps `hidden` off until the closing height
+        // has run, then puts it back. Rendered AS the section, so it adds no
+        // node between Header and Body and the section's gap-lg layout is
+        // untouched. The chevron stays Card's own Button (it sits in the
+        // header's actions, not where a Collapsible.Trigger would go); the
+        // root is driven by the same state it toggles.
+        <BaseCollapsible.Root open={isOpen} onOpenChange={setIsOpen} render={section} />
+      ) : (
+        section
+      )}
     </CardContext.Provider>
   );
 });
@@ -265,7 +281,6 @@ export type CardBodyProps = HTMLAttributes<HTMLDivElement> & OwnedSlot;
 function CardBody({ children, className, ...rest }: CardBodyProps) {
   const card = useContext(CardContext);
   const [node, setNode] = useState<HTMLDivElement | null>(null);
-  const isOpen = card?.isOpen ?? true;
   const edges = useScrollEdges(node);
 
   /**
@@ -278,15 +293,8 @@ function CardBody({ children, className, ...rest }: CardBodyProps) {
    */
   const isScrollable = edges.top || edges.bottom;
 
-  return (
-    <div
-      id={card?.bodyId}
-      data-slot="card-body"
-      // Kept in the DOM while collapsed, so aria-controls always resolves.
-      hidden={!isOpen}
-      className={cn("relative flex min-h-0 flex-col overflow-clip", className)}
-      {...rest}
-    >
+  const content = (
+    <>
       <div
         ref={setNode}
         data-slot="card-body-scroll"
@@ -303,9 +311,15 @@ function CardBody({ children, className, ...rest }: CardBodyProps) {
         // Children never shrink: in a capped column a flex child would
         // otherwise squash to fit instead of overflowing into the scroll.
         // The focus outline is INSET: the body is clipped by its own
-        // overflow-clip wrapper, which would cut an outward ring.
+        // overflow wrapper, which would cut an outward ring.
+        // In a collapsible body the scroller does not shrink either: the fold
+        // must CLIP it, not squash it. Squashed, it measured 0px tall at the
+        // start of an opening — the height Base UI eases to — so the body
+        // snapped open; and mid-close its content would scroll inside it.
+        // Its height still comes from the cap, through max-h-[inherit].
         className={cn(
           "flex max-h-[inherit] min-h-0 flex-col gap-lg overflow-y-auto *:shrink-0",
+          card?.isCollapsible && "shrink-0",
           "focus-visible:outline-focus focus-visible:-outline-offset-focus focus-visible:outline-edge-focus",
         )}
       >
@@ -315,7 +329,54 @@ function CardBody({ children, className, ...rest }: CardBodyProps) {
           48px of scroll as the final rows arrive, and stays off a classic
           scrollbar instead of veiling its track. */}
       <Fade side="bottom" size="md" ground="elevated" scrollContainer={node} />
-    </div>
+    </>
+  );
+
+  const baseClass = "relative flex min-h-0 flex-col overflow-clip";
+
+  if (!card?.isCollapsible) {
+    return (
+      <div id={card?.bodyId} data-slot="card-body" className={cn(baseClass, className)} {...rest}>
+        {content}
+      </div>
+    );
+  }
+
+  /*
+   * The fold: the library's panel-height recipe on Base UI's panel.
+   *
+   * `keepMounted` so `aria-controls` always resolves; Base UI sets `hidden`
+   * once the closing height has run. `id` is the card's own — the trigger is
+   * Card's Button pointing at `bodyId`, not a Collapsible.Trigger, so the id
+   * Base UI would generate is pointed at by nothing (the opposite of
+   * Sidebar's case).
+   *
+   * The section is a column at gap-lg, so the panel folds that gap with its
+   * height: a closed body contributes nothing, and `hidden` arriving at the
+   * end of the fold does not snap 16px away.
+   *
+   * The recipe comes FIRST, so the body's own `overflow-clip` wins the merge
+   * over the recipe's `overflow-hidden`: either clips the fold (Base UI's
+   * scrollHeight measurement reads the same through both — measured), and
+   * clip is what the body has always had, with no programmatic scroll box
+   * around the scroller. At rest the height is `auto`, so a caller's
+   * `max-h-*` caps the body and the scroller inherits it exactly as before.
+   */
+  return (
+    <BaseCollapsible.Panel
+      keepMounted
+      id={card.bodyId}
+      data-slot="card-body"
+      className={cn(
+        motionCollapsiblePanel,
+        "data-[starting-style]:-mt-lg data-[ending-style]:-mt-lg",
+        baseClass,
+        className,
+      )}
+      {...rest}
+    >
+      {content}
+    </BaseCollapsible.Panel>
   );
 }
 

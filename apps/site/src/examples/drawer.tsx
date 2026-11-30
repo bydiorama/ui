@@ -8,7 +8,11 @@ export function Example() {
       <Drawer.Trigger
         render={<Button variant="outline">Choose a view</Button>}
       ></Drawer.Trigger>
-      <Drawer.Panel label="Project view" handleLabel="Resize project view">
+      <Drawer.Panel
+        label="Project view"
+        handleLabel="Resize project view"
+        snapPoints={[0.5, 0.9]}
+      >
         <Drawer.Header>
           <Drawer.Title>Project view</Drawer.Title>
         </Drawer.Header>

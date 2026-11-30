@@ -108,7 +108,7 @@ Diagram                       label · description · nodes · edges · layout? 
   },
 
   motion:
-    "The world layer's transform eases at --ui-duration-base with --ui-ease-out, so zoom, fit and follow-focus glide; a drag drops the transition so the drawing tracks the pointer. Under prefers-reduced-motion the duration token collapses and every move is instant.",
+    "The world layer's transform glides on zoom, fit and follow-focus; a drag drops the transition so the drawing tracks the pointer. Motion levels (ADR 0028): at `full` the transform eases at --ui-duration-base with --ui-ease-out (`motion-safe:` on the transition and its timing); at `reduced` there is no transition at all — zooming is the vestibular trigger §1 names, so zoom and fit cut to the new view instead of gliding; at `off` the same. A pan follows the pointer untransitioned at every level, because the user is moving it.",
 
   needsDesign: [
     "The expanded group's collapse control: the sheet draws only the collapsed group's expand button. The title doubles as the toggle, with a ChevronDownSmall after it — the library's reading (sheet Gaps: Not built).",

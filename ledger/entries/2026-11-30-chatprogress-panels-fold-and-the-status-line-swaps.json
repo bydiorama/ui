@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-chatprogress-panels-fold-and-the-status-line-swaps",
+  "date": "2026-11-30",
+  "item": "chat-progress",
+  "kind": "visual",
+  "summary": "The run body and a lane's chain now ease their height open and shut (motionCollapsiblePanel); content streaming into an open panel is never clipped. The live status label swaps its words through TextSwap on a label change or a stop; a failure stays plain text because a reason can wrap. The live line is now one line, capped at the row's width, so a label longer than the row is clipped (knownGap). The settle fold still snaps. Adds text-swap to registryDependencies.",
+  "affects": [
+    "slot:chat-progress-thinking",
+    "item:text-swap",
+    "component:text-swap"
+  ]
+}

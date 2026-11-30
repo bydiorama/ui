@@ -556,3 +556,61 @@ describe("the spring token overshoots and settles", () => {
     expect(at(999)).toBeCloseTo(100, 0);
   });
 });
+
+/**
+ * ADR 0028 §1's press-feedback row: kept at full, reduced AND off. The press
+ * is an instant snap (scale is not in Button's transition list) tied to the
+ * reader's own finger, so no level has movement to take away. Button used to
+ * carry `motion-reduce:active:scale-100`, meant to cancel it at reduced and off;
+ * it lost on specificity to `not-data-disabled:active:` and never applied, so
+ * this pins the decision rather than a change of behaviour.
+ *
+ * Held with a real pointer: Playwright's click with a `delay` keeps the mouse
+ * down between its press and release, and the scale is read a frame after
+ * `pointerdown`, while `:active` matches. `userEvent` has no bare pointer hold.
+ */
+describe("press feedback is not motion a level removes", () => {
+  // `force` for a busy Button: it is aria-disabled, which Playwright's
+  // actionability check reads as not enabled — yet a reader can still press it.
+  async function scaleWhilePressed(button: HTMLElement, force = false) {
+    let pressed = "";
+    const read = () =>
+      requestAnimationFrame(() => {
+        pressed = getComputedStyle(button).scale;
+      });
+    button.addEventListener("pointerdown", read);
+    await userEvent.click(button, { delay: 150, force });
+    button.removeEventListener("pointerdown", read);
+    if (!pressed) throw new Error("the press was never observed");
+    return pressed;
+  }
+
+  test.each(["full", "reduced", "off"] as const)("Button press feedback is kept at %s", async (level) => {
+    setPageLevel(level);
+    mount(<Button>Save</Button>);
+    const button = container!.querySelector("button")!;
+    expect(getComputedStyle(button).scale).toBe("none");
+    expect(await scaleWhilePressed(button)).toMatch(/^0\.96/);
+    // Released: back to rest at once — the press never eased in or out.
+    expect(getComputedStyle(button).scale).toBe("none");
+  });
+
+  test("the OS preference alone does not remove it either", async () => {
+    await prefersReducedMotion(true);
+    mount(<Button>Save</Button>);
+    expect(await scaleWhilePressed(container!.querySelector("button")!)).toMatch(/^0\.96/);
+  });
+
+  test.each(["full", "off"] as const)("a staticTap Button stays at rest at %s, and so does a busy one", async (level) => {
+    setPageLevel(level);
+    mount(
+      <>
+        <Button staticTap>Save</Button>
+        <Button isBusy>Saving</Button>
+      </>,
+    );
+    for (const button of container!.querySelectorAll("button")) {
+      expect(await scaleWhilePressed(button, true)).toMatch(/^(none|1)$/);
+    }
+  });
+});

@@ -95,6 +95,9 @@ describe("StatTiles is one frame of hairline-separated tiles", () => {
   });
 });
 
+/** The direction glyph a delta is showing — IconSwap keeps the other two rendered and hidden. */
+const shownGlyph = (delta: Element) => delta.querySelector<SVGSVGElement>('[data-slot="icon-swap-glyph"][data-state="shown"] svg')!;
+
 describe("The change line: the glyph says which way, the colour whether that is good", () => {
   test("up-is-good: a rise is success, a fall is danger, and the glyph follows the sign", async () => {
     const { all } = await mount(<Row />);
@@ -104,9 +107,9 @@ describe("The change line: the glyph says which way, the colour whether that is 
     expect(fall!.dataset.direction).toBe("down");
     expect(getComputedStyle(fall!).color).toBe(tokenColor("--ui-intent-danger-fg"));
     // The glyph paints in the line's ink: colour and shape agree.
-    expect(getComputedStyle(rise!.querySelector("svg")!).color).toBe(getComputedStyle(rise!).color);
+    expect(getComputedStyle(shownGlyph(rise!)).color).toBe(getComputedStyle(rise!).color);
     // The two glyphs are different drawings, not one recoloured.
-    expect(rise!.querySelector("svg")!.innerHTML).not.toBe(fall!.querySelector("svg")!.innerHTML);
+    expect(shownGlyph(rise!).innerHTML).not.toBe(shownGlyph(fall!).innerHTML);
   });
 
   test("down-is-good flips the colour and never the glyph", async () => {
@@ -115,7 +118,7 @@ describe("The change line: the glyph says which way, the colour whether that is 
     expect(cost.dataset.direction).toBe("up");
     expect(cost.dataset.tone).toBe("bad");
     expect(getComputedStyle(cost).color).toBe(tokenColor("--ui-intent-danger-fg"));
-    expect(cost.querySelector("svg")!.innerHTML).toBe(all("stat-delta")[0]!.querySelector("svg")!.innerHTML);
+    expect(shownGlyph(cost).innerHTML).toBe(shownGlyph(all("stat-delta")[0]!).innerHTML);
   });
 
   test("zero — and a change that PRINTS as zero — is flat, muted, and says so", async () => {
@@ -299,5 +302,73 @@ describe("A change of a share is in percentage points", () => {
   test("the default stays a relative percent", async () => {
     const { q } = await mount(<StatDelta change={0.12} comparison="vs 1971" />);
     expect(q("stat-change").textContent).toBe("Up 12%");
+  });
+});
+
+describe("The change line moves when the change does", () => {
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+  /**
+   * What a rerender STARTS, captured at `transitionrun` (it bubbles) — a read
+   * after the fact races a 120ms colour ease finishing.
+   */
+  async function startedBy(el: HTMLElement, change: () => void) {
+    const seen: { slot: string | null; state: string | null; property: string }[] = [];
+    const record = (event: TransitionEvent) => {
+      const target = event.target as HTMLElement;
+      seen.push({ slot: target.dataset.slot ?? null, state: target.dataset.state ?? null, property: event.propertyName });
+    };
+    el.addEventListener("transitionrun", record);
+    change();
+    await frames();
+    el.removeEventListener("transitionrun", record);
+    return seen;
+  }
+
+  test("the first render is still — nothing animates on arrival", async () => {
+    const { q } = await mount(<StatDelta change={0.12} comparison="vs 1971" />);
+    await frames();
+    expect(q("stat-delta").getAnimations({ subtree: true })).toHaveLength(0);
+  });
+
+  test("a new figure rolls digit by digit, and the text stays the plain value", async () => {
+    const { q } = await mount(<StatDelta change={0.12} comparison="vs 1971" />);
+    await frames();
+    const started = await startedBy(q("stat-delta"), () => {
+      act(() => root!.render(<StatDelta change={0.18} comparison="vs 1971" />));
+    });
+    // Same DOM text and spoken words as before Count: "Up 18%".
+    expect(q("stat-change").textContent).toBe("Up 18%");
+    expect(q("stat-change").querySelector('[data-slot="count"]')).not.toBeNull();
+    // Only the changed digit moves; the 1 and the % stay put.
+    expect(started.some((t) => t.slot === "count-char")).toBe(true);
+    expect(q("stat-delta").querySelectorAll('[data-slot="count-ghost"]')).toHaveLength(1);
+  });
+
+  test("flipping direction cross-fades the glyph and eases the tone", async () => {
+    const { q } = await mount(<StatDelta change={0.12} comparison="vs 1971" />);
+    await frames();
+    const before = shownGlyph(q("stat-delta")).innerHTML;
+    const started = await startedBy(q("stat-delta"), () => {
+      act(() => root!.render(<StatDelta change={-0.12} comparison="vs 1971" />));
+    });
+    const delta = q("stat-delta");
+    expect(delta.dataset.direction).toBe("down");
+    expect(shownGlyph(delta).innerHTML).not.toBe(before);
+    // Both glyphs move: one arriving, one leaving, in the same cell.
+    const glyphs = started.filter((t) => t.slot === "icon-swap-glyph" && t.property === "opacity");
+    expect(glyphs.map((t) => t.state).sort()).toEqual(["hidden", "shown"]);
+    // The tone changes in place, with the glyph.
+    expect(started).toContainEqual({ slot: "stat-delta", state: null, property: "color" });
+  });
+
+  test("a change that comes to print as zero still reads flat", async () => {
+    const { q } = await mount(<StatDelta change={0.12} comparison="vs 1971" />);
+    await frames();
+    act(() => root!.render(<StatDelta change={0.004} comparison="vs 1971" />));
+    const delta = q("stat-delta");
+    expect(delta.dataset.direction).toBe("flat");
+    expect(delta.dataset.tone).toBe("flat");
+    expect(delta.textContent).toBe("No change vs 1971");
   });
 });

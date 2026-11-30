@@ -279,6 +279,7 @@
         "fade",
         "use-controllable-state",
         "use-scroll-edges",
+        "icon-swap",
         "data-slot",
         "field-lane"
       ],
@@ -452,6 +453,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "presence",
         "data-slot",
         "field-lane"
       ],
@@ -509,6 +511,7 @@
         "cn",
         "motion",
         "button",
+        "icon-swap",
         "data-slot"
       ],
       "status": "stable",
@@ -589,6 +592,7 @@
         "cn",
         "badge",
         "motion",
+        "count",
         "data-slot"
       ],
       "status": "stable",
@@ -709,6 +713,7 @@
         }
       ],
       "dependencies": [
+        "@base-ui/react@1.7.0",
         "griddy-icons@^0.2.0"
       ],
       "registryDependencies": [
@@ -746,6 +751,7 @@
         "use-controllable-state",
         "chrome-control",
         "motion",
+        "icon-swap",
         "data-slot"
       ],
       "status": "stable",
@@ -829,6 +835,7 @@
         "use-controllable-state",
         "calendar",
         "motion",
+        "icon-swap",
         "data-slot",
         "field-lane"
       ],
@@ -860,6 +867,7 @@
         "motion",
         "button",
         "input",
+        "icon-swap",
         "data-slot"
       ],
       "status": "experimental",
@@ -942,6 +950,7 @@
         "use-controllable-state",
         "compose-event-handlers",
         "motion",
+        "presence",
         "data-slot"
       ],
       "status": "stable",
@@ -1183,6 +1192,9 @@
       "registryDependencies": [
         "cn",
         "skeleton",
+        "motion",
+        "count",
+        "icon-swap",
         "data-slot"
       ],
       "status": "experimental",
@@ -1526,6 +1538,7 @@
       "registryDependencies": [
         "cn",
         "motion",
+        "presence",
         "data-slot",
         "field-lane"
       ],
@@ -1943,6 +1956,7 @@
         "compose-event-handlers",
         "use-controllable-state",
         "button",
+        "icon-swap",
         "data-slot"
       ],
       "status": "stable",
@@ -1999,6 +2013,7 @@
         "fade",
         "progress",
         "status-matrix",
+        "text-swap",
         "data-slot"
       ],
       "status": "stable",
@@ -2020,12 +2035,14 @@
         }
       ],
       "dependencies": [
+        "@base-ui/react@1.7.0",
         "griddy-icons@^0.2.0"
       ],
       "registryDependencies": [
         "cn",
         "button",
         "status-matrix",
+        "presence",
         "data-slot"
       ],
       "status": "experimental",
@@ -2090,6 +2107,8 @@
         "badge",
         "chat-widget",
         "status-matrix",
+        "icon-swap",
+        "text-swap",
         "data-slot"
       ],
       "status": "experimental",

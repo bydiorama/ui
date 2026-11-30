@@ -16,12 +16,20 @@ import {
 import { cn } from "@/lib/cn";
 import { motionMicro } from "@/lib/motion";
 import { Button } from "@/ui/button";
+import { IconSwap } from "@/ui/icon-swap";
 import { Input } from "@/ui/input";
 import { useControllableState } from "@/hooks/use-controllable-state";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 /** See the identical note in date-picker.tsx — one shim, one file. */
 const forBaseUI = <T,>(props: object) => props as T;
+
+/**
+ * The open/closed chevron, both kept rendered by IconSwap so opening
+ * cross-fades rather than snaps (ADR 0028). The swap is aria-hidden as a
+ * whole; the trigger's expanded state says the rest.
+ */
+const OPEN_GLYPHS = { open: <ChevronUp />, closed: <ChevronDown /> };
 
 export type ColorPickerSize = "lg" | "md" | "sm";
 
@@ -438,7 +446,7 @@ export function ColorPicker({
               {display ?? <span className="font-regular tracking-normal text-ink-placeholder">{placeholder}</span>}
             </span>
             <span data-slot="color-picker-icon" className={cn("shrink-0", isDisabled ? "text-ink-disabled" : "text-ink-muted")}>
-              {open ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+              <IconSwap icons={OPEN_GLYPHS} show={open ? "open" : "closed"} />
             </span>
           </BasePopover.Trigger>
         )}

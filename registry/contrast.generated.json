@@ -1048,7 +1048,7 @@
       "floor": "non-text",
       "light": 5.96,
       "dark": 12.13,
-      "role": "the focus ring on a marker, the summary and a row"
+      "role": "the focus ring on a marker and the summary; inside a resting row"
     },
     {
       "fg": "--ui-border-focus",
@@ -1056,7 +1056,7 @@
       "floor": "non-text",
       "light": 5.39,
       "dark": 9.82,
-      "role": "the focus ring on a card and inside the preview"
+      "role": "the focus ring on a card and inside the preview; inside a hovered row"
     },
     {
       "fg": "--ui-text-disabled",

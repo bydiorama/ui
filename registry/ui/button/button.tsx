@@ -306,7 +306,10 @@ export function buttonClassName({
     "focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-focus",
     // No press-scale while busy: pressing a busy button activates nothing,
     // and motion that acknowledges a press nobody acted on is a false cue.
-    !staticTap && !isBusy && "not-data-disabled:active:scale-(--ui-press-scale) motion-reduce:active:scale-100",
+    // Kept at every motion level, reduced and off included (ADR 0028 §1):
+    // scale is not in the transition list, so the press is an instant snap
+    // tied to the reader's own finger, not movement. staticTap opts out.
+    !staticTap && !isBusy && "not-data-disabled:active:scale-(--ui-press-scale)",
     shape === "full" ? "rounded-full" : shape === "soft" ? SOFT_RADIUS[size]
       : size === "sm" ? "rounded-[var(--ui-control-radius-sm,var(--ui-radius-sm))]"
         : "rounded-[var(--ui-control-radius-md,var(--ui-radius-md))]",

@@ -20,6 +20,7 @@ import { motionLevel, motionMicro } from "@/lib/motion";
 import { composeEventHandlers } from "@/lib/compose-event-handlers";
 import { useControllableState } from "@/hooks/use-controllable-state";
 import { Button } from "@/ui/button";
+import { IconSwap } from "@/ui/icon-swap";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 /**
@@ -130,6 +131,15 @@ interface ChatComposerBaseProps
 }
 
 export type ChatComposerProps = ChatComposerBaseProps & OwnedSlot;
+
+/**
+ * Send's glyph and Stop's, as one IconSwap: the Button's icon slot sizes them
+ * (`[&_svg]:size-4`). `SquareRounded filled`, not `Stop`: griddy's Stop glyph
+ * hard-codes fill="black" and cannot take the ink, so it would render a black
+ * square on the dark scheme's light control — and `check:licensing` rejects
+ * it outright.
+ */
+const SEND_STOP_ICONS = { send: <ArrowUp />, stop: <SquareRounded filled /> };
 
 /** How many rows the sheet lets the text grow to before it scrolls. */
 const DEFAULT_MAX_ROWS = 8;
@@ -427,6 +437,8 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
       submit();
     });
 
+    const sendStopGlyph = <IconSwap icons={SEND_STOP_ICONS} show={isGenerating ? "stop" : "send"} />;
+
     const describedBy =
       [errorText ? errorId : null, disclaimer ? disclaimerId : null, consumerDescribedBy]
         .filter(Boolean)
@@ -560,6 +572,10 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
             className={cn("flex shrink-0 items-center gap-sm", isStacked && "ms-auto")}
           >
             {endActions}
+            {/* Two branches, one Button: both render a Button in this same
+                place, so React keeps the instance and only its props change —
+                and the IconSwap in its icon slot persists with it, so the
+                glyph cross-fades rather than being replaced. */}
             {isGenerating ? (
               <Button
                 shape="full"
@@ -581,11 +597,7 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
                   "enabled:hover:bg-inverse-hover enabled:hover:ring-inverse-hover",
                   "enabled:active:bg-inverse-active enabled:active:ring-inverse-active",
                 )}
-                // `SquareRounded filled`, not `Stop`: griddy's Stop glyph
-                // hard-codes fill="black" and cannot take the ink, so it would
-                // render a black square on the dark scheme's light control —
-                // and `check:licensing` rejects it outright.
-                icon={<SquareRounded filled />}
+                icon={sendStopGlyph}
               />
             ) : (
               <Button
@@ -603,7 +615,7 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
                 // entirely; the drawn value is the one that still reads as a
                 // control. Recorded in needsDesign — the two should agree.
                 className="data-disabled:bg-sunken data-disabled:ring-sunken"
-                icon={<ArrowUp />}
+                icon={sendStopGlyph}
               />
             )}
           </div>

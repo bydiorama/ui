@@ -18,7 +18,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
 
 import { cn } from "@/lib/cn";
-import { motionMicro, motionStandard } from "@/lib/motion";
+import { motionCollapsiblePanel, motionMicro } from "@/lib/motion";
 import { chromeControl } from "@/lib/chrome-control";
 import { useControllableState } from "@/hooks/use-controllable-state";
 
@@ -397,17 +397,12 @@ function SidebarSection({
       <BaseCollapsible.Panel
         keepMounted
         data-slot="sidebar-sublist"
-        className={cn(
-          listClass,
-          "overflow-hidden",
-          // The measurement the behaviour layer publishes, not a constant —
-          // `height: auto` cannot be transitioned and a fixed height would
-          // clip a section with more rows than the artboard drew. Identical
-          // to Accordion's panel, deliberately.
-          "h-(--collapsible-panel-height)",
-          "transition-[height]", motionStandard,
-          "data-[starting-style]:h-0 data-[ending-style]:h-0",
-        )}
+        // The library's one panel-height recipe: the height the behaviour
+        // layer measures and publishes, not a constant — `height: auto`
+        // cannot be transitioned and a fixed height would clip a section
+        // with more rows than the artboard drew. The section is a flex
+        // column with no gap, so no margin fold is needed.
+        className={cn(listClass, motionCollapsiblePanel)}
         // NO `id` here, deliberately. Passing one overrides the id Base UI
         // generated and pointed `aria-controls` at, which leaves the trigger
         // referencing an element that does not exist — a broken disclosure

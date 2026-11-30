@@ -53,7 +53,10 @@ function unmount() {
   container = null;
 }
 
-afterEach(unmount);
+afterEach(() => {
+  unmount();
+  document.documentElement.removeAttribute("data-ui-motion");
+});
 
 const q = <T extends Element = HTMLElement>(c: ParentNode, slot: string) => c.querySelector<T>(`[data-slot="${slot}"]`)!;
 const all = <T extends Element = HTMLElement>(c: ParentNode, slot: string) => [...c.querySelectorAll<T>(`[data-slot="${slot}"]`)];
@@ -61,6 +64,21 @@ const levels = (svg: Element) => [...svg.querySelectorAll<SVGCircleElement>('[da
 const wait = (ms: number) => act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
 const settled = (el: Element) =>
   Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined)));
+
+/** Stops in rows that are staying — a leaving row is still rendered, inert, while it folds. */
+const liveStops = (c: ParentNode) => all(c, "chat-run-dock-stop").filter((s) => !s.closest('[data-presence="leaving"]'));
+const frames = (n = 2) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve());
+    step(n);
+  });
+/** Two frames on screen before a change: a transition needs a style to start from. */
+const shown = () => frames(2);
+const transitionsOf = (el: Element) => el.getAnimations().filter((a): a is CSSTransition => a instanceof CSSTransition);
+function tokenMs(name: string) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+}
 
 const RUNS: ChatRun[] = [
   { id: "cuts", name: "Rendering Story cuts", activity: "2 of 3 · keeps going while you chat", elapsed: "1:48", value: 66 },
@@ -259,8 +277,12 @@ describe("ChatRunDock Stop", () => {
     const c = mount(<Dock runs={runs} onStopAction={onStopAction} />);
     await userEvent.click(all(c, "chat-run-dock-stop")[0]!);
     rerender(<Dock runs={runs} onStopAction={onStopAction} />);
-    const stops = all(c, "chat-run-dock-stop");
+    // The stopped row is still folding (Presence), inert; focus has already
+    // moved to the one that stays.
+    const stops = liveStops(c);
     expect(stops).toHaveLength(1);
+    expect(document.activeElement).toBe(stops[0]);
+    await expect.poll(() => all(c, "chat-run-dock-stop")).toHaveLength(1);
     expect(document.activeElement).toBe(stops[0]);
   });
 
@@ -273,6 +295,109 @@ describe("ChatRunDock Stop", () => {
     rerender(<Dock runs={RUNS.slice(1)} />);
     expect(document.activeElement).toBe(elsewhere);
     elsewhere.remove();
+  });
+});
+
+describe("ChatRunDock motion", () => {
+  const row = (c: ParentNode, name: string) =>
+    all(c, "chat-run-dock-row").find((r) => r.textContent?.includes(name)) ?? null;
+
+  test("the first render plays nothing but the live matrix", async () => {
+    const c = mount(<Dock />);
+    await frames(1);
+    const running = q(c, "chat-run-dock")
+      .getAnimations({ subtree: true })
+      .filter((a) => !(a.effect as KeyframeEffect | null)?.target?.closest('[data-slot="status-matrix"]'));
+    expect(running).toHaveLength(0);
+    for (const r of all(c, "chat-run-dock-row")) expect(r.dataset.presence).toBe("present");
+  });
+
+  test("a run that ends folds its row away: leaving, inert, hidden, its height easing on base — then gone", async () => {
+    const c = mount(<Dock />);
+    await shown();
+    rerender(<Dock runs={RUNS.slice(1)} />);
+    const leaving = row(c, "Rendering Story cuts")!;
+    expect(leaving).not.toBeNull();
+    expect(leaving.dataset.presence).toBe("leaving");
+    expect(leaving.inert).toBe(true);
+    expect(leaving.getAttribute("aria-hidden")).toBe("true");
+    await frames(1);
+    const height = transitionsOf(leaving).find((t) => t.transitionProperty === "height");
+    expect(height, "the row's height is not folding").toBeDefined();
+    expect(height!.effect!.getTiming().duration).toBe(tokenMs("--ui-duration-base"));
+    expect(String((height!.effect as KeyframeEffect).getKeyframes().at(-1)!.height)).toBe("0px");
+    await expect.poll(() => row(c, "Rendering Story cuts")).toBeNull();
+    expect(all(c, "chat-run-dock-row")).toHaveLength(1);
+  });
+
+  test("a run that starts opens its row instead of popping in", async () => {
+    const c = mount(<Dock runs={RUNS.slice(0, 1)} />);
+    await shown();
+    rerender(<Dock runs={RUNS} />);
+    const arriving = row(c, "Exporting brand kit")!;
+    expect(arriving.dataset.presence).toBe("entering");
+    await frames(1);
+    const height = transitionsOf(arriving).find((t) => t.transitionProperty === "height");
+    expect(height, "the new row's height is not opening").toBeDefined();
+    expect(String((height!.effect as KeyframeEffect).getKeyframes()[0]!.height)).toBe("0px");
+    await expect.poll(() => arriving.dataset.presence).toBe("present");
+    // Released to its own 32px once it settles.
+    expect(arriving.style.height).toBe("");
+    expect(arriving.getBoundingClientRect().height).toBe(32);
+  });
+
+  test("at Off the fold runs at 1ms, and the row is still removed", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    const c = mount(<Dock />);
+    await shown();
+    rerender(<Dock runs={RUNS.slice(1)} />);
+    const leaving = row(c, "Rendering Story cuts")!;
+    expect(leaving.dataset.presence).toBe("leaving");
+    expect(getComputedStyle(leaving).transitionDuration.split(", ").every((d) => d === "0.001s")).toBe(true);
+    await expect.poll(() => row(c, "Rendering Story cuts")).toBeNull();
+  });
+
+  test("the last run leaving keeps the dock — and its last row — until the dock has folded; then the ref is null", async () => {
+    const ref = createRef<HTMLDivElement>();
+    const c = mount(<Dock runs={RUNS.slice(0, 1)} ref={ref} />);
+    const dock = q(c, "chat-run-dock");
+    expect(ref.current).toBe(dock);
+    await shown();
+    rerender(<Dock runs={[]} ref={ref} />);
+    expect(q(c, "chat-run-dock")).toBe(dock);
+    expect(dock.dataset.presence).toBe("leaving");
+    expect(dock.inert).toBe(true);
+    expect(all(dock, "chat-run-dock-row")).toHaveLength(1);
+    expect(ref.current).toBe(dock);
+    await frames(1);
+    expect(transitionsOf(dock).some((t) => t.transitionProperty === "height")).toBe(true);
+    await expect.poll(() => c.childElementCount).toBe(0);
+    expect(ref.current).toBeNull();
+  });
+
+  test("the first run arriving opens the dock, and the ref follows it", async () => {
+    const ref = createRef<HTMLDivElement>();
+    const c = mount(<Dock runs={[]} ref={ref} />);
+    await shown();
+    expect(ref.current).toBeNull();
+    rerender(<Dock runs={RUNS.slice(0, 1)} ref={ref} />);
+    const dock = q(c, "chat-run-dock");
+    expect(ref.current).toBe(dock);
+    expect(dock.dataset.presence).toBe("entering");
+    // The row came with the dock: it is the dock that opens, not the row.
+    expect(all(dock, "chat-run-dock-row")[0]!.dataset.presence).toBe("present");
+    await frames(1);
+    expect(transitionsOf(dock).some((t) => t.transitionProperty === "height")).toBe(true);
+    await expect.poll(() => dock.dataset.presence).toBe("present");
+  });
+
+  test("stopping the last of several runs hands focus back to the Stop before it", async () => {
+    let runs = RUNS;
+    const onStopAction = (id: string) => { runs = runs.filter((r) => r.id !== id); };
+    const c = mount(<Dock runs={runs} onStopAction={onStopAction} />);
+    await userEvent.click(all(c, "chat-run-dock-stop")[1]!);
+    rerender(<Dock runs={runs} onStopAction={onStopAction} />);
+    expect(document.activeElement).toBe(liveStops(c)[0]);
   });
 });
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-card-collapsible-body-folds-its-height",
+  "date": "2026-11-30",
+  "item": "card",
+  "kind": "visual",
+  "summary": "A collapsible Card's body is now Base UI's Collapsible.Panel (keepMounted) and folds its height through motionCollapsiblePanel instead of toggling `hidden`; its margin folds with it, so a closed body contributes no gap. aria-controls resolves open and closed; a non-collapsible card's DOM is unchanged. Cap a collapsible body with max-h-*, not a fixed h-*. Card now declares @base-ui/react as a dependency, so a re-sync installs it.",
+  "affects": [
+    "slot:card-body",
+    "prop:isCollapsible",
+    "dependency:@base-ui/react"
+  ]
+}

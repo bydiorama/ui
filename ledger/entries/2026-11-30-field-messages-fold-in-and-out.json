@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-field-messages-fold-in-and-out",
+  "date": "2026-11-30",
+  "item": "input",
+  "kind": "visual",
+  "summary": "Input, Textarea and RadioGroup: the error and helper rows now fold in and out through Presence (kind collapse, constant keys), so nothing below the field jumps and a changed message updates in place. The root's gap became the control's margin (only when the label is in flow) plus a ::before spacer inside each message row (8px; 12px for RadioGroup); the resting layout is unchanged in both densities and with a hidden label. A consumer measuring [data-slot=error] now sees a box 8px (12px) taller with the text lower inside it. A leaving row is inert and aria-hidden; aria-describedby drops its id at once. Adds presence to registryDependencies of all three.",
+  "affects": [
+    "slot:error",
+    "slot:helper",
+    "slot:radio-group-error",
+    "slot:radio-group-helper",
+    "item:input",
+    "component:input",
+    "item:textarea",
+    "component:textarea",
+    "item:radio",
+    "component:radio",
+    "item:presence",
+    "component:presence"
+  ]
+}

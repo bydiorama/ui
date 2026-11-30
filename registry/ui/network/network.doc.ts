@@ -116,7 +116,7 @@ NetworkCanvas                 passed as renderer={NetworkCanvas}; admitted above
   },
 
   motion:
-    "The world layer's transform eases at --ui-duration-base with --ui-ease-out, so zoom, fit and follow-focus glide; a drag drops the transition. The layout itself never animates: positions are computed to completion before anything paints, so a new node appears in place rather than flying in. Under prefers-reduced-motion the duration token collapses.",
+    "The world layer's transform glides on zoom, fit and follow-focus; a drag drops the transition. The layout itself never animates: positions are computed to completion before anything paints, so a new node appears in place rather than flying in. Motion levels (ADR 0028): at `full` the transform eases at --ui-duration-base with --ui-ease-out (`motion-safe:` on the transition and its timing); at `reduced` there is no transition at all — zooming is the vestibular trigger §1 names, so zoom and fit cut to the new view instead of gliding; at `off` the same. A pan follows the pointer untransitioned at every level, because the user is moving it.",
 
   needsDesign: [
     "The relation focus state — a 6px border-focus halo under the edge — is Diagram's reading; the Network sheet draws focus on nodes only.",

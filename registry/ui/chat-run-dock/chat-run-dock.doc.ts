@@ -8,9 +8,9 @@ export const chatRunDockDoc = {
     "Work that outlives its turn — a render, an export, a long research pass — while the conversation carries on. Two parts. ChatRunDock sits above the composer, tucked behind its pill: one 32px row per run with a 14px StatusMatrix, the run's name, what it is doing, a clock and Stop. ChatRunMark is the run's line in the thread: where it started, and — when the dock row goes — how it ended (finished with the result's action, failed with Retry, or stopped). Not a toast and not an overlay: the dock is part of the composer's block and scrolls nowhere.",
 
   anatomy: [
-    { part: "root", slot: "chat-run-dock", notes: "A <div role=\"region\"> named by the required aria-label. bg-elevated, radius-lg, p-xs, and inset mx-xl — space-xl each side of the composer's pill, so it reads as tucked behind it. className, ref and native props land here (§5). data-held while the matrices are held. Renders nothing when `runs` is empty." },
+    { part: "root", slot: "chat-run-dock", notes: "A <div role=\"region\"> named by the required aria-label. bg-elevated, radius-lg, p-xs, and inset mx-xl — space-xl each side of the composer's pill, so it reads as tucked behind it. className, ref and native props land here (§5). data-held while the matrices are held. A Presence collapse item: it folds in with the first run and out with the last, and renders nothing once `runs` is empty and that fold has finished." },
     { part: "list", slot: "chat-run-dock-list", notes: "A <ul>, so a screen reader announces how many runs are going." },
-    { part: "row", slot: "chat-run-dock-row", notes: "An <li>, 32px, ps-md pe-xs, gap-sm. data-measured when the run carries a value." },
+    { part: "row", slot: "chat-run-dock-row", notes: "An <li>, 32px, ps-md pe-xs, gap-sm. data-measured when the run carries a value. A Presence collapse item: data-presence is entering, present or leaving, and a leaving row stays — inert and aria-hidden — until its fold ends." },
     { part: "matrix", slot: "status-matrix", notes: "StatusMatrix size sm (14px): Progress at value/max when the run is measured, Working when it is not. Decorative — the activity line says the state in words. Held while `isHeld`." },
     { part: "name", slot: "chat-run-dock-name", notes: "label-md 600, text-ink-secondary, natural width. Shrinks and truncates only as a last resort, after the activity has nothing left." },
     { part: "activity", slot: "chat-run-dock-activity", notes: "body-sm, text-ink-muted. Takes the free space and truncates to one line with an ellipsis — it never wraps." },
@@ -41,10 +41,10 @@ A run ending: drop it from \`runs\` and append its ending mark to the thread, in
   `.trim(),
 
   props: {
-    runs: { type: "ChatRun[] — { id; name; activity; elapsed?; value?; max? }", required: true, notes: "One row per run. `value` present makes the row's matrix a Progress meter at value/max (default max 100); absent, it is Working — a run that cannot say how far it is never pretends to. `elapsed` is preformatted (\"1:48\"); the component owns no clock. An empty list renders nothing, so the composer's block collapses back to the composer alone." },
+    runs: { type: "ChatRun[] — { id; name; activity; elapsed?; value?; max? }", required: true, notes: "One row per run. `value` present makes the row's matrix a Progress meter at value/max (default max 100); absent, it is Working — a run that cannot say how far it is never pretends to. `elapsed` is preformatted (\"1:48\"); the component owns no clock. An empty list folds the dock away, so the composer's block closes back to the composer alone." },
     "aria-label": { type: "string", required: true, notes: "The region's name — \"Background runs\". Required by the type: an unnamed region is a landmark nobody can tell apart." },
     isHeld: { type: "boolean", default: "false", notes: "Hold every row's matrix on its key frame. Set it while the thread has a live edge; clear it when the thread is idle, so the dock ticks only then — one moving thing on the page at a time (Chat Progress sheet, 01 Live edge, \"Two regions, one motion\"). Which matrix is the live edge is a fact about the whole page, which no single component can see, so the caller decides. Even unheld, only the FIRST row moves; every other row holds its key frame — one live matrix per region (Status matrix sheet), so three runs are still one moving thing." },
-    onStopAction: { type: "(id: string) => void", notes: "Called with the run's id. Comes with `stopLabel` or not at all (a union). The caller removes the run from `runs` when it has actually stopped; the dock moves focus to the neighbouring Stop when the row goes." },
+    onStopAction: { type: "(id: string) => void", notes: "Called with the run's id. Comes with `stopLabel` or not at all (a union). The caller removes the run from `runs` when it has actually stopped; the leaving row hands focus to the neighbouring Stop before it turns inert." },
     stopLabel: { type: "(run: ChatRun) => string", notes: "Each Stop's accessible name — \"Stop Rendering Story cuts\". A function of the run, because three buttons all called \"Stop\" in one region cannot be told apart (SC 2.4.6)." },
     "ChatRunMark.kind": { type: '"started" | "finished" | "failed" | "stopped"', required: true, notes: "Discriminates what the mark may carry: only finished takes `actionLabel`+`onAction`, only failed takes `retryLabel`+`onRetryAction`. A retry on a finished mark, or an action without its name, does not compile." },
     "ChatRunMark.label": { type: "string", required: true, notes: "The line in words that say the outcome — the glyph and its ink are never the only channel (SC 1.4.1). Bold on a finished mark." },
@@ -70,7 +70,7 @@ A run ending: drop it from \`runs\` and append its ending mark to the thread, in
   a11y: {
     role: "The dock is a named region (role=region, aria-label required) holding a list, so its runs are reachable as a landmark and counted. Its matrices are decorative (aria-hidden); the activity line carries the state in words. A mark is a line of text — its glyph is aria-hidden and its words say the outcome.",
     name: "Dock: `aria-label`. Each Stop: `stopLabel(run)`. A mark's action and Retry are labelled buttons.",
-    focus: "Stop ends a run and its row leaves with the focused button. The dock remembers the index at the click and, when the row actually goes, moves focus to the Stop now at that index (or the last one) — but only if focus was lost, so a reader who has moved on is not pulled back. Stopping the LAST run unmounts the dock; moving focus to the composer is the caller's (see knownGaps).",
+    focus: "Stop ends a run and its row leaves with the focused button. The leaving row (Presence) moves focus to the next row's Stop — the previous one at the end of the list — before it turns inert, so focus never drops to the body. As a fallback, the dock remembers the index at the click and, if focus is on the body when the row actually goes (a browser that does not focus a clicked button), moves it to the Stop now at that index (or the last one); a reader who has moved on is not pulled back. Stopping the LAST run folds the dock away with nothing left to focus; moving focus to the composer is the caller's (see knownGaps).",
     keyboard: [
       { key: "Tab", does: "Moves through each row's Stop, then out of the dock. Rows themselves are not focusable — they are output." },
       { key: "Enter / Space", does: "On a Stop: calls onStopAction(id). On a mark's action or Retry: calls its handler." },
@@ -90,17 +90,18 @@ A run ending: drop it from \`runs\` and append its ending mark to the thread, in
   forwarding: {
     className: "ChatRunDock: root (the region). ChatRunMark: root.",
     ref: "root — an HTMLDivElement for both; there is no single inner control",
-    rest: "root — every div attribute except children. ChatRunDock owns `role` and takes its name only as the required `aria-label` (aria-labelledby is refused, so the name cannot be left out).",
+    rest: "root — every div attribute except children. ChatRunDock owns `role` and takes its name only as the required `aria-label` (aria-labelledby is refused, so the name cannot be left out). The dock's fold owns its height, vertical padding and vertical margin: set them inline in `style` and the fold overwrites them — use className.",
   },
 
   motion:
-    "None of its own. The FIRST row's matrix moves on StatusMatrix's shared clock while `isHeld` is false — every other row holds, so the dock is one moving thing however many runs it carries — and all of them hold their key frame while it is true — and a held matrix never subscribes to the clock. Rows arrive and leave without a transition: the sheet draws no motion for either.",
+    "Rows fold: each row is a Presence collapse item, so a run that arrives opens its room on --ui-duration-base and a run that ends fades on --ui-duration-fast while its row folds on base, and the rows below glide instead of jumping. The dock itself is one more collapse item — it opens with its first run and folds away, keeping its last row, after the last. Collapse, not fade, although the caller's block has gap-xs: a faded dock would still snap its whole height away on unmount, where a fold leaves only the 4px gap (see knownGaps). Rows present on the first render do not animate. At Reduced the folds still ease (change in place); at Off every duration is 1ms and a leaving row is still removed only once that 1ms transition ends. The FIRST row's matrix moves on StatusMatrix's shared clock while `isHeld` is false — every other row holds, so the dock is one moving thing however many runs it carries — and all of them hold their key frame while it is true — and a held matrix never subscribes to the clock.",
 
   needsDesign: [
   ],
 
   knownGaps: [
-    "Stopping the last run unmounts the dock with the focused Stop in it; the dock cannot reach the composer, so moving focus there is the caller's job.",
+    "Stopping the last run folds the dock away with the focused Stop in it; the dock cannot reach the composer, so moving focus there is the caller's job.",
+    "The caller's block puts gap-xs between the dock and the composer. Presence folds the dock's own box (height, padding, margin) but not its parent's gap, so the last 4px close in one step when the folded dock unmounts, and open in one step when it arrives.",
     "A mark arriving in the thread is not announced by the mark itself — inserting a live region does not reliably announce its content. The thread's own log (or the caller's live region) announces it, as Chat Progress's role=status does for a turn.",
     "The clock is a string the caller formats and re-renders; the dock owns no timer.",
   ],

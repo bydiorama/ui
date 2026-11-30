@@ -29,7 +29,16 @@ function unmount() {
   container = null;
 }
 
-afterEach(unmount);
+afterEach(() => {
+  unmount();
+  document.documentElement.removeAttribute("data-ui-motion");
+});
+
+const frames = (n = 2) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve());
+    step(n);
+  });
 
 const input = () => document.querySelector<HTMLInputElement>('[data-slot="combobox-input"]')!;
 const control = () => document.querySelector<HTMLElement>('[data-slot="combobox-control"]')!;
@@ -342,12 +351,44 @@ describe("Keyboard contract", () => {
   test("the chevron opens the full list and flips while open", async () => {
     mount(<Archive />);
     const trigger = document.querySelector<HTMLElement>('[data-slot="combobox-trigger"]')!;
-    const glyph = () => trigger.querySelector("svg")!.outerHTML;
+    // Both glyphs stay rendered (IconSwap); the SHOWN one is the chevron.
+    const glyph = () => trigger.querySelector('[data-slot="icon-swap-glyph"][data-state="shown"] svg')!.outerHTML;
     const closed = glyph();
     await userEvent.click(trigger);
     await vi.waitFor(() => expect(panel()).not.toBeNull());
     expect(glyph()).not.toBe(closed);
     expect(document.activeElement).toBe(input());
+  });
+
+  test("the chevron cross-fades through ONE aria-hidden IconSwap", async () => {
+    mount(<Archive />);
+    const trigger = document.querySelector<HTMLElement>('[data-slot="combobox-trigger"]')!;
+    const swaps = trigger.querySelectorAll<HTMLElement>('[data-slot="icon-swap"]');
+    expect(swaps).toHaveLength(1);
+    expect(swaps[0]!.getAttribute("aria-hidden")).toBe("true");
+    const glyphs = [...swaps[0]!.querySelectorAll<HTMLElement>('[data-slot="icon-swap-glyph"]')];
+    expect(glyphs).toHaveLength(2);
+    await frames(2);
+
+    await userEvent.click(trigger);
+    await vi.waitFor(() => expect(panel()).not.toBeNull());
+    // Both glyphs move: one arriving, one leaving — neither snaps.
+    for (const g of glyphs) {
+      const opacity = g.getAnimations().find((a) => (a as CSSTransition).transitionProperty === "opacity");
+      expect(opacity, g.outerHTML).toBeDefined();
+    }
+  });
+
+  test("at Off the chevron swap runs at 1ms", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    mount(<Archive />);
+    const trigger = document.querySelector<HTMLElement>('[data-slot="combobox-trigger"]')!;
+    const glyphs = [...trigger.querySelectorAll<HTMLElement>('[data-slot="icon-swap-glyph"]')];
+    await frames(2);
+    await userEvent.click(trigger);
+    await vi.waitFor(() => expect(panel()).not.toBeNull());
+    for (const g of glyphs) expect(getComputedStyle(g).transitionDuration).toBe("0.001s");
+    expect(trigger.querySelector('[data-slot="icon-swap-glyph"][data-state="shown"]')).toBe(glyphs[0]);
   });
 
   test("a click into the field does not open the list", async () => {

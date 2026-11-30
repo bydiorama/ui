@@ -221,7 +221,9 @@ describe("collapsible (#10)", () => {
     await userEvent.click(trigger);
     const body = document.querySelector<HTMLElement>('[data-slot="card-body"]')!;
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(body.hidden).toBe(true);
+    // `hidden` lands once the fold has run, not at the press.
+    await Promise.all(body.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined)));
+    await expect.poll(() => body.hidden).toBe(true);
     expect(document.querySelector('[data-slot="card-footer"]')).not.toBeNull();
   });
 
@@ -233,6 +235,158 @@ describe("collapsible (#10)", () => {
   test("a card that is not collapsible renders no trigger", () => {
     mount(<Card><Card.Header>Title</Card.Header><Card.Body>Body</Card.Body></Card>);
     expect(document.querySelector('[data-slot="card-trigger"]')).toBeNull();
+  });
+});
+
+describe("the collapsible body folds its height", () => {
+  const frames = (n = 2) =>
+    new Promise<void>((resolve) => {
+      const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve());
+      step(n);
+    });
+  const settled = (el: Element) =>
+    Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => (a.effect?.getComputedTiming().iterations ?? 1) !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    );
+  const baseMs = () => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue("--ui-duration-base").trim();
+    return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+  };
+  const heightRun = (el: Element) =>
+    el
+      .getAnimations()
+      .find((a): a is CSSTransition => a instanceof CSSTransition && a.transitionProperty === "height");
+
+  function Pipeline(props: { defaultIsOpen?: boolean; bodyClassName?: string; children?: ReactElement }) {
+    return (
+      <Card collapsible={{ defaultIsOpen: props.defaultIsOpen ?? true }}>
+        <Card.Header subtitle="Step 3 of 5">Analysing brand guidelines</Card.Header>
+        <Card.Body className={props.bodyClassName}>{props.children ?? <p>Timeline</p>}</Card.Body>
+        <Card.Footer>Open full report</Card.Footer>
+      </Card>
+    );
+  }
+  const body = () => document.querySelector<HTMLElement>('[data-slot="card-body"]')!;
+  const trigger = () => document.querySelector<HTMLButtonElement>('[data-slot="card-trigger"]')!;
+
+  afterEach(() => document.documentElement.removeAttribute("data-ui-motion"));
+
+  test("at full, closing and opening each run a height transition on base", async () => {
+    mount(<Pipeline />);
+    await frames();
+    await userEvent.click(trigger());
+    await expect.poll(() => heightRun(body())).toBeDefined();
+    expect(heightRun(body())!.effect!.getTiming().duration).toBe(baseMs());
+    // Not hidden while it folds — the rows must not vanish before the space.
+    expect(body().hidden).toBe(false);
+    await settled(body());
+    await expect.poll(() => body().hidden).toBe(true);
+
+    await userEvent.click(trigger());
+    await expect.poll(() => heightRun(body())).toBeDefined();
+    expect(heightRun(body())!.effect!.getTiming().duration).toBe(baseMs());
+    await settled(body());
+    // At rest Base UI hands the height back to `auto`.
+    expect(body().style.getPropertyValue("--collapsible-panel-height")).toBe("auto");
+  });
+
+  test("at reduced the height still eases (change in place); at off it takes 1ms", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "reduced");
+    mount(<Pipeline />);
+    await frames();
+    await userEvent.click(trigger());
+    await expect.poll(() => heightRun(body())).toBeDefined();
+    expect(heightRun(body())!.effect!.getTiming().duration).toBeLessThanOrEqual(baseMs());
+    await settled(body());
+
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    await userEvent.click(trigger());
+    const style = getComputedStyle(body());
+    expect(style.transitionProperty).toContain("height");
+    expect(style.transitionDuration).toBe("0.001s");
+    await settled(body());
+    await expect.poll(() => body().hidden).toBe(false);
+  });
+
+  test("a settled close leaves the card exactly as tall as one that started closed — the gap folds too", async () => {
+    mount(<Pipeline />);
+    await frames();
+    await userEvent.click(trigger());
+    await settled(body());
+    await expect.poll(() => body().hidden).toBe(true);
+    const closed = document.querySelector<HTMLElement>('[data-slot="card"]')!.getBoundingClientRect().height;
+    act(() => root?.unmount());
+    container?.remove();
+
+    mount(<Pipeline defaultIsOpen={false} />);
+    await frames();
+    const fresh = document.querySelector<HTMLElement>('[data-slot="card"]')!.getBoundingClientRect().height;
+    expect(closed).toBe(fresh);
+  });
+
+  test("the fold has no step: the gap folds WITH the body, so `hidden` landing moves nothing", async () => {
+    mount(<Pipeline />);
+    await frames();
+    const card = document.querySelector<HTMLElement>('[data-slot="card"]')!;
+    await userEvent.click(trigger());
+    await expect.poll(() => heightRun(body())).toBeDefined();
+    const runs = body()
+      .getAnimations()
+      .filter((a): a is CSSTransition => a instanceof CSSTransition);
+    expect(runs.map((a) => a.transitionProperty).sort()).toEqual(["height", "margin-top"]);
+    // The card's height on the fold's last frame, BEFORE Base UI's `hidden`
+    // lands (it lands in the same task the transitions finish in, so read
+    // it by holding the transitions a hair short of their end).
+    for (const run of runs) {
+      run.pause();
+      run.currentTime = run.effect!.getTiming().duration as number * 0.999;
+    }
+    const atFoldEnd = card.getBoundingClientRect().height;
+    expect(body().hidden).toBe(false);
+    for (const run of runs) run.play();
+    await expect.poll(() => body().hidden).toBe(true);
+    expect(Math.abs(atFoldEnd - card.getBoundingClientRect().height)).toBeLessThan(0.5);
+  });
+
+  test("aria-controls resolves to the body open and closed, and the closed body is hidden", async () => {
+    mount(<Pipeline />);
+    const resolve = () => document.getElementById(trigger().getAttribute("aria-controls")!);
+    expect(resolve()).toBe(body());
+    await userEvent.click(trigger());
+    await settled(body());
+    await expect.poll(() => body().hidden).toBe(true);
+    expect(resolve()).toBe(body());
+    expect(getComputedStyle(body()).display).toBe("none");
+  });
+
+  test("a capped body still scrolls once it has opened — max-h and the panel height do not fight", async () => {
+    const prose = Array.from({ length: 8 }, (_, i) => (
+      <p key={i}>Josef Müller-Brockmann set the grid in 1961, and every row after it followed.</p>
+    ));
+    mount(<Pipeline defaultIsOpen={false} bodyClassName="max-h-24">{<>{prose}</>}</Pipeline>);
+    await frames();
+    await userEvent.click(trigger());
+    await settled(body());
+    await frames();
+    const scroller = body().querySelector<HTMLElement>('[data-slot="card-body-scroll"]')!;
+    expect(body().getBoundingClientRect().height).toBe(96);
+    expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+    expect(scroller.tabIndex).toBe(0);
+  });
+
+  test("a card that is not collapsible keeps a plain body: no Base UI state, no transition", () => {
+    mount(<Card><Card.Header>Title</Card.Header><Card.Body>Body</Card.Body></Card>);
+    const b = body();
+    expect(b.tagName).toBe("DIV");
+    expect(b.hidden).toBe(false);
+    expect(b.className).not.toMatch(/starting-style|ending-style|transition|collapsible-panel-height/);
+    expect([...b.attributes].map((a) => a.name).sort()).toEqual(["class", "data-slot", "id"]);
+    const card = document.querySelector<HTMLElement>('[data-slot="card"]')!;
+    expect(card.hasAttribute("data-closed")).toBe(false);
+    expect(card.hasAttribute("data-open")).toBe(false);
   });
 });
 

@@ -134,14 +134,16 @@ describe("anatomy — the sheet's values, computed", () => {
     mount(<Harness />);
     add(SUCCESS);
     await settled(toasts()[0]!);
-    const svg = slot("toast-icon")!.querySelector("svg")!;
+    const svg = shownGlyph()!.querySelector("svg")!;
     expect(getComputedStyle(svg).width).toBe("16px");
     expect(getComputedStyle(svg).height).toBe("16px");
 
     add({ title: "Draft saved" });
     await expect.poll(() => toasts().length).toBe(2);
     const plain = toasts().find((t) => t.textContent?.includes("Draft saved"))!;
+    // Untyped stays glyph-less: no slot, so no IconSwap and no hidden glyphs.
     expect(plain.querySelector('[data-slot="toast-icon"]')).toBeNull();
+    expect(plain.querySelector('[data-slot="icon-swap"]')).toBeNull();
   });
 
   test("loading renders the guarded spinner in muted ink", async () => {
@@ -149,14 +151,119 @@ describe("anatomy — the sheet's values, computed", () => {
     add({ type: "loading", title: "Exporting brand kit…" });
     await settled(toasts()[0]!);
     const spinner = slot("toast-spinner")!;
+    expect(spinner.closest('[data-slot="icon-swap-glyph"]')!.getAttribute("data-state")).toBe("shown");
     const spin = spinner.getAnimations().find((a) => (a as CSSAnimation).animationName === "spin");
     expect(spin).toBeDefined();
-    // The slot's ink is the description's ink — one muted role, not two greys.
+    // The spinner's ink is the description's ink — one muted role, not two
+    // greys. Read on the spinner itself: the colour lives on each glyph now.
     add(SUCCESS);
     await expect.poll(() => slot("toast-description")).not.toBeNull();
-    expect(getComputedStyle(spinner.parentElement!).color).toBe(
-      getComputedStyle(slot("toast-description")!).color,
-    );
+    expect(getComputedStyle(spinner).color).toBe(getComputedStyle(slot("toast-description")!).color);
+  });
+});
+
+/** The glyph a typed toast is showing — IconSwap keeps the others rendered and hidden. */
+const shownGlyph = (toast: ParentNode = document) =>
+  toast.querySelector<HTMLElement>('[data-slot="toast-icon"] [data-slot="icon-swap-glyph"][data-state="shown"]');
+
+/** The colour a utility resolves to here, read from a probe rather than pinned. */
+function inkOf(utility: string) {
+  const probe = document.createElement("span");
+  probe.className = utility;
+  document.body.appendChild(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/**
+ * The transitions a change STARTS on an element, captured at `transitionrun`
+ * — a read after the fact races the 200ms swap finishing.
+ */
+async function transitionsStartedBy(element: Element, change: () => void) {
+  const seen = new Set<string>();
+  const capture = () => {
+    for (const a of element.getAnimations()) seen.add((a as CSSTransition).transitionProperty);
+  };
+  element.addEventListener("transitionrun", capture);
+  change();
+  await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+  await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+  capture();
+  element.removeEventListener("transitionrun", capture);
+  return [...seen];
+}
+
+describe("the type glyph swaps in place (IconSwap)", () => {
+  test("a settled promise SHOWS the success glyph and hides the spinner's", async () => {
+    mount(<Harness />);
+    let resolve!: (value: string) => void;
+    const work = new Promise<string>((r) => {
+      resolve = r;
+    });
+    let done: Promise<unknown>;
+    act(() => {
+      done = manager.promise(work, { loading: "Exporting brand kit…", success: "Brand kit exported", error: "Export failed" });
+    });
+    await expect.poll(() => shownGlyph()?.querySelector('[data-slot="toast-spinner"]')).not.toBeNull();
+    // One toast, one slot, one swap: the slot is the same element after.
+    const iconSlot = slot("toast-icon")!;
+    act(() => resolve("ok"));
+    await done!;
+
+    await expect.poll(() => toasts()[0]?.getAttribute("data-type")).toBe("success");
+    expect(slot("toast-icon")).toBe(iconSlot);
+    const spinnerGlyph = slot("toast-spinner")!.closest<HTMLElement>('[data-slot="icon-swap-glyph"]')!;
+    expect(spinnerGlyph.getAttribute("data-state")).toBe("hidden");
+    expect(shownGlyph()!.querySelector('[data-slot="toast-spinner"]')).toBeNull();
+    expect(shownGlyph()!.querySelector("svg")).not.toBeNull();
+  });
+
+  test("a HIDDEN spinner does not keep turning", async () => {
+    mount(<Harness />);
+    const id = add({ type: "loading", title: "Exporting brand kit…" });
+    await settled(toasts()[0]!);
+    expect(slot("toast-spinner")!.getAnimations().length).toBeGreaterThan(0);
+    act(() => manager.update(id, { type: "success", title: "Brand kit exported" }));
+    await expect.poll(() => toasts()[0]?.getAttribute("data-type")).toBe("success");
+    // At opacity 0 a turning spinner is work nobody sees, and it never ends.
+    expect(slot("toast-spinner")!.getAnimations()).toHaveLength(0);
+  });
+
+  test("at full the arriving glyph fades and grows in", async () => {
+    mount(<Harness />);
+    const id = add({ type: "loading", title: "Exporting brand kit…" });
+    await settled(toasts()[0]!);
+    const success = toasts()[0]!.querySelectorAll<HTMLElement>('[data-slot="icon-swap-glyph"]')[1]!;
+    expect(success.getAttribute("data-state")).toBe("hidden");
+    const started = await transitionsStartedBy(success, () => {
+      act(() => manager.update(id, { type: "success", title: "Brand kit exported" }));
+    });
+    expect(success.getAttribute("data-state")).toBe("shown");
+    expect(started).toEqual(expect.arrayContaining(["opacity", "scale"]));
+  });
+
+  test("the success glyph carries the success ink on ITSELF", async () => {
+    mount(<Harness />);
+    add(SUCCESS);
+    await settled(toasts()[0]!);
+    const svg = shownGlyph()!.querySelector("svg")!;
+    expect(getComputedStyle(svg).color).toBe(inkOf("text-success"));
+    // The slot is not tinted any more: a glyph fading out keeps its own ink
+    // instead of taking the arriving one's.
+    expect(getComputedStyle(slot("toast-icon")!).color).not.toBe(inkOf("text-success"));
+  });
+
+  test("at reduced the shown spinner holds still — a loop is what reduced stops", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "reduced");
+    try {
+      mount(<Harness />);
+      add({ type: "loading", title: "Exporting brand kit…" });
+      await settled(toasts()[0]!);
+      expect(slot("toast-spinner")!.getAnimations()).toHaveLength(0);
+    } finally {
+      document.documentElement.removeAttribute("data-ui-motion");
+    }
   });
 });
 
@@ -393,17 +500,17 @@ describe("promise()", () => {
         .catch(() => undefined);
     });
 
-    await expect.poll(() => slot("toast-spinner")).not.toBeNull();
+    await expect.poll(() => shownGlyph()?.querySelector('[data-slot="toast-spinner"]')).not.toBeNull();
     act(() => reject(new Error("boom")));
     await settledPromise!;
 
     // Base UI stamps `error`; the renderer treats it as this library's danger.
     await expect.poll(() => toasts()[0]?.getAttribute("data-type")).toBe("error");
-    await expect.poll(() => slot("toast-spinner")).toBeNull();
-    const icon = slot("toast-icon");
-    expect(icon).not.toBeNull();
+    await expect.poll(() => shownGlyph()?.querySelector('[data-slot="toast-spinner"]')).toBeNull();
+    const glyph = shownGlyph()!.querySelector("svg")!;
     // The glyph carries the intent ink, not the text's.
-    expect(getComputedStyle(icon!).color).not.toBe(
+    expect(getComputedStyle(glyph).color).toBe(inkOf("text-danger"));
+    expect(getComputedStyle(glyph).color).not.toBe(
       getComputedStyle(slot("toast-description")!).color,
     );
   });

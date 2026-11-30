@@ -369,3 +369,188 @@ describe("Brand capsules retain the explicit capsule's density and end-control g
     }
   });
 });
+
+/**
+ * The message row: errorText and helperText fold in and out through Presence
+ * (kind "collapse"), so nothing below the field jumps when validation speaks.
+ * The field's resting geometry is the contract that move must not change: the
+ * root's `gap-sm` became a margin on each child, which only shows if a number
+ * moves — so the numbers are asserted here as RELATIONSHIPS to the token.
+ */
+const frames = (n = 2) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve());
+    step(n);
+  });
+/** On screen before it changes: a transition needs a computed style to start from. */
+const shown = () => frames(2);
+
+function rerender(ui: ReactElement) {
+  act(() => root!.render(ui));
+}
+
+/** A length token in px, resolved through a probe — tokens may be authored in rem. */
+function tokenPx(token: string) {
+  const probe = document.createElement("div");
+  probe.style.width = `var(${token})`;
+  document.body.appendChild(probe);
+  const px = probe.getBoundingClientRect().width;
+  probe.remove();
+  return px;
+}
+
+function tokenMs(token: string) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+}
+
+const part = (name: string) => container!.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+const box = (name: string) => part(name)!.getBoundingClientRect();
+/**
+ * Where a one-line message's TEXT line starts: its bottom less one line. Read
+ * this way so the assertion is about what a reader sees, whatever gives the
+ * row its room (a margin before, a spacer inside the folding box now).
+ */
+const lineTop = (name: string) => box(name).bottom - Number.parseFloat(getComputedStyle(part(name)!).lineHeight);
+
+/** Every transition the element starts, captured at `transitionrun`, by property. */
+async function transitionsOn(target: () => Element | null, change: () => void) {
+  const seen = new Map<string, CSSTransition>();
+  const capture = (event: Event) => {
+    const el = target();
+    if (!el || event.target !== el) return;
+    for (const a of el.getAnimations()) seen.set((a as CSSTransition).transitionProperty, a as CSSTransition);
+  };
+  document.addEventListener("transitionrun", capture, true);
+  change();
+  await frames(3);
+  document.removeEventListener("transitionrun", capture, true);
+  return seen;
+}
+
+/** Until the slot's data-presence reads `state`, or it is gone for `null`. */
+async function until(name: string, state: string | null) {
+  for (let i = 0; i < 120; i++) {
+    const el = part(name);
+    if (state === null ? !el : el?.dataset.presence === state) return;
+    await frames(1);
+  }
+  throw new Error(`[data-slot="${name}"] never reached ${String(state)}`);
+}
+
+describe("Input messages fold in and out", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-ui-motion"));
+
+  test.each(["default", "compact"])(
+    "at rest (%s density) the label, control, error and helper sit --ui-space-sm apart",
+    (density) => {
+      mount(
+        <div data-ui-density={density}>
+          <Input label="Email" helperText="We never share this" errorText="Required" />
+        </div>,
+      );
+      const sm = tokenPx("--ui-space-sm");
+      expect(sm).toBe(8);
+      expect(box("control").top - box("label").bottom).toBeCloseTo(sm, 1);
+      expect(lineTop("error") - box("control").bottom).toBeCloseTo(sm, 1);
+      expect(lineTop("helper") - box("error").bottom).toBeCloseTo(sm, 1);
+      expect(box("field").bottom).toBeCloseTo(box("helper").bottom, 1);
+    },
+  );
+
+  test("with no error the helper sits --ui-space-sm under the control, and with neither the field ends at it", () => {
+    mount(<Input label="Email" helperText="We never share this" />);
+    expect(lineTop("helper") - box("control").bottom).toBeCloseTo(tokenPx("--ui-space-sm"), 1);
+    expect(box("field").bottom).toBeCloseTo(box("helper").bottom, 1);
+    act(() => root?.unmount());
+    container?.remove();
+    mount(<Input label="Email" />);
+    expect(box("field").bottom).toBeCloseTo(box("control").bottom, 1);
+    expect(box("control").top - box("label").bottom).toBeCloseTo(tokenPx("--ui-space-sm"), 1);
+  });
+
+  test("a hidden label is out of flow, so the control starts at the field's top", () => {
+    mount(<Input label="Search" isLabelHidden errorText="Required" />);
+    expect(box("control").top).toBeCloseTo(box("field").top, 1);
+    expect(lineTop("error") - box("control").bottom).toBeCloseTo(tokenPx("--ui-space-sm"), 1);
+  });
+
+  test("an error set after mount folds in: entering, with a height transition from 0 at full", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "full");
+    mount(<Input label="Email" />);
+    await shown();
+    const rest = box("field").height;
+    let state: string | undefined;
+    let grewAtOnce = Number.NaN;
+    const seen = await transitionsOn(
+      () => part("error"),
+      () => {
+        rerender(<Input label="Email" errorText="Required" />);
+        state = part("error")?.dataset.presence;
+        grewAtOnce = box("field").height - rest;
+      },
+    );
+    expect(state).toBe("entering");
+    // Nothing below the field jumps: in the frame the error arrives, the
+    // field has not grown at all — the whole row, its 8px included, opens.
+    expect(grewAtOnce).toBe(0);
+    const height = seen.get("height");
+    expect(height, `ran: ${[...seen.keys()].join(", ")}`).toBeDefined();
+    expect(String((height!.effect as KeyframeEffect).getKeyframes()[0]!.height)).toBe("0px");
+    expect(height!.effect!.getTiming().duration).toBe(tokenMs("--ui-duration-base"));
+    // Nothing else gives the row room: its 8px is inside the height that
+    // opens, so no margin or padding snaps open ahead of it.
+    for (const property of ["margin-top", "padding-top"]) {
+      expect(seen.has(property), `${property} moved`).toBe(false);
+      expect(getComputedStyle(part("error")!)[property === "margin-top" ? "marginTop" : "paddingTop"]).toBe("0px");
+    }
+  });
+
+  test("a changed message updates in place rather than replaying", async () => {
+    mount(<Input label="Email" errorText="Required" />);
+    await shown();
+    const before = part("error");
+    rerender(<Input label="Email" errorText="Too short" />);
+    expect(part("error")).toBe(before);
+    expect(part("error")!.dataset.presence).toBe("present");
+    expect(part("error")!.textContent).toBe("Too short");
+  });
+
+  test("a cleared error leaves inert and hidden, is described no more at once, and gives back exactly its room", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "full");
+    const { input } = mount(<Input label="Email" />);
+    await shown();
+    const rest = box("field").height;
+    rerender(<Input label="Email" errorText="Required" />);
+    await until("error", "present");
+    expect(box("field").height).toBeGreaterThan(rest);
+
+    rerender(<Input label="Email" />);
+    const error = part("error")!;
+    expect(error.dataset.presence).toBe("leaving");
+    expect(error.inert).toBe(true);
+    expect(error.getAttribute("aria-hidden")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBeNull();
+    expect(input.getAttribute("aria-invalid")).toBeNull();
+
+    await until("error", null);
+    expect(box("field").height).toBe(rest);
+  });
+
+  test("at off the fold runs at 1ms, and the row still leaves only once it has run", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    mount(<Input label="Email" helperText="We never share this" />);
+    await shown();
+    const rest = box("field").height;
+    rerender(<Input label="Email" helperText="We never share this" errorText="Required" />);
+    const durations = getComputedStyle(part("error")!).transitionDuration.split(", ");
+    expect(new Set(durations)).toEqual(new Set(["0.001s"]));
+    await until("error", "present");
+
+    rerender(<Input label="Email" helperText="We never share this" />);
+    expect(part("error")!.dataset.presence).toBe("leaving");
+    expect(new Set(getComputedStyle(part("error")!).transitionDuration.split(", "))).toEqual(new Set(["0.001s"]));
+    await until("error", null);
+    expect(box("field").height).toBe(rest);
+  });
+});

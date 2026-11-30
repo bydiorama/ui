@@ -463,3 +463,186 @@ describe("Selection needs no JavaScript (#34)", () => {
     expect(getComputedStyle(other).visibility).toBe("hidden");
   });
 });
+
+/**
+ * The group's messages fold in and out through Presence. The group's 12px
+ * column gap became each message's own room, and the resting geometry must
+ * not move — asserted as relationships to the token, measured before the
+ * change: the legend sits flush on the options (a fieldset's rendered legend
+ * is outside its flex content box, so the gap never reached it).
+ */
+const frames = (n = 2) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve());
+    step(n);
+  });
+/** On screen before it changes: a transition needs a computed style to start from. */
+const shown = () => frames(2);
+
+function rerender(ui: ReactElement) {
+  act(() => root!.render(ui));
+}
+
+/** A length token in px, resolved through a probe — tokens may be authored in rem. */
+function tokenPx(token: string) {
+  const probe = document.createElement("div");
+  probe.style.width = `var(${token})`;
+  document.body.appendChild(probe);
+  const px = probe.getBoundingClientRect().width;
+  probe.remove();
+  return px;
+}
+
+function tokenMs(token: string) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+}
+
+const part = (name: string) => container!.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+const box = (name: string) => part(name)!.getBoundingClientRect();
+/** Where a one-line message's text line starts: its bottom less one line. */
+const lineTop = (name: string) => box(name).bottom - Number.parseFloat(getComputedStyle(part(name)!).lineHeight);
+
+/** Every transition the element starts, captured at `transitionrun`, by property. */
+async function transitionsOn(target: () => Element | null, change: () => void) {
+  const seen = new Map<string, CSSTransition>();
+  const capture = (event: Event) => {
+    const el = target();
+    if (!el || event.target !== el) return;
+    for (const a of el.getAnimations()) seen.set((a as CSSTransition).transitionProperty, a as CSSTransition);
+  };
+  document.addEventListener("transitionrun", capture, true);
+  change();
+  await frames(3);
+  document.removeEventListener("transitionrun", capture, true);
+  return seen;
+}
+
+/** Until the slot's data-presence reads `state`, or it is gone for `null`. */
+async function until(name: string, state: string | null) {
+  for (let i = 0; i < 120; i++) {
+    const el = part(name);
+    if (state === null ? !el : el?.dataset.presence === state) return;
+    await frames(1);
+  }
+  throw new Error(`[data-slot="${name}"] never reached ${String(state)}`);
+}
+
+function Group({ errorText, helperText, isLabelHidden }: { errorText?: string; helperText?: string; isLabelHidden?: boolean }) {
+  return (
+    <RadioGroup
+      label="Licence"
+      {...(isLabelHidden ? { isLabelHidden } : {})}
+      {...(errorText ? { errorText } : {})}
+      {...(helperText ? { helperText } : {})}
+    >
+      <Radio value="ofl">Open Font Licence</Radio>
+      <Radio value="proprietary">Proprietary</Radio>
+    </RadioGroup>
+  );
+}
+
+describe("RadioGroup messages fold in and out", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-ui-motion"));
+
+  test.each(["default", "compact"])(
+    "at rest (%s density) the options, error and helper sit --ui-space-md apart, under a flush legend",
+    (density) => {
+      render(
+        <div data-ui-density={density}>
+          <Group errorText="Choose a licence." helperText="You can change it later." />
+        </div>,
+      );
+      const md = tokenPx("--ui-space-md");
+      expect(md).toBe(12);
+      expect(box("radio-group-options").top).toBeCloseTo(box("radio-group-label").bottom, 1);
+      expect(lineTop("radio-group-error") - box("radio-group-options").bottom).toBeCloseTo(md, 1);
+      expect(lineTop("radio-group-helper") - box("radio-group-error").bottom).toBeCloseTo(md, 1);
+      expect(box("radio-group").bottom).toBeCloseTo(box("radio-group-helper").bottom, 1);
+    },
+  );
+
+  test("with no message the group ends at its options", () => {
+    render(<Group />);
+    expect(box("radio-group").bottom).toBeCloseTo(box("radio-group-options").bottom, 1);
+  });
+
+  test("a hidden legend is out of flow, so the options start at the group's top", () => {
+    render(<Group isLabelHidden errorText="Choose a licence." />);
+    expect(box("radio-group-options").top).toBeCloseTo(box("radio-group").top, 1);
+    expect(lineTop("radio-group-error") - box("radio-group-options").bottom).toBeCloseTo(tokenPx("--ui-space-md"), 1);
+  });
+
+  test("an error set after mount folds in: entering, with a height transition from 0 at full", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "full");
+    render(<Group />);
+    await shown();
+    const rest = box("radio-group").height;
+    let state: string | undefined;
+    let grewAtOnce = Number.NaN;
+    const seen = await transitionsOn(
+      () => part("radio-group-error"),
+      () => {
+        rerender(<Group errorText="Choose a licence." />);
+        state = part("radio-group-error")?.dataset.presence;
+        grewAtOnce = box("radio-group").height - rest;
+      },
+    );
+    expect(state).toBe("entering");
+    // Nothing below the group jumps: the 12px opens with the row.
+    expect(grewAtOnce).toBe(0);
+    const height = seen.get("height");
+    expect(height, `ran: ${[...seen.keys()].join(", ")}`).toBeDefined();
+    expect(String((height!.effect as KeyframeEffect).getKeyframes()[0]!.height)).toBe("0px");
+    expect(height!.effect!.getTiming().duration).toBe(tokenMs("--ui-duration-base"));
+  });
+
+  test("a changed message updates in place rather than replaying", async () => {
+    render(<Group errorText="Choose a licence." />);
+    await shown();
+    const before = part("radio-group-error");
+    rerender(<Group errorText="Choose one licence." />);
+    expect(part("radio-group-error")).toBe(before);
+    expect(part("radio-group-error")!.dataset.presence).toBe("present");
+  });
+
+  test("a cleared error leaves inert and hidden, is described no more at once, and gives back exactly its room", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "full");
+    render(<Group />);
+    await shown();
+    const rest = box("radio-group").height;
+    rerender(<Group errorText="Choose a licence." />);
+    await until("radio-group-error", "present");
+    expect(box("radio-group").height).toBeGreaterThan(rest);
+
+    rerender(<Group />);
+    const error = part("radio-group-error")!;
+    expect(error.dataset.presence).toBe("leaving");
+    expect(error.inert).toBe(true);
+    expect(error.getAttribute("aria-hidden")).toBe("true");
+    for (const input of container!.querySelectorAll('[data-slot="input"]')) {
+      expect(input.getAttribute("aria-describedby")).toBeNull();
+      expect(input.getAttribute("aria-invalid")).toBeNull();
+    }
+
+    await until("radio-group-error", null);
+    expect(box("radio-group").height).toBe(rest);
+  });
+
+  test("at off the fold runs at 1ms, and the row still leaves only once it has run", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    render(<Group />);
+    await shown();
+    const rest = box("radio-group").height;
+    rerender(<Group errorText="Choose a licence." />);
+    expect(new Set(getComputedStyle(part("radio-group-error")!).transitionDuration.split(", "))).toEqual(
+      new Set(["0.001s"]),
+    );
+    await until("radio-group-error", "present");
+
+    rerender(<Group />);
+    expect(part("radio-group-error")!.dataset.presence).toBe("leaving");
+    await until("radio-group-error", null);
+    expect(box("radio-group").height).toBe(rest);
+  });
+});

@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-picker-chevrons-cross-fade-through-iconswap",
+  "date": "2026-11-30",
+  "item": "combobox",
+  "kind": "visual",
+  "summary": "Combobox, DatePicker, ColorPicker and Calendar (its month and year triggers): the open/closed chevron now cross-fades through an aria-hidden IconSwap instead of swapping glyphs. Each trigger holds two stacked glyphs where it held one svg; the rest state looks the same. Adds icon-swap to registryDependencies of all four.",
+  "affects": [
+    "slot:icon",
+    "item:combobox",
+    "component:combobox",
+    "item:date-picker",
+    "component:date-picker",
+    "item:color-picker",
+    "component:color-picker",
+    "item:calendar",
+    "component:calendar",
+    "item:icon-swap",
+    "component:icon-swap"
+  ]
+}

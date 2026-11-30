@@ -26,10 +26,18 @@ import { fieldLane } from "@/lib/field-lane";
 import { menuGroupLabel } from "@/lib/menu-surface";
 import { motionMicro } from "@/lib/motion";
 import { Fade } from "@/ui/fade";
+import { IconSwap } from "@/ui/icon-swap";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 /** See the identical note in select.tsx — one shim, contained to this file. */
 const forBaseUI = <T,>(props: object) => props as T;
+
+/**
+ * The open/closed chevron, both kept rendered by IconSwap so opening
+ * cross-fades rather than snaps (ADR 0028). The swap is aria-hidden as a
+ * whole; the trigger's expanded state says the rest.
+ */
+const OPEN_GLYPHS = { open: <ChevronUp />, closed: <ChevronDown /> };
 
 /**
  * Base UI hands its own handlers an event that can stop the handlers merged
@@ -668,7 +676,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                 ),
               })}
             >
-              {isOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+              <IconSwap icons={OPEN_GLYPHS} show={isOpen ? "open" : "closed"} />
             </BaseCombobox.Trigger>
           )}
         </div>

@@ -439,3 +439,164 @@ describe("Textarea paints the designed surface", () => {
     expect(parseFloat(getComputedStyle(control).height)).toBeGreaterThanOrEqual(24);
   });
 });
+
+/**
+ * The message row folds in and out through Presence, as Input's does, and the
+ * field's resting geometry is unchanged by the gap becoming per-child room.
+ */
+const frames = (n = 2) =>
+  new Promise<void>((resolve) => {
+    const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : resolve());
+    step(n);
+  });
+/** On screen before it changes: a transition needs a computed style to start from. */
+const shown = () => frames(2);
+
+function rerender(ui: ReactElement) {
+  act(() => root!.render(ui));
+}
+
+/** A length token in px, resolved through a probe — tokens may be authored in rem. */
+function tokenPx(token: string) {
+  const probe = document.createElement("div");
+  probe.style.width = `var(${token})`;
+  document.body.appendChild(probe);
+  const px = probe.getBoundingClientRect().width;
+  probe.remove();
+  return px;
+}
+
+function tokenMs(token: string) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+}
+
+const part = (name: string) => container!.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+const box = (name: string) => part(name)!.getBoundingClientRect();
+/** Where a one-line message's text line starts: its bottom less one line. */
+const lineTop = (name: string) => box(name).bottom - Number.parseFloat(getComputedStyle(part(name)!).lineHeight);
+
+/** Every transition the element starts, captured at `transitionrun`, by property. */
+async function transitionsOn(target: () => Element | null, change: () => void) {
+  const seen = new Map<string, CSSTransition>();
+  const capture = (event: Event) => {
+    const el = target();
+    if (!el || event.target !== el) return;
+    for (const a of el.getAnimations()) seen.set((a as CSSTransition).transitionProperty, a as CSSTransition);
+  };
+  document.addEventListener("transitionrun", capture, true);
+  change();
+  await frames(3);
+  document.removeEventListener("transitionrun", capture, true);
+  return seen;
+}
+
+/** Until the slot's data-presence reads `state`, or it is gone for `null`. */
+async function until(name: string, state: string | null) {
+  for (let i = 0; i < 120; i++) {
+    const el = part(name);
+    if (state === null ? !el : el?.dataset.presence === state) return;
+    await frames(1);
+  }
+  throw new Error(`[data-slot="${name}"] never reached ${String(state)}`);
+}
+
+describe("Textarea messages fold in and out", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-ui-motion"));
+
+  test.each(["default", "compact"])(
+    "at rest (%s density) the label, control, error and helper sit --ui-space-sm apart",
+    (density) => {
+      mount(
+        <div data-ui-density={density}>
+          <Textarea label="Message" helperText="Up to 120 words" errorText="Required" />
+        </div>,
+      );
+      const sm = tokenPx("--ui-space-sm");
+      expect(sm).toBe(8);
+      expect(box("control").top - box("label").bottom).toBeCloseTo(sm, 1);
+      expect(lineTop("error") - box("control").bottom).toBeCloseTo(sm, 1);
+      expect(lineTop("helper") - box("error").bottom).toBeCloseTo(sm, 1);
+      expect(box("field").bottom).toBeCloseTo(box("helper").bottom, 1);
+    },
+  );
+
+  test("with no message the field ends at the control", () => {
+    mount(<Textarea label="Message" />);
+    expect(box("field").bottom).toBeCloseTo(box("control").bottom, 1);
+    expect(box("control").top - box("label").bottom).toBeCloseTo(tokenPx("--ui-space-sm"), 1);
+  });
+
+  test("a hidden label is out of flow, so the control starts at the field's top", () => {
+    mount(<Textarea label="Message" isLabelHidden errorText="Required" />);
+    expect(box("control").top).toBeCloseTo(box("field").top, 1);
+    expect(lineTop("error") - box("control").bottom).toBeCloseTo(tokenPx("--ui-space-sm"), 1);
+  });
+
+  test("an error set after mount folds in: entering, with a height transition from 0 at full", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "full");
+    mount(<Textarea label="Message" />);
+    await shown();
+    const rest = box("field").height;
+    let state: string | undefined;
+    let grewAtOnce = Number.NaN;
+    const seen = await transitionsOn(
+      () => part("error"),
+      () => {
+        rerender(<Textarea label="Message" errorText="Required" />);
+        state = part("error")?.dataset.presence;
+        grewAtOnce = box("field").height - rest;
+      },
+    );
+    expect(state).toBe("entering");
+    expect(grewAtOnce).toBe(0);
+    const height = seen.get("height");
+    expect(height, `ran: ${[...seen.keys()].join(", ")}`).toBeDefined();
+    expect(String((height!.effect as KeyframeEffect).getKeyframes()[0]!.height)).toBe("0px");
+    expect(height!.effect!.getTiming().duration).toBe(tokenMs("--ui-duration-base"));
+  });
+
+  test("a changed message updates in place rather than replaying", async () => {
+    mount(<Textarea label="Message" errorText="Required" />);
+    await shown();
+    const before = part("error");
+    rerender(<Textarea label="Message" errorText="Too short" />);
+    expect(part("error")).toBe(before);
+    expect(part("error")!.dataset.presence).toBe("present");
+  });
+
+  test("a cleared error leaves inert and hidden, is described no more at once, and gives back exactly its room", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "full");
+    const { textarea } = mount(<Textarea label="Message" />);
+    await shown();
+    const rest = box("field").height;
+    rerender(<Textarea label="Message" errorText="Required" />);
+    await until("error", "present");
+    expect(box("field").height).toBeGreaterThan(rest);
+
+    rerender(<Textarea label="Message" />);
+    const error = part("error")!;
+    expect(error.dataset.presence).toBe("leaving");
+    expect(error.inert).toBe(true);
+    expect(error.getAttribute("aria-hidden")).toBe("true");
+    expect(textarea.getAttribute("aria-describedby")).toBeNull();
+
+    await until("error", null);
+    expect(box("field").height).toBe(rest);
+  });
+
+  test("at off the fold runs at 1ms, and the row still leaves only once it has run", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "off");
+    mount(<Textarea label="Message" />);
+    await shown();
+    const rest = box("field").height;
+    rerender(<Textarea label="Message" errorText="Required" />);
+    expect(new Set(getComputedStyle(part("error")!).transitionDuration.split(", "))).toEqual(new Set(["0.001s"]));
+    await until("error", "present");
+
+    rerender(<Textarea label="Message" />);
+    expect(part("error")!.dataset.presence).toBe("leaving");
+    await until("error", null);
+    expect(box("field").height).toBe(rest);
+  });
+});

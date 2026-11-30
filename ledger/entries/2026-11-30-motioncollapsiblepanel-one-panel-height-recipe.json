@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",
+  "date": "2026-11-30",
+  "item": "motion",
+  "kind": "addition",
+  "summary": "New export motionCollapsiblePanel: the one recipe for a Base UI Collapsible.Panel folding its height — h-(--collapsible-panel-height), transition-[height,margin-top] on --ui-duration-base / --ui-ease-out, 0 at the starting and ending style. Height is change in place, so it keeps its ease at Reduced; 1ms at Off. A panel in a flex parent with a gap also takes data-[starting-style]:-mt-<gap> data-[ending-style]:-mt-<gap> so a closed panel contributes nothing. Consumers: Sidebar, Card, ChatSources, ChatProgress, ChatTasks. Additive; no existing export changed.",
+  "affects": [
+    "export:motionCollapsiblePanel",
+    "item:sidebar",
+    "component:sidebar",
+    "item:card",
+    "component:card",
+    "item:chat-sources",
+    "component:chat-sources",
+    "item:chat-progress",
+    "component:chat-progress",
+    "item:chat-tasks",
+    "component:chat-tasks"
+  ]
+}

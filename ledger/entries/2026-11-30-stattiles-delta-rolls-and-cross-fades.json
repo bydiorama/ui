@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-stattiles-delta-rolls-and-cross-fades",
+  "date": "2026-11-30",
+  "item": "stat-tiles",
+  "kind": "visual",
+  "summary": "StatDelta's figure now renders through Count and its trend glyph through IconSwap: when the delta changes, only the changed digits roll, the glyph cross-fades between up, down and flat, and the tone eases on motionMicro. The DOM text and the sr-only words are unchanged; the first render does not animate. Adds count, icon-swap and motion to registryDependencies.",
+  "affects": [
+    "slot:stat-change",
+    "item:count",
+    "component:count",
+    "item:icon-swap",
+    "component:icon-swap"
+  ]
+}

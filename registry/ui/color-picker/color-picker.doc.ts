@@ -13,7 +13,7 @@ export const colorPickerDoc = {
     { part: "trigger", slot: "color-picker-trigger", notes: "field: Select's control on the field ladder — h-field-lg / md / sm (48 / 40 / 32), 1.5px border-subtle on bg-field. swatch: a real Button (secondary, icon-only, 44 / 32 / 24)." },
     { part: "chip", slot: "color-picker-chip", notes: "The current colour, 20 / 20 / 16 in the field and 24 / 20 / 16 in the swatch trigger. bg-sunken when empty. Its 1px border-default edge is decorative — the hex beside it names the colour." },
     { part: "value", slot: "color-picker-value", notes: "Upper-case hex, body-md / caption at 500 with tabular figures; the placeholder at 400 in ink-placeholder." },
-    { part: "icon", slot: "color-picker-icon", notes: "ChevronDown closed, ChevronUp open — Combobox's convention." },
+    { part: "icon", slot: "color-picker-icon", notes: "ChevronDown closed, ChevronUp open — Combobox's convention, cross-faded by IconSwap, which is aria-hidden." },
     { part: "panel", slot: "color-picker-panel", notes: "Popover's surface at w-80, p-lg, radius-lg, bg-elevated, border-subtle, shadow-md — at gap-md, because its parts are one control." },
     { part: "area", slot: "color-picker-area", notes: "Fills the panel — 286 × 160 inside its 1px border — radius-md. x is saturation, y is brightness, over the pure hue. role=slider with a two-axis keyboard contract." },
     { part: "thumb", slot: "color-picker-area-thumb", notes: "16px, filled with the colour it picks; 2px ink-on-media inner ring and 1px bg-media outer ring, so one of the two clears any ground." },
@@ -129,7 +129,7 @@ ColorPicker   label (required)
   ],
 
   motion:
-    "The field transitions border-color and box-shadow at --ui-duration-fast / --ui-ease-out; the panel fades and scales from 98% via data-[starting-style] / data-[ending-style], with `scale` named in the list. Thumb and swatch rings transition box-shadow on the same timing. The thumbs themselves do not animate position — they follow the pointer. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
+    "The field transitions border-color and box-shadow at --ui-duration-fast / --ui-ease-out; the panel fades and scales from 98% via data-[starting-style] / data-[ending-style], with `scale` named in the list. Thumb and swatch rings transition box-shadow on the same timing. The thumbs themselves do not animate position — they follow the pointer. The open/closed chevron cross-fades through IconSwap (its own timing: the arriving glyph on --ui-duration-base, the leaving one on --ui-duration-fast, a reversed toggle turning around mid-swap); the swap is aria-hidden and aria-expanded carries the state. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
 
   design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/476R-0",
 } as const;

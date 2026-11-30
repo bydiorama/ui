@@ -76,6 +76,7 @@ export default tseslint.config(
       "**/.astro/**",
       // Linked local worktrees are separate checkouts, not this project's source.
       "wt-*/**",
+      ".claude/worktrees/**",
     ],
   },
   ...tseslint.configs.recommended,

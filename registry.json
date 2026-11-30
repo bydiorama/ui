@@ -268,6 +268,7 @@
         "@bydiorama/fade",
         "@bydiorama/use-controllable-state",
         "@bydiorama/use-scroll-edges",
+        "@bydiorama/icon-swap",
         "@bydiorama/data-slot",
         "@bydiorama/field-lane"
       ],
@@ -436,6 +437,7 @@
       "registryDependencies": [
         "@bydiorama/cn",
         "@bydiorama/motion",
+        "@bydiorama/presence",
         "@bydiorama/data-slot",
         "@bydiorama/field-lane"
       ],
@@ -491,6 +493,7 @@
         "@bydiorama/cn",
         "@bydiorama/motion",
         "@bydiorama/button",
+        "@bydiorama/icon-swap",
         "@bydiorama/data-slot"
       ],
       "files": [
@@ -568,6 +571,7 @@
         "@bydiorama/cn",
         "@bydiorama/badge",
         "@bydiorama/motion",
+        "@bydiorama/count",
         "@bydiorama/data-slot"
       ],
       "files": [
@@ -683,6 +687,7 @@
       "type": "registry:ui",
       "description": "A titled surface that groups related controls. Renders a <section> with a real heading at a caller-chosen level, so a card is navigable structure rather than a styled div. Compound: Header (with an actions slot) and Footer, both carrying the unboxed inset while boxed children sit flush. The surface is deliberately identical to Popover's panel.",
       "dependencies": [
+        "@base-ui/react@1.7.0",
         "griddy-icons@^0.2.0"
       ],
       "registryDependencies": [
@@ -719,6 +724,7 @@
         "@bydiorama/use-controllable-state",
         "@bydiorama/chrome-control",
         "@bydiorama/motion",
+        "@bydiorama/icon-swap",
         "@bydiorama/data-slot"
       ],
       "files": [
@@ -799,6 +805,7 @@
         "@bydiorama/use-controllable-state",
         "@bydiorama/calendar",
         "@bydiorama/motion",
+        "@bydiorama/icon-swap",
         "@bydiorama/data-slot",
         "@bydiorama/field-lane"
       ],
@@ -829,6 +836,7 @@
         "@bydiorama/motion",
         "@bydiorama/button",
         "@bydiorama/input",
+        "@bydiorama/icon-swap",
         "@bydiorama/data-slot"
       ],
       "files": [
@@ -908,6 +916,7 @@
         "@bydiorama/use-controllable-state",
         "@bydiorama/compose-event-handlers",
         "@bydiorama/motion",
+        "@bydiorama/presence",
         "@bydiorama/data-slot"
       ],
       "files": [
@@ -1142,6 +1151,9 @@
       "registryDependencies": [
         "@bydiorama/cn",
         "@bydiorama/skeleton",
+        "@bydiorama/motion",
+        "@bydiorama/count",
+        "@bydiorama/icon-swap",
         "@bydiorama/data-slot"
       ],
       "files": [
@@ -1472,6 +1484,7 @@
       "registryDependencies": [
         "@bydiorama/cn",
         "@bydiorama/motion",
+        "@bydiorama/presence",
         "@bydiorama/data-slot",
         "@bydiorama/field-lane"
       ],
@@ -1872,6 +1885,7 @@
         "@bydiorama/compose-event-handlers",
         "@bydiorama/use-controllable-state",
         "@bydiorama/button",
+        "@bydiorama/icon-swap",
         "@bydiorama/data-slot"
       ],
       "files": [
@@ -1926,6 +1940,7 @@
         "@bydiorama/fade",
         "@bydiorama/progress",
         "@bydiorama/status-matrix",
+        "@bydiorama/text-swap",
         "@bydiorama/data-slot"
       ],
       "files": [
@@ -1946,12 +1961,14 @@
       "type": "registry:ui",
       "description": "Background runs: work that outlives its turn while the conversation carries on. ChatRunDock sits in the composer's block, tucked behind its pill (bg-elevated, radius-lg, inset space-xl each side) — one 32px row per run with a 14px StatusMatrix (Progress when measured, Working when not; held while the thread has a live edge), the run's name, a truncating activity line, a 40px tabular clock and a named Stop. ChatRunMark is the run's line in the thread: started, finished with the result's action, failed with Retry, or stopped. A named region, never a toast or an overlay.",
       "dependencies": [
+        "@base-ui/react@1.7.0",
         "griddy-icons@^0.2.0"
       ],
       "registryDependencies": [
         "@bydiorama/cn",
         "@bydiorama/button",
         "@bydiorama/status-matrix",
+        "@bydiorama/presence",
         "@bydiorama/data-slot"
       ],
       "files": [
@@ -2014,6 +2031,8 @@
         "@bydiorama/badge",
         "@bydiorama/chat-widget",
         "@bydiorama/status-matrix",
+        "@bydiorama/icon-swap",
+        "@bydiorama/text-swap",
         "@bydiorama/data-slot"
       ],
       "files": [

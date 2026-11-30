@@ -5,7 +5,7 @@ export const statTilesDoc = {
   name: "StatTiles",
   status: "experimental",
   summary:
-    "A row of headline numbers in one surface frame, tiles separated by hairlines. Each tile is a label, a figure at the fixed `figure` role, a change line whose glyph says which way and whose colour says whether that is good, and an optional sparkline. A block: it composes Skeleton and takes a Sparkline element; it formats and computes nothing.",
+    "A row of headline numbers in one surface frame, tiles separated by hairlines. Each tile is a label, a figure at the fixed `figure` role, a change line whose glyph says which way and whose colour says whether that is good, and an optional sparkline. A block: it composes Skeleton, Count and IconSwap and takes a Sparkline element; it formats and computes nothing.",
 
   anatomy: [
     { part: "root", slot: "stat-tiles", notes: "A <dl>. bg-surface, border-subtle hairline, radius-md, one frame for the whole row. className lands here." },
@@ -13,7 +13,7 @@ export const statTilesDoc = {
     { part: "narrow row", slot: "stat-tiles", notes: "One line only while each tile gets 280px: four tiles from 1120px of row, three from 840px. Below, two by two; a third tile spans the second row. Under 220px of tile content the trend drops under the change line, 16px clear, and the text takes the full width (sheet: Narrow row)." },
     { part: "label", slot: "stat-label", notes: "<dt>. footnote (12px, 400), muted. Stays printed while loading." },
     { part: "value", slot: "stat-value", notes: "<dd>. The `figure` role — 24/30 at 600, tracking-tight — with tabular figures, primary. A 30px row, so a skeleton holds its height." },
-    { part: "change line", slot: "stat-delta", notes: "16px TrendUp / TrendDown / Minus glyph, 4px gap, the change in label-sm 600 in success or danger ink, the comparison in footnote muted. A zero change is the Minus glyph and \"No change vs …\", all muted." },
+    { part: "change line", slot: "stat-delta", notes: "16px TrendUp / TrendDown / Minus glyph, 4px gap, the change in label-sm 600 in success or danger ink, the comparison in footnote muted. A zero change is the Minus glyph and \"No change vs …\", all muted. The glyph is an IconSwap holding all three; the figure is a Count inside the stat-change span, which keeps its slot (Count owns data-slot=\"count\")." },
     { part: "trend", slot: "stat-trend", notes: "Optional. The caller's element — a Sparkline at size sm (120×32) — at the end of the tile, aligned to the foot of the text." },
     { part: "empty", slot: "stat-empty", notes: "value: null. The figure becomes a muted em dash and the change line becomes `emptyText` (\"No reading yet\"). Never a zero." },
   ],
@@ -72,12 +72,15 @@ StatDelta / StatFigure        the change line, and figure + change in a row (Cha
     rest: "Each to the element its className lands on.",
   },
 
+  motion:
+    "Still on the first render; it moves only when a delta changes. The figure is a Count: only the changed digits roll, rising on --ui-duration-base (dropping when the value shrank) over a fading ghost of the old digit, and the element's text is the plain formatted value at every frame, so the sr-only direction word, the pp suffix and its spoken words read exactly as before. The direction glyph is an IconSwap: up, down and flat are all rendered and a change of direction cross-fades them in place (the old one shrinking and blurring away on --ui-duration-fast, the new one re-forming on --ui-duration-base). The line's tone eases with it on `transition-[color]` at motionMicro (--ui-duration-fast, --ui-ease-out), so the ink and the glyph change together. Motion levels (ADR 0028): at `full` all of that; at `reduced` the digits fade in place and the glyph is a plain cross-fade (travel and blur are times --ui-motion-travel), and the colour still eases — a change in place; at `off` every transition is 1ms. A change that prints as zero swaps the figure for the flat words without animating the text, since the flat line is different words, not a different number.",
+
   needsDesign: [
         "Forced colours: both intent inks become CanvasText, so good and bad read the same; the glyph and the words carry the rest. Described, not drawn (sheet Gaps: Derived).",
   ],
 
   knownGaps: [
-    "No tabular figures: Aspekta ships no `tnum` feature and its digits are proportional (367–602 units), so `tabular-nums` is a no-op in this face — figures right-align on their last digit but do not line up digit by digit, and a figure that changes in place changes width. Filed against the face (ADR 0011 item 5); pinned by registry/fonts/aspekta/aspekta.test.ts.",
+    "No tabular figures: Aspekta ships no `tnum` feature and its digits are proportional (367–602 units), so `tabular-nums` is a no-op in this face — figures right-align on their last digit but do not line up digit by digit, and a figure that changes in place changes width — Count rolls each changed digit in its own cell, so a delta whose digits change can shift by a few pixels while it rolls. Filed against the face (ADR 0011 item 5); pinned by registry/fonts/aspekta/aspekta.test.ts.",
     "The row's thresholds are container queries on the row itself (four across from 1120px, three from 840px), so they hold in any panel; the tile's sparkline moves under the text below 220px of tile content, which is read from the tile. A label longer than the sheet's 84px text column still wraps in a tile that keeps its sparkline beside it.",
     "The good/bad judgement is colour only for a screen reader: the direction is spoken (\"Up 12%\") and the polarity is not. A reader who needs it reads the label.",
     "Label, comparison and empty text are set in the footnote role (12px, 400, #59), as Chart's ticks are.",

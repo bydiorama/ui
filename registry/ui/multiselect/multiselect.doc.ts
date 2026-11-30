@@ -77,7 +77,7 @@ Multiselect
   ],
 
   motion:
-    "The trigger transitions `border-color` and `box-shadow` at --ui-duration-fast with --ui-ease-out; the list fades on `opacity` through `data-[starting-style]`/`data-[ending-style]` over the same timing. Chips have no enter or exit animation — a selection appears and disappears immediately, which keeps a fast multi-select from queueing motion behind itself.",
+    "The trigger transitions `border-color` and `box-shadow` at --ui-duration-fast with --ui-ease-out; the list fades on `opacity` through `data-[starting-style]`/`data-[ending-style]` over the same timing. Option rows ease their highlight and selection fills (`background-color`), and the option box eases its fill and edge (`background-color`, `border-color`) as Checkbox does, all at micro. The trigger's `<n> selected` count is a Count: only the digit that changed rolls (rising on --ui-duration-base, the old digit fading on --ui-duration-fast), its text is always the plain number, and the first render is still. Motion levels (ADR 0028): at `reduced` the rise is gone and the cross-fade stays; at `off` every duration is 1ms. Chips have no enter or exit animation — a selection appears and disappears immediately, which keeps a fast multi-select from queueing motion behind itself.",
 
   design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/J2X-0",
 } as const;

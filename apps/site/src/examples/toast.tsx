@@ -7,14 +7,17 @@ function Notify() {
     <Button
       variant="outline"
       onClick={() =>
-        toast.add({
-          title: "Draft saved",
-          description: "Your changes are ready to review.",
-          type: "success",
+        toast.promise(new Promise((resolve) => setTimeout(resolve, 1600)), {
+          loading: "Saving draft…",
+          success: {
+            title: "Draft saved",
+            description: "Your changes are ready to review.",
+          },
+          error: "The draft could not be saved.",
         })
       }
     >
-      Create toast
+      Save draft
     </Button>
   );
 }

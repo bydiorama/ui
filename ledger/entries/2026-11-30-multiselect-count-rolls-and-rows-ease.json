@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-multiselect-count-rolls-and-rows-ease",
+  "date": "2026-11-30",
+  "item": "multiselect",
+  "kind": "visual",
+  "summary": "The trigger's '<n> selected' renders its number through Count, so only the changed digit rolls. Option rows ease their highlight fill and the option box eases its fill and edge on motionMicro, as Checkbox's does. Chips still have no motion. Adds count to registryDependencies.",
+  "affects": [
+    "slot:multiselect-option-box",
+    "item:count",
+    "component:count"
+  ]
+}

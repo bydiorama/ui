@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-11-30-toast-type-glyph-cross-fades-through-iconswap",
+  "date": "2026-11-30",
+  "item": "toast",
+  "kind": "visual",
+  "summary": "A typed toast's glyph now renders through IconSwap, so update() or promise() changing the type cross-fades the glyph instead of swapping it. Each glyph carries its own intent ink (text-info, text-success, text-warning, text-danger; the spinner text-ink-muted): the toast-icon slot is no longer tinted, so a consumer that coloured that slot should colour the glyph. The loading spinner spins only while it is the shown glyph and only at Full. Untyped toasts are unchanged. Adds icon-swap to registryDependencies.",
+  "affects": [
+    "slot:toast-icon",
+    "slot:toast-spinner",
+    "item:icon-swap",
+    "component:icon-swap"
+  ]
+}

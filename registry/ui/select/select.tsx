@@ -280,6 +280,9 @@ export function Select({
                         "flex cursor-pointer items-center gap-sm rounded-sm",
                         "min-h-row px-row-inset py-row-block-inset",
                         "text-row font-body text-ink-primary",
+                        // The highlight fill eases at micro, as Menu's and
+                        // Combobox's rows do.
+                        "transition-[background-color]", motionMicro,
                         "data-[highlighted]:bg-hover",
                         "data-[selected]:font-bold",
                         "data-[disabled]:cursor-not-allowed data-[disabled]:text-ink-disabled",

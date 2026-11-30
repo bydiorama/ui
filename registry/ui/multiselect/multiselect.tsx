@@ -7,6 +7,7 @@ import { useId, useRef, type ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/cn";
 import { motionMicro } from "@/lib/motion";
 import { Badge } from "@/ui/badge";
+import { Count } from "@/ui/count";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 /** See the identical note in popover.tsx — one shim, one file. */
@@ -160,7 +161,11 @@ export function Multiselect({
                 selected.length === 0 ? (
                   <span className="text-ink-placeholder">{placeholder}</span>
                 ) : (
-                  `${selected.length} selected`
+                  // Count rolls only the digit that changed; its text is
+                  // always the plain number, so this still reads "3 selected".
+                  <>
+                    <Count value={selected.length} /> selected
+                  </>
                 )
               }
             </BaseCombobox.Value>
@@ -279,6 +284,9 @@ export function Multiselect({
                         "flex cursor-pointer items-center gap-sm rounded-sm",
                         "min-h-row px-row-inset py-row-block-inset",
                         "text-button-sm font-body text-ink-primary",
+                        // Highlight and selection fills ease at micro, as
+                        // Menu's and Combobox's rows do.
+                        "transition-[background-color]", motionMicro,
                         "data-[highlighted]:bg-hover data-[selected]:bg-elevated",
                         "data-[disabled]:cursor-not-allowed data-[disabled]:text-ink-disabled",
                       ),
@@ -294,6 +302,8 @@ export function Multiselect({
                       className={cn(
                         "flex size-4.5 shrink-0 items-center justify-center rounded-sm border",
                         "bg-surface border-edge-control",
+                        // Checkbox's box eases its fill and edge the same way.
+                        "transition-[background-color,border-color]", motionMicro,
                         "group-data-[disabled]:bg-sunken",
                         "in-data-[selected]:bg-accent in-data-[selected]:border-accent in-data-[selected]:text-ink-on-accent",
                       )}

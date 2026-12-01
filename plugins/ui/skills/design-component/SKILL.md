@@ -199,7 +199,7 @@ right" is not.
 ### 8 · Extract the geometry into a spec (ADR 0019)
 
 Read **`reference/geometry-spec.md`** before writing
-`design/paper/specs/<item>.geometry.json`: the calls, and the traps that
+`registry/<kind>/<item>/<item>.geometry.json`: the calls, and the traps that
 make Paper's coordinates lie.
 
 ## Placeholder data

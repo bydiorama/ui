@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "radio",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/2AIX-0",
     "artboard": "Component --- Radio",
@@ -20,7 +20,7 @@
       "lawsNotDeclared": {
         "concentric-radius": "The options run has no fill, no border and no radius — there is no outer shape for a row to be concentric with, and a row has no radius of its own either. An unpainted radius is not a fact about the design."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 360,
           "height": 88,
@@ -49,7 +49,7 @@
         "track-is-the-sum-of-its-parts": "An 18px circle around an 8px dot is not a track. Its extent is the control's identity — the number every other component aligns to — rather than a total derived from what it contains.",
         "concentric-radius": "Both radii are --ui-radius-full, and the law's arithmetic does not describe circles: 999 − 1 border against 999 + 0 padding is 1px apart and visually exact. A full radius is a shape, not a step on the radius scale."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 18,
           "height": 18,

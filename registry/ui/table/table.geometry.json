@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "table",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/29FY-0",
     "artboard": "Component --- Table",
@@ -29,7 +29,7 @@
         "concentric-radius",
         "track-is-the-sum-of-its-parts"
       ],
-      "sheet": {
+      "contract": {
         "container": {
           "width": 1152,
           "height": 182,

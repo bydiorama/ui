@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "chat-composer",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2GWZ-0",
     "artboard": "Component --- Chat Composer",
@@ -23,7 +23,7 @@
       "lawsNotDeclared": {
         "concentric-radius": "Both the frame and its controls are CAPSULES — radius-full, a 999px value clamped by the box to half its height. Concentricity is arithmetic on radii, and neither of these radii is a length anything used: 999 − 1.5 border against 999 + 12 padding is a comparison of two clamps. The corner that has to look right here is the pill's, and a pill has no inner corner to be concentric with."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 640,
           "height": 59,
@@ -60,7 +60,7 @@
       "lawsNotDeclared": {
         "concentric-radius": "Neither row paints a fill, a border or a corner — the frame's radius-xl is the only shape in the figure, and an unpainted radius is not a fact about the design."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 640,
           "height": 113,

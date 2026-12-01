@@ -45,7 +45,7 @@ gates to be wrong before the code is.**
   that looks right tells you nothing about them.
 - Token flow is repo → Paper. If the design invents a value the contract
   lacks, the contract grows (step 2); Paper never becomes the source of truth.
-- **Write the geometry down** — `design/paper/specs/<item>.geometry.json`, one
+- **Write the geometry down** — `registry/<kind>/<item>/<item>.geometry.json`, one
   case per composition, plus its entry in `registry/visual/geometry.browser.test.tsx`
   (ADR 0019, extraction calls in `design-component` §8). Values held only in
   your context become an assertion written *from the component*, which pins

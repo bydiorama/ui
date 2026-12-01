@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "combobox",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3O8K-0",
     "artboard": "Component --- Combobox",
@@ -20,7 +20,7 @@
       "lawsNotDeclared": {
         "concentric-radius": "Neither child has a shape of its own — a line of text and an empty 16px lane — so there is nothing for the row's radius-sm to be concentric with. The row's radius answers to the PANEL's (radius-md over a 4px inset), which is Select's arithmetic and is asserted as a relationship to Select's panel in the contract suite."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 390,
           "height": 46,

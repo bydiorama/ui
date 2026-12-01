@@ -92,7 +92,7 @@ Tabs                     value? / defaultValue? / onValueChange?
 
   // LHB-0, not D7G-0 — that is the Text Area artboard, and this link had been
   // pointing at it. Its geometry is extracted node-by-node into
-  // design/paper/specs/tabs.geometry.json and asserted, so a wrong link here
+  // registry/ui/tabs/tabs.geometry.json and asserted, so a wrong link here
   // now fails rather than merely misleads.
   design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/LHB-0",
 } as const;

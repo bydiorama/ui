@@ -787,7 +787,7 @@ In the order that removes the most risk per unit of work:
 API notes now use full-width Table detail rows with fixed column lanes and a
 no-JavaScript fallback. Table's nested clip includes the frame border; the
 corrected light/dark public Paper reference is recorded in
-`design/paper/specs/table.geometry.json` and exercised in the render-side gate.
+`registry/ui/table/table.geometry.json` and exercised in the render-side gate.
 Catalog previews use authored example source files for every public component
 and block. `pnpm check:site-source` requires complete manifest coverage;
 `pnpm site:build` checks each reference's preview and source view, and

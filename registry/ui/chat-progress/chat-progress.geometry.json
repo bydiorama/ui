@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "chat-progress",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3Z89-0",
     "artboard": "Component --- Chat Progress",
@@ -33,7 +33,7 @@
         "uniform-inset": "12 inline and 8 block, deliberately — the pill is one line tall and a uniform 12 would make it a box. Tooltip's chip declares the same asymmetry for the same reason.",
         "concentric-radius": "Neither the verb nor the detail paints a fill, a border or a corner. The pill's radius-md is the only shape in the figure."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 640,
           "height": 32,
@@ -98,7 +98,7 @@
         "uniform-inset": "12 inline and 8 block, the activity pill's own asymmetry — the lane is that box.",
         "concentric-radius": "Nothing inside the lane paints a corner; its radius-md is the only shape in the figure."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 506,
           "height": 32,

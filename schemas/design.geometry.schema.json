@@ -2,20 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/bydiorama/ui/schemas/design.geometry.schema.json",
   "title": "Design geometry spec",
-  "description": "The numbers a Paper sheet actually lays out for one item, extracted node by node, plus the laws its implementation is bound by. Read by scripts/check-design-spec.mjs (sheet side) and registry/visual/geometry.browser.test.tsx (render side); both run the same laws from scripts/lib/geometry-laws.mjs.",
+  "description": "One item's geometry contract: the numbers its layout must produce, plus the laws its implementation is bound by. It lives beside the component (registry/<kind>/<item>/<item>.geometry.json) and is the source (ADR 0032); a design tool's sheet may be checked against it but never defines it. Read by scripts/check-design-spec.mjs (the contract obeys its laws) and registry/visual/geometry.browser.test.tsx (the render obeys them and reproduces the contract's insets); both run the same laws from scripts/lib/geometry-laws.mjs.",
   "type": "object",
-  "required": ["item", "source", "cases"],
+  "required": ["item", "cases"],
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
     "item": { "type": "string", "description": "Manifest item name." },
-    "source": {
+    "provenance": {
       "type": "object",
-      "required": ["tool", "url", "artboard", "extracted"],
+      "description": "Where the numbers were first measured, when they came from a drawing. A record, not an authority: the contract is this file.",
+      "required": ["tool", "url", "extracted"],
       "additionalProperties": false,
       "properties": {
-        "tool": { "enum": ["paper"] },
-        "url": { "type": "string", "description": "Deep link to the artboard, so the numbers can be re-derived rather than trusted." },
+        "tool": { "enum": ["paper", "figma"] },
+        "url": { "type": "string", "description": "Deep link to the artboard the numbers were measured from." },
         "artboard": { "type": "string" },
         "extracted": { "type": "string", "format": "date" },
         "how": { "type": "string", "description": "Which tool calls produced these numbers." }
@@ -32,7 +33,7 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["name", "axis", "nodes", "slots", "laws", "sheet"],
+        "required": ["name", "axis", "slots", "laws", "contract"],
         "additionalProperties": false,
         "properties": {
           "name": {
@@ -46,7 +47,7 @@
             "required": ["container", "children"],
             "additionalProperties": false,
             "properties": {
-              "container": { "type": "string", "description": "Paper node id — provenance for every number in `sheet`." },
+              "container": { "type": "string", "description": "Design-tool node id the numbers in `contract` were first measured from. Provenance only." },
               "children": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
             }
           },
@@ -70,7 +71,7 @@
             "description": "Law name → why this case is not bound by it. An undeclared law with no reason is indistinguishable from one nobody thought of.",
             "additionalProperties": { "type": "string", "minLength": 1 }
           },
-          "sheet": {
+          "contract": {
             "type": "object",
             "required": ["container", "children", "gaps"],
             "additionalProperties": false,
@@ -84,7 +85,7 @@
                   "height": { "type": "number" },
                   "padding": { "$ref": "#/$defs/sides" },
                   "border": { "$ref": "#/$defs/sides", "description": "USED width, after the browser snaps it to whole device pixels." },
-                  "borderDeclared": { "type": "number", "description": "What the sheet types, when it differs from the used width." },
+                  "borderDeclared": { "type": "number", "description": "The declared width, when it differs from the used width (a 1.5px hairline used as 1px at DPR 1)." },
                   "radius": { "type": ["number", "null"] },
                   "tokens": { "type": "object", "additionalProperties": { "type": "string" } }
                 }
@@ -108,7 +109,7 @@
                 "type": "object",
                 "required": ["top", "right", "bottom", "left"],
                 "additionalProperties": false,
-                "description": "Container border box to the union of the children, from Paper's laid-out world coordinates — not from its declared padding.",
+                "description": "Container border box to the union of the children, as laid out — not the declared padding. When measured from a drawing, from its world coordinates.",
                 "properties": {
                   "top": { "type": "number" },
                   "right": { "type": "number" },
@@ -123,7 +124,7 @@
     },
     "deviations": {
       "type": "array",
-      "description": "Where the implementation deliberately does not reproduce the sheet. Each needs the reason; 'it looked better' is not one.",
+      "description": "Where the render deliberately does not reproduce the contract. Each needs the reason; 'it looked better' is not one. Prefer changing the contract.",
       "items": {
         "type": "object",
         "required": ["case", "what", "why"],

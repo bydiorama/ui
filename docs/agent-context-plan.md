@@ -306,7 +306,7 @@ request, on top of Paper's 36.
   generated data shipped in the package: `npx @bydiorama/ui mcp` in LM
   Studio's `mcp.json`. It works offline and is versioned with the library.
   A hosted endpoint can follow from the same data.
-- **Source.** Generated from `*.doc.ts` and `design/paper/specs`, the same
+- **Source.** Generated from `*.doc.ts` and the `*.geometry.json` contracts, the same
   data as the site. Geometry specs exist for 16 items; the rest fall back
   to `anatomy` notes.
 - **Governance.** A new distribution surface: an ADR beside 0027, a ledger

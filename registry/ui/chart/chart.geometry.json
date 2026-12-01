@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "chart",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-13-0/3XEJ-0",
     "artboard": "Chart --- Anatomy",
@@ -34,7 +34,7 @@
       "lawsNotDeclared": {
         "concentric-radius": "The frame's children are an unshaped header, a legend and a plot row — none has a corner for the 8px frame radius to be concentric with."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 774,
           "height": 417,
@@ -97,7 +97,7 @@
       "lawsNotDeclared": {
         "concentric-radius": "The plot row is an invisible track with no fill or border, so it has no radius to be concentric with."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 724,
           "height": 273,
@@ -151,7 +151,7 @@
         "uniform-inset": "Deliberately 8px at the top only: room for the top tick label, which is centred on the highest gridline and would otherwise be clipped by the head. The sides belong to the plot row, the bottom to the frame.",
         "concentric-radius": "An invisible track with no fill or border. The floating tooltip inside it is absolutely positioned and is not part of the track."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 684,
           "height": 273,
@@ -211,7 +211,7 @@
         "uniform-inset": "Deliberately 8 inline, 4 block: two entries' inline paddings together are the legend's 16px gap, and the block padding only grows the line to a 24px target.",
         "concentric-radius": "The key and the name have no corner of their own for the 4px hover fill to be concentric with."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 62,
           "height": 24,

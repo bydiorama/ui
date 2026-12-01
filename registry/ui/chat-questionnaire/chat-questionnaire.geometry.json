@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "chat-questionnaire",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2HN7-0",
     "artboard": "Component --- Chat Widget --- Questionnaire",
@@ -20,7 +20,7 @@
       "lawsNotDeclared": {
         "concentric-radius": "The column paints no fill, no border and no corner — the rows carry their own radius-md and sit against the thread's ground, not inside a box. There is no outer curve for them to be concentric with, which is the design."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 400,
           "height": 164,

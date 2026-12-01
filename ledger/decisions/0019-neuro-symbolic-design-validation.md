@@ -1,6 +1,6 @@
 # 0019 — Design validation is neuro-symbolic: perception proposes, arithmetic disposes
 
-**Status:** accepted · 2026-08-17
+**Status:** accepted · 2026-08-17 · amended by ADR 0032: the geometry file is the item's contract, beside the component (`registry/<kind>/<item>/<item>.geometry.json`), and its numbers no longer come from the sheet
 
 ## Context
 

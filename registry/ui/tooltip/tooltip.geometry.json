@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "tooltip",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/2AV2-0",
     "artboard": "Component --- Tooltip",
@@ -21,7 +21,7 @@
         "uniform-inset": "The inset is deliberately asymmetric — 8 inline, 4 block. A chip padded equally on all four sides around a single line reads as a badge rather than a label, and the whole point of this surface is that it is not a chip you can press.",
         "concentric-radius": "The text has no shape of its own, so there is nothing for the 8px corner to be concentric with. Declaring it would compare the chip's radius against a zero, which is arithmetic about an absence."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 169,
           "height": 25,

@@ -58,7 +58,7 @@ Accordion                       variant, headingLevel, value/defaultValue, isMul
     "Put real content in the panel, including form controls; the panel is a normal container and its height follows what is inside it.",
     "Give each Item a stable value when you control the open set; the index fallback shifts if the list reorders.",
     "Use variant=\"card\" when items need to read as separate objects, plain when they are one list.",
-    "Expect a card to inset its content 20px on all four sides — pinned by design/paper/specs/accordion.geometry.json and measured in the geometry browser test, not asserted from the class list.",
+    "Expect a card to inset its content 20px on all four sides — pinned by registry/ui/accordion/accordion.geometry.json and measured in the geometry browser test, not asserted from the class list.",
   ],
 
   dont: [

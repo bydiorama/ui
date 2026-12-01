@@ -110,7 +110,7 @@ DotPattern
   ],
 
   knownGaps: [
-    "No geometry spec (design/paper/specs/) exists for this item, deliberately: the geometry laws measure container/child insets and gaps from world coordinates, and a tile pitch has neither a padding box nor children to measure. The pattern numbers the sheet fixes (gap 16, dot 2, first centre at gap/2) are asserted directly in dot-pattern.browser.test.tsx instead.",
+    "No geometry contract (<item>.geometry.json) exists for this item, deliberately: the geometry laws measure container/child insets and gaps from world coordinates, and a tile pitch has neither a padding box nor children to measure. The pattern numbers the sheet fixes (gap 16, dot 2, first centre at gap/2) are asserted directly in dot-pattern.browser.test.tsx instead.",
     "The dot ink defaults through a Tailwind utility (text-edge-subtle), not a component CSS variable — so retinting is a className, which is the system's idiom, but there is no --ui-dot-pattern-* override surface below it. If a brand needs to move the default without touching call sites, that is the moment to add one.",
     "The layer needs a positioned ancestor. Inside a static container, absolute inset-0 resolves against the nearest positioned ancestor instead — the grid silently paints somewhere else. The browser test pins the intended composition; the doc cannot stop a static container.",
     "Sub-pixel dot edges are the browser's to rasterise. A 2px circle on a 16px pitch renders crisply at 1x and 2x, but a fractional dotSize lands on antialiasing — the sheet only draws integer diameters (1, 2, 4).",

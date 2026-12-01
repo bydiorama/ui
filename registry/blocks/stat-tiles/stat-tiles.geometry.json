@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "stat-tiles",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-13-0/44A4-0",
     "artboard": "Chart --- Stat tiles and Chart card",
@@ -21,7 +21,7 @@
         "concentric-radius": "A tile has no corner of its own: the row's frame carries radius-md and clips nothing, and the tiles are separated by hairlines, not shaped.",
         "track-is-the-sum-of-its-parts": "The trend is pushed to the tile's end (space-between on the sheet, a minmax(0,1fr) text column in code), so the slack between the text and the sparkline is free space, not a part — the track is wider than its parts by design."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 286.75,
           "height": 118,

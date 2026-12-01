@@ -22,7 +22,7 @@ export const inputDoc = {
   ],
 
   states: [
-    { state: "rest", draw: "--ui-bg-field fill, 1px --ui-border-subtle edge at --ui-radius-md (8px); value in --ui-text-primary, placeholder in --ui-text-placeholder" },
+    { state: "rest", draw: "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-md (8px); value in --ui-text-primary, placeholder in --ui-text-placeholder" },
     { state: "hover", draw: "edge to --ui-border-default" },
     { state: "focus", draw: "--ui-border-focus edge plus the 2px focus ring" },
     { state: "invalid", draw: "edge in --ui-intent-danger-fg, with errorText under the field" },

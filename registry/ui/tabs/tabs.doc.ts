@@ -15,6 +15,14 @@ export const tabsDoc = {
     { part: "panel", slot: "tabs-panel", notes: "role=tabpanel, paired with its tab both ways." },
   ],
 
+  states: [
+    { state: "track", draw: "enclosed: --ui-bg-surface fill, 1.5px --ui-border-subtle edge at --ui-radius-md (8px), 3px inset. Ghost: no fill or edge" },
+    { state: "unselected", draw: "no fill, label in --ui-text-muted. Hover: label --ui-text-secondary" },
+    { state: "selected", draw: "--ui-bg-selected fill, label in --ui-text-primary. Enclosed radius is the track's 8px minus the 3px inset and the 1.5px stroke (3.5px); ghost uses --ui-radius-md" },
+    { state: "focus", draw: "the 2px focus ring (--ui-focus-ring)" },
+    { state: "disabled", draw: "label in --ui-text-disabled; it stays focusable" },
+  ],
+
   composition: `
 Tabs                     value? / defaultValue? / onValueChange?
                          orientation? / variant?

@@ -12,6 +12,16 @@ export const badgeDoc = {
     { part: "iconEnd", slot: null, notes: "Trailing mark. Pass a real <button> here when it should be actionable." },
   ],
 
+  states: [
+    { state: "selected", draw: "--ui-bg-accent fill and 1px edge, label in --ui-text-on-accent" },
+    { state: "unselected", draw: "--ui-bg-base fill, 1px --ui-border-subtle edge, label in --ui-text-muted" },
+    { state: "neutral", draw: "--ui-bg-sunken fill, 1px --ui-border-subtle edge, label in --ui-text-muted. For a category with no intent" },
+    { state: "info", draw: "--ui-intent-info-bg fill, no edge, label in --ui-intent-info-fg" },
+    { state: "success", draw: "--ui-intent-success-bg fill, no edge, label in --ui-intent-success-fg" },
+    { state: "warning", draw: "--ui-intent-warning-bg fill, no edge, label in --ui-intent-warning-fg" },
+    { state: "danger", draw: "--ui-intent-danger-bg fill, no edge, label in --ui-text-on-danger-subtle" },
+  ],
+
   composition: `
 Badge
 ├─ children   ReactNode — the label

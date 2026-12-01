@@ -157,6 +157,47 @@ describe("StatTiles' data states keep the tile", () => {
     expect(loading!.getBoundingClientRect().height).toBe(loaded!.getBoundingClientRect().height);
   });
 
+  /**
+   * ADR 0028 §8: when loading ends the wells leave in the same frame and the
+   * value and change fade in — Presence's fade, from opacity 0 on
+   * --ui-duration-base. A tile rendered with its value never fades.
+   */
+  test("the figure and change fade in when loading ends, never on a first render", async () => {
+    const fadeOf = (el: Element) => el.getAnimations().find((a) => (a as CSSTransition).transitionProperty === "opacity");
+    const tile = (isLoading: boolean) => (
+      <StatTiles>
+        <StatTiles.Tile label="Posters printed" value="1,284" delta={{ change: 0.12, comparison: "vs 1971" }} isLoading={isLoading} />
+      </StatTiles>
+    );
+    const { q } = await mount(tile(false));
+    expect(fadeOf(q("stat-value").firstElementChild!)).toBeUndefined();
+    act(() => root!.render(tile(true)));
+    expect(q("stat-value").querySelector('[data-slot="skeleton"]')).not.toBeNull();
+    act(() => root!.render(tile(false)));
+    // The wells are gone at once — nothing cross-fades out.
+    expect(q("stat-tile").querySelector('[data-slot="skeleton"]')).toBeNull();
+    for (const part of [q("stat-value").firstElementChild!, q("stat-delta-row")]) {
+      const fade = fadeOf(part);
+      expect(fade).toBeDefined();
+      expect((fade!.effect as KeyframeEffect).getKeyframes()[0]!.opacity).toBe("0");
+      expect(fade!.effect!.getTiming().duration).toBe(
+        Number.parseFloat(getComputedStyle(part).getPropertyValue("--ui-duration-base")),
+      );
+    }
+    // The label never left, so it does not fade.
+    expect(fadeOf(q("stat-label"))).toBeUndefined();
+  });
+
+  test("StatFigure fades in when loading ends, never on a first render", async () => {
+    const figure = (isLoading: boolean) => <StatFigure value="1,284" delta={{ change: 0.12, comparison: "vs 1971" }} isLoading={isLoading} />;
+    const fading = () => q("stat-figure").getAnimations().find((a) => (a as CSSTransition).transitionProperty === "opacity");
+    const { q } = await mount(figure(false));
+    expect(fading()).toBeUndefined();
+    act(() => root!.render(figure(true)));
+    act(() => root!.render(figure(false)));
+    expect(fading()).toBeDefined();
+  });
+
   test("no value: a muted dash and the empty text, never a zero", async () => {
     const { q } = await mount(
       <StatTiles>

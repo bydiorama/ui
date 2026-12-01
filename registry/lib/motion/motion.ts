@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 /**
  * The three timings this library actually animates at.
  *
@@ -71,6 +73,44 @@ export const motionDeliberate = "duration-(--ui-duration-slow) ease-(--ui-ease-o
  */
 export const motionCollapsiblePanel =
   "overflow-clip h-(--collapsible-panel-height) transition-[height,margin-top] duration-(--ui-duration-base) ease-(--ui-ease-out) data-[starting-style]:h-0 data-[ending-style]:h-0";
+
+/**
+ * A value arriving where its placeholder stood (ADR 0028 §8, the Skeleton
+ * sheet): the wells leave in one frame and the value fades in on Presence's
+ * fade — opacity 0 → 1 on `--ui-duration-base` with `--ui-ease-out`. A change
+ * in place, so it keeps its ease at Reduced; Off turns it to 1ms.
+ *
+ * `starting:` is CSS `@starting-style`, so it plays when the element is
+ * INSERTED — which is why it goes only on content that replaced a
+ * placeholder, never on a first render: pair it with `useLoadingReveal`.
+ */
+export const motionReveal = "transition-[opacity] duration-(--ui-duration-base) ease-(--ui-ease-out) starting:opacity-0";
+
+/**
+ * Whether content arriving now should take `motionReveal`: true once the
+ * component has been loading, so a value present on the first render appears
+ * at once and only one that replaced a placeholder fades in (the Skeleton
+ * sheet: "the reveal belongs to the change from loading, not to the value").
+ *
+ * It stays true after the reveal. The class only acts when an element is
+ * inserted, so leaving it on costs nothing, and dropping it mid-fade would
+ * snap the value to full opacity.
+ */
+export function useLoadingReveal(isLoading: boolean): boolean {
+  const [hasLoaded, setHasLoaded] = useState(isLoading);
+  if (isLoading && !hasLoaded) setHasLoaded(true);
+  return hasLoaded && !isLoading;
+}
+
+/**
+ * A duration or delay token in milliseconds, resolved on the element that will
+ * move — the motion level can change it per region, so the root's value is not
+ * the element's. For Web Animations API timings, which take numbers.
+ */
+export function tokenMs(element: Element, token: string): number {
+  const raw = getComputedStyle(element).getPropertyValue(token).trim();
+  return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+}
 
 /**
  * Hover intent — the wait BEFORE anything happens.

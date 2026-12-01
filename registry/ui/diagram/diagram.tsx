@@ -46,6 +46,7 @@ import { useControllableState } from "@/hooks/use-controllable-state";
 import { useGraphViewport, type GraphViewport } from "@/hooks/use-graph-viewport";
 import { Button } from "@/ui/button";
 import { DotPattern } from "@/ui/dot-pattern";
+import { Skeleton } from "@/ui/skeleton";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -611,7 +612,7 @@ function DiagramRoot<D = unknown>({
               {isLoading ? (
                 <div data-slot="diagram-skeleton" className="absolute inset-0 flex flex-col items-center justify-center gap-2xl">
                   {[0, 1, 2].map((i) => (
-                    <div key={i} className="h-14 w-40 rounded-md bg-sunken" />
+                    <Skeleton key={i} className="h-14 w-40 rounded-md" />
                   ))}
                 </div>
               ) : isEmpty ? (

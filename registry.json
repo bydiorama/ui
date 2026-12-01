@@ -963,7 +963,9 @@
       "registryDependencies": [
         "@bydiorama/cn",
         "@bydiorama/viz",
-        "@bydiorama/data-slot"
+        "@bydiorama/data-slot",
+        "@bydiorama/motion",
+        "@bydiorama/skeleton"
       ],
       "files": [
         {
@@ -1013,7 +1015,9 @@
         "@bydiorama/viz",
         "@bydiorama/button",
         "@bydiorama/table",
-        "@bydiorama/data-slot"
+        "@bydiorama/data-slot",
+        "@bydiorama/motion",
+        "@bydiorama/skeleton"
       ],
       "files": [
         {
@@ -1070,7 +1074,8 @@
         "@bydiorama/use-graph-viewport",
         "@bydiorama/button",
         "@bydiorama/dot-pattern",
-        "@bydiorama/data-slot"
+        "@bydiorama/data-slot",
+        "@bydiorama/skeleton"
       ],
       "files": [
         {
@@ -1101,7 +1106,8 @@
         "@bydiorama/button",
         "@bydiorama/dot-pattern",
         "@bydiorama/table",
-        "@bydiorama/data-slot"
+        "@bydiorama/data-slot",
+        "@bydiorama/skeleton"
       ],
       "files": [
         {
@@ -1626,10 +1632,11 @@
     {
       "name": "skeleton",
       "type": "registry:ui",
-      "description": "A placeholder standing in for content that has not arrived. One element, no variants, sized entirely from the outside with className — the same shape as shadcn/ui's Skeleton, so a consumer's intuition transfers, and deliberately not a vocabulary: a `lines` or `variant` prop only re-describes the layout the skeleton is standing in for, and that layout is already written beside it. Defaults to a full-width bar at body height so a bare <Skeleton /> is visible rather than a 0px box, fills with the same recessed well Table's own loading bars use, and pulses under motion-safe. aria-hidden by default — the announcement belongs on the region that is loading, as aria-busy, which only the caller can place.",
+      "description": "A placeholder standing in for content that has not arrived. One element, no variants, sized entirely from the outside with className — the same shape as shadcn/ui's Skeleton, so a consumer's intuition transfers, and deliberately not a vocabulary: a `lines` or `variant` prop only re-describes the layout the skeleton is standing in for, and that layout is already written beside it. Defaults to a full-width bar at body height so a bare <Skeleton /> is visible rather than a 0px box, fills with the same recessed well Table's own loading bars use, and at Full a band of --ui-bg-placeholder-sheen sweeps through it continuously, every placeholder on the page in one phase (a client component for that reason); below Full the well is flat. aria-hidden by default — the announcement belongs on the region that is loading, as aria-busy, which only the caller can place.",
       "registryDependencies": [
         "@bydiorama/cn",
-        "@bydiorama/data-slot"
+        "@bydiorama/data-slot",
+        "@bydiorama/motion"
       ],
       "files": [
         {

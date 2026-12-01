@@ -1,0 +1,20 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-skeleton-sweep-and-loading-reveal-decided",
+  "date": "2026-12-01",
+  "item": "skeleton",
+  "kind": "decision",
+  "summary": "ADR 0028 §8 note, decided with the maintainer from the Paper sheet Component --- Skeleton. Placeholders sweep instead of pulsing: a band of a new token, --ui-bg-placeholder-sheen (light #FDFCFB, 1.19:1 from the well; dark #5F5A54, 1.79:1, a larger step on purpose because an equal step was too faint in dark), moves through the well left to right, linear, one band every --ui-duration-loop. The band is twice the bar's own width and the bands follow one another with no gap, so the well is never flat at Full. At Reduced and Off the band is removed and the well is flat (§5). Every sweep on the page runs in one phase, pinned to the document timeline, so Skeleton becomes a client component. The server renders the flat well, and the band fades in over --ui-duration-base once the client pins its phase. When loading ends the wells leave at once and the value takes Presence's fade on --ui-duration-base. That fade is kept at Reduced and never runs on a first render. StatTile, StatFigure, Sparkline, Chart, Diagram, Network and Table's rows and select lane will all compose Skeleton, and Chart's marks become an HTML layer. This entry records the design; the three entries of the same date record what was built from it.",
+  "affects": [
+    "decision:0028-motion-levels-and-primitives",
+    "item:skeleton",
+    "item:stat-tiles",
+    "item:sparkline",
+    "item:chart",
+    "item:table",
+    "token:--ui-bg-placeholder-sheen"
+  ],
+  "provenance": {
+    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-14-0/4AKQ-0"
+  }
+}

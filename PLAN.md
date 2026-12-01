@@ -338,11 +338,15 @@ stubbed.
       on status and driving the fold from a status effect, as ChatTasks does
       — which changes `defaultIsOpen`'s "re-read when the run settles"
       semantics. API decision.
-- [ ] Skeleton and the loading reveal (TODO "Replace skeleton/Default UI
+- [x] Skeleton and the loading reveal (TODO "Replace skeleton/Default UI
       animation pattern", ADR 0028 §8): a Presence fade for StatTile and
       StatFigure skeleton → value; one placeholder for Chart, Sparkline and
-      Table's select column; pulse or shimmer; a shared phase clock. No sheet
-      exists. Design decision and an ADR 0028 §8 note before code.
+      Table's select column; pulse or shimmer; a shared phase clock.
+      Designed and decided 2026-12-01 (sheet `Component --- Skeleton`, ADR
+      0028 §8): a continuous sweep, one band twice the bar's width every
+      loop, in one page-wide phase; the value fading in; new token
+      `--ui-bg-placeholder-sheen`. Built the same day. Diagram's and Network's
+      graphs do not fade in yet (each world already transitions transform).
 - [ ] StatTile and StatFigure `value: string | number` with `format` and
       `locale`, so the figure can use Count. Widens a deliberately
       string-only contract ("the block does not format").
@@ -734,7 +738,8 @@ in its own source — both corrected by measurement rather than by argument.
       predecessor.
 - [ ] **Vibe tests** (§4.5 item 6) — no evidence anywhere in the repo. This is
       the only proposed measure of whether an agent handed this system actually
-      produces correct UI, and it is unbuilt.
+      produces correct UI, and it is unbuilt. Proposed as Step 0 of
+      [`docs/agent-context-plan.md`](docs/agent-context-plan.md) (2026-12-01).
 - [ ] **Consumer #2.** Still one consumer, so the ledger's CI gate and
       SessionStart injection stay correctly deferred (see below).
 

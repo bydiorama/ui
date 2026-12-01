@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "vitest";
+import { commands } from "vitest/browser";
 import { createRoot, type Root } from "react-dom/client";
 import { act, createRef } from "react";
 import type { ReactElement } from "react";
@@ -137,56 +138,130 @@ describe("Skeleton is sized from the outside", () => {
   });
 });
 
-describe("Skeleton motion", () => {
+/** The sweep: the infinite animation on the bar's ::before, if one is running. */
+function sweepOf(bar: HTMLElement) {
+  return bar
+    .getAnimations({ subtree: true })
+    .find((a) => (a.effect as KeyframeEffect | null)?.pseudoElement === "::before" && a.effect?.getTiming().iterations === Number.POSITIVE_INFINITY);
+}
+
+/** A token's value in ms, read where the bar sits. */
+function ms(el: Element, token: string) {
+  const raw = getComputedStyle(el).getPropertyValue(token).trim();
+  return raw.endsWith("ms") ? Number.parseFloat(raw) : Number.parseFloat(raw) * 1000;
+}
+
+/** Lets the shared MutationObserver deliver an attribute change. */
+const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+
+describe("Skeleton sweep (ADR 0028 §8, the Skeleton sheet)", () => {
   /**
-   * That the pulse RUNS, not that the class is present.
-   *
-   * A class list is what `check:motion` reads; it cannot tell a working
-   * animation from a declared one. `getAnimations()` can, and it is the
+   * That the sweep RUNS, not that a class is present: `getAnimations()` is the
    * measurement that caught Modal and Popover transitioning nothing while
    * their declarations looked correct.
-   *
-   * The prefers-reduced-motion half is NOT asserted here: this harness has no
-   * way to emulate the media query, so a test claiming to cover it would be
-   * theatre. `check:motion` enforces the `motion-safe:` guard statically
-   * instead (ADR 0018), which is the strongest hold available for it.
    */
-  test("the bar pulses", () => {
+  test("a band sweeps the bar at Full: an infinite, linear loop of --ui-duration-loop", () => {
     const { bar } = mount(<Skeleton />);
-    const animations = bar.getAnimations();
-    expect(animations.length).toBeGreaterThan(0);
-    expect(animations.map((a) => (a as CSSAnimation).animationName)).toContain("pulse");
+    const sweep = sweepOf(bar);
+    if (!sweep) throw new Error("no sweep running");
+    const timing = sweep.effect!.getTiming();
+    expect(timing.duration).toBe(ms(bar, "--ui-duration-loop"));
+    expect(timing.easing).toBe("linear");
+    expect(bar.hasAttribute("data-sweep")).toBe(true);
+  });
+
+  test("the band is the sheen through the well, on an image twice the bar's width", () => {
+    const { bar } = mount(<Skeleton />);
+    const band = getComputedStyle(bar, "::before");
+    expect(band.backgroundImage).toContain(resolved("--ui-bg-placeholder-sheen"));
+    expect(band.backgroundImage).toContain(resolved("--ui-bg-sunken"));
+    expect(band.backgroundSize).toBe("200% 100%");
+    expect(band.backgroundRepeat).toContain("repeat-x");
+    // The well itself stays the fill under it.
+    expect(getComputedStyle(bar).backgroundColor).toBe(resolved("--ui-bg-sunken"));
   });
 
   /**
-   * The timing comes from the TOKEN, not from Tailwind's utility name.
-   *
-   * `animate-pulse` bakes 2s and its own curve into the class name, which is
-   * a hard-coded duration in the one place `check:motion` cannot look. The
-   * override is only worth anything if it actually wins the cascade — an
-   * arbitrary property losing to the shorthand would leave the token
-   * decorative and everything still green.
+   * The continuous half: one loop moves the image exactly one period, so the
+   * frame at the end of a loop is the frame at its start and no rest shows.
    */
-  test("the pulse period is --ui-duration-loop, not Tailwind's 2s", () => {
+  test("one loop slides the band exactly one period, so the sweep never rests", () => {
     const { bar } = mount(<Skeleton />);
-    const token = getComputedStyle(document.documentElement)
-      .getPropertyValue("--ui-duration-loop")
-      .trim();
-    expect(token).not.toBe("");
-    expect(getComputedStyle(bar).animationDuration).toBe(
-      `${Number.parseFloat(token) / 1000}s`,
-    );
+    const frames = (sweepOf(bar)!.effect as KeyframeEffect).getKeyframes();
+    expect(frames.map((f) => f.backgroundPosition)).toEqual(["0% 0px", "-200% 0px"]);
   });
 
-  test("the pulse loops rather than settling", () => {
+  /**
+   * The shared phase: every sweep is pinned to the document timeline, so a bar
+   * that mounts late is at the same point of the loop as one already running.
+   */
+  test("bars mounted at different moments sweep in one phase", async () => {
+    const { bar: first } = mount(<Skeleton />);
+    await act(async () => { await new Promise((r) => setTimeout(r, 120)); });
+    const late = document.createElement("div");
+    document.body.appendChild(late);
+    const lateRoot = createRoot(late);
+    act(() => lateRoot.render(<Skeleton data-slot="late" />));
+    const second = late.querySelector<HTMLElement>('[data-slot="late"]')!;
+    const a = sweepOf(first)!;
+    const b = sweepOf(second)!;
+    expect(a.startTime).toBe(0);
+    expect(b.startTime).toBe(0);
+    expect(Number(a.currentTime)).toBeCloseTo(Number(b.currentTime), 0);
+    act(() => lateRoot.unmount());
+    late.remove();
+  });
+
+  test("the band fades in over --ui-duration-base once the sweep runs", () => {
     const { bar } = mount(<Skeleton />);
-    const pulse = bar
-      .getAnimations()
-      .find((a) => (a as CSSAnimation).animationName === "pulse");
-    if (!pulse) throw new Error("no pulse animation");
-    // A placeholder that stops breathing looks like content that arrived
-    // empty. Infinity is what separates a loading loop from an entrance.
-    expect(pulse.effect?.getTiming().iterations).toBe(Number.POSITIVE_INFINITY);
+    const band = getComputedStyle(bar, "::before");
+    expect(band.transitionProperty).toBe("opacity");
+    expect(Number.parseFloat(band.transitionDuration) * 1000).toBe(ms(bar, "--ui-duration-base"));
+  });
+
+  for (const level of ["reduced", "off"] as const) {
+    test(`at ${level} nothing loops: no sweep, and the well is flat`, () => {
+      container = document.createElement("div");
+      container.style.width = `${WIDTH}px`;
+      container.setAttribute("data-ui-motion", level);
+      document.body.appendChild(container);
+      root = createRoot(container);
+      act(() => root!.render(<Skeleton />));
+      const bar = container.querySelector<HTMLElement>('[data-slot="skeleton"]')!;
+      expect(sweepOf(bar)).toBeUndefined();
+      expect(bar.hasAttribute("data-sweep")).toBe(false);
+      expect(getComputedStyle(bar, "::before").opacity).toBe("0");
+    });
+  }
+
+  test("a level set while loading stops the sweep, and lifting it starts it again", async () => {
+    const { bar, container: host } = mount(<Skeleton />);
+    expect(sweepOf(bar)).toBeDefined();
+    host.setAttribute("data-ui-motion", "reduced");
+    await settle();
+    expect(sweepOf(bar)).toBeUndefined();
+    expect(bar.hasAttribute("data-sweep")).toBe(false);
+    host.removeAttribute("data-ui-motion");
+    await settle();
+    expect(sweepOf(bar)?.startTime).toBe(0);
+  });
+
+  test("forced colours removes the band, and the well keeps its system colour", async () => {
+    const { bar } = mount(<Skeleton />);
+    await commands.setForcedColors(true);
+    try {
+      expect(matchMedia("(forced-colors: active)").matches).toBe(true);
+      expect(getComputedStyle(bar, "::before").display).toBe("none");
+    } finally {
+      await commands.setForcedColors(false);
+    }
+  });
+
+  test("unmounting cancels the sweep", () => {
+    const { bar } = mount(<Skeleton />);
+    const sweep = sweepOf(bar)!;
+    unmount();
+    expect(sweep.playState).toBe("idle");
   });
 });
 

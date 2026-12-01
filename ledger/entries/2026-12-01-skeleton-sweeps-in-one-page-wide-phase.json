@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-skeleton-sweeps-in-one-page-wide-phase",
+  "date": "2026-12-01",
+  "item": "skeleton",
+  "kind": "visual",
+  "summary": "Skeleton no longer pulses. A band of --ui-bg-placeholder-sheen travels through the --ui-bg-sunken well left to right, linear, one band per --ui-duration-loop, with no rest between bands. The band's image is twice the bar's width and one loop slides it exactly one period. Every skeleton on the page sweeps in one phase: the band is a Web Animations API animation on ::before pinned to the document timeline (startTime 0), so Skeleton is now a client component. The server renders the flat well, and the band fades in over --ui-duration-base once the sweep starts. At Reduced and Off nothing starts and the well is flat. A level set while mounted stops or restarts the sweep through one shared subscription. Forced colours removes the band. Props, the default box and aria-hidden are unchanged. Visual baselines that contain a skeleton change: the frame is now the band's peak at the left edge.",
+  "affects": [
+    "component:skeleton",
+    "slot:skeleton",
+    "token:--ui-bg-placeholder-sheen",
+    "decision:0028-motion-levels-and-primitives"
+  ],
+  "provenance": {
+    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-14-0/4AKQ-0"
+  }
+}

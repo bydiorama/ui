@@ -39,6 +39,7 @@
   --color-glass-floor: var(--ui-bg-glass-floor);
   --color-glass-overlay: var(--ui-bg-glass-overlay);
   --color-muted: var(--ui-bg-muted);
+  --color-placeholder-sheen: var(--ui-bg-placeholder-sheen);
   --color-overlay: var(--ui-bg-overlay);
   --color-hover: var(--ui-bg-hover);
   --color-active: var(--ui-bg-active);
@@ -431,6 +432,7 @@
   --ui-bg-glass-floor: light-dark(#e4e3e2, #383533);
   --ui-bg-glass-overlay: light-dark(rgba(253, 252, 251, 0.96), rgba(30, 27, 24, 0.97));
   --ui-bg-muted: light-dark(#EDE8E3, #1E1B18);
+  --ui-bg-placeholder-sheen: light-dark(#FDFCFB, #5F5A54);
   --ui-bg-overlay: light-dark(#DAD4CE, rgba(0, 0, 0, 0.55));
   --ui-bg-hover: light-dark(#EDE8E3, #2E2B28);
   --ui-bg-active: light-dark(#DAD4CE, #33302D);

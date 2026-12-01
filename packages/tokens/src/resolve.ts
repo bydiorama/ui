@@ -706,6 +706,12 @@ function derive(seed: ThemeSeed, colors: SeedColors): ResolvedTheme {
     return steps.shift(-0.03);
   })();
   const sunken = steps.shift(dark ? -0.03 : -0.04);
+  /** The loading sweep's peak — see its entry in the theme below. */
+  const placeholderSheen = dark
+    ? towardL(sunken, colors.textPrimary, 0.22)
+    : (toOklch(colors.surface)?.L ?? 0) > (toOklch(colors.bg)?.L ?? 0)
+      ? colors.surface
+      : colors.bg;
 
   /**
    * FIELDS ARE A GROUND-AND-STATE MATRIX, not one fill (ADR 0017).
@@ -1023,6 +1029,16 @@ function derive(seed: ThemeSeed, colors: SeedColors): ResolvedTheme {
     "--ui-bg-field-chrome": fieldChrome,
     "--ui-bg-field-chrome-disabled": fieldChromeDisabled,
     "--ui-bg-muted": colors.muted,
+    // The loading sweep's peak (ADR 0028 §8), up from the well so it
+    // brightens it in both schemes. In light the band rises all the way to
+    // the lightest ground the brand has — the page, or its cards where those
+    // are lighter (the warm-page stress brand: its well sits ABOVE its page,
+    // so a band that stopped at the page darkened it). Its strength is then
+    // the well's own depth; there is nothing lighter to reach for. In dark
+    // there is room above the well, and the band takes a larger step toward the ink on
+    // purpose: the same ratio reads fainter near black, and the Skeleton
+    // sheet's review rejected light's step there as too faint.
+    "--ui-bg-placeholder-sheen": placeholderSheen,
     "--ui-bg-overlay": withAlpha(dark ? "#000000" : colors.textPrimary, 0.55),
     "--ui-bg-hover": steps.shift(up * 0.05),
     "--ui-bg-active": steps.shift(up * 0.1),

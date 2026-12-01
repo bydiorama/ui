@@ -17,7 +17,7 @@ export const sparklineDoc = {
     { part: "marker ring", slot: "sparkline-marker-ring", notes: "A 6px disc in bg-surface under the end dot, so the dot separates from the line it ends." },
     { part: "marker", slot: "sparkline-marker", notes: "The last measured value: a 4px dot in the slot's -solid ink. A one-sample series is centred; a lone reading among missing samples keeps its original position." },
     { part: "column", slot: "sparkline-column", notes: "variant=column. 8px wide at most, 2px surface gap, 4px radius at the data end, standing on zero." },
-    { part: "skeleton", slot: "sparkline-skeleton", notes: "isLoading. bg-sunken, radius-sm, the full box — height is reserved so a row of tiles never jumps." },
+    { part: "skeleton", slot: "sparkline-skeleton", notes: "isLoading. A composed Skeleton filling the box at radius-sm — it sweeps in the page's one phase, and height is reserved so a row of tiles never jumps. When loading ends the line fades in; a first render never fades." },
   ],
 
   composition: `

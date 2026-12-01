@@ -2657,6 +2657,13 @@
   ],
   "Skeleton": [
     {
+      "fg": "--ui-bg-placeholder-sheen",
+      "bg": "--ui-bg-sunken",
+      "floor": "decorative",
+      "light": 1.19,
+      "dark": 1.79
+    },
+    {
       "fg": "--ui-bg-sunken",
       "bg": "--ui-bg-base",
       "floor": "decorative",

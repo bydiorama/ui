@@ -1,7 +1,11 @@
+"use client";
+
 import { Fragment, forwardRef, useId, type HTMLAttributes } from "react";
 
 import { cn } from "@/lib/cn";
+import { motionReveal, useLoadingReveal } from "@/lib/motion";
 import { areaPath, columns, extent, linePath, seriesRuns, type Domain, type PlotBox } from "@/lib/viz";
+import { Skeleton } from "@/ui/skeleton";
 
 import type { OwnedSlot } from "@/lib/data-slot";
 /**
@@ -133,6 +137,9 @@ export const Sparkline = forwardRef<HTMLDivElement, SparklineProps>(function Spa
 ) {
   const descriptionId = useId();
   const { width, height, box } = SIZE[size];
+  // The line fades in where the placeholder stood — only after loading
+  // (ADR 0028 §8).
+  const reveal = useLoadingReveal(isLoading) && motionReveal;
 
   return (
     <div
@@ -152,7 +159,7 @@ export const Sparkline = forwardRef<HTMLDivElement, SparklineProps>(function Spa
         {description}
       </span>
       {isLoading ? (
-        <span data-slot="sparkline-skeleton" className="block size-full rounded-sm bg-sunken" />
+        <Skeleton data-slot="sparkline-skeleton" className="size-full" />
       ) : (
         <svg
           aria-hidden="true"
@@ -161,7 +168,7 @@ export const Sparkline = forwardRef<HTMLDivElement, SparklineProps>(function Spa
           width={width}
           height={height}
           viewBox={`0 0 ${width} ${height}`}
-          className="block overflow-visible"
+          className={cn("block overflow-visible", reveal)}
         >
           {variant === "column" ? (
             <Columns data={data} width={width} height={height} series={series} />

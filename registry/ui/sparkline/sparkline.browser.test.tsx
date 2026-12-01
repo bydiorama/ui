@@ -143,6 +143,18 @@ describe("Sparkline paints the designed marks", () => {
     }
   });
 
+  test("the line fades in when loading ends, never on a first render", () => {
+    const fading = (el: Element) => el.getAnimations().find((a) => (a as CSSTransition).transitionProperty === "opacity");
+    const spark = (isLoading: boolean) => <Sparkline data={[1, 3, 2, 5]} label="x" description="d" isLoading={isLoading} />;
+    const { q } = mount(spark(false));
+    expect(fading(q<SVGElement>("sparkline-plot")!)).toBeUndefined();
+    act(() => root!.render(spark(true)));
+    expect(q<HTMLElement>("sparkline-skeleton")).not.toBeNull();
+    act(() => root!.render(spark(false)));
+    expect(q<HTMLElement>("sparkline-skeleton")).toBeNull();
+    expect(fading(q<SVGElement>("sparkline-plot")!)).toBeDefined();
+  });
+
   test("the skeleton is the sunken fill at the small radius", () => {
     const { q } = mount(<Sparkline data={[]} label="x" description="Loading." isLoading />);
     const s = getComputedStyle(q<HTMLElement>("sparkline-skeleton")!);

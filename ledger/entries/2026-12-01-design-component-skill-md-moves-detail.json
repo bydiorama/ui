@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-design-component-skill-md-moves-detail",
+  "date": "2026-12-01",
+  "item": "design-component",
+  "kind": "fix",
+  "summary": "design-component SKILL.md moves detail into reference files to fit the 12 KB skill body limit (28,669 to 12,207 bytes). The text moved verbatim; no guidance changed. reference/handoff-sheet.md holds the handoff sheet format (artboard and guides, structure, the Gaps section), read before drawing the sheet. reference/screen-chrome.md holds step 1c, read before drawing an app frame. reference/geometry-spec.md holds step 8's calls and traps, read before writing a geometry spec. reference/placeholder-data.md holds the placeholder names and conventions. reference/paper-traps.md holds the traps that do not apply to every sheet, and the step 7 note on asset URLs that will not download. SKILL.md keeps the ordered steps, three traps that apply to every sheet and a pointer to each reference. Steps 2 to 8 now sit under Order of operations again; the handoff sheet heading had nested them under itself.",
+  "affects": [
+    "item:design-component"
+  ],
+  "migration": {
+    "manual": "None. An installed ui plugin picks up the new reference files on its next update."
+  }
+}

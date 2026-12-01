@@ -33,11 +33,14 @@ const MAX_SKILL_BYTES = 12 * 1024;
  * Re-measure with `wc -c` on each registry/skills/<name>/SKILL.md when a skill changes.
  */
 const OVERSIZE = new Map([
-  ["design-component", { ceiling: 28669, reason: "split pending the skill-loading comparison in docs/agent-context-plan.md Step 2" }],
-  ["add-component", { ceiling: 15700, reason: "split pending the skill-loading comparison in docs/agent-context-plan.md Step 2" }],
-  ["build-demo-page", { ceiling: 13887, reason: "split pending the skill-loading comparison in docs/agent-context-plan.md Step 2" }],
-  ["polish-interface", { ceiling: 13628, reason: "craft rule numbering and MIT notice — maintainer decision" }],
-  ["build-motion-component", { ceiling: 12535, reason: "split pending the skill-loading comparison in docs/agent-context-plan.md Step 2" }],
+  [
+    "polish-interface",
+    {
+      ceiling: 13628,
+      reason:
+        "kept whole by maintainer decision: its numbered rules are cited elsewhere as \"craft rule N\", so the numbers must not change, and it carries an MIT notice that must travel with the adapted text",
+    },
+  ],
 ]);
 
 const errors = [];

@@ -43,12 +43,6 @@ gates to be wrong before the code is.**
   (WCAG 2.4.7), and the error state's field border was identical to default,
   leaving the error carried by message colour alone (1.4.1). A resting state
   that looks right tells you nothing about them.
-- **An icon's LAYER NAME is its import name.** A sheet drawn with the
-  `griddy-icons-in-paper` skill (in `bydiorama/skills`) names every glyph layer after its export, so
-  `Search` in `get_tree_summary` is `import { Search } from "griddy-icons"` and
-  there is nothing to decide. A layer still called `SVG` means the icon was
-  never identified — ask rather than guessing from the path data, and get the
-  sheet fixed, because the next reader will guess differently.
 - Token flow is repo → Paper. If the design invents a value the contract
   lacks, the contract grows (step 2); Paper never becomes the source of truth.
 - **Write the geometry down** — `design/paper/specs/<item>.geometry.json`, one
@@ -57,40 +51,19 @@ gates to be wrong before the code is.**
   your context become an assertion written *from the component*, which pins
   drift instead of catching it — Tabs shipped `padding === "2px"` asserted as
   "the sheet's own inset" when the sheet laid out 3px.
+- The sheet has icons: read [step detail](reference/step-detail.md) § 1 first.
 
 ### 2 · Tokens and tooling before component
 
 - **Semantic roles only in components.** About to type a palette step
   (`bg-blue-70`)? Stop — the design is telling you a role is missing.
-- **A role from the WRONG CATEGORY is the same signal.** A text role as a
-  background (`bg-(--ui-text-placeholder)` on a switch track), a border role as
-  a fill, an ink role on a surface — each means the role you need does not
-  exist yet. Three roles were added this way: `--ui-bg-field`,
-  `--ui-bg-accent-legible`, `--ui-gradient-brand`. Reaching sideways is cheaper
-  in the moment and becomes the drift the whole token layer exists to prevent.
-- **The surface scale INVERTS between schemes.** In light `bg-base` is the
-  lightest value; in dark it is the lightest *surface*, with `surface` and
-  `sunken` below it. So a role meaning "recessed from its container" cannot be
-  one existing role — it is lighter in light and darker in dark. Form fields
-  looked transparent in dark for exactly this reason. Whenever a role's meaning
-  is RELATIVE ("recessed", "raised", "quieter"), check both schemes before
-  assuming an existing one fits.
-- **An authored value is not exempt from the audit.** Pinning
-  `--ui-bg-accent-legible` to `blue-60` in `ZERO_AUTHORED` failed the resolver
-  test because it measured under 3:1. Authored means "the approved value",
-  not "skip the check" — if a pin cannot clear the floor, the pin is wrong.
 - New role = contract + resolver derivation + `ZERO_AUTHORED` pin (**light and
   dark**) + a `CONTRAST_PAIRS` / `NONTEXT_CONTRAST_PAIRS` entry whenever it
   carries ink or a control boundary. **An unlisted pair is an unchecked pair**:
   the audit only inspects pairs it is told about, which is how a dark-scheme
   placeholder sat at 3.2:1 while every gate stayed green.
-- A role pinned in `ZERO_AUTHORED.light` but not `.dark` **falls back to
-  derivation in dark**. Measure both schemes before you trust either.
-- **A new utility *family* must be registered in two places**, or it is
-  silently unenforced: `cn.ts`'s merge config (or tailwind-merge deletes
-  classes at runtime) and `check-utilities.mjs`'s namespaces (or the gate never
-  checks it). Input's `border-*` colours were the first of their kind and were
-  missing from both.
+- Adding a role or a utility family, or reaching for a role from another
+  category: read [step detail](reference/step-detail.md) § 2 first.
 - Run `pnpm test` and `pnpm check:utilities` before touching the component.
 
 ### 3 · Component
@@ -105,12 +78,7 @@ Work through `CONVENTIONS.md` §1–§10 with the file open. The ones that bit:
   included**, named for the component. Effects (ADR 0022) reach parts from
   the element `className` lands on; Slider's unslotted root left them
   guessing from its track, and fixing it later was a breaking slot rename.
-- **Effect support is not a prop.** To let an effect apply to a new
-  component, add the component to the effect's `on` list in
-  `registry/lib/fx/fx.ts`, reach its part from the root's `data-slot` in the
-  effect's stylesheet (or a shader recipe in `lib/shader`), then run
-  `pnpm check:fx`; `fx.browser.test.tsx` fails until the effect visibly
-  changes the part and steps aside exactly.
+- Letting an effect apply to the component: [step detail](reference/step-detail.md) § 3.
 - **Forwarding, once the component has more than one DOM node** (§5):
   `className` → the **outermost** node so sizing behaves predictably; `ref` →
   the outermost node **except a form control, whose ref goes to the
@@ -216,16 +184,7 @@ spread the args bag into components with discriminated-union props
   fails on drift. Run it LAST, since `contrast:build`, `skills:build` and
   ledger edits change its inputs; then `pnpm agent-context`, then
   `pnpm site:build` to prove the routes and links exist.
-- A live specimen's Buttons stay at the default size. `size="sm"` there
-  needs a `size sm:` comment naming the dense part it sits in, or
-  `check:site-source` fails (ADR 0029). Stories may show every size; a
-  utility button in a story (Replay, Next) is `md` too.
-- A live specimen is a separate composition in `apps/site`, importing the
-  registry source in `apps/site/src/examples/<name>.tsx`. The page reads
-  that same type-checked file for View code; add its selection in Specimen.
-  HTML stays minimal (preview, install, API, accessibility), with longer
-  reasoning in Markdown and no per-item changelog. Live examples still cover
-  a subset; automatic documentation does not claim automatic examples.
+- Building a live specimen in `apps/site`: read [step detail](reference/step-detail.md) § 7.
 
 ### 8 · Gates — and prove the new ones bite
 
@@ -241,18 +200,7 @@ is unverified until you have watched it fail:
 3. Restore, and confirm green. Never `git checkout` the probe away — it
    destroys uncommitted work alongside it.
 
-A new rule is usually wrong before the code is. `check:utilities` rule C found
-exactly one thing on its first run — a FALSE POSITIVE, on Table, which had
-already solved the problem properly by declaring its property through a `style`
-object rather than an arbitrary class. Two spellings; the rule knew one. Budget
-for that, and record which spelling you missed rather than quietly widening the
-pattern.
-
-This is not paranoia. Three separate gates in this repo have reported success
-while measuring nothing: `check:utilities` skipped every `hover:` utility, the
-same gate had no `border-` namespace at all, and the story-a11y project ran
-zero tests because of an absolute glob. Each was green. Each was found only by
-probing.
+Adding or changing a gate: read [step detail](reference/step-detail.md) § 8 first.
 
 For implementation problems, look up the symptom in [build traps](reference/build-traps.md).
 For failures that compiled and passed CI, use the [regression cases](../review-library-code/reference/regression-cases.md)

@@ -1,0 +1,40 @@
+{
+  "name": "Diorama UI theme zero",
+  "version": "2025.10",
+  "description": "Diorama UI theme zero: the scheme-independent tokens, then the light or dark scheme.",
+  "sets": {
+    "base": {
+      "sources": [
+        {
+          "$ref": "base.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "scheme": {
+      "description": "Colour scheme. Colours, shadows and gradients change; nothing else does.",
+      "contexts": {
+        "light": [
+          {
+            "$ref": "light.tokens.json"
+          }
+        ],
+        "dark": [
+          {
+            "$ref": "dark.tokens.json"
+          }
+        ]
+      },
+      "default": "light"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/scheme"
+    }
+  ]
+}

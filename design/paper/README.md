@@ -29,14 +29,16 @@ title-lg/md/sm, body-md/sm, label-md, caption and button-sm, each with a size an
 aliases, insets and the other seven type roles. Add them from the library file
 when a design needs them.
 
-The baseline's colour descriptions say what each colour is for, what it is not
-for, and the ink that goes on it or the fill it goes on. They come from
-`COLOUR_ROLES` in `packages/tokens/src/roles.ts`; regenerate them with
-`node scripts/paper-colour-descriptions.mjs <token names>` and paste the output
-into `set_tokens` (written 2026-12-01, token hash `1ba5929a`; the three border
-descriptions rewritten the same day for the corrected Border line, hash `1adc6a68`). A model reads
-descriptions only through `get_tokens`, not `get_basic_info`; they add about
-1,600 characters to it. The library file's descriptions are unchanged.
+The baseline's tokens, values and descriptions are generated from the code
+(ADR 0032), never typed in Paper. `node scripts/paper-tokens.mjs --baseline`
+prints the whole payload from the DTCG files in `packages/tokens/dtcg/theme-zero/`;
+`BASELINE` in that script is the list of 71. Paste it into `create_tokens` for a
+new file or `set_tokens` for this one. A colour's description says what it is
+for, what it is not for, and the ink that goes on it or the fill it goes on
+(`COLOUR_ROLES`); a type role or size token says what it is for (`TYPE_ROLE_USE`,
+`SIZE_USE`), all in `packages/tokens/src/roles.ts`. Last written 2026-12-01,
+token hash `a004d4e3`. A model reads descriptions only through `get_tokens`, not
+`get_basic_info`. The library file's descriptions are unchanged.
 
 A file outside the library, such as a site or a product, is a consumer file: it
 copies the baseline tokens in and does not edit them. Values still flow repo →

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "ae35b41f6206c1ea19b77c9c9c7a24e669c42827ce8ed8349362bfbdc0ed3bed",
+  "sourceHash": "23e1dfa1f553c6868143578f7115c5e3cfe4a9833ce4a386b744ce40ad1801fa",
   "categories": [
     "Actions",
     "Forms",
@@ -120,7 +120,7 @@
           "Put real content in the panel, including form controls; the panel is a normal container and its height follows what is inside it.",
           "Give each Item a stable value when you control the open set; the index fallback shifts if the list reorders.",
           "Use variant=\"card\" when items need to read as separate objects, plain when they are one list.",
-          "Expect a card to inset its content 20px on all four sides — pinned by design/paper/specs/accordion.geometry.json and measured in the geometry browser test, not asserted from the class list."
+          "Expect a card to inset its content 20px on all four sides — pinned by registry/ui/accordion/accordion.geometry.json and measured in the geometry browser test, not asserted from the class list."
         ],
         "dont": [
           "Do not set a height on the panel; it is measured from the content and a fixed value would clip whatever does not fit.",
@@ -342,6 +342,35 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -5256,6 +5285,35 @@
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-plain-variant-the-plot-alone-chrome",
           "date": "2026-11-23",
           "item": "chart",
@@ -6369,6 +6427,35 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-chatcomposer-send-and-stop-glyph-cross-fades",
           "date": "2026-11-30",
           "item": "chat-composer",
@@ -6827,6 +6914,35 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -7393,6 +7509,35 @@
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",
           "date": "2026-11-30",
           "item": "motion",
@@ -7941,6 +8086,35 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -10167,6 +10341,35 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-data-slot-is-component-owned-at",
           "date": "2026-11-23",
           "item": "system",
@@ -11999,6 +12202,35 @@
           "migration": {
             "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
           }
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
@@ -13993,7 +14225,7 @@
           "DotGrid's square and diamond dot shapes, stroke, and the size/opacity randomisers are not carried over — both shipped usages draw plain circles (sheet, Gaps § Shader extras)."
         ],
         "knownGaps": [
-          "No geometry spec (design/paper/specs/) exists for this item, deliberately: the geometry laws measure container/child insets and gaps from world coordinates, and a tile pitch has neither a padding box nor children to measure. The pattern numbers the sheet fixes (gap 16, dot 2, first centre at gap/2) are asserted directly in dot-pattern.browser.test.tsx instead.",
+          "No geometry contract (<item>.geometry.json) exists for this item, deliberately: the geometry laws measure container/child insets and gaps from world coordinates, and a tile pitch has neither a padding box nor children to measure. The pattern numbers the sheet fixes (gap 16, dot 2, first centre at gap/2) are asserted directly in dot-pattern.browser.test.tsx instead.",
           "The dot ink defaults through a Tailwind utility (text-edge-subtle), not a component CSS variable — so retinting is a className, which is the system's idiom, but there is no --ui-dot-pattern-* override surface below it. If a brand needs to move the default without touching call sites, that is the moment to add one.",
           "The layer needs a positioned ancestor. Inside a static container, absolute inset-0 resolves against the nearest positioned ancestor instead — the grid silently paints somewhere else. The browser test pins the intended composition; the doc cannot stop a static container.",
           "Sub-pixel dot edges are the browser's to rasterise. A 2px circle on a 16px pitch renders crisply at 1x and 2x, but a fractional dotSize lands on antialiasing — the sheet only draws integer diameters (1, 2, 4)."
@@ -14992,7 +15224,7 @@
           "Overlay scrollbars (macOS default) measure zero width, so a bound band still passes over an overlay thumb while it is shown. There is no API that reports an overlay bar's geometry; the classic-bar inset is what can be done. The contract test stubs the client box because headless Chromium hides scrollbars outright.",
           "Mask mode, as `fadeMask`, is a style helper rather than a prop. A mask applies to the element being masked, so it lands on the CALLER'S scrolling container. It exists for grounds the painted ramp cannot serve: a brand-scoped surface whose fill is a project token, a document-defined canvas. The trade is real, which is why the painted band stays the default: a mask cuts every child that overlaps the band — the container's own scrollbar included — forces a compositing layer, and cannot be transitioned as cheaply as opacity. Measured trap: the prefixed and standard mask-composite are one property with two keyword sets, so writing the standard one first lets the legacy spelling win in Chromium.",
           "Physical sides, so a left fade does not become a right fade in RTL. The band tracks the container's box like Sheet's side prop does; a consumer mirroring a layout in RTL flips the side themselves. start/end aliases are a conscious non-goal until an RTL consumer exists. (The scrollbar inset IS direction-aware: it reads the scroller's client box, which puts an RTL scrollbar on the left.)",
-          "No geometry spec (design/paper/specs/) exists for this item, deliberately — same decision as DotPattern: the geometry laws measure container/child insets, and an edge-pinned band is the shape they cannot express. The sheet's numbers — depth 24/48/96, full cross-axis span, flush to the pinned edge — are asserted directly in fade.browser.test.tsx instead.",
+          "No geometry contract (<item>.geometry.json) exists for this item, deliberately — same decision as DotPattern: the geometry laws measure container/child insets, and an edge-pinned band is the shape they cannot express. The sheet's numbers — depth 24/48/96, full cross-axis span, flush to the pinned edge — are asserted directly in fade.browser.test.tsx instead.",
           "The band needs a positioned ancestor, like every absolute layer: inside a static container it resolves against some ancestor and paints somewhere else. The type cannot stop a static container."
         ],
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2WCF-0"
@@ -23414,6 +23646,35 @@
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-field-messages-fold-in-and-out",
           "date": "2026-11-30",
           "item": "input",
@@ -24838,6 +25099,35 @@
           "migration": {
             "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
           }
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
@@ -26982,6 +27272,35 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
           "date": "2026-11-12",
           "item": "system",
@@ -28148,6 +28467,35 @@
           "provenance": {
             "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-14-0/4AKQ-0"
           }
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
@@ -29837,6 +30185,35 @@
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-13-reserve-row-focus-rings-for-selectable",
           "date": "2026-11-13",
           "item": "table",
@@ -30333,6 +30710,35 @@
             "item:tabs",
             "item:select",
             "item:input"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
           ]
         },
         {
@@ -32002,6 +32408,35 @@
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-toast-type-glyph-cross-fades-through-iconswap",
           "date": "2026-11-30",
           "item": "toast",
@@ -32329,6 +32764,35 @@
           "migration": {
             "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
           }
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-geometry-contracts-beside-components",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "decision",
+          "summary": "ADR 0032, step 3: the 16 geometry specs move from design/paper/specs/ to their items' folders as `<item>.geometry.json`, and become the items' geometry contracts. Each case's `sheet` is now `contract`, and the file's `source` is an optional `provenance` (paper or figma) recording where the numbers were first measured, no longer required; per-case Paper node ids are optional for the same reason. check:design-spec finds contracts in the registry folders and checks that each sits in its own item's folder; the geometry browser test finds them by glob instead of 16 imports. The numbers, the laws and the 28 cases are unchanged. ADR 0019 is marked amended.",
+          "affects": [
+            "schema:design.geometry",
+            "script:check-design-spec",
+            "test:geometry",
+            "item:accordion",
+            "item:chart",
+            "item:chat-composer",
+            "item:chat-message",
+            "item:chat-progress",
+            "item:chat-questionnaire",
+            "item:chat-widget",
+            "item:combobox",
+            "item:radio",
+            "item:sheet",
+            "item:slider",
+            "item:stat-tiles",
+            "item:table",
+            "item:tabs",
+            "item:toast",
+            "item:tooltip"
+          ]
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",

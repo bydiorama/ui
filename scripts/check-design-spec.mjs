@@ -1,8 +1,13 @@
 #!/usr/bin/env node
-// The sheet side of design validation: are the numbers in a design spec
-// internally consistent, and is anything actually asserting them?
+// The contract side of design validation: are the numbers in an item's
+// geometry contract internally consistent, and is anything asserting them?
 //
-// This is half a gate on purpose. It can prove the SHEET obeys its own laws;
+// The contract is `registry/<kind>/<item>/<item>.geometry.json`, beside the
+// component, and it is the source (ADR 0032). Most were first measured from a
+// Paper sheet, and `provenance` says where; a sheet can be checked against the
+// contract, but the contract no longer comes from one.
+//
+// This is half a gate on purpose. It can prove the CONTRACT obeys its laws;
 // it cannot prove the component does, because the component's geometry does
 // not exist until a browser lays it out. The other half is
 // `registry/visual/geometry.browser.test.tsx`, which runs the same laws over
@@ -19,21 +24,27 @@
 // whole time and nothing in this repo could read them.
 
 import { readdirSync, readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { ROOT } from "./lib/manifest.mjs";
 import { evaluate, sides, formatFailures, LAW_NAMES } from "./lib/geometry-laws.mjs";
 
-const SPEC_DIR = join(ROOT, "design/paper/specs");
+const REGISTRY = join(ROOT, "registry");
 const RENDER_TEST = join(ROOT, "registry/visual/geometry.browser.test.tsx");
 
 const errors = [];
 
-if (!existsSync(SPEC_DIR)) {
-  console.log("design-spec ok — no specs yet");
+/** Every `<item>.geometry.json` in an item folder, as paths under the repo. */
+const specFiles = readdirSync(REGISTRY, { withFileTypes: true })
+  .filter((kind) => kind.isDirectory())
+  .flatMap((kind) => readdirSync(join(REGISTRY, kind.name), { withFileTypes: true })
+    .filter((item) => item.isDirectory() && existsSync(join(REGISTRY, kind.name, item.name, `${item.name}.geometry.json`)))
+    .map((item) => join(REGISTRY, kind.name, item.name, `${item.name}.geometry.json`)))
+  .sort();
+
+if (!specFiles.length) {
+  console.log("design-spec ok — no geometry contracts yet");
   process.exit(0);
 }
-
-const specFiles = readdirSync(SPEC_DIR).filter((f) => f.endsWith(".geometry.json")).sort();
 const renderSource = existsSync(RENDER_TEST) ? readFileSync(RENDER_TEST, "utf8") : "";
 
 if (specFiles.length && !renderSource) {
@@ -46,17 +57,18 @@ if (specFiles.length && !renderSource) {
 let caseCount = 0;
 
 for (const file of specFiles) {
-  const where = `design/paper/specs/${file}`;
+  const where = relative(ROOT, file);
   let spec;
   try {
-    spec = JSON.parse(readFileSync(join(SPEC_DIR, file), "utf8"));
+    spec = JSON.parse(readFileSync(file, "utf8"));
   } catch (e) {
     errors.push(`${where}: not valid JSON — ${e.message}`);
     continue;
   }
 
   if (!spec.item) errors.push(`${where}: missing "item"`);
-  if (!spec.source?.url) errors.push(`${where}: source.url must deep-link the artboard, so the numbers can be re-derived rather than trusted`);
+  else if (!where.endsWith(`/${spec.item}/${spec.item}.geometry.json`)) errors.push(`${where}: "item" is ${spec.item}, but the file is not in that item's folder`);
+  if (spec.provenance && !spec.provenance.url) errors.push(`${where}: provenance.url must deep-link what the numbers were measured from, or drop provenance`);
   if (!Array.isArray(spec.cases) || !spec.cases.length) {
     errors.push(`${where}: needs at least one case`);
     continue;
@@ -75,9 +87,6 @@ for (const file of specFiles) {
 
     if (!c.slots?.container || !c.slots?.child) {
       errors.push(`${label}: slots.container and slots.child name the data-slots the render side measures`);
-    }
-    if (!c.nodes?.container || !c.nodes?.children?.length) {
-      errors.push(`${label}: nodes.container and nodes.children carry the Paper ids — without them no number here can be re-derived`);
     }
     if (!Array.isArray(c.laws) || !c.laws.length) {
       errors.push(`${label}: a case with no laws asserts nothing. Known: ${LAW_NAMES.join(", ")}`);
@@ -102,14 +111,14 @@ for (const file of specFiles) {
       if (!LAW_NAMES.includes(name)) errors.push(`${label}: excuses unknown law "${name}"`);
     }
 
-    const sheet = c.sheet;
-    if (!sheet?.container || !sheet?.children?.length || !sheet?.gaps) {
-      errors.push(`${label}: sheet needs container, children and gaps`);
+    const contract = c.contract;
+    if (!contract?.container || !contract?.children?.length || !contract?.gaps) {
+      errors.push(`${label}: contract needs container, children and gaps`);
       continue;
     }
 
-    // The gaps must come from Paper's LAID-OUT coordinates, not from its
-    // declared padding — otherwise `uniform-inset` is checking the spec author's
+    // The gaps must be the LAID-OUT ones (measured from a drawing, its world
+    // coordinates), not the declared padding — otherwise `uniform-inset` is checking the spec author's
     // arithmetic against itself and can never fail. The tell is a gap that
     // exactly equals border+padding on all four sides while the frame's own
     // extent disagrees, so `track-is-the-sum-of-its-parts` is what catches a
@@ -117,22 +126,22 @@ for (const file of specFiles) {
     const figure = {
       axis: c.axis ?? "horizontal",
       container: {
-        width: sheet.container.width,
-        height: sheet.container.height,
-        padding: sides(sheet.container.padding),
-        border: sides(sheet.container.border),
-        radius: sheet.container.radius ?? null,
+        width: contract.container.width,
+        height: contract.container.height,
+        padding: sides(contract.container.padding),
+        border: sides(contract.container.border),
+        radius: contract.container.radius ?? null,
       },
-      gap: sheet.gap ?? 0,
-      children: sheet.children,
-      gaps: sheet.gaps,
+      gap: contract.gap ?? 0,
+      children: contract.children,
+      gaps: contract.gaps,
     };
 
     const failures = evaluate(figure, c.laws, tolerance);
     if (failures.length) {
       errors.push(
         formatFailures(
-          `${label}: the SHEET does not obey the laws it declares — the design is wrong here, ` +
+          `${label}: the CONTRACT does not obey the laws it declares — the design is wrong here, ` +
             `or the numbers were transcribed rather than measured`,
           failures,
         ),
@@ -166,6 +175,6 @@ if (errors.length) {
 }
 
 console.log(
-  `design-spec ok — ${specFiles.length} spec(s), ${caseCount} case(s), ` +
+  `design-spec ok — ${specFiles.length} geometry contract(s), ${caseCount} case(s), ` +
     `${LAW_NAMES.length} laws, all joined to the render-side test`,
 );

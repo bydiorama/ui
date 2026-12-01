@@ -2,7 +2,7 @@
 
 > **Superseded by the implementation.** Kept as the record of what was planned
 > and what the browser corrected; `sheetDoc` and
-> `design/paper/specs/sheet.geometry.json` are the live contract. Two rows in
+> `registry/ui/sheet/sheet.geometry.json` are the live contract. Two rows in
 > `needsDesign` are still open and neither blocked the build.
 
 **Status:** shipped. Design in Paper
@@ -207,7 +207,7 @@ inertness and the brand scope. Add:
 
 ### 6 · Geometry spec (ADR 0019)
 
-`design/paper/specs/sheet.geometry.json`, with the measured table above:
+`registry/ui/sheet/sheet.geometry.json`, with the measured table above:
 `uniform-inset` and `inset-is-declared` on the Header (a genuine uniform 8),
 `track-is-the-sum-of-its-parts` on the Panel (48 + 308 + 104 = 460).
 

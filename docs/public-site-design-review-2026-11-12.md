@@ -161,7 +161,7 @@ The public Paper component reference was updated in light and dark. Local export
 (ignored renders, with Paper remaining the editable source):
 [light](../design/paper/exports/public-api-reference-expanded-light.png) and
 [dark](../design/paper/exports/public-api-reference-expanded-dark.png).
-[The geometry spec](../design/paper/specs/table.geometry.json) records the real
+[The geometry spec](../registry/ui/table/table.geometry.json) records the real
 world-coordinate offsets, not a copy of declared padding. Both the Node
 geometry gate and Chromium render test enforce it. Additional Table tests
 cover larger/smaller radii, a thicker border, and a radius smaller than its inset.

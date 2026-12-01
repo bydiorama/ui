@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "sheet",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2UF0-0",
     "artboard": "Component --- Sheet",
@@ -34,7 +34,7 @@
       "lawsNotDeclared": {
         "concentric-radius": "The panel rounds only its two INNER corners, and none of the three regions is painted or rounded — there is no inner shape to be concentric with. The law returns early on a null child radius, so declaring it would assert nothing while reading as though it did."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 416,
           "height": 460,

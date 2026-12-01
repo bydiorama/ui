@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "slider",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-Z-0/3RJD-0",
     "artboard": "Component --- Slider --- Variants",
@@ -22,7 +22,7 @@
         "inset-is-declared": "Only the inline sides are padding. The block inset is authored by align-items: center inside h-field-md, so declaring it as padding would make the field height a second author of the same number.",
         "concentric-radius": "The children are unboxed text with no radius of their own; the bar's radius-md has nothing inside it to be concentric with."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 494,
           "height": 40,

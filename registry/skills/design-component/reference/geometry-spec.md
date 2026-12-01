@@ -1,7 +1,7 @@
 # Extract the geometry into a spec (ADR 0019)
 
 An exported PNG is evidence of approval, not a value. The numbers the sheet
-lays out belong in `design/paper/specs/<item>.geometry.json`, where
+lays out belong in `registry/<kind>/<item>/<item>.geometry.json`, where
 `check:design-spec` and the geometry browser test both read them.
 
 ```js

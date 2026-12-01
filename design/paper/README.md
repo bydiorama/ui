@@ -12,7 +12,7 @@ editable source.** Token flow is repo → Paper, never the reverse.
 | Adopted into code | ledger `2026-08-03-adopt-approved-handover-tokens`, ADRs 0008–0010 |
 | Token snapshot at adoption | `tokens.snapshot.json` (Paper's token list the day the values were ported) |
 | Section exports | `exports/` (PDF) — the whole Style Guide is `exports/style-guide.pdf` |
-| Geometry, as numbers | `specs/<item>.geometry.json` — see below |
+| Geometry, as numbers | not here: each item's contract is `<item>.geometry.json` in its registry folder (ADR 0032) — see below |
 
 ## Two public token files
 
@@ -65,8 +65,8 @@ in Paper: `--ui-data-seq-1…7` and `--ui-data-div-*`, the Heatmap ramps in
 
 The Table sheet got the body clip the code has (radius 11 = radius-lg − padding
 − border) in all eight tables, replacing 12px corners on the first and last rows,
-and `specs/table.geometry.json` is now taken from it rather than from a site
-page.
+and `registry/ui/table/table.geometry.json` was measured from it rather than
+from a site page.
 
 ## The Style Guide sheet
 
@@ -124,23 +124,25 @@ on a sheet that is not a token is a design bug by the time it reaches
 `add-component`, so the sweep in the `design-component` skill is not optional.
 
 
-## `specs/` — the one part of this folder that is not evidence
+## Geometry contracts — moved out of this folder
 
-Everything else here is a picture. `specs/` is what the sheet **lays out**,
-node by node: padding, border, radius, each child's rect, and the four gaps
-computed from Paper's world coordinates. Two gates read it — `pnpm
-check:design-spec` and `registry/visual/geometry.browser.test.tsx` — so a drift
-between the sheet and the component fails rather than waiting to be noticed.
+`specs/` used to be the one part of this folder that was not evidence: what a
+sheet **lays out**, node by node. Since ADR 0032 those files are the items'
+geometry contracts and live beside the components, as
+`registry/<kind>/<item>/<item>.geometry.json`. The contract is the source; a
+sheet can be checked against it but no longer defines it. Each file's
+`provenance` still names the artboard its numbers were first measured from, and
+each case's `nodes` the Paper ids. Two gates read them — `pnpm
+check:design-spec` (the contract obeys its laws) and
+`registry/visual/geometry.browser.test.tsx` (the render obeys them and
+reproduces the contract's insets). ADR 0019 has the laws.
 
-It does not contradict the rule above. `packages/tokens` still owns *values*;
-a spec records the **arrangement** of already-token-bound values in one
-artboard, and every number carries the Paper node id it came from. ADR 0019.
-
-Two traps, both paid for once: gaps must come from world coordinates rather
-than the styles panel (a transcribed gap checks the author's arithmetic against
-itself), and the border must be the **used** width — Paper's canvas snaps
-`1.5px` to 1px at DPR 1 exactly as Chromium does, and reading the declared
-value makes a correct sheet look 1px out.
+When a contract is measured from a drawing, two traps still apply, both paid
+for once: gaps must come from world coordinates rather than the styles panel
+(a transcribed gap checks the author's arithmetic against itself), and the
+border must be the **used** width — Paper's canvas snaps `1.5px` to 1px at
+DPR 1 exactly as Chromium does, and reading the declared value makes a correct
+sheet look 1px out.
 
 ## Pattern sheets
 

@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "chat-widget",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2HU0-0",
     "artboard": "Component --- Chat Widget --- Media",
@@ -17,7 +17,7 @@
       "nodes": { "container": "2HUD-0", "children": ["2HUE-0", "2HUF-0"] },
       "slots": { "container": "chat-widget", "child": "chat-widget-media|chat-widget-actions" },
       "laws": ["uniform-inset", "inset-is-declared", "track-is-the-sum-of-its-parts", "concentric-radius"],
-      "sheet": {
+      "contract": {
         "container": {
           "width": 640,
           "height": 407,

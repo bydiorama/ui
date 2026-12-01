@@ -178,7 +178,7 @@ values. So it was settled by a person comparing two pictures — and a person
 cannot see one pixel. Tabs' track was inset 3px at the sides and 4px top and
 bottom for its whole life, past every gate.
 
-**The numbers now live in the repo.** `design/paper/specs/<item>.geometry.json`
+**The numbers now live in the repo.** `registry/<kind>/<item>/<item>.geometry.json`
 records what Paper *lays out* — gaps derived from world coordinates, not from
 its declared padding, and the **used** border width, because both Paper's
 canvas and Chromium snap a 1.5px hairline to 1px at DPR 1. Four laws in

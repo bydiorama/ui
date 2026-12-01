@@ -13,13 +13,10 @@ coverage/
 # `design/*` rather than `design/`: git cannot re-include anything inside an excluded directory.
 design/*
 !design/motion/
-# …and except design/paper/specs/: the geometry specs are SOURCES (ADR 0019) —
-# check:design-spec and registry/visual/geometry.browser.test.tsx import them.
-# Ignored, a new spec never reaches a commit while the test that imports it
-# does, which is how combobox.geometry.json went missing and broke tsc.
+# …and except design/paper/README.md and its siblings that are tracked by name.
+# The geometry contracts moved beside their components (ADR 0032).
 !design/paper/
 design/paper/*
-!design/paper/specs/
 
 # Design exports from Paper. Renders, not sources: the Paper file is the
 # source of truth and these PDFs are stale the moment a sheet moves. They are

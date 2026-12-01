@@ -38,7 +38,7 @@ evidence:
 5. **Behaviour in a real browser** — keyboard activation, focus order,
    `document.fonts.check()` for the face actually loading.
 6. **Laid-out geometry against the design's own numbers** — `getBoundingClientRect`
-   versus `design/paper/specs/<item>.geometry.json`. Padding that reads
+   versus `registry/<kind>/<item>/<item>.geometry.json`. Padding that reads
    symmetric in the source is not symmetric on screen once a fixed height
    fights it (ADR 0019). Run `pnpm check:design-spec` and the geometry case in
    `registry/visual/geometry.browser.test.tsx`.

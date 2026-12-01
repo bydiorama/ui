@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "tabs",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/LHB-0",
     "artboard": "Component --- Tabs",
@@ -22,7 +22,7 @@
         "concentric-radius",
         "track-is-the-sum-of-its-parts"
       ],
-      "sheet": {
+      "contract": {
         "container": {
           "width": 416,
           "height": 32,
@@ -51,7 +51,7 @@
         "concentric-radius",
         "track-is-the-sum-of-its-parts"
       ],
-      "sheet": {
+      "contract": {
         "container": {
           "width": 416,
           "height": 88,
@@ -80,7 +80,7 @@
         "concentric-radius": "Ghost has no fill and no border — there is no outer shape for the tab to be concentric with. Only the selected tab's own radius is observable, and the sheet draws it `--ui-radius-md` (LIK-0) while its unpainted siblings carry `--ui-radius-sm`; an unpainted radius is not a fact about the design.",
         "track-is-the-sum-of-its-parts": "The sheet's ghost rows are 26px, not the 24px the other two cases draw, because a 32px height was typed onto the frame and stretched them. The row wins — see deviations."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 280,
           "height": 32,

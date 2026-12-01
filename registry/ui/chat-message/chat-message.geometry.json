@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/design.geometry.schema.json",
   "item": "chat-message",
-  "source": {
+  "provenance": {
     "tool": "paper",
     "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2H88-0",
     "artboard": "Component --- Chat Message",
@@ -24,7 +24,7 @@
         "uniform-inset": "The inset is 16 inline and 12 block ON PURPOSE — space-lg against space-md, the same asymmetry Tooltip's chip declares. A bubble padded uniformly at 16 reads as a card; at 12 the text touches the corner's curve. Declaring uniformity here would fail a drawing that is right.",
         "concentric-radius": "The attachment tile carries Thumbnail's own radius-md and sits a full inset inside the bubble's radius-lg. Concentricity is arithmetic on ONE padding, and this box has two — 8 + 12 block against 8 + 16 inline cannot both equal 16, so the law has no single answer to check here."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 480,
           "height": 118,
@@ -58,7 +58,7 @@
       "lawsNotDeclared": {
         "concentric-radius": "Nothing in the receiver paints a fill, a border or a corner — that absence IS the design, and an unpainted radius is not a fact about it."
       },
-      "sheet": {
+      "contract": {
         "container": {
           "width": 640,
           "height": 80,

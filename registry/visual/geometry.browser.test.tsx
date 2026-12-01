@@ -1,10 +1,10 @@
 /**
  * The render side of design validation: does the shipped component lay out the
- * numbers the sheet lays out?
+ * numbers its geometry contract says?
  *
  * The other half is `pnpm check:design-spec`, which runs the SAME laws over the
- * numbers extracted from Paper. This file runs them over `getBoundingClientRect`
- * in a real Chromium. Neither half is sufficient: the sheet can be internally
+ * contract's numbers. This file runs them over `getBoundingClientRect` in a
+ * real Chromium. Neither half is sufficient: the contract can be internally
  * wrong, and the implementation's geometry does not exist until something lays
  * it out.
  *
@@ -17,9 +17,10 @@
  * that a small element can change ENTIRELY under `allowedMismatchedPixelRatio`.
  * A person found it by zooming in. This file is that person, made repeatable.
  *
- * ADDING A COMPONENT: extract its sheet into `design/paper/specs/<item>.geometry.json`
- * (the `design-component` skill carries the Paper calls), then add one entry to
- * CASES below keyed by the spec's case name. check:design-spec fails if a spec
+ * ADDING A COMPONENT: write its contract as `<item>.geometry.json` in the item's
+ * folder (ADR 0032; the `design-component` skill covers measuring one from a
+ * drawing), then add one entry to CASES below keyed by the case name. It is
+ * picked up by the glob below. check:design-spec fails if a spec
  * case has no entry here, so the two cannot drift apart silently.
  */
 import { afterEach, describe, expect, test } from "vitest";
@@ -52,22 +53,6 @@ import { Plus, Microphone, InfoCircle, Close } from "griddy-icons";
 // Importing them rather than restating them is the whole point — a second copy
 // of the numbers is a second thing to drift.
 import { evaluate, sides, formatFailures } from "../../scripts/lib/geometry-laws.mjs";
-import accordionSpec from "../../design/paper/specs/accordion.geometry.json";
-import tableSpec from "../../design/paper/specs/table.geometry.json";
-import tabsSpec from "../../design/paper/specs/tabs.geometry.json";
-import radioSpec from "../../design/paper/specs/radio.geometry.json";
-import tooltipSpec from "../../design/paper/specs/tooltip.geometry.json";
-import toastSpec from "../../design/paper/specs/toast.geometry.json";
-import chatComposerSpec from "../../design/paper/specs/chat-composer.geometry.json";
-import chatMessageSpec from "../../design/paper/specs/chat-message.geometry.json";
-import chatProgressSpec from "../../design/paper/specs/chat-progress.geometry.json";
-import chatWidgetSpec from "../../design/paper/specs/chat-widget.geometry.json";
-import chatQuestionnaireSpec from "../../design/paper/specs/chat-questionnaire.geometry.json";
-import sheetSpec from "../../design/paper/specs/sheet.geometry.json";
-import comboboxSpec from "../../design/paper/specs/combobox.geometry.json";
-import sliderSpec from "../../design/paper/specs/slider.geometry.json";
-import chartSpec from "../../design/paper/specs/chart.geometry.json";
-import statTilesSpec from "../../design/paper/specs/stat-tiles.geometry.json";
 
 /** A spec case, as far as this file needs to read one. */
 type Spec = {
@@ -78,7 +63,7 @@ type Spec = {
     axis: "horizontal" | "vertical";
     slots: { container: string; child: string };
     laws: string[];
-    sheet: {
+    contract: {
       // `3` and `{ top: 3, … }` mean the same thing to `sides()`, and a spec
       // uses whichever is honest: Tabs' inset is uniform, Tooltip's is 8 inline
       // and 4 block on purpose.
@@ -96,24 +81,21 @@ type Spec = {
   }>;
 };
 
-const SPECS: Spec[] = [
-  accordionSpec as Spec,
-  tabsSpec as Spec,
-  tableSpec as Spec,
-  radioSpec as Spec,
-  tooltipSpec as Spec,
-  toastSpec as Spec,
-  chatComposerSpec as Spec,
-  chatMessageSpec as Spec,
-  chatProgressSpec as Spec,
-  chatWidgetSpec as Spec,
-  chatQuestionnaireSpec as Spec,
-  sheetSpec as Spec,
-  comboboxSpec as Spec,
-  sliderSpec as Spec,
-  chartSpec as Spec,
-  statTilesSpec as Spec,
-];
+// Vite's own `import.meta.glob`, declared here because the root tsconfig does
+// not resolve `vite/client`; the call below must stay literal for Vite to see it.
+declare global {
+  interface ImportMeta {
+    glob<T>(pattern: string, options: { eager: true; import: "default" }): Record<string, T>;
+  }
+}
+
+// Every contract beside its component, in path order. check:design-spec finds
+// them the same way, so a contract cannot exist on one side only.
+const SPECS: Spec[] = Object.entries(
+  import.meta.glob<Spec>("../*/*/*.geometry.json", { eager: true, import: "default" }),
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, spec]) => spec);
 
 /**
  * How each spec case is put on screen.
@@ -543,7 +525,7 @@ function measure(containerSlot: string, childSlot: string, axis: "horizontal" | 
 }
 
 for (const spec of SPECS) {
-  describe(`${spec.item} — laid out as the sheet lays it out`, () => {
+  describe(`${spec.item} — laid out as its contract says`, () => {
     for (const c of spec.cases) {
       const tolerance = spec.tolerance ?? 0.5;
 
@@ -557,7 +539,7 @@ for (const spec of SPECS) {
         expect(failures.length ? formatFailures(`${spec.item} › ${c.name}`, failures) : "").toBe("");
       });
 
-      test(`${c.name}: insets match the sheet's own`, async () => {
+      test(`${c.name}: insets match the contract's`, async () => {
         mount(CASES[c.name]!());
         await laidOut();
         const el = document.querySelector(`[data-slot="${c.slots.container}"]`);
@@ -568,8 +550,8 @@ for (const spec of SPECS) {
         // 6px and pass every law above.
         for (const side of ["top", "right", "bottom", "left"] as const) {
           expect(
-            Math.abs(figure.gaps[side] - c.sheet.gaps[side]),
-            `${c.name} ${side} inset: sheet ${c.sheet.gaps[side]}px, rendered ${figure.gaps[side].toFixed(2)}px`,
+            Math.abs(figure.gaps[side] - c.contract.gaps[side]),
+            `${c.name} ${side} inset: contract ${c.contract.gaps[side]}px, rendered ${figure.gaps[side].toFixed(2)}px`,
           ).toBeLessThanOrEqual(tolerance);
         }
       });

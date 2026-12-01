@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DEFAULT_REGISTRY, initProject, readProjectConfig } from "./project-config.ts";
+import { DEFAULT_REGISTRY, initProject, readProjectConfig, readProjectTheme, writeProjectTheme } from "./project-config.ts";
 
 test("owned init needs no shadcn config, preserves existing files and is idempotent", async () => {
   const cwd = await mkdtemp(join(tmpdir(), "diorama-init-"));
@@ -37,4 +37,24 @@ test("init refuses a source path outside the project", async () => {
   const cwd = await mkdtemp(join(tmpdir(), "diorama-init-path-"));
   try { await assert.rejects(initProject(cwd, "../outside"), /inside your project/); }
   finally { await rm(cwd, { recursive: true, force: true }); }
+});
+
+test("the project theme is recorded in ui.config.json beside the rest, and only once the project is init-ed", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "ui-theme-config-"));
+  try {
+    assert.equal(await writeProjectTheme(cwd, { stylesheet: "src/styles/theme.css", preset: "mono" }), false, "no config: nothing is created");
+    assert.equal(await readProjectTheme(cwd), null);
+
+    await initProject(cwd, "src");
+    assert.equal(await writeProjectTheme(cwd, { stylesheet: "src/styles/theme.css", preset: "mono" }), true);
+    const written = JSON.parse(await readFile(join(cwd, "ui.config.json"), "utf8"));
+    assert.deepEqual(Object.keys(written), ["version", "sourceRoot", "aliases", "registries", "theme"]);
+    assert.deepEqual(await readProjectTheme(cwd), { stylesheet: "src/styles/theme.css", preset: "mono" });
+    assert.deepEqual((await readProjectConfig(cwd)).theme, { stylesheet: "src/styles/theme.css", preset: "mono" });
+
+    await writeProjectTheme(cwd, { stylesheet: "src/brand.css", seed: "theme/brand.ts" });
+    assert.deepEqual(await readProjectTheme(cwd), { stylesheet: "src/brand.css", seed: "theme/brand.ts" }, "a new theme replaces the old, preset and all");
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
 });

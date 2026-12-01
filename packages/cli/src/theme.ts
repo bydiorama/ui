@@ -10,19 +10,12 @@
  * `scripts/build-theme-css.mjs`, and this command is the one caller a
  * consumer runs.
  *
- * WHERE THE TOKENS COME FROM. This CLI has zero runtime dependencies, and
- * `@bydiorama/tokens` is not a dependency of it on purpose:
- *  - it is unpublished (issue #30), so declaring it would make
- *    `npm i @bydiorama/ui` fail with E404 for every command, not just this one;
- *  - it ships TypeScript source, and Node refuses to strip types for files
- *    inside `node_modules` — the same reason this package ships `dist/` — so
- *    even published as it is today it could not be imported from here.
- * So the tokens are read from a bydiorama/ui CHECKOUT: `--registry-path
- * <checkout>` (the flag every other command already uses for a local
- * checkout), or, when this CLI is itself running from a checkout, the
- * `packages/tokens` beside it. Run from `node_modules` with no checkout, the
- * command fails with an error naming both ways out, instead of a module-not-
- * found stack trace.
+ * WHERE THE TOKENS COME FROM. `@bydiorama/tokens` is unpublished (issue
+ * #30) and ships TypeScript source, so the CLI's build compiles it in
+ * (`./tokens.ts`, ADR 0033): the command resolves a seed or a preset with no
+ * checkout and no runtime dependency. `--registry-path <checkout>` still
+ * loads the tokens from a checkout instead, for a tokens change not yet
+ * released in this CLI.
  *
  * Everything that touches a disk or a module loader comes in through
  * `ThemeIo`, so the tests run the real resolver against in-memory files.
@@ -30,13 +23,14 @@
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
+import * as bundledTokens from "./tokens.ts";
 
 export const THEME_SCHEMES = ["auto", "light", "dark"] as const;
 export type ThemeScheme = (typeof THEME_SCHEMES)[number];
 
-/** The slice of `@bydiorama/tokens` this command calls — structural, so the
- *  CLI's publish build never compiles the tokens package into itself. */
+/** The slice of `@bydiorama/tokens` this command calls — structural, so a
+ *  checkout's tokens (`--registry-path`) load in place of the compiled-in copy. */
 export interface ThemeIssue {
   path: string;
   message: string;
@@ -57,6 +51,9 @@ export interface ResolvedPairLike {
 export interface TokensModule {
   resolveThemePair(seed: never): ResolvedPairLike;
   toThemeStylesheet(pair: never, options: { header: readonly string[]; scheme?: ThemeScheme }): string;
+  /** Absent in a checkout older than ADR 0033. */
+  PRESETS?: Record<string, unknown>;
+  resolvePreset?(name: never): ResolvedPairLike;
 }
 
 export class ThemeCommandError extends Error {}
@@ -65,36 +62,21 @@ export class ThemeCommandError extends Error {}
 export const TOKENS_ENTRY = join("packages", "tokens", "src", "index.ts");
 
 /**
- * Where to import `@bydiorama/tokens` from.
- *
- * `cliModuleUrl` is the running CLI's own `bin/ui.ts` (or `dist/bin/ui.js`):
- * two levels up from `packages/cli/bin/` is `packages/`, so in a checkout
- * the sibling `packages/tokens` is right there. Published, the same walk
- * lands inside `node_modules/@bydiorama/ui/`, where no tokens exist — and if
- * one somehow did, Node would refuse to strip its types.
+ * Where to import `@bydiorama/tokens` from: a checkout named by
+ * `--registry-path`, or `null` for the copy compiled into this CLI.
  */
 export function resolveTokensEntry(options: {
   registryPath?: string | undefined;
-  cliModuleUrl: string;
   exists: (path: string) => boolean;
-}): string {
-  if (options.registryPath !== undefined) {
-    const entry = resolve(options.registryPath, TOKENS_ENTRY);
-    if (!options.exists(entry)) {
-      throw new ThemeCommandError(
-        `--registry-path ${options.registryPath} has no ${TOKENS_ENTRY.split(sep).join("/")} — is it a bydiorama/ui checkout?`,
-      );
-    }
-    return entry;
+}): string | null {
+  if (options.registryPath === undefined) return null;
+  const entry = resolve(options.registryPath, TOKENS_ENTRY);
+  if (!options.exists(entry)) {
+    throw new ThemeCommandError(
+      `--registry-path ${options.registryPath} has no ${TOKENS_ENTRY.split(sep).join("/")} — is it a bydiorama/ui checkout?`,
+    );
   }
-  const sibling = fileURLToPath(new URL("../../tokens/src/index.ts", options.cliModuleUrl));
-  const inNodeModules = sibling.split(sep).includes("node_modules");
-  if (!inNodeModules && options.exists(sibling)) return sibling;
-  throw new ThemeCommandError(
-    "`theme` needs @bydiorama/tokens, which is not published yet (issue #30) and is not a dependency of this CLI. " +
-      "Run it from a bydiorama/ui checkout (`node --experimental-strip-types <checkout>/packages/cli/bin/ui.ts theme ...`), " +
-      "or pass --registry-path <checkout> to read the tokens from one.",
-  );
+  return entry;
 }
 
 /**
@@ -137,19 +119,19 @@ const label = (cwd: string, path: string) => relative(cwd, path).split(sep).join
 
 /** The GENERATED header. No date or revision: `--check` compares bytes, and a
  *  header that changes on every run is a file that is always stale. */
-export function themeHeader(options: { seedLabel: string; outLabel: string; scheme: ThemeScheme; exportName?: string | undefined }): string[] {
+export function themeHeader(options: { seedLabel: string; outLabel: string; scheme: ThemeScheme; exportName?: string | undefined; preset?: string | undefined }): string[] {
   const command = [
     "bydiorama-ui theme",
-    `--seed ${options.seedLabel}`,
+    options.preset !== undefined ? `--preset ${options.preset}` : `--seed ${options.seedLabel}`,
     `--out ${options.outLabel}`,
     ...(options.scheme !== "auto" ? [`--scheme ${options.scheme}`] : []),
     ...(options.exportName !== undefined ? [`--export ${options.exportName}`] : []),
   ].join(" ");
   return [
     "Brand theme — the @bydiorama/ui token layer and the Tailwind v4 theme that",
-    `maps utilities onto it, resolved from ${options.seedLabel}.`,
-    "GENERATED by `bydiorama-ui theme` from @bydiorama/tokens; do not edit —",
-    "change the seed and regenerate:",
+    `maps utilities onto it, resolved from ${options.preset !== undefined ? `the ${options.preset} preset` : options.seedLabel}.`,
+    "GENERATED by `bydiorama-ui theme` from @bydiorama/tokens. It is yours to",
+    "edit; regenerating replaces your edits, so change the seed and rerun:",
     "",
     `  ${command}`,
     "",
@@ -168,7 +150,9 @@ export interface ThemeIo {
 
 export interface ThemeOptions {
   cwd: string;
-  seed: string;
+  /** A seed file, or `preset`: exactly one. */
+  seed?: string | undefined;
+  preset?: string | undefined;
   out: string;
   scheme?: ThemeScheme;
   check?: boolean;
@@ -181,6 +165,10 @@ export interface ThemeResult {
   status: "written" | "current" | "stale" | "rejected";
   outLabel: string;
   seedLabel: string;
+  /** The stylesheet and seed file relative to the cwd, `/`-separated, for ui.config.json. */
+  stylesheet: string;
+  seedFile?: string | undefined;
+  preset?: string | undefined;
   command: string;
   issues: ThemeIssue[];
   adjustments: { light: ThemeAdjustment[]; dark: ThemeAdjustment[] };
@@ -191,17 +179,35 @@ export async function runTheme(options: ThemeOptions, io: ThemeIo): Promise<Them
   if (!THEME_SCHEMES.includes(scheme)) {
     throw new ThemeCommandError(`--scheme must be one of ${THEME_SCHEMES.join(", ")} (got "${String(scheme)}").`);
   }
-  const seedPath = isAbsolute(options.seed) ? options.seed : resolve(options.cwd, options.seed);
+  if ((options.seed === undefined) === (options.preset === undefined)) {
+    throw new ThemeCommandError("Pass --seed <file> or --preset <name>, not both.");
+  }
   const outPath = isAbsolute(options.out) ? options.out : resolve(options.cwd, options.out);
-  const seedLabel = label(options.cwd, seedPath);
   const outLabel = label(options.cwd, outPath);
-
-  const { seed, exportName } = pickSeed(await io.loadSeedModule(seedPath), options.exportName);
   const tokens = await io.loadTokens();
-  const pair = tokens.resolveThemePair(seed as never);
-  const header = themeHeader({ seedLabel, outLabel, scheme, exportName: options.exportName === undefined ? undefined : exportName });
+
+  let pair: ResolvedPairLike;
+  let seedLabel: string;
+  let exportName: string | undefined;
+  let seedFile: string | undefined;
+  if (options.preset !== undefined) {
+    if (!tokens.PRESETS || !tokens.resolvePreset) throw new ThemeCommandError("These tokens have no presets; drop --registry-path or update the checkout.");
+    if (!Object.hasOwn(tokens.PRESETS, options.preset)) {
+      throw new ThemeCommandError(`No preset "${options.preset}". Presets: ${Object.keys(tokens.PRESETS).join(", ")}.`);
+    }
+    pair = tokens.resolvePreset(options.preset as never);
+    seedLabel = `preset ${options.preset}`;
+  } else {
+    const seedPath = isAbsolute(options.seed!) ? options.seed! : resolve(options.cwd, options.seed!);
+    seedLabel = label(options.cwd, seedPath);
+    seedFile = seedLabel;
+    const picked = pickSeed(await io.loadSeedModule(seedPath), options.exportName);
+    exportName = picked.exportName;
+    pair = tokens.resolveThemePair(picked.seed as never);
+  }
+  const header = themeHeader({ seedLabel, outLabel, scheme, preset: options.preset, exportName: options.exportName === undefined ? undefined : exportName });
   const command = header.find((line) => line.startsWith("  bydiorama-ui theme"))!.trim();
-  const base = { outLabel, seedLabel, command, issues: pair.issues, adjustments: pair.adjustments };
+  const base = { outLabel, seedLabel, stylesheet: outLabel, seedFile, preset: options.preset, command, issues: pair.issues, adjustments: pair.adjustments };
 
   // An `error` issue means the resolver fell back or the value is unsafe to
   // serialise. Writing anyway would ship a theme the author did not choose
@@ -217,8 +223,8 @@ export async function runTheme(options: ThemeOptions, io: ThemeIo): Promise<Them
   return { status: "written", ...base };
 }
 
-/** The real disk and module loader, for `bin/ui.ts`. */
-export function nodeThemeIo(tokensEntry: string): ThemeIo {
+/** The real disk and module loader, for `bin/ui.ts`. `null` loads the tokens compiled into this CLI. */
+export function nodeThemeIo(tokensEntry: string | null): ThemeIo {
   const importModule = async (absPath: string) => {
     try {
       return (await import(pathToFileURL(absPath).href)) as Record<string, unknown>;
@@ -232,7 +238,7 @@ export function nodeThemeIo(tokensEntry: string): ThemeIo {
     }
   };
   return {
-    loadTokens: async () => (await importModule(tokensEntry)) as unknown as TokensModule,
+    loadTokens: async () => (tokensEntry === null ? bundledTokens : (await importModule(tokensEntry)) as unknown as TokensModule),
     loadSeedModule: async (absPath) => {
       if (extname(absPath).toLowerCase() === ".json") {
         let raw: string;

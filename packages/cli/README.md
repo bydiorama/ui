@@ -156,9 +156,9 @@ ledger entry with no code-level drift yet.
 node --experimental-strip-types bin/ui.ts sync --cwd ../service-portal --json
 ```
 
-### `theme --seed <file> --out <css>`
+### `theme (--preset <name> | --seed <file>) --out <css>`
 
-Resolves a brand `ThemeSeed` and writes the stylesheet an app imports once,
+Resolves a preset or a brand `ThemeSeed` and writes the stylesheet an app imports once,
 after `@import "tailwindcss";`: the Tailwind v4 `@theme inline` map plus the
 `:root` token layer. It is **byte-for-byte the composition
 `registry/themes/theme-zero/theme-zero.css` is** — both call
@@ -168,7 +168,21 @@ and the exact command that regenerates it. This replaces the per-app script
 that imported `../ui/packages/tokens/src/index.ts` and assembled
 `resolveThemePair` + `toTailwindTheme` + `toCss` by hand.
 
+When the project has a `ui.config.json`, the stylesheet is also recorded
+there as the project's theme, with what it came from
+([ADR 0033](../../ledger/decisions/0033-themes-and-effects-for-agents.md)):
+
+```json
+"theme": { "stylesheet": "src/styles/theme.css", "preset": "hockney" }
+```
+
+The stylesheet is yours to edit, and the MCP server reads it as it is: an
+edit is what models draw with. Regenerating replaces the file, so a lasting
+change belongs in the seed.
+
 ```sh
+npx @bydiorama/ui theme --preset hockney --out src/styles/theme.css
+
 node --experimental-strip-types bin/ui.ts theme \
   --cwd ../my-app --seed theme/brand.seed.ts --out src/styles/brand-theme.css
 
@@ -179,12 +193,13 @@ node --experimental-strip-types bin/ui.ts theme \
 
 | Flag | |
 | --- | --- |
+| `--preset <name>` | `zero`, `graphite`, `hockney`, `mono` or `soft` (`packages/tokens/src/presets.ts`). To change one, copy its seed (`ui_get themes/<name>` in the MCP server) into a file and pass `--seed`. |
 | `--seed <file>` | A `.ts`/`.mts`/`.js`/`.mjs` module exporting a `ThemeSeed` — as `default`, as `seed`, or as its only seed-shaped export — or a `.json` seed. Relative to `--cwd`. A `.ts` seed may `import type { ThemeSeed } from "@bydiorama/tokens"`: type imports are erased, so the specifier never has to resolve. |
 | `--out <css>` | The stylesheet. Relative to `--cwd`; directories are created. |
 | `--scheme auto\|light\|dark` | `auto` (default) follows `prefers-color-scheme`; `light`/`dark` force `color-scheme` for a brand that ships one scheme. |
 | `--check` | Write nothing; exit 1 if the file differs from what the seed resolves to now — the brand-theme twin of `pnpm check:theme-css`. A changed seed and a changed resolver both make it stale. |
 | `--export <name>` | Which export to read when the module has several seeds (ambiguity is an error, never a guess). |
-| `--registry-path <checkout>` | The bydiorama/ui checkout to read `@bydiorama/tokens` from. |
+| `--registry-path <checkout>` | A bydiorama/ui checkout to read `@bydiorama/tokens` from, for a tokens change this CLI does not carry yet. Default: the copy compiled into this CLI. |
 
 The header carries no date or revision on purpose: `--check` compares bytes,
 and a header that changes every run is a file that is always stale.
@@ -199,23 +214,20 @@ and the file is still written. Tokens the contrast audit moved off the
 seed's colours are listed too.
 
 **Where `@bydiorama/tokens` comes from.** This package has zero runtime
-dependencies, and the tokens are deliberately *not* one of them. They are
-unpublished (issue #30), so declaring them would make installing this CLI
-fail with E404 for every command; and they ship TypeScript source, which
-Node refuses to strip inside `node_modules` (the reason this package ships
-`dist/`), so even published as they are they could not be imported from
-here. So `theme` reads them from a checkout: `--registry-path <checkout>`,
-or, when the CLI is itself running from a checkout, the `packages/tokens`
-beside it. Run from `node_modules` with neither, it fails with an error that
-names both ways out. Once the tokens publish as JS, this becomes an ordinary
-dependency and the flag becomes optional.
+dependencies. The tokens are unpublished (issue #30) and ship TypeScript
+source, which Node will not strip inside `node_modules`, so the CLI's build
+compiles `packages/tokens/src` into its own `dist/` (`dist/tokens/src`,
+beside `dist/cli`). `theme` and the MCP server resolve seeds and presets
+with no checkout. Once the tokens publish as JS, they become an ordinary
+dependency.
 
 ### `mcp`
 
 An MCP server over stdio, for agents that reach the design system only
 through MCP, such as a local model drawing in Paper
-([ADR 0031](../../ledger/decisions/0031-agent-context-over-mcp.md)). Two
-tools, with definitions of about 170 tokens together:
+([ADR 0031](../../ledger/decisions/0031-agent-context-over-mcp.md),
+[ADR 0033](../../ledger/decisions/0033-themes-and-effects-for-agents.md)).
+Three tools, with definitions of about 280 tokens together:
 
 - `ui_index` opens with the foundations: the typeface, the control, field,
   radius, stroke, space and type-size scales, and what each colour family is
@@ -236,7 +248,29 @@ tools, with definitions of about 170 tokens together:
   a JSX skeleton of the parts and a snippet. Or icons: `icons/Check` returns
   the griddy-icons glyph as SVG to paste into Paper or Figma, with its layer
   named for the import and its fill on a token; `icons` lists the 62 it
-  carries (every glyph a component draws, plus common app glyphs).
+  carries (every glyph a component draws, plus common app glyphs). Or
+  `themes`, the presets with their mood and what each suits, and
+  `themes/hockney`, a preset's seed and values. Or `effects`, the effects
+  layer (glass, grain, sheen and the rest) with where each applies, and
+  `effects/glass`, its code and how to draw it in a design tool. Shaders are
+  code only and are not drawn.
+- `ui_theme` takes a `preset`, any `seed` fields to change (colours,
+  typography, shape, chrome) and a `format`. It resolves them, audits
+  contrast, and from then on the session's answers use that theme's values:
+  foundations, token groups and the sizes in design views. `summary` (the
+  default) gives the key values and what the contrast audit moved;
+  `tokens` gives the values a design tool's token file holds (Paper's
+  `set_tokens`); `seed` gives the seed to save and the `theme` command that
+  makes it the project's. Nothing is written to disk.
+
+**The project.** Run in a project (the client's working directory) or given
+one with `--project <path>`, the server answers for it. The values are those
+of the project's own theme stylesheet, the one `theme` recorded in
+`ui.config.json` or the installed `theme-zero-css`, read as the file stands,
+edits included. A component whose files differ from the hashes in
+`ui.lock.json` gets a line on its pages naming the file, which is right
+where it disagrees with the page. With no project, the server answers for
+theme zero. It never writes to the project.
 
 A harness that reads URLs instead gets the same foundations and every token
 group from the site's `/tokens.md`.
@@ -257,6 +291,9 @@ the current project first. Pin a version (`@bydiorama/ui@0.3.0`) where runs
 must be comparable, as in an eval, and record it: a pinned version is never
 re-checked and starts offline. The server names its version in the MCP
 handshake (`serverInfo`).
+
+A client that starts servers outside the project, as LM Studio does, needs
+the project named: `["-y", "@bydiorama/ui@latest", "mcp", "--project", "/path/to/app"]`.
 
 From a checkout, use `"command": "node"` with
 `["--experimental-strip-types", "<checkout>/packages/cli/bin/ui.ts", "mcp"]`.

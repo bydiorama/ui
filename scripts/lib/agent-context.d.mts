@@ -48,3 +48,11 @@ export function sizeRows(records: Map<string, string[]>, theme: unknown, fallbac
 export function isCodeOnly(text: string): boolean;
 /** One griddy-icons glyph as SVG a design tool pastes as it is. */
 export function iconSvg(name: string, paths: ReadonlyArray<{ d: string; fillRule?: string; clipRule?: string }>, fill?: string): string;
+/** One effect as `EFFECTS` (registry/lib/fx/fx.ts) gives it. */
+export interface EffectLike { kind: "css" | "shader"; sheet: string; job: string; on: readonly string[] }
+/** How to draw a CSS effect in a design tool. */
+export interface EffectDrawing { draw: readonly string[]; limit?: string }
+/** The effects list and one view per effect, for `ui_get effects` and `effects/<name>`. */
+export function effectViews(effects: Record<string, EffectLike>, drawings: Record<string, EffectDrawing>): { index: string; views: Record<string, string> };
+export function resolveValue(name: string, theme: unknown): string | null;
+export function tokenGroups(theme: unknown): Record<string, string>;

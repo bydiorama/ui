@@ -62,6 +62,9 @@ export type { CssOptions, ColorScheme } from "./emit/css.ts";
 // Diorama's own theme: the seed plus the approved authored role map.
 export { THEME_ZERO, ZERO_AUTHORED, resolveZeroPairOptions } from "./themes/zero.ts";
 
+export { PRESETS, presetSeed, resolvePreset } from "./presets.ts";
+export type { ThemePreset, PresetName, SeedChanges } from "./presets.ts";
+
 // Colour utilities, exported because the brand-theme editor needs the same
 // maths the resolver uses to preview an author's choices.
 export {

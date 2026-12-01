@@ -58,6 +58,18 @@ const SOFT_RADIUS = {
   sm: "rounded-sm",
 } as const satisfies Record<ButtonSize, string>;
 
+/**
+ * The default corners, with `shape` omitted: the brand's control radius
+ * (`controlShape` in the seed; soft in theme zero, 999px under a pill brand),
+ * falling back to the soft steps. A record rather than a ternary so the
+ * agent context reads it per size, as it reads SIZE.
+ */
+const BRAND_RADIUS = {
+  lg: "rounded-[var(--ui-control-radius-md,var(--ui-radius-md))]",
+  md: "rounded-[var(--ui-control-radius-md,var(--ui-radius-md))]",
+  sm: "rounded-[var(--ui-control-radius-sm,var(--ui-radius-sm))]",
+} as const satisfies Record<ButtonSize, string>;
+
 /** Icon-only buttons are square at the size's own height, so a row of mixed
  *  buttons keeps one baseline. All three clear the 24px WCAG 2.5.8 floor. */
 const ICON_SIZE = {
@@ -310,9 +322,7 @@ export function buttonClassName({
     // scale is not in the transition list, so the press is an instant snap
     // tied to the reader's own finger, not movement. staticTap opts out.
     !staticTap && !isBusy && "not-data-disabled:active:scale-(--ui-press-scale)",
-    shape === "full" ? "rounded-full" : shape === "soft" ? SOFT_RADIUS[size]
-      : size === "sm" ? "rounded-[var(--ui-control-radius-sm,var(--ui-radius-sm))]"
-        : "rounded-[var(--ui-control-radius-md,var(--ui-radius-md))]",
+    shape === "full" ? "rounded-full" : shape === "soft" ? SOFT_RADIUS[size] : BRAND_RADIUS[size],
     isIconOnly ? ICON_SIZE[size] : SIZE[size],
     VARIANT[variant],
     isFullWidth && "w-full",

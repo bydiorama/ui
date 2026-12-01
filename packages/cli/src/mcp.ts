@@ -1,13 +1,18 @@
 /**
- * `bydiorama-ui mcp`: a stdio MCP server with two tools, for models that
- * reach the design system only through MCP — a local model drawing in Paper
- * has no shell and no files (docs/agent-context-plan.md, Step 6, ADR 0031).
+ * `bydiorama-ui mcp`: a stdio MCP server, for models that reach the design
+ * system only through MCP — a local model drawing in Paper has no shell and
+ * no files (docs/agent-context-plan.md, Step 6, ADR 0031).
  *
  * Its tool definitions are paid on every request, on top of whatever other
- * servers the host runs, so there are two and their text is short. Results
+ * servers the host runs, so there are three and their text is short. Results
  * are plain Markdown read from data generated in the repository
  * (`data/agent-context.generated.json`), so the server works offline and is
  * versioned with the CLI.
+ *
+ * Run in a project, or given one with `--project`, it answers for that
+ * project: the values of its own theme stylesheet, edited or not, and a note
+ * on each component it changed (ADR 0033). `ui_theme` swaps the theme for
+ * the rest of the session, in memory. The server never writes to disk.
  *
  * No SDK: the CLI has no runtime dependencies, and the server needs only
  * newline-delimited JSON-RPC with `initialize`, `ping`, `tools/list` and
@@ -16,12 +21,50 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
+import type { ProjectContext } from "./project.ts";
+import { runUiTheme, themesIndex, themeView, withModified, withTheme } from "./theme-view.ts";
 
 export interface ContextItem { name: string; title: string; category: string; lead: string; code: string; design: string }
 /** A block or screen record (Step 4): intent, skeleton, snippet. The same Markdown serves both views. */
 export interface ContextPattern { name: string; kind: "block" | "screen"; title: string; intent: string; markdown: string }
 /** `icons` maps a griddy-icons export name to SVG a design tool pastes as it is. */
-export interface ContextData { categories: string[]; foundations?: string; items: ContextItem[]; patterns?: ContextPattern[]; tokens: Record<string, string>; icons?: Record<string, string>; iconsNotice?: string }
+export interface ContextData {
+  categories: string[]; foundations?: string; items: ContextItem[]; patterns?: ContextPattern[]; tokens: Record<string, string>;
+  icons?: Record<string, string>; iconsNotice?: string;
+  /** `ui_get effects` and `effects/<name>`: the list from `EFFECTS`, and each effect's code and drawing. */
+  effects?: { index: string; views: Record<string, string> };
+}
+
+/**
+ * What the server answers from: the generated data with the current theme's
+ * values in it, and a line saying which theme that is. `ui_theme` replaces
+ * both; `base` and `project` stay as read at start.
+ */
+export interface Session {
+  base: ContextData;
+  data: ContextData;
+  /** The theme the answers use, as a phrase: "theme zero", "the hockney preset". */
+  current: string;
+  /** Lines the index prints under its opening, about the project. */
+  context: string[];
+  project?: ProjectContext;
+}
+
+export function createSession(base: ContextData, project?: ProjectContext | null): Session {
+  if (!project) return { base, data: base, current: "theme zero", context: [] };
+  const themed = project.theme ? withTheme(base, project.theme.text) : base;
+  const changed = Object.keys(project.modified);
+  const current = project.theme ? `this project's theme, ${project.theme.stylesheet} (${project.theme.source})` : "theme zero";
+  return {
+    base, project, current,
+    data: withModified(themed, project.modified),
+    context: [
+      ...(project.theme ? [`Values are this project's own, read from ${project.theme.stylesheet} (${project.theme.source}, and the project's to edit): use them over any you remember.`] : []),
+      ...(changed.length ? [`Changed in this project: ${changed.join(", ")}. Their pages name the files; where a file disagrees with its page, the file is right.`] : []),
+      ...project.notes,
+    ],
+  };
+}
 
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -33,7 +76,7 @@ export const TOOLS = [
   },
   {
     name: "ui_get",
-    description: "Diorama UI components by name: parts, sizes, type and colour roles (view \"design\"), or props and example code (view \"code\"). Also token groups (tokens/space), patterns (patterns/stat-tiles) and icon SVG (icons/Check).",
+    description: "Diorama UI components by name: parts, sizes, type and colour roles (view \"design\"), or props and example code (view \"code\"). Also tokens/space, patterns/stat-tiles, icons/Check, themes and effects.",
     inputSchema: {
       type: "object",
       properties: {
@@ -41,6 +84,18 @@ export const TOOLS = [
         view: { type: "string", enum: ["design", "code"] },
       },
       required: ["names"],
+    },
+  },
+  {
+    name: "ui_theme",
+    description: "Use a Diorama UI theme for this session: a preset (ui_get themes) with any seed fields changed. Returns its values, a design tool's tokens (format \"tokens\") or the seed for code (\"seed\").",
+    inputSchema: {
+      type: "object",
+      properties: {
+        preset: { type: "string" },
+        seed: { type: "object", description: "colors, dark, typography, shape, chrome" },
+        format: { type: "string", enum: ["summary", "tokens", "seed"] },
+      },
     },
   },
 ] as const;
@@ -55,7 +110,7 @@ const INDEX_HEAD = "A design system applies here. Use its components and tokens;
 
 const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 
-export function index(data: ContextData, query?: string): string {
+export function index(data: ContextData, query?: string, context: readonly string[] = []): string {
   const word = query?.trim().toLowerCase();
   const matches = (item: ContextItem) => !word || [item.name, item.title, item.lead, item.category].some((text) => text.toLowerCase().includes(word));
   const sections = data.categories
@@ -64,7 +119,7 @@ export function index(data: ContextData, query?: string): string {
     .map(([category, items]) => `## ${category}\n${items.map((item) => `- ${item.name}: ${item.lead}`).join("\n")}`);
   const patterns = (data.patterns ?? []).filter((pattern) => !word || [pattern.name, pattern.title, pattern.intent].some((text) => text.toLowerCase().includes(word)));
   const patternList = patterns.length ? [`## Patterns\nWhole blocks and screens built from the components.\n${patterns.map((pattern) => `- patterns/${pattern.name}: ${firstSentence(pattern.intent)}`).join("\n")}`] : [];
-  const tokens = `## Tokens\n${Object.keys(data.tokens).map((group) => `tokens/${group}`).join(", ")}`;
+  const tokens = `## Tokens\n${Object.keys(data.tokens).map((group) => `tokens/${group}`).join(", ")}\n\n## Themes and effects\nthemes: presets a brand starts from (ui_theme applies one). effects: glass, grain, sheen and others, and where each goes.`;
   // No match is not a dead end: with only "No component matches", the first
   // Inkling run picked its components from memory.
   const names = data.items.map((item) => item.name).join(", ");
@@ -72,10 +127,10 @@ export function index(data: ContextData, query?: string): string {
     : [`No component matches "${query}". Compose it from these components; ui_get any of them:\n${names}`];
   // Foundations come first and survive a filter: every drawing needs them.
   const foundations = data.foundations ? [data.foundations.trimEnd()] : [];
-  return [INDEX_HEAD, ...foundations, ...found, tokens].join("\n\n") + "\n";
+  return [INDEX_HEAD, ...(context.length ? [context.join("\n")] : []), ...foundations, ...found, tokens].join("\n\n") + "\n";
 }
 
-export function get(data: ContextData, names: readonly string[], view: "design" | "code" = "design"): { text: string; isError: boolean } {
+export function get(data: ContextData, names: readonly string[], view: "design" | "code" = "design", current = "theme zero"): { text: string; isError: boolean } {
   const parts: string[] = [];
   let missing = 0;
   for (const raw of names) {
@@ -89,6 +144,13 @@ export function get(data: ContextData, names: readonly string[], view: "design" 
       const found = Object.keys(icons).find((key) => key.toLowerCase() === wanted);
       if (found) { parts.push(`# Icon: ${found}\n\nPaste as it is. Keep the viewBox; set width and height to the slot (16px in a control); change the fill token to the ink for the surface.\n\n${icons[found]}\n`); continue; }
       if (name === "icons" || name === "icons/") { parts.push(`# Icons\n\nui_get icons/<Name> for one glyph's SVG. ${data.iconsNotice ?? ""}\n\n${Object.keys(icons).join(", ")}\n`); continue; }
+    } else if (name === "themes" || name.startsWith("themes/")) {
+      const found = name.startsWith("themes/") ? themeView(name.slice("themes/".length)) : themesIndex(current);
+      if (found) { parts.push(found); continue; }
+    } else if (name === "effects" || name.startsWith("effects/")) {
+      const effects = data.effects;
+      const found = !effects ? undefined : name.startsWith("effects/") ? effects.views[name.slice("effects/".length)] : effects.index;
+      if (found) { parts.push(found); continue; }
     } else if (name.startsWith("patterns/")) {
       const pattern = data.patterns?.find((entry) => entry.name === name.slice("patterns/".length));
       if (pattern) { parts.push(pattern.markdown); continue; }
@@ -97,15 +159,21 @@ export function get(data: ContextData, names: readonly string[], view: "design" 
       if (item) { parts.push(view === "code" ? item.code : item.design); continue; }
     }
     missing++;
-    parts.push(`"${raw}" is not a Diorama UI component, pattern or token group. Call ui_index for the names.\n`);
+    parts.push(`"${raw}" is not a Diorama UI component, pattern, token group, theme or effect. Call ui_index for the names.\n`);
   }
   return { text: parts.join("\n---\n\n"), isError: missing === names.length };
 }
 
 type Message = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> };
 
-/** One JSON-RPC message in, at most one out. Pure, so it is testable. */
-export function handle(message: Message, data: ContextData, version: string): object | null {
+/**
+ * One JSON-RPC message in, at most one out. Testable: the only state is the
+ * session, which `ui_theme` updates. Given bare data, it answers for theme
+ * zero with a session of its own.
+ */
+export function handle(message: Message, sessionOrData: Session | ContextData, version: string): object | null {
+  const session = "base" in sessionOrData ? sessionOrData : createSession(sessionOrData);
+  const data = session.data;
   const { id, method, params = {} } = message;
   if (id === undefined || id === null) return null; // a notification
   const reply = (result: object) => ({ jsonrpc: "2.0", id, result });
@@ -126,12 +194,24 @@ export function handle(message: Message, data: ContextData, version: string): ob
     case "tools/call": {
       const args = (params.arguments ?? {}) as Record<string, unknown>;
       const text = (body: string, isError = false) => reply({ content: [{ type: "text", text: body }], isError });
-      if (params.name === "ui_index") return text(index(data, typeof args.query === "string" ? args.query : undefined));
+      if (params.name === "ui_index") return text(index(data, typeof args.query === "string" ? args.query : undefined, session.context));
       if (params.name === "ui_get") {
         const names = Array.isArray(args.names) ? args.names.filter((n): n is string => typeof n === "string")
           : typeof args.names === "string" ? [args.names] : [];
         if (!names.length) return text("Pass names, such as [\"button\", \"tokens/space\"]. Call ui_index for the list.", true);
-        const result = get(data, names, args.view === "code" ? "code" : "design");
+        const result = get(data, names, args.view === "code" ? "code" : "design", session.current);
+        return text(result.text, result.isError);
+      }
+      if (params.name === "ui_theme") {
+        const result = runUiTheme(args);
+        if (result.theme) {
+          session.data = withModified(withTheme(session.base, result.theme), session.project?.modified ?? {});
+          session.current = result.label!;
+          session.context = [
+            `Values are ${result.label}'s, applied with ui_theme in this session.${session.project?.theme ? ` The project's own stylesheet, ${session.project.theme.stylesheet}, is unchanged.` : ""}`,
+            ...session.context.filter((line) => !line.startsWith("Values are")),
+          ];
+        }
         return text(result.text, result.isError);
       }
       return fail(-32602, `Unknown tool: ${String(params.name)}`);
@@ -141,9 +221,9 @@ export function handle(message: Message, data: ContextData, version: string): ob
   }
 }
 
-/** The generated data, from a checkout (`src/`) or the published package (`dist/src/`). */
+/** The generated data, from a checkout (`src/`) or the published package (`dist/cli/src/`). */
 export function readContextData(): ContextData {
-  for (const relative of ["../data/agent-context.generated.json", "../../data/agent-context.generated.json"]) {
+  for (const relative of ["../data/agent-context.generated.json", "../../../data/agent-context.generated.json"]) {
     const url = new URL(relative, import.meta.url);
     if (existsSync(url)) return JSON.parse(readFileSync(url, "utf8")) as ContextData;
   }
@@ -151,7 +231,7 @@ export function readContextData(): ContextData {
 }
 
 /** Serve over stdin/stdout until stdin closes. Logs go to stderr only. */
-export function serve(data: ContextData, version: string): Promise<void> {
+export function serve(session: Session, version: string): Promise<void> {
   const lines = createInterface({ input: process.stdin });
   lines.on("line", (line) => {
     if (!line.trim()) return;
@@ -160,7 +240,7 @@ export function serve(data: ContextData, version: string): Promise<void> {
       process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } })}\n`);
       return;
     }
-    const response = handle(message, data, version);
+    const response = handle(message, session, version);
     if (response) process.stdout.write(`${JSON.stringify(response)}\n`);
   });
   return new Promise((resolve) => lines.on("close", resolve));

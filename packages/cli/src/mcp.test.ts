@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { TOOLS, get, handle, index, readContextData, type ContextData } from "./mcp.ts";
+import { TOOLS, createSession, get, handle, index, readContextData, type ContextData, type Session } from "./mcp.ts";
 
 const data: ContextData = {
   categories: ["Actions", "Forms"],
@@ -66,7 +66,7 @@ test("JSON-RPC: initialize, notifications, tools/list, tools/call, unknown metho
   assert.equal(init.result.protocolVersion, "2025-03-26");
   assert.equal(handle({ jsonrpc: "2.0", method: "notifications/initialized" }, data, "0.0.0"), null);
   const list = handle({ jsonrpc: "2.0", id: 2, method: "tools/list" }, data, "0.0.0") as { result: { tools: unknown[] } };
-  assert.equal(list.result.tools.length, 2);
+  assert.equal(list.result.tools.length, 3);
   const call = handle({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "ui_get", arguments: { names: "button" } } }, data, "0.0.0") as { result: { content: { text: string }[]; isError: boolean } };
   assert.equal(call.result.content[0]!.text, "# Button: design\n");
   assert.equal(call.result.isError, false);
@@ -118,4 +118,57 @@ test("the shipped data has an SVG for every icon a design view names", () => {
   for (const item of shipped.items) {
     for (const [, name] of item.design.matchAll(/icons\/([A-Z]\w*)/g)) assert.ok(shipped.icons?.[name!], `${item.name} names icons/${name}`);
   }
+});
+
+const call = (session: Session, name: string, args: object) =>
+  (handle({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name, arguments: args } }, session, "0.0.0") as { result: { content: { text: string }[]; isError: boolean } }).result;
+
+test("themes lists every preset and says which theme answers use; themes/<name> gives the seed and its values", () => {
+  const session = createSession(readContextData());
+  const list = call(session, "ui_get", { names: ["themes"] }).content[0]!.text;
+  for (const name of ["zero", "graphite", "hockney", "mono", "soft"]) assert.match(list, new RegExp(`^- ${name} \\(`, "m"));
+  assert.match(list, /Answers now use theme zero\./);
+  assert.match(list, /Keep the typeface Aspekta unless the brief names another/);
+  const hockney = call(session, "ui_get", { names: ["themes/Hockney"] }).content[0]!.text;
+  assert.match(hockney, /"controlShape": "full"/);
+  assert.match(hockney, /- --ui-control-radius-md: 999px/);
+  assert.match(hockney, /theme --preset hockney --out/);
+  assert.equal(call(session, "ui_get", { names: ["themes/nope"] }).isError, true);
+});
+
+test("effects come from the shipped data: shaders are code only, CSS effects say how to draw them", () => {
+  const session = createSession(readContextData());
+  assert.match(call(session, "ui_get", { names: ["effects"] }).content[0]!.text, /^- halo \(shader, code only, not drawn/m);
+  assert.match(call(session, "ui_get", { names: ["effects/glass"] }).content[0]!.text, /## Drawing\n- Only over a photo/);
+});
+
+test("ui_theme applies a preset for the session: foundations, tokens and design views take its values", () => {
+  const session = createSession(readContextData());
+  const before = call(session, "ui_get", { names: ["button"] }).content[0]!.text;
+  assert.match(before, /radius 8px \(--ui-control-radius-md\)/);
+  const applied = call(session, "ui_theme", { preset: "hockney" });
+  assert.equal(applied.isError, false);
+  assert.match(applied.content[0]!.text, /^Applied the hockney preset\./);
+  assert.match(call(session, "ui_get", { names: ["button"] }).content[0]!.text, /radius 999px \(--ui-control-radius-md\)/);
+  assert.match(call(session, "ui_index", {}).content[0]!.text, /- Radius: 6, 12, 20, 28, 36, 999px/);
+  assert.match(call(session, "ui_get", { names: ["tokens/colour/bg"] }).content[0]!.text, /- --ui-bg-accent: #1672C4/);
+  assert.match(call(session, "ui_get", { names: ["themes"] }).content[0]!.text, /Answers now use the hockney preset\./);
+});
+
+test("ui_theme lays seed changes over a preset, gives tokens or a seed, and rejects what it cannot resolve without changing the session", () => {
+  const session = createSession(readContextData());
+  const tokens = call(session, "ui_theme", { preset: "mono", seed: { colors: { accent: "#C2410C" } }, format: "tokens" }).content[0]!.text;
+  const payload = JSON.parse(tokens.match(/```json\n(.*)\n```/s)![1]!) as { name: string; type: string; value: string }[];
+  assert.deepEqual(payload.find((token) => token.name === "--ui-bg-accent"), { name: "--ui-bg-accent", type: "color", value: "#C2410C" });
+  assert.deepEqual(payload.find((token) => token.name === "--ui-font-body"), { name: "--ui-font-body", type: "fontFamily", value: "\"Aspekta\"" });
+  assert.ok(payload.every((token) => !token.value.includes("dark")), "light values only");
+  const seed = call(session, "ui_theme", { preset: "mono", seed: { colors: { accent: "#C2410C" } }, format: "seed" }).content[0]!.text;
+  assert.match(seed, /"accent": "#C2410C"/);
+  assert.match(seed, /theme --seed theme\/brand\.json --out/);
+
+  for (const bad of [{ preset: "nope" }, { seed: { colour: {} } }, { seed: { colors: { accent: "blue-ish" } } }, { seed: [] }]) {
+    const result = call(session, "ui_theme", bad);
+    assert.equal(result.isError, true, JSON.stringify(bad));
+  }
+  assert.match(call(session, "ui_get", { names: ["tokens/colour/bg"] }).content[0]!.text, /- --ui-bg-accent: #C2410C/, "a rejected call leaves the last theme in place");
 });

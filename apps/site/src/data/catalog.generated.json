@@ -1,5 +1,5 @@
 {
-  "sourceHash": "3c2ca7a42b403624d278b6e0b598db45b105687b266bbbcb9194d699c00c866c",
+  "sourceHash": "78476b93601dbba07358b791719add49c59e0641e0a0e389f32dad5711e859ce",
   "categories": [
     "Actions",
     "Forms",
@@ -10319,6 +10319,32 @@
             "notes": "children. The accessible name, natively."
           }
         ],
+        "states": [
+          {
+            "state": "unchecked",
+            "draw": "18px box at --ui-radius-sm (4px): --ui-bg-surface fill, 1px --ui-border-control edge, no glyph"
+          },
+          {
+            "state": "checked",
+            "draw": "--ui-bg-accent fill and edge, a 14px griddy Check in --ui-text-on-accent"
+          },
+          {
+            "state": "mixed",
+            "draw": "--ui-bg-sunken fill, --ui-border-strong edge, a 14px griddy Minus in --ui-text-primary"
+          },
+          {
+            "state": "hover",
+            "draw": "unchecked: edge to --ui-border-strong. Checked: fill and edge to --ui-bg-accent-hover"
+          },
+          {
+            "state": "focus",
+            "draw": "--ui-border-focus edge plus the 2px focus ring"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-sunken fill, --ui-border-subtle edge, glyph and label in --ui-text-disabled"
+          }
+        ],
         "composition": "Checkbox\n├─ children           ReactNode (required) — the label AND the accessible name\n├─ isLabelHidden?     visually hides the label; it stays the name\n├─ isChecked?         controlled\n├─ defaultIsChecked?  uncontrolled\n└─ isIndeterminate?   always controlled — only the caller knows the children",
         "props": {
           "children": {
@@ -10529,6 +10555,23 @@
           "migration": {
             "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
           }
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-mcp-states-pairing-and-field-edge",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "fix",
+          "summary": "CLI 0.3.0 fixes what the first round of Paper evals showed the MCP server getting wrong or leaving out. The Border colour role said \"control for a field\"; a field rests on --ui-border-subtle and steps to --ui-border-default on hover, as Input, Select, Textarea, Combobox and DatePicker draw it, and control is the unchecked checkbox and radio. The foundations add how a button sits with a field (inside it, one size under: 32 in 48, 24 in 40, 24 in 32px), that a nested corner is the outer radius minus the inset, and that icons are griddy glyphs in a 16px slot. Part notes in design views shorten by whole sentences; 34 views had cut a word mid-way, Tabs on the rule that sets its radius. Typed docs gain an optional `states` field, [{ state, draw }], shown as a States section in the design view and the Markdown reference; Checkbox, Radio, Switch and Input carry it, and `pnpm agent-context` fails on a token name theme zero does not define. No component, prop, token value or stylesheet changed.",
+          "affects": [
+            "package:cli",
+            "package:tokens",
+            "item:checkbox",
+            "item:radio",
+            "item:switch",
+            "item:input",
+            "site:tokens-reference"
+          ]
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
@@ -17445,6 +17488,28 @@
             "notes": "Persistent guidance; stays visible alongside an error. Folds in and out like the error."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-field fill, 1px --ui-border-subtle edge at --ui-radius-md (8px); value in --ui-text-primary, placeholder in --ui-text-placeholder"
+          },
+          {
+            "state": "hover",
+            "draw": "edge to --ui-border-default"
+          },
+          {
+            "state": "focus",
+            "draw": "--ui-border-focus edge plus the 2px focus ring"
+          },
+          {
+            "state": "invalid",
+            "draw": "edge in --ui-intent-danger-fg, with errorText under the field"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-field-disabled fill, value in --ui-text-disabled"
+          }
+        ],
         "composition": "Input   size? lg|md|sm · shape? soft|full\n├─ label        string (required) — visually hidden via isLabelHidden\n├─ control\n│  ├─ icon?     ReactElement — griddy-icons only\n│  ├─ input     native <input>\n│  └─ iconEnd?  ReactElement — reveal toggle, unit, clear button,\n│                or a round submit: <Button isIconOnly shape=\"full\"> on a full field\n├─ errorText?   string — presence marks the field invalid\n└─ helperText?  string",
         "props": {
           "label": {
@@ -17690,6 +17755,23 @@
             "prop:kind",
             "item:input",
             "component:input"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-mcp-states-pairing-and-field-edge",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "fix",
+          "summary": "CLI 0.3.0 fixes what the first round of Paper evals showed the MCP server getting wrong or leaving out. The Border colour role said \"control for a field\"; a field rests on --ui-border-subtle and steps to --ui-border-default on hover, as Input, Select, Textarea, Combobox and DatePicker draw it, and control is the unchecked checkbox and radio. The foundations add how a button sits with a field (inside it, one size under: 32 in 48, 24 in 40, 24 in 32px), that a nested corner is the outer radius minus the inset, and that icons are griddy glyphs in a 16px slot. Part notes in design views shorten by whole sentences; 34 views had cut a word mid-way, Tabs on the rule that sets its radius. Typed docs gain an optional `states` field, [{ state, draw }], shown as a States section in the design view and the Markdown reference; Checkbox, Radio, Switch and Input carry it, and `pnpm agent-context` fails on a token name theme zero does not define. No component, prop, token value or stylesheet changed.",
+          "affects": [
+            "package:cli",
+            "package:tokens",
+            "item:checkbox",
+            "item:radio",
+            "item:switch",
+            "item:input",
+            "site:tokens-reference"
           ]
         },
         {
@@ -22960,6 +23042,28 @@
             "notes": "caption / muted, 12px under what precedes it. Same wiring, and folds in and out like the error."
           }
         ],
+        "states": [
+          {
+            "state": "unchecked",
+            "draw": "18px circle (--ui-radius-full): --ui-bg-surface fill, 1px --ui-border-control edge, no dot"
+          },
+          {
+            "state": "checked",
+            "draw": "--ui-bg-accent fill and edge, an 8px dot in --ui-text-on-accent"
+          },
+          {
+            "state": "hover",
+            "draw": "unchecked: edge to --ui-border-strong. Checked: fill and edge to --ui-bg-accent-hover"
+          },
+          {
+            "state": "focus",
+            "draw": "--ui-border-focus edge plus the 2px focus ring"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-sunken fill, --ui-border-subtle edge, dot and label in --ui-text-disabled"
+          }
+        ],
         "composition": "RadioGroup\n├─ label            string (required) — the legend, and the group's name\n├─ isLabelHidden?   keeps it for assistive tech, takes it off the screen\n├─ name?            generated if omitted — see props.name\n├─ value?           controlled, by option value\n├─ defaultValue?    uncontrolled\n├─ onValueChange?   (value: string) => void\n├─ orientation?     \"vertical\" (default) | \"horizontal\"\n├─ isDisabled?      disables every option\n├─ isInvalid?       errorText implies it\n├─ errorText?       string\n├─ helperText?      string\n└─ children         <Radio> items\n   Radio\n   ├─ value         string (required)\n   ├─ children      ReactNode (required) — the label AND the accessible name\n   ├─ description?  string\n   └─ isDisabled?   this option only",
         "props": {
           "label": {
@@ -23175,6 +23279,23 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-mcp-states-pairing-and-field-edge",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "fix",
+          "summary": "CLI 0.3.0 fixes what the first round of Paper evals showed the MCP server getting wrong or leaving out. The Border colour role said \"control for a field\"; a field rests on --ui-border-subtle and steps to --ui-border-default on hover, as Input, Select, Textarea, Combobox and DatePicker draw it, and control is the unchecked checkbox and radio. The foundations add how a button sits with a field (inside it, one size under: 32 in 48, 24 in 40, 24 in 32px), that a nested corner is the outer radius minus the inset, and that icons are griddy glyphs in a 16px slot. Part notes in design views shorten by whole sentences; 34 views had cut a word mid-way, Tabs on the rule that sets its radius. Typed docs gain an optional `states` field, [{ state, draw }], shown as a States section in the design view and the Markdown reference; Checkbox, Radio, Switch and Input carry it, and `pnpm agent-context` fails on a token name theme zero does not define. No component, prop, token value or stylesheet changed.",
+          "affects": [
+            "package:cli",
+            "package:tokens",
+            "item:checkbox",
+            "item:radio",
+            "item:switch",
+            "item:input",
+            "site:tokens-reference"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-field-messages-fold-in-and-out",
@@ -28534,6 +28655,24 @@
             "notes": "children. The accessible name, natively."
           }
         ],
+        "states": [
+          {
+            "state": "off",
+            "draw": "36x20 track at --ui-radius-full in --ui-border-strong, fill and 1px edge; a 16px --ui-bg-surface thumb with --ui-shadow-sm, 1px from the start"
+          },
+          {
+            "state": "on",
+            "draw": "track fill and edge in --ui-bg-accent-legible; the thumb 1px from the end"
+          },
+          {
+            "state": "hover",
+            "draw": "off: track to --ui-border-control. On: track to --ui-bg-accent-hover"
+          },
+          {
+            "state": "disabled",
+            "draw": "track --ui-bg-sunken fill with a --ui-border-subtle edge, label in --ui-text-disabled"
+          }
+        ],
         "composition": "Switch\n├─ children           ReactNode (required) — the label AND the accessible name\n├─ isChecked?         controlled\n├─ defaultIsChecked?  uncontrolled\n└─ isDisabled?",
         "props": {
           "children": {
@@ -28732,6 +28871,23 @@
           "migration": {
             "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
           }
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-mcp-states-pairing-and-field-edge",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "fix",
+          "summary": "CLI 0.3.0 fixes what the first round of Paper evals showed the MCP server getting wrong or leaving out. The Border colour role said \"control for a field\"; a field rests on --ui-border-subtle and steps to --ui-border-default on hover, as Input, Select, Textarea, Combobox and DatePicker draw it, and control is the unchecked checkbox and radio. The foundations add how a button sits with a field (inside it, one size under: 32 in 48, 24 in 40, 24 in 32px), that a nested corner is the outer radius minus the inset, and that icons are griddy glyphs in a 16px slot. Part notes in design views shorten by whole sentences; 34 views had cut a word mid-way, Tabs on the rule that sets its radius. Typed docs gain an optional `states` field, [{ state, draw }], shown as a States section in the design view and the Markdown reference; Checkbox, Radio, Switch and Input carry it, and `pnpm agent-context` fails on a token name theme zero does not define. No component, prop, token value or stylesheet changed.",
+          "affects": [
+            "package:cli",
+            "package:tokens",
+            "item:checkbox",
+            "item:radio",
+            "item:switch",
+            "item:input",
+            "site:tokens-reference"
+          ]
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",

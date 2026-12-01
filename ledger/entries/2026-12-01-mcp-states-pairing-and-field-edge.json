@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-mcp-states-pairing-and-field-edge",
+  "date": "2026-12-01",
+  "item": "system",
+  "kind": "fix",
+  "summary": "CLI 0.3.0 fixes what the first round of Paper evals showed the MCP server getting wrong or leaving out. The Border colour role said \"control for a field\"; a field rests on --ui-border-subtle and steps to --ui-border-default on hover, as Input, Select, Textarea, Combobox and DatePicker draw it, and control is the unchecked checkbox and radio. The foundations add how a button sits with a field (inside it, one size under: 32 in 48, 24 in 40, 24 in 32px), that a nested corner is the outer radius minus the inset, and that icons are griddy glyphs in a 16px slot. Part notes in design views shorten by whole sentences; 34 views had cut a word mid-way, Tabs on the rule that sets its radius. Typed docs gain an optional `states` field, [{ state, draw }], shown as a States section in the design view and the Markdown reference; Checkbox, Radio, Switch and Input carry it, and `pnpm agent-context` fails on a token name theme zero does not define. No component, prop, token value or stylesheet changed.",
+  "affects": [
+    "package:cli",
+    "package:tokens",
+    "item:checkbox",
+    "item:radio",
+    "item:switch",
+    "item:input",
+    "site:tokens-reference"
+  ]
+}

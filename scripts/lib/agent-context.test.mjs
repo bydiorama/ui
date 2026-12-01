@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { colourRoleLines, foundations, readTheme, tokenReference } from "./agent-context.mjs";
+import { colourRoleLines, designView, firstSentences, foundations, readTheme, tokenReference, unknownStateTokens } from "./agent-context.mjs";
 import { ROOT } from "./manifest.mjs";
 
 const theme = css => readTheme(`@theme inline {}\n:root {\n${css}\n}`);
@@ -40,7 +40,9 @@ test("theme zero's foundations stay short enough to open every index", () => {
   const text = foundations(readTheme(readFileSync(join(ROOT, "registry/themes/theme-zero/theme-zero.css"), "utf8")));
   assert.match(text, /Typeface: Aspekta/);
   assert.match(text, /Type sizes: 48, 32, 24, 20, 16, 14, 13, 12px/);
-  assert.ok(text.length < 800, `${text.length} characters`);
+  // 877 after round 1 of the evals added the field pairing, nested radii and
+  // icons; the cap keeps it from growing without a reason.
+  assert.ok(text.length < 950, `${text.length} characters`);
 });
 
 test("colour role lines name the family, its tokens, its job, what it is not for and the ink", () => {
@@ -58,4 +60,42 @@ test("the token reference opens with the foundations and then every group", () =
   assert.match(text, /- Accent \(--ui-bg-accent\*\): The one accent\./);
   assert.match(text, /\n## space\n\n- --ui-space-xs: 4px/);
   assert.doesNotMatch(text, /# Tokens: /);
+});
+
+test("a button pairs with a field one size under, and beside it only at a shared height", () => {
+  const text = foundations(theme(`
+    --ui-control-sm-height: 24px; --ui-control-md-height: 32px; --ui-control-lg-height: 44px;
+    --ui-field-sm-height: 32px; --ui-field-md-height: 40px; --ui-field-lg-height: 48px;
+    --ui-radius-sm: 4px;
+  `));
+  assert.match(text, /one size under: 32 in 48, 24 in 40, 24 in 32px\. Beside a field only where the heights match \(32px\)/);
+  assert.match(text, /- Radius: 4px \(--ui-radius-\{sm\}\); a corner inside another/);
+  assert.match(text, /- Icons: griddy-icons glyphs, never drawn by hand; 16px/);
+});
+
+test("first sentences keep whole sentences and never cut a word", () => {
+  const note = "min-h-6 for the target floor. Enclosed is flex-1, with its radius derived from the track radius minus padding and stroke, so brand corners remain concentric. Ghost sizes to its label.";
+  assert.equal(firstSentences(note, 1000), note);
+  assert.equal(firstSentences(note, 40), "min-h-6 for the target floor.");
+  assert.equal(firstSentences(note, 160), "min-h-6 for the target floor. Enclosed is flex-1, with its radius derived from the track radius minus padding and stroke, so brand corners remain concentric.");
+  assert.equal(firstSentences("One long first sentence that runs past the limit with no stop", 10), "One long first sentence that runs past the limit with no stop");
+  assert.equal(firstSentences("Stroke 1.5px. Then more.", 14), "Stroke 1.5px.");
+});
+
+test("the design view draws authored states before the value lists, and keeps them when notes go", () => {
+  const used = { size: new Map(), radius: new Map([["--ui-radius-sm", "4px"]]), type: new Map(), stroke: new Map(), colour: new Map([["--ui-bg-accent", ""]]), elevation: new Map() };
+  const item = { title: "Checkbox", lead: "Selects.", docs: {
+    anatomy: [{ part: "control", notes: "x".repeat(4000) }],
+    states: [{ state: "unchecked", draw: "--ui-border-control edge" }, { state: "checked", draw: "--ui-bg-accent fill" }],
+  } };
+  const view = designView(item, used);
+  assert.match(view, /## States\n\n- unchecked: --ui-border-control edge\n- checked: --ui-bg-accent fill/);
+  assert.ok(view.indexOf("## States") < view.indexOf("## Radius"));
+  assert.match(view, /- control\n/, "the oversized note gave way");
+});
+
+test("unknown state tokens are the --ui names a theme does not define", () => {
+  const known = theme("--ui-bg-accent: #9edbf3; --ui-border-control: #98918a;");
+  assert.deepEqual(unknownStateTokens([{ state: "checked", draw: "--ui-bg-accent fill, --ui-text-on-acent glyph" }], known), ["--ui-text-on-acent"]);
+  assert.deepEqual(unknownStateTokens(undefined, known), []);
 });

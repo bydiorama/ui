@@ -28,6 +28,15 @@ export const checkboxDoc = {
     { part: "label", slot: "label", notes: "children. The accessible name, natively." },
   ],
 
+  states: [
+    { state: "unchecked", draw: "18px box at --ui-radius-sm (4px): --ui-bg-surface fill, 1px --ui-border-control edge, no glyph" },
+    { state: "checked", draw: "--ui-bg-accent fill and edge, a 14px griddy Check in --ui-text-on-accent" },
+    { state: "mixed", draw: "--ui-bg-sunken fill, --ui-border-strong edge, a 14px griddy Minus in --ui-text-primary" },
+    { state: "hover", draw: "unchecked: edge to --ui-border-strong. Checked: fill and edge to --ui-bg-accent-hover" },
+    { state: "focus", draw: "--ui-border-focus edge plus the 2px focus ring" },
+    { state: "disabled", draw: "--ui-bg-sunken fill, --ui-border-subtle edge, glyph and label in --ui-text-disabled" },
+  ],
+
   composition: `
 Checkbox
 ├─ children           ReactNode (required) — the label AND the accessible name

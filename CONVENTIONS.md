@@ -441,6 +441,14 @@ public item, `when` is one line, without `;`, saying when to pick that item
 instead. It renders as the card's Related line, and `pnpm graph` fails on a
 name that is not a public item.
 
+A component with visual states (checked, mixed, on, invalid) adds
+`states: [{ state, draw }]`: one line per state saying what is painted, with
+`--ui-*` token names and sizes, read off the component's classes. It is the
+design view's States section, because a flat list of the colour tokens a
+component uses does not say which one is the unchecked edge and which the
+checked fill. `pnpm agent-context` fails on a token name theme zero does not
+define.
+
 ## 12. Effects
 
 Materials, light and ambient motion are a layer over finished components,

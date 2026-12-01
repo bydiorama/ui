@@ -57,6 +57,14 @@ export const radioDoc = {
     { part: "helper", slot: "radio-group-helper", notes: "caption / muted, 12px under what precedes it. Same wiring, and folds in and out like the error." },
   ],
 
+  states: [
+    { state: "unchecked", draw: "18px circle (--ui-radius-full): --ui-bg-surface fill, 1px --ui-border-control edge, no dot" },
+    { state: "checked", draw: "--ui-bg-accent fill and edge, an 8px dot in --ui-text-on-accent" },
+    { state: "hover", draw: "unchecked: edge to --ui-border-strong. Checked: fill and edge to --ui-bg-accent-hover" },
+    { state: "focus", draw: "--ui-border-focus edge plus the 2px focus ring" },
+    { state: "disabled", draw: "--ui-bg-sunken fill, --ui-border-subtle edge, dot and label in --ui-text-disabled" },
+  ],
+
   composition: `
 RadioGroup
 ├─ label            string (required) — the legend, and the group's name

@@ -15,6 +15,13 @@ export const switchDoc = {
     { part: "label", slot: "label", notes: "children. The accessible name, natively." },
   ],
 
+  states: [
+    { state: "off", draw: "36x20 track at --ui-radius-full in --ui-border-strong, fill and 1px edge; a 16px --ui-bg-surface thumb with --ui-shadow-sm, 1px from the start" },
+    { state: "on", draw: "track fill and edge in --ui-bg-accent-legible; the thumb 1px from the end" },
+    { state: "hover", draw: "off: track to --ui-border-control. On: track to --ui-bg-accent-hover" },
+    { state: "disabled", draw: "track --ui-bg-sunken fill with a --ui-border-subtle edge, label in --ui-text-disabled" },
+  ],
+
   composition: `
 Switch
 ├─ children           ReactNode (required) — the label AND the accessible name

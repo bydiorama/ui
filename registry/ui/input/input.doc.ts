@@ -21,6 +21,14 @@ export const inputDoc = {
     { part: "helper", slot: "helper", notes: "Persistent guidance; stays visible alongside an error. Folds in and out like the error." },
   ],
 
+  states: [
+    { state: "rest", draw: "--ui-bg-field fill, 1px --ui-border-subtle edge at --ui-radius-md (8px); value in --ui-text-primary, placeholder in --ui-text-placeholder" },
+    { state: "hover", draw: "edge to --ui-border-default" },
+    { state: "focus", draw: "--ui-border-focus edge plus the 2px focus ring" },
+    { state: "invalid", draw: "edge in --ui-intent-danger-fg, with errorText under the field" },
+    { state: "disabled", draw: "--ui-bg-field-disabled fill, value in --ui-text-disabled" },
+  ],
+
   composition: `
 Input   size? lg|md|sm · shape? soft|full
 ├─ label        string (required) — visually hidden via isLabelHidden

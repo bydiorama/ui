@@ -208,17 +208,30 @@ export function tokensUsed(classes, theme) {
   return used;
 }
 
-const firstSentences = (text, max = 160) => {
+/**
+ * Whole sentences from the start of `text`, as many as fit in `max`
+ * characters, and always the first. Never a cut word: the first design views
+ * ended Tabs' note at "…conc…", on the very rule that sets its radius.
+ */
+export function firstSentences(text, max = 160) {
   const flat = inline(text ?? "");
   if (flat.length <= max) return flat;
-  const cut = flat.slice(0, max);
-  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "));
-  return end > 40 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
-};
+  const sentences = flat.split(/(?<=[.;])\s+(?=[A-Z0-9`"(<-])/);
+  let kept = sentences[0];
+  for (const next of sentences.slice(1)) {
+    if (kept.length + 1 + next.length > max) break;
+    kept += ` ${next}`;
+  }
+  return kept;
+}
+
+/** What each state draws, authored in the typed doc (`states`), one line each. */
+const stateLines = states => states.map(({ state, draw }) => `- ${state}: ${inline(draw)}`).join("\n");
 
 /** The design view of one item: what to draw, with which values. */
 export const DESIGN_MAX_BYTES = 3 * 1024;
-export function designView(item, used, noteLength = 160) {
+const NOTE_STEPS = [Infinity, 240, 120, 0];
+export function designView(item, used, noteLength = NOTE_STEPS[0]) {
   const { docs } = item;
   const values = (map, label) => map.size ? [`## ${label}`, [...map].sort(([a], [b]) => a.localeCompare(b)).map(([name, value]) => `- ${name}: ${value}`).join("\n")] : [];
   const relation = related(docs);
@@ -228,6 +241,9 @@ export function designView(item, used, noteLength = 160) {
     ...(docs.design ? [`Paper sheet: ${docs.design}`] : []),
     ...(relation ? [relation] : []),
     ...(docs.anatomy?.length ? ["## Parts", docs.anatomy.map(part => `- ${part.part}${part.notes && noteLength ? `: ${firstSentences(part.notes, noteLength)}` : ""}`).join("\n")] : []),
+    // Before the value lists: a flat list of colour roles does not say which
+    // token is the unchecked edge and which the checked fill.
+    ...(docs.states?.length ? ["## States", stateLines(docs.states)] : []),
     ...values(used.size, "Sizes (default density)"),
     ...values(used.radius, "Radius"),
     ...values(used.stroke, "Stroke"),
@@ -235,9 +251,17 @@ export function designView(item, used, noteLength = 160) {
     ...(used.colour.size ? ["## Colour roles", [...used.colour.keys()].sort().join(", ")] : []),
     ...((docs.dont?.length) ? ["## Avoid", docs.dont.slice(0, CARD_AVOID_COUNT).map(text => `- ${inline(text)}`).join("\n")] : []),
   ].join("\n\n") + "\n";
-  // Part notes give way first, then go: the values are what Paper lacks.
+  // Part notes shorten by whole sentences first, then go: the values and
+  // states are what Paper lacks.
+  const step = NOTE_STEPS.indexOf(noteLength);
   if (new TextEncoder().encode(view).length <= DESIGN_MAX_BYTES || noteLength === 0) return view;
-  return designView(item, used, noteLength > 80 ? 80 : 0);
+  return designView(item, used, NOTE_STEPS[step + 1] ?? 0);
+}
+
+/** `--ui-*` names in authored states that theme zero does not define. */
+export function unknownStateTokens(states, theme) {
+  const named = (states ?? []).flatMap(({ draw }) => draw.match(/--ui-[\w-]+/g) ?? []);
+  return [...new Set(named)].filter(name => !theme.values.has(name));
 }
 
 const TOKEN_GROUPS = {
@@ -277,6 +301,21 @@ export function colourRoleLines(roles) {
   });
 }
 
+/**
+ * How a button sits with a field. The heights do not line up (24/32/44
+ * against 32/40/48), and the first MCP eval run drew a 40px button to match a
+ * 40px field. Input's iconEnd is concentric for one Button size under the
+ * field (input.doc.ts, `shape`).
+ */
+function fieldPairing(theme) {
+  const height = (kind, step) => theme.values.has(`--ui-${kind}-${step}-height`) ? px(resolveValue(`--ui-${kind}-${step}-height`, theme)) : null;
+  const pairs = [["lg", "md"], ["md", "sm"], ["sm", "sm"]].map(([field, control]) => [height("field", field), height("control", control)]).filter(([f, c]) => f && c);
+  if (!pairs.length) return [];
+  const fields = ["sm", "md", "lg"].map(step => height("field", step));
+  const shared = ["sm", "md", "lg"].map(step => height("control", step)).filter(value => value && fields.includes(value));
+  return [`- A button with a field goes inside it, at its end, one size under: ${pairs.map(([f, c]) => `${c} in ${f}`).join(", ")}px.${shared.length ? ` Beside a field only where the heights match (${shared.join(", ")}px)` : ""}`];
+}
+
 /** Typeface, size scales and, when given, colour roles, as Markdown resolved from the theme. */
 export function foundations(theme, roles = []) {
   const font = theme.values.has("--ui-font-body") ? resolveValue("--ui-font-body", theme).split(",")[0].trim().replace(/^["']|["']$/g, "") : null;
@@ -285,13 +324,20 @@ export function foundations(theme, roles = []) {
     const present = steps.filter(step => theme.values.has(`${prefix}${step}${suffix}`));
     if (!present.length) continue;
     const values = present.map(step => px(resolveValue(`${prefix}${step}${suffix}`, theme)));
-    lines.push(`- ${label}: ${values.join(", ")}px (${prefix}{${present.join(",")}}${suffix})`);
+    // Nested corners are derived, as Tabs derives its tab from its track:
+    // a value between the steps there is on the system, not off it.
+    const nested = label === "Radius" ? "; a corner inside another is the outer radius minus the inset between them" : "";
+    lines.push(`- ${label}: ${values.join(", ")}px (${prefix}{${present.join(",")}}${suffix})${nested}`);
+    if (label.startsWith("Fields")) lines.push(...fieldPairing(theme));
   }
   // Fluid roles list a range; the drawn size is its largest end.
   const sizes = [...new Set([...theme.values.keys()].filter(name => TYPE_SIZE.test(name) && !/-(?:weight|leading|tracking)$/.test(name))
     .map(name => Number(px(resolveValue(name, theme).split("–").pop().trim()))))]
     .filter(Number.isFinite).sort((a, b) => b - a);
   if (sizes.length) lines.push(`- Type sizes: ${sizes.join(", ")}px (roles and weights in tokens/type)`);
+  // No token: each component sizes its own slot (CONVENTIONS §7), and every
+  // round-1 eval run drew its icons by hand, at a size of its own.
+  lines.push("- Icons: griddy-icons glyphs, never drawn by hand; 16px in every control slot");
   const colour = roles.length ? `\nColour: take every colour from a token, by its job.\n${colourRoleLines(roles).join("\n")}\n` : "";
   return `## Foundations\nDraw with these values. A size between them is off the system.\n${lines.join("\n")}\n${colour}`;
 }

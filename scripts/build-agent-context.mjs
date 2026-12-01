@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { ROOT } from "./lib/manifest.mjs";
 import { classesIn, stripComments } from "./lib/classes.mjs";
-import { card, designView, foundations, readTheme, tokenGroups, tokensUsed } from "./lib/agent-context.mjs";
+import { card, designView, foundations, readTheme, tokenGroups, tokensUsed, unknownStateTokens } from "./lib/agent-context.mjs";
 import { buildPatterns } from "./lib/patterns.mjs";
 import { COLOUR_ROLES } from "../packages/tokens/src/roles.ts";
 
@@ -26,6 +26,10 @@ const read = path => existsSync(join(ROOT, path)) ? readFileSync(join(ROOT, path
 const install = name => `npx @bydiorama/ui add ${name}`;
 
 const items = catalog.items.map(item => {
+  // Authored states name tokens by hand; a typo would teach a drawing model
+  // a colour that does not exist.
+  const unknown = unknownStateTokens(item.docs.states, theme);
+  if (unknown.length) throw Error(`${item.name}: docs.states names ${unknown.join(", ")}, not in theme zero.`);
   const sources = item.files.map(file => file.path).filter(path => /\.tsx?$/.test(path) && !/\.(doc|test|stories)\./.test(path));
   const classes = new Set(sources.flatMap(path => [...classesIn(stripComments(read(path)))]));
   return {

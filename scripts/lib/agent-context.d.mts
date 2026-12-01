@@ -38,3 +38,13 @@ export function firstSentences(text: string | undefined, max?: number): string;
 export interface DrawnState { state: string; draw: string }
 /** `--ui-*` names in authored states that the theme does not define. */
 export function unknownStateTokens(states: readonly DrawnState[] | undefined, theme: unknown): string[];
+/** A type role's size, line height and weight, as a drawing tool sets them. */
+export function typeValue(token: string, theme: unknown): string;
+/** Per-size class lists in a component's source, merged per step (`sm`, `md`, `lg`). */
+export function sizeRecords(source: string): Map<string, string[]>;
+/** One line per size naming what each value is for, and the tokens those lines cover. */
+export function sizeRows(records: Map<string, string[]>, theme: unknown, fallback?: string): { rows: string[]; covered: Set<string> };
+/** Whether a `dont` entry is about code (props, refs, attributes) rather than the drawing. */
+export function isCodeOnly(text: string): boolean;
+/** One griddy-icons glyph as SVG a design tool pastes as it is. */
+export function iconSvg(name: string, paths: ReadonlyArray<{ d: string; fillRule?: string; clipRule?: string }>, fill?: string): string;

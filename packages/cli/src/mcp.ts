@@ -20,7 +20,8 @@ import { createInterface } from "node:readline";
 export interface ContextItem { name: string; title: string; category: string; lead: string; code: string; design: string }
 /** A block or screen record (Step 4): intent, skeleton, snippet. The same Markdown serves both views. */
 export interface ContextPattern { name: string; kind: "block" | "screen"; title: string; intent: string; markdown: string }
-export interface ContextData { categories: string[]; foundations?: string; items: ContextItem[]; patterns?: ContextPattern[]; tokens: Record<string, string> }
+/** `icons` maps a griddy-icons export name to SVG a design tool pastes as it is. */
+export interface ContextData { categories: string[]; foundations?: string; items: ContextItem[]; patterns?: ContextPattern[]; tokens: Record<string, string>; icons?: Record<string, string>; iconsNotice?: string }
 
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -32,7 +33,7 @@ export const TOOLS = [
   },
   {
     name: "ui_get",
-    description: "Diorama UI components by name: parts, sizes, type and colour roles (view \"design\"), or props and example code (view \"code\"). Also token groups (tokens/space) and patterns (patterns/stat-tiles).",
+    description: "Diorama UI components by name: parts, sizes, type and colour roles (view \"design\"), or props and example code (view \"code\"). Also token groups (tokens/space), patterns (patterns/stat-tiles) and icon SVG (icons/Check).",
     inputSchema: {
       type: "object",
       properties: {
@@ -44,8 +45,13 @@ export const TOOLS = [
   },
 ] as const;
 
-/** The opening line counters a host whose own guidance asks for a fresh palette. */
-const INDEX_HEAD = "A design system applies here. Use its components and tokens; do not invent a palette, typeface, sizes or components it already has. Before drawing or coding a component, call ui_get with its name.";
+/**
+ * The opening lines counter a host whose own guidance asks for a fresh
+ * palette. Paper's guide asks for a mood, palette and type brief "unless the
+ * prompt already specifies a design system in great detail"; the first
+ * Inkling 2 Mini run spent four paragraphs deciding whether that applied.
+ */
+const INDEX_HEAD = "A design system applies here. Use its components and tokens; do not invent a palette, typeface, sizes or components it already has. Before drawing or coding a component, call ui_get with its name.\nThis is a design system given in detail: skip any mood, palette or type brief a design tool asks for, and say only what you will lay out.";
 
 const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 
@@ -59,7 +65,11 @@ export function index(data: ContextData, query?: string): string {
   const patterns = (data.patterns ?? []).filter((pattern) => !word || [pattern.name, pattern.title, pattern.intent].some((text) => text.toLowerCase().includes(word)));
   const patternList = patterns.length ? [`## Patterns\nWhole blocks and screens built from the components.\n${patterns.map((pattern) => `- patterns/${pattern.name}: ${firstSentence(pattern.intent)}`).join("\n")}`] : [];
   const tokens = `## Tokens\n${Object.keys(data.tokens).map((group) => `tokens/${group}`).join(", ")}`;
-  const found = sections.length || patternList.length ? [...sections, ...patternList] : [`No component matches "${query}".`];
+  // No match is not a dead end: with only "No component matches", the first
+  // Inkling run picked its components from memory.
+  const names = data.items.map((item) => item.name).join(", ");
+  const found = sections.length || patternList.length ? [...sections, ...patternList]
+    : [`No component matches "${query}". Compose it from these components; ui_get any of them:\n${names}`];
   // Foundations come first and survive a filter: every drawing needs them.
   const foundations = data.foundations ? [data.foundations.trimEnd()] : [];
   return [INDEX_HEAD, ...foundations, ...found, tokens].join("\n\n") + "\n";
@@ -73,6 +83,12 @@ export function get(data: ContextData, names: readonly string[], view: "design" 
     if (name.startsWith("tokens/")) {
       const group = data.tokens[name.slice("tokens/".length)];
       if (group) { parts.push(group); continue; }
+    } else if (name === "icons" || name.startsWith("icons/")) {
+      const icons = data.icons ?? {};
+      const wanted = name.slice("icons/".length);
+      const found = Object.keys(icons).find((key) => key.toLowerCase() === wanted);
+      if (found) { parts.push(`# Icon: ${found}\n\nPaste as it is. Keep the viewBox; set width and height to the slot (16px in a control); change the fill token to the ink for the surface.\n\n${icons[found]}\n`); continue; }
+      if (name === "icons" || name === "icons/") { parts.push(`# Icons\n\nui_get icons/<Name> for one glyph's SVG. ${data.iconsNotice ?? ""}\n\n${Object.keys(icons).join(", ")}\n`); continue; }
     } else if (name.startsWith("patterns/")) {
       const pattern = data.patterns?.find((entry) => entry.name === name.slice("patterns/".length));
       if (pattern) { parts.push(pattern.markdown); continue; }

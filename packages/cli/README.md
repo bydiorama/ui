@@ -222,15 +222,21 @@ tools, with definitions of about 170 tokens together:
   for with the ink that goes on each fill. Then it lists components by
   category with one-line descriptions, the block and screen patterns, and
   the token groups. An optional word filters the lists, never the
-  foundations.
-- `ui_get` takes names. View `design` (the default) returns parts, the token
-  values the component uses, type roles, colour roles and what to avoid.
+  foundations; when nothing matches, it lists every component's name. It
+  also tells a design tool to skip its own mood and palette brief.
+- `ui_get` takes names. View `design` (the default) returns parts, states,
+  one line per size saying what each value is for, the other token values
+  the component uses, type roles with their line heights, the colour roles
+  its states do not name, its icons and what to avoid when drawing.
   View `code` returns the component's card: install line, composition,
   props and an example. Names can also be token groups: `tokens/space`,
   `tokens/control`, `tokens/radius`, `tokens/type`, `tokens/colour/bg` and
   the rest that `ui_index` lists. Or patterns: `patterns/stat-tiles` returns
   the same record as the site's `/patterns/stat-tiles.md`, with the intent,
-  a JSX skeleton of the parts and a snippet.
+  a JSX skeleton of the parts and a snippet. Or icons: `icons/Check` returns
+  the griddy-icons glyph as SVG to paste into Paper or Figma, with its layer
+  named for the import and its fill on a token; `icons` lists the 62 it
+  carries (every glyph a component draws, plus common app glyphs).
 
 A harness that reads URLs instead gets the same foundations and every token
 group from the site's `/tokens.md`.

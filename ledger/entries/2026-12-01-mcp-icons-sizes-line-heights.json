@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-mcp-icons-sizes-line-heights",
+  "date": "2026-12-01",
+  "item": "system",
+  "kind": "addition",
+  "summary": "The MCP server answers what the first Inkling 2 Mini eval run (Paper, MCP 0.3.0) could not get from it. `ui_get icons/<Name>` returns a griddy-icons glyph as SVG to paste, with the layer named for the import and the fill on a token, and each design view names the glyphs its component draws; the run had drawn its check by hand. The design view gives one line per size saying what each value is for (Button's sm is 24px high with a 4px radius), lists only the colour roles its states do not name, and leaves Avoid entries about props, refs and attributes to the code view. Type roles carry their line height. `ui_index` lists every component's name when a word matches none, and tells a design tool to skip its own mood and palette brief. The CLI's LICENSE carries the griddy-icons MIT notice. No component, prop, token value or stylesheet changed.",
+  "affects": [
+    "package:cli"
+  ]
+}

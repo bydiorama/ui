@@ -13,6 +13,8 @@ const data: ContextData = {
     { name: "stat-tiles", kind: "block", title: "Stat tiles", intent: "A row of headline numbers.", markdown: "# Stat tiles\nskeleton\n" },
   ],
   tokens: { space: "# Tokens: space\n" },
+  icons: { Check: '<svg layer-name="Check" viewBox="0 0 24 24"><path d="M1 1" fill="var(--ui-text-primary)"/></svg>' },
+  iconsNotice: "griddy-icons, MIT License.",
   foundations: "## Foundations\n- Typeface: Aspekta (--ui-font-body), for all text\n",
 };
 
@@ -37,7 +39,7 @@ test("the index puts the foundations straight after its opening line, even when 
 test("the index filters by a word and says when nothing matches", () => {
   assert.doesNotMatch(index(data, "select"), /button/);
   assert.match(index(data, "select"), /checkbox/);
-  assert.match(index(data, "zzz"), /No component matches "zzz"/);
+  assert.match(index(data, "zzz"), /No component matches "zzz"\. Compose it from these components; ui_get any of them:\nbutton, checkbox/);
   assert.doesNotMatch(index(data, "select"), /## Patterns/);
   const numbers = index(data, "headline");
   assert.match(numbers, /patterns\/stat-tiles/);
@@ -93,5 +95,27 @@ test("the shipped data covers every view and stays inside its budgets", () => {
   for (const pattern of shipped.patterns ?? []) {
     assert.ok(pattern.markdown.startsWith(`# ${pattern.title}`), `${pattern.name}: record`);
     assert.ok(bytes(pattern.markdown) <= 4 * 1024, `${pattern.name}: record is ${bytes(pattern.markdown)} B`);
+  }
+});
+
+test("the index tells a design tool to skip its own mood and palette brief", () => {
+  assert.match(index(data).split("\n\n")[0]!, /skip any mood, palette or type brief/);
+});
+
+test("get returns an icon's SVG by name, in any case, and lists the icons", () => {
+  const one = get(data, ["icons/check"]);
+  assert.equal(one.isError, false);
+  assert.match(one.text, /^# Icon: Check\n/);
+  assert.match(one.text, /<svg layer-name="Check" viewBox="0 0 24 24">/);
+  const list = get(data, ["icons"]);
+  assert.match(list.text, /Check/);
+  assert.match(list.text, /MIT License/);
+  assert.equal(get(data, ["icons/nope"]).isError, true);
+});
+
+test("the shipped data has an SVG for every icon a design view names", () => {
+  const shipped = readContextData();
+  for (const item of shipped.items) {
+    for (const [, name] of item.design.matchAll(/icons\/([A-Z]\w*)/g)) assert.ok(shipped.icons?.[name!], `${item.name} names icons/${name}`);
   }
 });

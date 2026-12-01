@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-dtcg-token-files",
+  "date": "2026-12-01",
+  "item": "system",
+  "kind": "addition",
+  "summary": "The tokens ship as DTCG 2025.10 files, the first step of ADR 0032 (contracts live in code; design tools are views of them). `toDtcg` in @bydiorama/tokens writes base.tokens.json (everything that reads the same in both schemes), light.tokens.json and dark.tokens.json (colours, shadows, gradients) and a resolver that joins them with `scheme` as a modifier. They are checked in under packages/tokens/dtcg/theme-zero/, kept current by `pnpm check:dtcg` in verify, and served at /tokens/. A token's name is its CSS variable without --ui-, grouped by what it draws; dimensions are px (rem at 16px, a fluid size at its maximum, role tracking at the role's size), the CSS value kept in $extensions where it differs. Typography styles join each role, and the motion shorthands are transitions. Eight tokens have no DTCG type and are listed by the build: the linear() spring, the transition built on it, the motion level keyword, three ch measures and two em trackings outside a type role. What each type role and size token is for, typed into the Paper baseline file by hand until now, is in code (TYPE_ROLE_USE, SIZE_USE) and in the files. `scripts/paper-tokens.mjs` generates Paper payloads from them and replaces paper-colour-descriptions.mjs; the baseline Paper file was rewritten from it (values unchanged, token hash a004d4e3).",
+  "affects": [
+    "package:tokens",
+    "emit:dtcg",
+    "site:tokens",
+    "design:paper-baseline"
+  ]
+}

@@ -8,7 +8,7 @@ export {
 } from "./contract.ts";
 
 // What each colour token is for, and the ink that goes on each fill.
-export { COLOUR_ROLES, colourRoleOf, isColourToken, expandGlob } from "./roles.ts";
+export { COLOUR_ROLES, TYPE_ROLE_USE, SIZE_USE, colourDescription, sizeDescription, colourRoleOf, isColourToken, expandGlob } from "./roles.ts";
 export type { ColourRole } from "./roles.ts";
 
 // The curated palette (ADR 0008) and the authored type table (ADR 0009).
@@ -85,4 +85,8 @@ export type { StylesheetOptions } from "./emit/stylesheet.ts";
 export { toTsConstants } from "./emit/ts.ts";
 export type { TsOptions, TsScheme } from "./emit/ts.ts";
 
-// Still to come in this phase's tail: the Paper/Figma payload emitter.
+// DTCG 2025.10 files (ADR 0032): base, light and dark token files and a
+// resolver joining them, for design tools and token pipelines. Every design
+// tool's copy of the tokens is generated from these.
+export { toDtcg, DTCG_VERSION } from "./emit/dtcg.ts";
+export type { DtcgOptions, DtcgOutput, DtcgOmission } from "./emit/dtcg.ts";

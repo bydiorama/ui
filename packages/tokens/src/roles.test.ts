@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { BRANDABLE_TOKENS, CONTRAST_PAIRS } from "./contract.ts";
-import { COLOUR_ROLES, colourRoleOf, expandGlob, isColourToken } from "./roles.ts";
+import { COLOUR_ROLES, TYPE_ROLE_USE, colourDescription, colourRoleOf, expandGlob, isColourToken } from "./roles.ts";
+import { TYPE_ROLES } from "./resolve.ts";
 
 test("every colour token in the contract belongs to a family", () => {
   const colours = BRANDABLE_TOKENS.filter(isColourToken);
@@ -45,4 +46,16 @@ test("each family's globs name only colour tokens of that family", () => {
       for (const name of names) assert.equal(colourRoleOf(name)?.name, role.name, `${glob} → ${name}`);
     }
   }
+});
+
+test("every type role says what it is for, and every entry names a role", () => {
+  assert.deepEqual(Object.keys(TYPE_ROLE_USE).sort(), Object.keys(TYPE_ROLES).sort());
+});
+
+test("a colour description names its family, its job and its pairs", () => {
+  assert.equal(
+    colourDescription("--ui-bg-accent"),
+    "Accent. The one accent: primary button, checked checkbox, radio and switch, selected date. -legible where it stands alone on a surface (progress fill, icon); -subtle for a selected row. Not for status or decoration. Text and icons on it: --ui-text-on-accent.",
+  );
+  assert.equal(colourDescription("--ui-radius-sm"), null);
 });

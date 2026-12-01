@@ -93,9 +93,13 @@ The full pipeline — order of operations, tests, traps, definition of done —
 is the `add-component` skill (`registry/skills/add-component/SKILL.md`).
 Invoke it before starting; the steps below are the summary, not the manual.
 
-1. Design spec exists in `design/` (exported from Paper) — implement against it,
-   not against a screenshot. No spec yet? That step is its own skill:
-   **`design-component`** (`registry/skills/design-component/SKILL.md`).
+1. The contract exists in code — implement against it, not against a
+   drawing or a screenshot (ADR 0032). That is the `*.doc.ts` (anatomy,
+   `states`, composition) plus `<item>.geometry.json` beside it where layout
+   is measured, on tokens from `packages/tokens`. No contract yet? Writing it
+   is its own skill: **`design-component`**
+   (`registry/skills/design-component/SKILL.md`). A Paper or Figma sheet may
+   illustrate the contract; it never defines it.
 2. Create `registry/ui/<name>/` with the component, its `*.doc.ts`, and stories.
 3. Register it in `ui.manifest.json`, then `pnpm registry:build`.
 4. Story must include the **brand-theme case**: rendered under theme zero *and*
@@ -178,18 +182,20 @@ values. So it was settled by a person comparing two pictures — and a person
 cannot see one pixel. Tabs' track was inset 3px at the sides and 4px top and
 bottom for its whole life, past every gate.
 
-**The numbers now live in the repo.** `registry/<kind>/<item>/<item>.geometry.json`
-records what Paper *lays out* — gaps derived from world coordinates, not from
-its declared padding, and the **used** border width, because both Paper's
-canvas and Chromium snap a 1.5px hairline to 1px at DPR 1. Four laws in
-`scripts/lib/geometry-laws.mjs` run over both sides:
+**The numbers live in the repo, as the item's contract.**
+`registry/<kind>/<item>/<item>.geometry.json` records the layout the item must
+produce: the four gaps as laid out, not the declared padding, and the **used**
+border width, because Chromium (and Paper's canvas) snap a 1.5px hairline to
+1px at DPR 1. Most were first measured from a Paper sheet, and `provenance`
+says which; since ADR 0032 the file is the source and a sheet is checked
+against it. Four laws in `scripts/lib/geometry-laws.mjs` run over both sides:
 
-- `pnpm check:design-spec` — the sheet obeys the laws it declares.
+- `pnpm check:design-spec` — the contract obeys the laws it declares.
 - `registry/visual/geometry.browser.test.tsx` — the render obeys them *and*
-  reproduces the sheet's four insets, measured in Chromium.
+  reproduces the contract's four insets, measured in Chromium.
 
-Neither is optional and neither is sufficient; a sheet can be internally wrong,
-and a component's geometry does not exist until something lays it out. Each
+Neither is optional and neither is sufficient; a contract can be internally
+wrong, and a component's geometry does not exist until something lays it out. Each
 half fails if the other has no case for a spec, so they cannot drift apart.
 
 **Coverage is partial, and the gate prints how partial** — an ungated

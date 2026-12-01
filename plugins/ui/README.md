@@ -3,7 +3,7 @@
 # `ui` — the Diorama UI agent plugin
 
 Agent skills for building with [`@bydiorama/ui`](https://github.com/bydiorama/ui):
-apps, Paper designs, and demo videos and stills of the UI. Claude shows each
+apps, Paper and Figma designs, and demo videos and stills of the UI. Claude shows each
 skill as `ui:<skill>`.
 
 | Skill | What it is for |
@@ -12,7 +12,7 @@ skill as `ui:<skill>`.
 | `ui:apply-effects` | Apply glass, grain, sheen, glow, shimmer, ink or shaders to Diorama components. |
 | `ui:build-demo-page` | Turn a screen design into a scripted, interactive demo page. |
 | `ui:compare-ui-to-design` | Measure a rendered screen against a Paper or Figma design. |
-| `ui:design-component` | Design a component and its states in Paper before implementation. |
+| `ui:design-component` | Design a component and its states before implementation, as a contract in code drawn in Paper or Figma. |
 | `ui:hydrate-components` | Use Diorama components in Astro, SSR and static exports. |
 | `ui:polish-interface` | Polish an interface built with Diorama components. |
 | `ui:render-demo-media` | Export a scripted demo page as looping video or lossless PNG stills. |

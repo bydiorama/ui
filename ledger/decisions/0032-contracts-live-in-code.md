@@ -87,8 +87,16 @@ In order, each step useful on its own:
 3. **Move the 16 geometry specs into their item folders** and drop the
    `source.tool: "paper"` authority. `check:design-spec` validates the
    contract. Items without geometry stay listed as unmeasured, as today.
+   *Built 2026-12-01:* `registry/<kind>/<item>/<item>.geometry.json`, each
+   case's numbers under `contract`, and an optional `provenance` (paper or
+   figma) in place of the required `source`.
 4. **Rewrite AGENTS.md step 1, `design-component` and `add-component`.**
    Rename the `Paper sheet:` line.
+   *Built 2026-12-01:* step 1 implements against the contract in code;
+   `design-component` ends in a contract diff (`states`, tokens, geometry)
+   and binds Figma to the DTCG variables; `add-component` implements against
+   that contract and requires `states`; the design view's line reads
+   `Reference drawing (optional):`.
 
 ## Not decided here
 

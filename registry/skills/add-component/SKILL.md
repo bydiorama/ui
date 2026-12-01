@@ -1,6 +1,6 @@
 ---
 name: add-component
-description: Add or extend a component or pattern in the Diorama registry. Use when implementing a Paper spec, adding tokens, stories and tests, or preparing a component to ship.
+description: Add or extend a component or pattern in the Diorama registry. Use when implementing a component contract or a design, adding tokens, stories and tests, or preparing a component to ship.
 ---
 
 # Add a component
@@ -31,26 +31,26 @@ gates to be wrong before the code is.**
 
 ## Order of operations
 
-### 1 · Spec from Paper — values, never pixels
+### 1 · Implement the contract — values, never pixels
 
-- `get_computed_styles` / `get_jsx` for every value. Screenshots are for
-  *reviewing* results only; a value read off a screenshot is a guess.
-- The sheet should already be token-bound (`var(--ui-*)`). Raw hex, palette
-  steps and off-scale values are **design bugs — fix them in Paper and tell
-  the user**, never transcribe them. Input alone had six.
-- **Interrogate the focus and error states specifically.** Both of Input's
-  serious design defects were there: focus used a near-invisible grey border
-  (WCAG 2.4.7), and the error state's field border was identical to default,
-  leaving the error carried by message colour alone (1.4.1). A resting state
-  that looks right tells you nothing about them.
-- Token flow is repo → Paper. If the design invents a value the contract
-  lacks, the contract grows (step 2); Paper never becomes the source of truth.
+- The contract is in code (ADR 0032): the typed doc's `anatomy` and
+  `states`, `<item>.geometry.json`, and tokens. None yet? `design-component`
+  writes it first. A Paper or Figma sheet only illustrates it: read a sheet's
+  values with `get_computed_styles` / `get_jsx`, never off a screenshot.
+- Raw hex, palette steps and off-scale values are **design bugs — fix them
+  in the contract and tell the user**, never transcribe them. Input had six.
+- **Interrogate the focus and error states specifically.** Input's two
+  serious defects were there: focus was a near-invisible grey border (WCAG
+  2.4.7), and the error border matched default, leaving the error to message
+  colour alone (1.4.1). A correct resting state tells you nothing about them.
+- Token flow is repo → design tool. A value the contract lacks grows the
+  contract (step 2); a sheet never becomes the source of truth.
 - **Write the geometry down** — `registry/<kind>/<item>/<item>.geometry.json`, one
   case per composition, plus its entry in `registry/visual/geometry.browser.test.tsx`
-  (ADR 0019, extraction calls in `design-component` §8). Values held only in
+  (ADR 0019; measuring a sheet: `design-component` §8). Values held only in
   your context become an assertion written *from the component*, which pins
-  drift instead of catching it — Tabs shipped `padding === "2px"` asserted as
-  "the sheet's own inset" when the sheet laid out 3px.
+  drift: Tabs asserted `padding === "2px"` as "the sheet's inset" when the
+  sheet laid out 3px.
 - The sheet has icons: read [step detail](reference/step-detail.md) § 1 first.
 
 ### 2 · Tokens and tooling before component
@@ -123,8 +123,8 @@ Related line; `pnpm graph` checks it.
 
 ### 5 · Stories (`*.stories.tsx`)
 
-Minimum set: `Playground`, a `Matrix` mirroring the Paper sheet's layout
-(so visual diffs are like-for-like), `States`, and **`BrandThemed` — theme
+Minimum set: `Playground`, a `Matrix` of the contract's variants and sizes
+(the layout a sheet draws, so visual diffs are like-for-like), `States`, and **`BrandThemed` — theme
 zero beside a hostile brand seed (pale-yellow accent) — mandatory** per
 AGENTS.md.
 
@@ -175,8 +175,8 @@ spread the args bag into components with discriminated-union props
   **never listed** — `check:manifest` enforces it; the manifest, not the
   folder, is the distribution boundary.
 - `pnpm registry:build`, then a ledger entry (`pnpm ledger:new`) with real
-  `affects` values and the Paper URL as provenance. Design fixes pushed back
-  into Paper get their own entry.
+  `affects` values and a drawing's URL, if any, as provenance. Contract
+  changes a design proposed get their own entry.
 - After the registry and ledger are final, run `pnpm site:data`. This joins
   the manifest, typed docs, registry, contrast report and ledger. Every public
   item gets its reference page, Markdown twin, search entry and registry route
@@ -211,11 +211,11 @@ to choose a browser, CSS or test-runner probe.
 Run the **review-library-code** skill against the diff before calling it done — it is
 the verification method for everything this pipeline builds.
 
-Component · typed doc · stories incl. `BrandThemed` · type tests · browser
+Component · typed doc with `states` · stories incl. `BrandThemed` · type tests · browser
 tests · manifest entry · regenerated registry · ledger entry · **contrast
 measured in both schemes** · **geometry spec + its case in the geometry test**
 · **any gate you touched probed failing-first** · every gate green · every
-design bug pushed back into Paper.
+design bug fixed in the contract and reported.
 
 A component missing any of these is work in progress, whatever the demo looks
 like.

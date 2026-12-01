@@ -43,3 +43,26 @@
   saved to disk, then cropped to the asset's box with a script. Never retype
   base64 or path data by hand — one transposed character is a different
   image that still renders.
+
+## The sweep
+
+Each query must come back empty before a sheet is done; each is a defect that
+shipped on a sheet that looked finished.
+
+```js
+find_nodes({ nodeId, filters: [{ styleName: "font-family", styleValue: "system-ui, sans-serif" }] })
+find_nodes({ nodeId, filters: [{ styleName: "font-family", styleValue: "*Mono*" }] })
+find_nodes({ nodeId, filters: [{ styleName: "font-size",   styleValue: "11px" }] })   // and 10px
+find_nodes({ nodeId, filters: [{ styleName: "border-radius", styleValue: "6px" }] })  // and 2px, 3px
+find_nodes({ nodeId, filters: [{ styleName: "*border*style*", styleValue: "dashed" }] }) // and dotted
+```
+
+**No dashed or dotted lines, ever** — a codified decision, not a taste call.
+That covers borders, rules, legend swatches and SVG strokes (no
+`stroke-dasharray`). A line that must read as secondary is a lighter role
+(`--ui-border-default` beside a `--ui-text-primary` one), never a dash. The
+search above does not see an SVG's `stroke-dasharray`, so check every SVG you
+wrote by eye at `scale: 2`.
+
+Then `find_nodes` for `box-shadow: *` and check every hit against a resolved
+`--ui-shadow-*` value.

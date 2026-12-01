@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { CARD_AVOID_COUNT, CARD_MAX_BYTES } from "./lib/agent-context.mjs";
-import { buildPatterns } from "./lib/patterns.mjs";
+import { SITE_ORIGIN, buildPatterns, renderPath } from "./lib/patterns.mjs";
 import { join, relative, resolve } from "node:path";
 import { ROOT, readManifest } from "./lib/manifest.mjs";
 import { isPublicItem, GROWTH_METRIC } from "./lib/site.mjs";
@@ -28,13 +28,23 @@ for (const item of readManifest().items.filter(isPublicItem)) {
   }
 }
 // Pattern records (Step 4): one per block and screen. Their size cap is
-// enforced when the generator runs, so only the route is checked here.
-for (const { name } of buildPatterns(ROOT)) {
+// enforced when the generator runs, so only the route is checked here, with
+// the reference render each one links. The link is absolute (the MCP data is
+// read away from the site), so the local link walk below cannot see it.
+const records = buildPatterns(ROOT);
+for (const { name, markdown } of records) {
   if (!existsSync(join(out, `patterns/${name}.md`))) errors.push(`Missing public output: patterns/${name}.md`);
+  if (!markdown.includes(`${SITE_ORIGIN}${renderPath(name)}`)) errors.push(`patterns/${name}.md: does not link its reference render ${SITE_ORIGIN}${renderPath(name)}`);
+  if (!existsSync(join(out, renderPath(name)))) errors.push(`patterns/${name}.md: no reference render at ${renderPath(name)}. Run \`pnpm patterns:render\`, look at apps/site/public${renderPath(name)}, and commit it.`);
 }
+const patternDir = join(out, "patterns");
+for (const file of existsSync(patternDir) ? readdirSync(patternDir).filter(entry => entry.endsWith(".png")) : []) {
+  if (!records.some(({ name }) => renderPath(name) === `/patterns/${file}`)) errors.push(`patterns/${file}: a reference render with no pattern record. Delete apps/site/public/patterns/${file}.`);
+}
+if (!existsSync(join(out, "tokens.md"))) errors.push("Missing public output: tokens.md");
 // Agent-facing Markdown links by site path, so a broken link would not show
 // up in the HTML walk below. Code blocks are skipped.
-const agentMarkdown = walk(out).filter(path => /[\\/]patterns[\\/][^\\/]+\.md$|\.card\.md$/.test(path) || path === join(out, "llms.txt"));
+const agentMarkdown = walk(out).filter(path => /[\\/]patterns[\\/][^\\/]+\.md$|\.card\.md$/.test(path) || path === join(out, "llms.txt") || path === join(out, "tokens.md"));
 for (const file of agentMarkdown) {
   const text = readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "");
   for (const match of text.matchAll(/(?:\]\(|^|\s)(\/[a-z0-9][\w./-]*)/gm)) {
@@ -66,4 +76,4 @@ for (const file of walk(out).filter(path => path.endsWith(".html"))) {
   }
 }
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
-console.log("public routes, card sizes, pattern routes, registry index, local links and home copy checked");
+console.log("public routes, card sizes, pattern routes and renders, registry index, local links and home copy checked");

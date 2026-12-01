@@ -9,7 +9,8 @@
     "tokens": "node --experimental-strip-types ./scripts/emit-css.ts",
     "type-check": "tsc --noEmit",
     "test:browser": "pnpm tokens && vitest run --config vitest.config.ts --project contract --project stories",
-    "test:visual": "pnpm tokens && vitest run --config vitest.config.ts --project visual"
+    "test:visual": "pnpm tokens && vitest run --config vitest.config.ts --project visual",
+    "render:patterns": "pnpm tokens && vitest run --config vitest.patterns.config.ts"
   },
   "devDependencies": {
     "@bydiorama/tokens": "workspace:*",

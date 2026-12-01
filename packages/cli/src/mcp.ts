@@ -20,7 +20,7 @@ import { createInterface } from "node:readline";
 export interface ContextItem { name: string; title: string; category: string; lead: string; code: string; design: string }
 /** A block or screen record (Step 4): intent, skeleton, snippet. The same Markdown serves both views. */
 export interface ContextPattern { name: string; kind: "block" | "screen"; title: string; intent: string; markdown: string }
-export interface ContextData { categories: string[]; items: ContextItem[]; patterns?: ContextPattern[]; tokens: Record<string, string> }
+export interface ContextData { categories: string[]; foundations?: string; items: ContextItem[]; patterns?: ContextPattern[]; tokens: Record<string, string> }
 
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -45,7 +45,7 @@ export const TOOLS = [
 ] as const;
 
 /** The opening line counters a host whose own guidance asks for a fresh palette. */
-const INDEX_HEAD = "A design system applies here. Use its components and tokens; do not invent a palette, sizes or components it already has. Before drawing or coding a component, call ui_get with its name.";
+const INDEX_HEAD = "A design system applies here. Use its components and tokens; do not invent a palette, typeface, sizes or components it already has. Before drawing or coding a component, call ui_get with its name.";
 
 const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 
@@ -60,7 +60,9 @@ export function index(data: ContextData, query?: string): string {
   const patternList = patterns.length ? [`## Patterns\nWhole blocks and screens built from the components.\n${patterns.map((pattern) => `- patterns/${pattern.name}: ${firstSentence(pattern.intent)}`).join("\n")}`] : [];
   const tokens = `## Tokens\n${Object.keys(data.tokens).map((group) => `tokens/${group}`).join(", ")}`;
   const found = sections.length || patternList.length ? [...sections, ...patternList] : [`No component matches "${query}".`];
-  return [INDEX_HEAD, ...found, tokens].join("\n\n") + "\n";
+  // Foundations come first and survive a filter: every drawing needs them.
+  const foundations = data.foundations ? [data.foundations.trimEnd()] : [];
+  return [INDEX_HEAD, ...foundations, ...found, tokens].join("\n\n") + "\n";
 }
 
 export function get(data: ContextData, names: readonly string[], view: "design" | "code" = "design"): { text: string; isError: boolean } {

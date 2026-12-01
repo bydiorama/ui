@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-build-demo-page-skill-md-moves",
+  "date": "2026-12-01",
+  "item": "build-demo-page",
+  "kind": "fix",
+  "summary": "build-demo-page SKILL.md moves its traps table to reference/traps.md and its transitions.dev section to reference/transitions-dev.md (13,887 to 8,437 bytes), to fit the 12 KB skill body limit. The text moved verbatim; only the relative link to animate-app-interactions gained a ../ for its new folder. SKILL.md points to each: transitions-dev.md before picking a snippet, traps.md while wiring interactions and when a render differs from the browser or a loop does not close.",
+  "affects": [
+    "item:build-demo-page"
+  ],
+  "migration": {
+    "manual": "None. An installed ui plugin picks up the new reference files on its next update."
+  }
+}

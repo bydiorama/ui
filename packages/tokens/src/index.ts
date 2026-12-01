@@ -7,6 +7,10 @@ export {
   NONTEXT_CONTRAST_PAIRS,
 } from "./contract.ts";
 
+// What each colour token is for, and the ink that goes on each fill.
+export { COLOUR_ROLES, colourRoleOf, isColourToken, expandGlob } from "./roles.ts";
+export type { ColourRole } from "./roles.ts";
+
 // The curated palette (ADR 0008) and the authored type table (ADR 0009).
 export { RAMPS, BRAND, NEUTRAL, DARK, BLUE, ORANGE, LAVENDER, GREEN, RED } from "./palette.ts";
 export { TYPE_ROLES, STEPPED_ROLES, WEIGHT_LADDER } from "./resolve.ts";

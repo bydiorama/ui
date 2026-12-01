@@ -1,6 +1,10 @@
 // Types for patterns.mjs. See that file for why it stays plain `.mjs`.
 
 export const PATTERN_MAX_BYTES: number;
+/** The public site's origin, as in apps/site/astro.config.mjs. */
+export const SITE_ORIGIN: string;
+/** The site path of a pattern's reference render: `/patterns/<name>.png`. */
+export function renderPath(name: string): string;
 
 export interface PatternManifest {
   items: { name: string; type: string; status: string; files: { path: string; target: string }[] }[];

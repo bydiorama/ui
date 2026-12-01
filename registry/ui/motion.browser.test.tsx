@@ -262,14 +262,23 @@ describe("surface motion runs at --ui-duration-base", () => {
  * These two assert the other half: that the keyframe that IS declared runs,
  * and at a duration the system chose.
  */
+/** Skeleton's sweep: the infinite animation on its ::before, if one runs. */
+function sweepOf(bar: HTMLElement) {
+  return bar
+    .getAnimations({ subtree: true })
+    .find((a) => (a.effect as KeyframeEffect | null)?.pseudoElement === "::before" && a.effect?.getTiming().iterations === Number.POSITIVE_INFINITY);
+}
+
 describe("keyframes carry their own timing, so it is checked separately", () => {
-  test("Skeleton pulses at --ui-duration-loop", () => {
+  // The sweep is a Web Animations API loop rather than a CSS keyframe (it
+  // must be pinned to one page-wide phase, ADR 0028 §8), so its timing is a
+  // number read from the token — asserted here so a hard-coded 2000 shows.
+  test("Skeleton sweeps at --ui-duration-loop", () => {
     mount(<Skeleton />);
-    const bar = slot("skeleton");
-    const pulse = bar.getAnimations().find((a) => (a as CSSAnimation).animationName === "pulse");
-    expect(pulse).toBeDefined();
-    expect(pulse!.effect?.getTiming().duration).toBe(durationMs("--ui-duration-loop"));
-    expect(pulse!.effect?.getTiming().iterations).toBe(Number.POSITIVE_INFINITY);
+    const sweep = sweepOf(slot("skeleton"));
+    expect(sweep).toBeDefined();
+    expect(sweep!.effect?.getTiming().duration).toBe(durationMs("--ui-duration-loop"));
+    expect(sweep!.effect?.getTiming().iterations).toBe(Number.POSITIVE_INFINITY);
   });
 
   test("Button's busy spinner is a guarded keyframe", () => {
@@ -495,7 +504,7 @@ describe("`reduced` keeps change in place and removes travel", () => {
 });
 
 describe("keyframes run only at full", () => {
-  const pulse = () => slot("skeleton").getAnimations().find((a) => (a as CSSAnimation).animationName === "pulse");
+  const sweep = () => sweepOf(slot("skeleton"));
   const spin = () => slot("button-spinner").getAnimations().find((a) => (a as CSSAnimation).animationName === "spin");
 
   test("a region set to reduced stops the loops, with no OS preference at all", () => {
@@ -505,14 +514,14 @@ describe("keyframes run only at full", () => {
         <Button isBusy>Saving</Button>
       </div>,
     );
-    expect(pulse()).toBeUndefined();
+    expect(sweep()).toBeUndefined();
     expect(spin()).toBeUndefined();
   });
 
   test("the OS preference alone stops them", async () => {
     await prefersReducedMotion(true);
     mount(<Skeleton />);
-    expect(pulse()).toBeUndefined();
+    expect(sweep()).toBeUndefined();
   });
 
   test("a user who chose full in the app gets them back over the OS", async () => {
@@ -524,7 +533,7 @@ describe("keyframes run only at full", () => {
         <Button isBusy>Saving</Button>
       </div>,
     );
-    expect(pulse()).toBeDefined();
+    expect(sweep()).toBeDefined();
     expect(spin()).toBeDefined();
   });
 });

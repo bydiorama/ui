@@ -24,7 +24,7 @@ export const networkDoc = {
     { part: "expand chip", slot: "network-expand", notes: "\"+N\" for `hiddenNeighbours`, 4px right of the focus ring: 24px tall, at least 32 wide, 8px inline, 2px gap, rounded-full, bg-elevated, a 1px border-control edge so it reads on the canvas (sheet fix, 2026-11-12). Plus key or a press calls onExpandRequest." },
     { part: "controls", slot: "network-controls", notes: "Network.Controls, 16px from the bottom right: Zoom in, Zoom out, Fit — the shared 32px chrome control." },
     { part: "table", slot: "network-table", notes: "Table sm: Node, Relation, Neighbour, Type — one row per edge, then one per unconnected node." },
-    { part: "skeleton", slot: "network-skeleton", notes: "Three 40px bg-sunken discs, aria-busy, no tab stop: while loading, and while a worker lays out." },
+    { part: "skeleton", slot: "network-skeleton", notes: "Three 40px discs, composed Skeletons that sweep in the page's one phase, aria-busy, no tab stop: while loading, and while a worker lays out. The laid-out graph does not fade in yet (Skeleton's knownGaps)." },
     { part: "announcer", slot: "network-announcer", notes: "A polite live region in the sheet's sentence: \"HfG Ulm, Organisation. Otl Aicher co-founded it. 1 of 4 neighbours. 12 more not shown: press Plus to expand.\"" },
     { part: "canvas", slot: "network-canvas", notes: "NetworkCanvas (a separate item): one device-pixel canvas painting the same marks from the same inks, read through the cascade so brand and dark both apply. Node names from half scale up; no glyphs, no edge labels, no name pills." },
   ],

@@ -300,17 +300,26 @@ stubbed.
 
 **Open after the adoption wave** — decisions for the maintainer, not tasks:
 
-- [ ] **Presence collapse arrival does not fold margin, padding or border.**
-      The measuring read starts a transition towards the closed box and
-      reopening cancels it, so they snap open in one frame while only height
-      eases; the exit is correct. Fix in `presence.tsx`: suspend the
-      transition while closing the box on arrival. The field-message spacer
-      is the workaround until then.
-- [ ] **`motionCollapsiblePanel` clips with `overflow-hidden`**, which makes
-      every panel a scroll container that `scrollIntoView` or `focus()` can
-      scroll mid-fold. Card and ChatSources already override to
-      `overflow-clip`; switching the recipe would make the override
-      unnecessary.
+- [x] **Presence collapse arrival folds margin, padding and border** (2026-12-01).
+      Measured before: no transition ran for them on arrival, so they opened
+      in one frame while only height eased. The box now closes with its box
+      transitions suspended; `presence.browser` asserts each opens from 0 and
+      fails without the fix. The field-message spacers stay as a choice.
+- [x] **`motionCollapsiblePanel` clips with `overflow-clip`** (2026-12-01), so
+      no panel is a scroll container; ChatSources' override is gone.
+- [x] **Visual baselines after the wave** (2026-12-01). CI's Linux set failed
+      only the six cases the wave changed (chart-card, color-picker,
+      date-picker × 2 schemes). The darwin set had drifted before the wave:
+      20 light-scheme text-rasterisation diffs and no baselines for the six
+      motion primitives; all re-recorded after looking.
+- [x] **Full browser suite flakes are older than the wave** (2026-12-01).
+      Two full runs each: pre-wave 2 and 5 failures, after 2 and 6, a
+      different set every run (sheet inert, sidebar collapse, tabs slide,
+      chart tooltip, drawer entrance, tooltip skip window). Every failing file
+      passes alone. StatusMatrix's clock tests failed in both runs after and
+      neither before; they pass 3/3 alone and the wave did not touch them, so
+      read them as the most load-sensitive tests in a suite that has grown,
+      not as a regression. Open: make the suite deterministic under load.
 - [ ] **RadioGroup's legend sits flush on its options (0px).** A fieldset's
       rendered legend is outside its flex box, so `gap-md` never reached it.
       Recorded as a knownGap; 8 or 12px is a design call.
@@ -329,11 +338,15 @@ stubbed.
       on status and driving the fold from a status effect, as ChatTasks does
       — which changes `defaultIsOpen`'s "re-read when the run settles"
       semantics. API decision.
-- [ ] Skeleton and the loading reveal (TODO "Replace skeleton/Default UI
+- [x] Skeleton and the loading reveal (TODO "Replace skeleton/Default UI
       animation pattern", ADR 0028 §8): a Presence fade for StatTile and
       StatFigure skeleton → value; one placeholder for Chart, Sparkline and
-      Table's select column; pulse or shimmer; a shared phase clock. No sheet
-      exists. Design decision and an ADR 0028 §8 note before code.
+      Table's select column; pulse or shimmer; a shared phase clock.
+      Designed and decided 2026-12-01 (sheet `Component --- Skeleton`, ADR
+      0028 §8): a continuous sweep, one band twice the bar's width every
+      loop, in one page-wide phase; the value fading in; new token
+      `--ui-bg-placeholder-sheen`. Built the same day. Diagram's and Network's
+      graphs do not fade in yet (each world already transitions transform).
 - [ ] StatTile and StatFigure `value: string | number` with `format` and
       `locale`, so the figure can use Count. Widens a deliberately
       string-only contract ("the block does not format").
@@ -725,7 +738,8 @@ in its own source — both corrected by measurement rather than by argument.
       predecessor.
 - [ ] **Vibe tests** (§4.5 item 6) — no evidence anywhere in the repo. This is
       the only proposed measure of whether an agent handed this system actually
-      produces correct UI, and it is unbuilt.
+      produces correct UI, and it is unbuilt. Proposed as Step 0 of
+      [`docs/agent-context-plan.md`](docs/agent-context-plan.md) (2026-12-01).
 - [ ] **Consumer #2.** Still one consumer, so the ledger's CI gate and
       SessionStart injection stay correctly deferred (see below).
 

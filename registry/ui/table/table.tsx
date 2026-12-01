@@ -598,7 +598,7 @@ export function Table<Row>({
                       rowSurface({ ...surface, isLeading: true, isTrailing: false }),
                     )}
                   >
-                    <span className="block size-4.5 rounded-sm bg-sunken" />
+                    <Skeleton data-slot="table-select-skeleton" className="size-4.5" />
                   </td>
                 ) : null}
                 {columns.map((column, index) => (

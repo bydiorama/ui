@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-new-token-ui-bg-placeholder-sheen",
+  "date": "2026-12-01",
+  "item": "theme-zero-css",
+  "kind": "token",
+  "summary": "New colour role --ui-bg-placeholder-sheen (utility bg-placeholder-sheen): the peak of Skeleton's loading sweep. It is brighter than --ui-bg-sunken in both schemes, which no existing role is, because the surface scale inverts. Theme zero pins #FDFCFB in light (1.19:1 above the well) and #5F5A54 in dark (1.79:1). Dark takes the larger step on purpose, because light's ratio read too faint there. Derived brands rise to their lightest ground in light, the page or the cards where those are lighter, and step 22% toward the ink in dark. resolve.test.ts holds every stress brand to a peak lighter than its well.",
+  "affects": [
+    "token:--ui-bg-placeholder-sheen",
+    "decision:0028-motion-levels-and-primitives"
+  ],
+  "provenance": {
+    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-14-0/4AKQ-0"
+  }
+}

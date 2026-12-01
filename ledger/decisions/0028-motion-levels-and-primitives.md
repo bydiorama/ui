@@ -4,7 +4,8 @@
 (clause 5). Accepted by the maintainer on 2026-11-26, as were the decisions
 marked **agreed** and clause 7's two choices. Clauses 1–5 and 7 are
 **implemented and measured** (see § Measured); 6 waits on Paper sheets for
-its components; 8 is unchanged.
+its components; 8 is unchanged, with the skeleton design decided and built under it on
+2026-12-01.
 
 ## Context
 
@@ -191,9 +192,50 @@ does not cover", and the skill stops being the main route.
 
 ### 8. Layout and shared-element motion stays unadopted
 
-Unchanged from ADR 0018: nothing needs it. The first candidate is the open
-TODO "Replace skeleton/Default UI animation pattern"; view transitions are
-tried before any runtime.
+Unchanged from ADR 0018: nothing needs it. View transitions are tried before
+any runtime.
+
+The first candidate, the TODO "Replace skeleton/Default UI animation
+pattern", turned out not to need layout motion. **Decided with the
+maintainer, 2026-12-01**, from the sheet `Component --- Skeleton`
+([Paper](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-14-0/4AKQ-0)):
+
+- **A continuous sweep, not a pulse.** A soft band of the new token
+  `--ui-bg-placeholder-sheen` moves through each well from left to right,
+  linear, one band every `--ui-duration-loop`. The band is twice the bar's own
+  width, sunken at its edges and sheen at its peak. Bands follow one another
+  with no gap, so as one leaves the right edge the next enters on the left and
+  the well is never flat at Full. Because the band is sized to the bar, a wide
+  bar and a narrow one keep the same phase. The band brightens the well in
+  both schemes: #FDFCFB in light (1.19:1 from the well) and #5F5A54 in dark
+  (1.79:1). Dark takes the larger step on purpose: an equal 1.22:1 step was
+  too faint there. Today's opacity pulse fades the well toward the page,
+  which reads as receding in dark. The sweep is a loop,
+  so §5 applies: at Reduced and Off the band is removed and the well is flat.
+- **One phase for the page.** Every sweep is pinned to the document
+  timeline (`startTime` 0), so placeholders that mount at different moments
+  still cross together. CSS cannot align animations that start at
+  different times, so Skeleton becomes a client component. The server
+  renders the flat well. A continuous band has no off-bar moment to start
+  from, so the band fades in over `--ui-duration-base` once the client pins
+  its phase, rather than appearing mid-bar.
+- **The value fades in.** When loading ends, the wells leave in the same
+  frame and the value takes Presence's fade (`--ui-duration-base`,
+  `--ui-ease-out`), kept at Reduced as a change in place. Wells and value
+  never cross-fade. A value present on the first render never fades. The
+  placeholder has the height of what it replaces, so the reveal moves nothing.
+  That is why this is not layout motion.
+- **One placeholder.** StatTile, StatFigure, Sparkline, Chart, Diagram,
+  Network and Table's rows and select lane all compose Skeleton instead of
+  keeping static `bg-sunken` wells of their own. Chart's SVG marks become
+  Skeletons in an HTML layer over the plot, not an SVG gradient on its
+  own clock.
+
+Built 2026-12-01. Skeleton runs the sweep, and `motionReveal` with
+`useLoadingReveal` in `@/lib/motion` is the fade-in: StatTile, StatFigure,
+Sparkline and Chart use it. Diagram's and Network's laid-out graphs do not
+fade in yet. How loud a well is and the default bar height stay open in
+`skeleton.doc.ts`.
 
 ## Measured
 

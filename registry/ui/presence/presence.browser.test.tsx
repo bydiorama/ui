@@ -67,7 +67,9 @@ function starts(el: Element) {
     el.getAnimations().map((a) => {
       const property = (a as CSSTransition).transitionProperty;
       const [from] = (a.effect as KeyframeEffect).getKeyframes();
-      return [property, { from: String((from as Record<string, unknown>)[property]), timing: a.effect!.getTiming() }];
+      // Keyframes are keyed in camelCase: "margin-top" reads as marginTop.
+      const key = property.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+      return [property, { from: String((from as Record<string, unknown>)[key]), timing: a.effect!.getTiming() }];
     }),
   );
 }
@@ -232,6 +234,44 @@ describe("collapse folds the whole box", () => {
     const seen = await startsAsTheyRun(() => item("b"));
     expect(seen.get("height")?.timing.delay).toBe(0);
     expect(seen.get("opacity")?.timing.delay).toBe(tokenMs("--ui-duration-fast") / 2);
+  });
+
+  test("on arrival margin, padding and border open from 0 with the height, rather than snapping open first", async () => {
+    document.documentElement.setAttribute("data-ui-motion", "full");
+    const Spaced = ({ ids }: { ids: string[] }) => (
+      <ul>
+        <Presence kind="collapse">
+          {ids.map((id) => (
+            <li key={id} data-id={id} className="mt-sm border-t border-black py-sm">
+              {id}
+            </li>
+          ))}
+        </Presence>
+      </ul>
+    );
+    mount(<Spaced ids={["a"]} />);
+    await shown();
+    const rest = getComputedStyle(item("a")!);
+    const at = { "margin-top": rest.marginTop, "padding-top": rest.paddingTop, "border-top-width": rest.borderTopWidth };
+    const cancelled: string[] = [];
+    const onCancel = (event: TransitionEvent) => {
+      if (event.target === item("b")) cancelled.push(event.propertyName);
+    };
+    document.addEventListener("transitioncancel", onCancel, true);
+    rerender(<Spaced ids={["a", "b"]} />);
+    const seen = await startsAsTheyRun(() => item("b"));
+    document.removeEventListener("transitioncancel", onCancel, true);
+    // Measured before the fix: none of the three ran at all — the closed box
+    // was never a style the browser transitioned from, so each opened in one
+    // frame while only height eased.
+    expect(cancelled).toEqual([]);
+    for (const [property, value] of Object.entries(at)) {
+      expect(value, property).not.toBe("0px");
+      expect(seen.get(property)?.from, property).toBe("0px");
+      expect(seen.get(property)?.timing.duration, property).toBe(tokenMs("--ui-duration-base"));
+    }
+    expect(seen.get("height")?.from).toBe("0px");
+    expect(seen.get("opacity")?.from).toBe("0");
   });
 });
 

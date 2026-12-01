@@ -118,6 +118,13 @@ export const BRANDABLE_TOKENS = [
   // (resolve.test.ts pins both halves).
   "--ui-bg-glass-overlay",
   "--ui-bg-muted",
+  // The PEAK of the loading sweep: the light that travels through a Skeleton
+  // well (ADR 0028 §8, the Skeleton sheet). It must be brighter than
+  // `--ui-bg-sunken` in BOTH schemes, and no existing role is — the surface
+  // scale inverts, so `bg-surface` is above the well in light and below it in
+  // dark. Never a ground for ink and never a boundary: it only ever appears
+  // as the brightest point of a gradient that starts and ends in the well.
+  "--ui-bg-placeholder-sheen",
   "--ui-bg-overlay",
   "--ui-bg-hover",
   "--ui-bg-active",

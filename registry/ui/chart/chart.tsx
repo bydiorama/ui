@@ -25,6 +25,7 @@ import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { ChartTable } from "griddy-icons";
 
 import { cn } from "@/lib/cn";
+import { motionReveal, useLoadingReveal } from "@/lib/motion";
 import {
   MARKER_SHAPES,
   areaPath,
@@ -52,6 +53,7 @@ import {
   type StackedValue,
 } from "@/lib/viz";
 import { Button } from "@/ui/button";
+import { Skeleton } from "@/ui/skeleton";
 import { Table, type TableColumn } from "@/ui/table";
 
 import type { OwnedSlot } from "@/lib/data-slot";
@@ -1104,6 +1106,7 @@ function ChartRoot<Row>(props: ChartProps<Row>) {
   const xAt = (i: number) => (layout === "band" ? bandWidth * i + bandWidth / 2 : (points[i] ?? 0));
 
   const isEmpty = !isLoading && count === 0;
+  const reveal = useLoadingReveal(isLoading) && motionReveal;
   const isInteractive = !isLoading && !isEmpty;
   const active = isFocused ? focus : hover;
 
@@ -1526,13 +1529,17 @@ function ChartRoot<Row>(props: ChartProps<Row>) {
                   >
                     <HatchDefs id={hatchId} />
                     {isLoading ? (
-                      isHorizontal ? (
-                        <RowSkeleton width={Math.max(0, plotWidth - VALUE_LANE)} rows={rowCount} />
-                      ) : (
-                        <Skeleton width={plotWidth} height={height} />
+                      // The marks themselves are Skeletons in the HTML layer
+                      // below the svg: an SVG path cannot take the sweep, and
+                      // a second, SVG-only sweep would be a second clock
+                      // (ADR 0028 §8). The baseline stays drawn here.
+                      !isHorizontal && (
+                        <path data-slot="chart-skeleton-baseline" d={`M0 ${height + 0.5}H${plotWidth}`} className="stroke-edge-default" style={GRID_STROKE} />
                       )
                     ) : (
                       <>
+                        {/* The plot fades in where the placeholder stood, only after loading; the baseline below never left. */}
+                        <g key="plot" data-slot="chart-marks" className={cn(reveal)}>
                         {!isEmpty &&
                           !isHorizontal &&
                           axis.ticks.slice(1).map((t) => (
@@ -1565,6 +1572,7 @@ function ChartRoot<Row>(props: ChartProps<Row>) {
                           />
                         )}
                         {!isEmpty && children}
+                        </g>
                         {!isHorizontal && (
                           <path
                             data-slot="chart-baseline"
@@ -1581,6 +1589,13 @@ function ChartRoot<Row>(props: ChartProps<Row>) {
                     )}
                   </svg>
                 </ChartContext.Provider>
+
+                {isLoading &&
+                  (isHorizontal ? (
+                    <RowSkeleton width={Math.max(0, plotWidth - VALUE_LANE)} rows={rowCount} />
+                  ) : (
+                    <ColumnSkeleton width={plotWidth} height={height} />
+                  ))}
 
                 {isEmpty && emptyText && (
                   <p
@@ -1641,28 +1656,51 @@ function ChartRoot<Row>(props: ChartProps<Row>) {
   );
 }
 
-function Skeleton({ width, height }: { width: number; height: number }) {
+/**
+ * Column marks while loading: Skeletons at the rects the bars would take,
+ * their data end rounded like a bar's (BAR_RADIUS is --ui-radius-sm), over
+ * the svg's baseline. HTML, not SVG, so each one sweeps in the page's one
+ * phase (ADR 0028 §8).
+ */
+function ColumnSkeleton({ width, height }: { width: number; height: number }) {
   const n = SKELETON.length;
   const band = width / n;
   return (
-    <g data-slot="chart-skeleton">
+    <div data-slot="chart-skeleton" className="pointer-events-none absolute inset-x-0 top-0" style={{ width, height }}>
       {SKELETON.map((h, i) => {
         const { xs, width: w } = groupedBars(band * i, band, 1);
-        return <path key={i} d={barPath(xs[0]!, w, height * (1 - h), height, BAR_RADIUS)} className="fill-sunken" />;
+        const top = round(height * (1 - h));
+        return (
+          <Skeleton
+            key={i}
+            data-slot="chart-skeleton-mark"
+            className="absolute rounded-none rounded-t-sm"
+            style={{ left: round(xs[0]!), top, width: round(w), height: round(height) - top }}
+          />
+        );
       })}
-      <path d={`M0 ${height + 0.5}H${width}`} className="stroke-edge-default" style={GRID_STROKE} />
-    </g>
+    </div>
   );
 }
 
-/** Horizontal rows while loading: the same sunken marks, turned on their side. */
+/**
+ * Horizontal rows while loading: the same marks, turned on their side — the
+ * data end rounded. PHYSICAL right, not logical end: the plot is drawn in
+ * physical coordinates in either direction, so in RTL `rounded-e` rounded the
+ * bar's base.
+ */
 function RowSkeleton({ width, rows }: { width: number; rows: number }) {
   return (
-    <g data-slot="chart-skeleton">
+    <div data-slot="chart-skeleton" className="pointer-events-none absolute inset-x-0 top-0">
       {Array.from({ length: rows }, (_, i) => (
-        <path key={i} d={rowBarPath(i * ROW_PITCH, ROW_HEIGHT, width * SKELETON[i % SKELETON.length]!, 0, BAR_RADIUS)} className="fill-sunken" />
+        <Skeleton
+          key={i}
+          data-slot="chart-skeleton-mark"
+          className="absolute rounded-none rounded-r-sm"
+          style={{ left: 0, top: i * ROW_PITCH, width: round(width * SKELETON[i % SKELETON.length]!), height: ROW_HEIGHT }}
+        />
       ))}
-    </g>
+    </div>
   );
 }
 

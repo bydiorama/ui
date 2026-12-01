@@ -1,9 +1,11 @@
+"use client";
+
 import { Children, createContext, isValidElement, useContext } from "react";
 import type { HTMLAttributes, ReactElement, ReactNode, Ref } from "react";
 import { Minus, TrendDown, TrendUp } from "griddy-icons";
 
 import { cn } from "@/lib/cn";
-import { motionMicro } from "@/lib/motion";
+import { motionMicro, motionReveal, useLoadingReveal } from "@/lib/motion";
 import { Count } from "@/ui/count";
 import { IconSwap } from "@/ui/icon-swap";
 import { Skeleton } from "@/ui/skeleton";
@@ -212,6 +214,11 @@ export type StatTileProps = StatTileOwnProps & Omit<HTMLAttributes<HTMLDivElemen
  */
 function StatTile({ label, value, delta, trend, isLoading = false, emptyText = "No reading yet", className, ref, ...rest }: StatTileProps) {
   const isEmpty = !isLoading && value === null;
+  // Only the parts that were wells fade in, and only after loading — a tile
+  // rendered with its value appears at once (ADR 0028 §8). Keys below make
+  // each row a NEW element when loading ends, which is what `@starting-style`
+  // needs to play.
+  const reveal = useLoadingReveal(isLoading) && motionReveal;
   const [index, count] = useContext(TilePlace);
   const place = PLACE[Math.min(Math.max(count, 1), 4)]![Math.min(index, 3)] ?? "";
   return (
@@ -240,21 +247,21 @@ function StatTile({ label, value, delta, trend, isLoading = false, emptyText = "
         {isLoading ? (
           <Skeleton className="h-6 w-24" />
         ) : (
-          <span className={cn("font-body text-figure", isEmpty ? "text-ink-muted" : "tabular-nums text-ink-primary")}>
+          <span className={cn("font-body text-figure", isEmpty ? "text-ink-muted" : "tabular-nums text-ink-primary", reveal)}>
             {isEmpty ? "—" : value}
           </span>
         )}
       </dd>
       {isLoading ? (
-        <dd data-slot="stat-delta-row" className="col-start-1 flex h-4 items-center">
+        <dd key="loading" data-slot="stat-delta-row" className="col-start-1 flex h-4 items-center">
           <Skeleton className="h-3 w-18" />
         </dd>
       ) : isEmpty ? (
-        <dd data-slot="stat-empty" className="col-start-1 font-body text-footnote text-ink-muted">
+        <dd key="empty" data-slot="stat-empty" className={cn("col-start-1 font-body text-footnote text-ink-muted", reveal)}>
           {emptyText}
         </dd>
       ) : delta ? (
-        <dd data-slot="stat-delta-row" className="col-start-1">
+        <dd key="delta" data-slot="stat-delta-row" className={cn("col-start-1", reveal)}>
           <StatDelta {...delta} />
         </dd>
       ) : null}
@@ -331,16 +338,19 @@ export interface StatFigureProps extends OwnedSlot {
  * parts at the tile's sizes, laid out in a row for a chart head.
  */
 export function StatFigure({ value, delta, isLoading = false }: StatFigureProps) {
+  // The figure fades in where its wells stood, only after loading (ADR 0028
+  // §8). The keys make the loaded figure a new element, so it can.
+  const reveal = useLoadingReveal(isLoading) && motionReveal;
   if (isLoading) {
     return (
-      <div data-slot="stat-figure" className="flex h-7.5 items-center gap-x-md">
+      <div key="loading" data-slot="stat-figure" className="flex h-7.5 items-center gap-x-md">
         <Skeleton className="h-6 w-24" />
         {delta && <Skeleton className="h-3 w-18" />}
       </div>
     );
   }
   return (
-    <div data-slot="stat-figure" className="flex flex-wrap items-baseline gap-x-md">
+    <div key="figure" data-slot="stat-figure" className={cn("flex flex-wrap items-baseline gap-x-md", reveal)}>
       <span data-slot="stat-value" className="font-body text-figure tabular-nums text-ink-primary">
         {value}
       </span>

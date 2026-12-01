@@ -1,13 +1,44 @@
-import { forwardRef, type HTMLAttributes } from "react";
+"use client";
+
+import { forwardRef, useCallback, useEffect, useRef, type HTMLAttributes, type Ref } from "react";
 
 import { cn } from "@/lib/cn";
+import { motionLevel, subscribeMotionLevel, tokenMs } from "@/lib/motion";
 
 import type { SlotSeam } from "@/lib/data-slot";
 /**
  * `SlotSeam` — a composition seam (ADR 0014 §5): Table renders its loading
- * bars as Skeletons named `table-skeleton`.
+ * bars as Skeletons named `table-skeleton`, Sparkline its box as
+ * `sparkline-skeleton`, and so on.
  */
 export type SkeletonProps = HTMLAttributes<HTMLDivElement> & SlotSeam;
+
+/**
+ * The sweep: the band's image is twice the bar's width (sheen · well · sheen),
+ * so moving it by -200% of the position range slides it exactly one period to
+ * the right. With `repeat-x` the next band is already entering as one leaves,
+ * which is what makes the sweep continuous (ADR 0028 §8, the Skeleton sheet).
+ */
+const SWEEP: Keyframe[] = [{ backgroundPosition: "0% 0" }, { backgroundPosition: "-200% 0" }];
+
+/**
+ * Every sweep on the page shares ONE motion-level subscription. Table renders
+ * a bar per cell while loading; one MutationObserver per bar would be dozens
+ * watching the same attribute.
+ */
+const sweeps = new Set<() => void>();
+let unsubscribe: (() => void) | null = null;
+function watch(sync: () => void) {
+  sweeps.add(sync);
+  unsubscribe ??= subscribeMotionLevel(() => sweeps.forEach((s) => s()));
+  return () => {
+    sweeps.delete(sync);
+    if (sweeps.size === 0) {
+      unsubscribe?.();
+      unsubscribe = null;
+    }
+  };
+}
 
 /**
  * A placeholder standing in for content that has not arrived.
@@ -20,21 +51,65 @@ export type SkeletonProps = HTMLAttributes<HTMLDivElement> & SlotSeam;
  * already says `h-4 w-32` better than a prop can, which is why shadcn/ui's
  * Skeleton is shaped this way too and why this one stays compatible with it.
  *
- * NO DESIGN SPEC EXISTS. `design/paper/README.md` lists Skeleton among the
- * sheets still to be drawn, alongside motion sign-off, so every value here is
- * derived and declared in `needsDesign`. The two that are not guesses are the
- * fill and the radius: Table already ships a skeleton bar internally
- * (`data-slot="table-skeleton"`), and matching it is what stops this library
- * having two answers to one question — the mistake `@/lib/chrome-control`
- * exists to record.
+ * Drawn on the `Component --- Skeleton` sheet (ADR 0028 §8). A band of
+ * `--ui-bg-placeholder-sheen` travels through the `--ui-bg-sunken` well, left
+ * to right, linear, one band per `--ui-duration-loop`, with no rest between
+ * bands. Every sweep on the page runs in ONE phase: CSS cannot align
+ * animations that start at different moments, so the sweep is a Web
+ * Animations API animation pinned to the document timeline (`startTime` 0),
+ * and a bar that mounts late joins the others mid-stride instead of starting
+ * its own. That is the whole reason this is a client component.
+ *
+ * The band lives on `::before` so it can fade in. The server renders the flat
+ * well; once the client pins the phase the band fades in over
+ * `--ui-duration-base` rather than appearing mid-bar. Below Full (ADR 0028
+ * §5) nothing starts: the well stays flat, and the shape — with `aria-busy`
+ * on the loading region — says "loading" on its own.
  */
 export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skeleton(
   { "data-slot": dataSlot = "skeleton", className, ...rest },
   ref,
 ) {
+  const own = useRef<HTMLDivElement | null>(null);
+  const setRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      own.current = el;
+      assign(ref, el);
+    },
+    [ref],
+  );
+
+  useEffect(() => {
+    const el = own.current;
+    if (!el || typeof el.animate !== "function") return;
+    let sweep: Animation | null = null;
+    const sync = () => {
+      const isFull = motionLevel(el) === "full";
+      if (isFull && !sweep) {
+        const duration = tokenMs(el, "--ui-duration-loop");
+        if (!(duration > 0)) return;
+        sweep = el.animate(SWEEP, { duration, iterations: Infinity, easing: "linear", pseudoElement: "::before" });
+        // The shared phase: as if every sweep began when the page did.
+        sweep.startTime = 0;
+        el.setAttribute("data-sweep", "");
+      } else if (!isFull && sweep) {
+        sweep.cancel();
+        sweep = null;
+        el.removeAttribute("data-sweep");
+      }
+    };
+    sync();
+    const stop = watch(sync);
+    return () => {
+      stop();
+      sweep?.cancel();
+      el.removeAttribute("data-sweep");
+    };
+  }, []);
+
   return (
     <div
-      ref={ref}
+      ref={setRef}
       data-slot={dataSlot}
       /*
        * Before the spread, not after — the one deliberate exception to §5's
@@ -56,32 +131,35 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skele
         // that looks like a broken component — the footgun in every
         // className-sized placeholder. Both are displaced cleanly by
         // tailwind-merge, so `className="size-10 rounded-full"` is an avatar.
-        "h-4 w-full rounded-sm",
-        // The same well Table's own skeleton bar is drawn with, and the same
-        // one AspectRatio, Thumbnail and Avatar put behind absent media. A
-        // placeholder is a recessed surface; it is not a disabled control, and
-        // reaching for a state role here is the mistake ADR 0017 records.
+        // `relative` holds the band; a caller's `absolute` displaces it and
+        // still holds it.
+        "relative h-4 w-full rounded-sm",
+        // The same well AspectRatio, Thumbnail and Avatar put behind absent
+        // media. A placeholder is a recessed surface; it is not a disabled
+        // control, and reaching for a state role here is the mistake ADR 0017
+        // records.
         "bg-sunken",
-        // The pulse is what separates "loading" from "empty" — a static grey
-        // box is indistinguishable from a blank slot, which is the one thing a
-        // skeleton must never look like.
-        //
-        // `motion-safe:`, because a KEYFRAME carries its own timing and the
-        // token layer's duration collapse cannot reach it (ADR 0018). Under
-        // prefers-reduced-motion this settles to a plain recessed rectangle,
-        // and the shape carries the meaning on its own — §8's rule that motion
-        // is never the only feedback channel, read in the direction that
-        // matters here.
-        // `animate-pulse` for the keyframes, then the timing taken back off
-        // Tailwind and given to the token layer. The utility bakes 2s and its
-        // own curve into its NAME, which is a hard-coded duration in the one
-        // place `check:motion` cannot look and no brand can reach.
-        "motion-safe:animate-pulse",
-        "motion-safe:[animation-duration:var(--ui-duration-loop)]",
-        "motion-safe:[animation-timing-function:var(--ui-ease-default)]",
+        // The band: sheen · well · sheen across an image twice the bar's
+        // width, so the bar always holds one rising and one falling half of
+        // it. Sized to the bar, so a wide bar and a narrow one keep the same
+        // phase. Transparent until the sweep is running (`data-sweep`), then
+        // faded in — the server's flat well never jumps to mid-band.
+        "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:content-['']",
+        "before:bg-linear-to-r before:from-placeholder-sheen before:via-sunken before:to-placeholder-sheen",
+        "before:[background-size:200%_100%] before:bg-repeat-x",
+        "before:opacity-0 before:transition-opacity before:duration-(--ui-duration-base) before:ease-(--ui-ease-out)",
+        "data-sweep:before:opacity-100",
+        // Forced colours paints the well in a system colour; a band drawn in
+        // brand colours over it would be noise, as fx-shimmer reverts too.
+        "forced-colors:before:hidden",
         className,
       )}
       {...rest}
     />
   );
 });
+
+function assign<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") ref(value);
+  else if (ref) (ref as { current: T | null }).current = value;
+}

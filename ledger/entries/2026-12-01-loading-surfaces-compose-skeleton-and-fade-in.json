@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-loading-surfaces-compose-skeleton-and-fade-in",
+  "date": "2026-12-01",
+  "item": "motion",
+  "kind": "visual",
+  "summary": "Every loading surface composes Skeleton, so all placeholders sweep together (ADR 0028 §8). Sparkline's box, Diagram's node blocks, Network's discs and Table's select lane were static bg-sunken boxes and now use Skeleton at the same sizes. Chart's skeleton marks moved from SVG paths to an HTML layer of Skeletons at the same rects, standing on the svg baseline with the data end rounded. New in @/lib/motion: motionReveal (opacity 0 to 1 on --ui-duration-base, --ui-ease-out, via @starting-style), useLoadingReveal(isLoading), and tokenMs(element, token). When loading ends, StatTile's figure and change, StatFigure, Sparkline's line and Chart's plot fade in where their wells stood. A first render never fades, and the wells leave in the same frame. Diagram's and Network's laid-out graphs do not fade in yet. StatTiles and Sparkline are now client components. Table's select lane is data-slot table-select-skeleton; each Chart mark is chart-skeleton-mark, and the svg's loading baseline is chart-skeleton-baseline.",
+  "affects": [
+    "export:motionReveal",
+    "export:useLoadingReveal",
+    "export:tokenMs",
+    "item:stat-tiles",
+    "component:stat-tiles",
+    "item:chart-card",
+    "item:sparkline",
+    "component:sparkline",
+    "item:chart",
+    "component:chart",
+    "slot:chart-skeleton-mark",
+    "slot:chart-skeleton-baseline",
+    "item:diagram",
+    "item:network",
+    "item:table",
+    "slot:table-select-skeleton",
+    "item:skeleton"
+  ],
+  "provenance": {
+    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-14-0/4AKQ-0"
+  }
+}

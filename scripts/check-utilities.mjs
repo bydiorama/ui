@@ -78,7 +78,10 @@ const NAMESPACES = [
   // down, had no `from-`/`via-`/`to-` namespace at all — so every colour STOP
   // in a gradient was unchecked, and `via-nonsense-role` passed silently while
   // emitting nothing. ImageOverlay is the first component to draw one.
-  [/^bg-(?!linear\b|linear-|radial\b|radial-|conic\b|conic-|gradient-)(.+)$/, "--color-"],
+  // `bg-repeat-x` is the background's TILING, not a colour (Skeleton's sweep,
+  // the first component to tile one): Tailwind's background-repeat keywords
+  // join the gradient words the colour pattern must not read as roles.
+  [/^bg-(?!linear\b|linear-|radial\b|radial-|conic\b|conic-|gradient-|(?:no-)?repeat(?:-(?:x|y|round|space))?$)(.+)$/, "--color-"],
   // The gradient stops themselves. A percentage or length position
   // (`from-0%`, `to-90%`) starts with a digit and is waved through below as a
   // built-in, exactly as `ring-1` and `p-0` are.
@@ -141,7 +144,11 @@ const NAMESPACES = [
     /^(?:gap-x|gap-y|gap|p|px|py|pt|pb|pl|pr|ps|pe|m|mx|my|mt|mb|ml|mr|ms|me|space-x|space-y|size|w|h|min-w|min-h|max-w|max-h|inset-x|inset-y|inset|top|bottom|left|right|start|end|translate-x|translate-y|scroll-m|scroll-p)-(.+)$/,
     "--spacing-",
   ],
-  [/^rounded(?:-[trbl]{1,2})?-(.+)$/, "--radius-"],
+  // The LOGICAL corners too — `rounded-e-sm` (end), `rounded-ss-sm` (start
+  // start). The first one written (Chart's row skeleton, later made physical
+  // for RTL) was rejected: the capture took `e-sm` and demanded
+  // `--radius-e-sm`, failing a correct utility.
+  [/^rounded(?:-(?:[trbl]{1,2}|[se]{1,2}))?-(.+)$/, "--radius-"],
   [/^shadow-(.+)$/, "--shadow-"],
   [/^font-(body|display)$/, "--font-"],
   [/^font-(thin|light|regular|book|normal|medium|semibold|bold|black)$/, "--font-weight-"],

@@ -524,8 +524,42 @@ describe("Chart's data states keep the frame", () => {
     const { q, container: c } = await mount(<BarChart isLoading label="x" description="y" data={PRINTED} x="year" xLabel="Year" series={TWO} />);
     expect(q("chart").getAttribute("aria-busy")).toBe("true");
     expect(c.querySelectorAll('[data-slot="chart-tick"]')).toHaveLength(0);
-    expect(getComputedStyle(q("chart-skeleton").querySelector("path")!).fill).toBe(tokenColor("--ui-bg-sunken"));
     expect(q("chart-plot").getAttribute("tabindex")).toBeNull();
+  });
+
+  /**
+   * ADR 0028 §8: the marks are Skeletons — HTML, so they sweep in the page's
+   * one phase — at the rects the bars take, standing on the svg's baseline
+   * with their data end rounded like a bar's.
+   */
+  test("loading: the marks are Skeletons standing on the baseline, data end rounded", async () => {
+    const { q, all } = await mount(<BarChart isLoading label="x" description="y" data={PRINTED} x="year" xLabel="Year" series={TWO} />);
+    const marks = all("chart-skeleton-mark");
+    expect(marks).toHaveLength(6);
+    const baseline = q("chart-skeleton-baseline").getBoundingClientRect();
+    for (const mark of marks) {
+      const s = getComputedStyle(mark);
+      expect(s.backgroundColor).toBe(tokenColor("--ui-bg-sunken"));
+      expect(s.borderTopLeftRadius).toBe("4px");
+      expect(s.borderBottomLeftRadius).toBe("0px");
+      // The baseline is a 1px stroke centred at height + 0.5; a bar — and so
+      // its placeholder — stands at `height`, the stroke's top edge.
+      expect(mark.getBoundingClientRect().bottom).toBeCloseTo(baseline.top - 0.5, 1);
+    }
+    expect(q("chart-skeleton-mark").getAnimations({ subtree: true }).length).toBeGreaterThan(0);
+  });
+
+  test("the plot fades in when loading ends, and never on a first render", async () => {
+    const fading = () =>
+      q("chart-marks").getAnimations().find((a) => (a as CSSTransition).transitionProperty === "opacity");
+    const { q } = await mount(bars());
+    expect(fading()).toBeUndefined();
+    act(() => root!.render(<BarChart isLoading label="x" description="y" data={PRINTED} x="year" xLabel="Year" series={TWO} />));
+    act(() => root!.render(bars()));
+    const fade = fading();
+    expect(fade).toBeDefined();
+    const [from] = (fade!.effect as KeyframeEffect).getKeyframes();
+    expect(from!.opacity).toBe("0");
   });
 
   test("empty: the baseline and the message, at the same height", async () => {
@@ -691,8 +725,29 @@ describe("Horizontal bars are the Bar sheet's ranked rows", () => {
       <BarChart orientation="horizontal" isLoading label="x" description="y" data={[] as typeof RANKED} x="name" xLabel="Designer" series={[{ key: "posters", label: "Posters" }]} />,
     );
     expect(q("chart-skeleton").children).toHaveLength(4);
+    const first = q("chart-skeleton-mark");
+    expect(getComputedStyle(first).borderTopRightRadius).toBe("4px");
+    expect(getComputedStyle(first).borderTopLeftRadius).toBe("0px");
     expect(q("chart-plot").getBoundingClientRect().height).toBe(4 * 40 - 16 + 1);
     expect(all("chart-tick")).toHaveLength(0);
+  });
+});
+
+describe("Chart's row skeleton under dir=rtl", () => {
+  /**
+   * The plot is drawn in physical coordinates — bars grow rightward from
+   * x = 0 in either direction — so the placeholder's rounded data end must be
+   * physical too. A logical `rounded-e` put it on the bar's base in RTL.
+   */
+  test("the rounded end stays on the right, where the bar's data end is", async () => {
+    const { q } = await mount(
+      <div dir="rtl">
+        <BarChart orientation="horizontal" isLoading label="x" description="y" data={[] as typeof RANKED} x="name" xLabel="Designer" series={[{ key: "posters", label: "Posters" }]} />
+      </div>,
+    );
+    const mark = getComputedStyle(q("chart-skeleton-mark"));
+    expect(mark.borderTopRightRadius).toBe("4px");
+    expect(mark.borderTopLeftRadius).toBe("0px");
   });
 });
 

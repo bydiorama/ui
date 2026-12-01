@@ -390,6 +390,35 @@ test("a hairline separates from the sunken fill it is drawn on, in both schemes"
   }
 });
 
+test("the loading sweep's peak brightens the well, in both schemes and every brand", () => {
+  // ADR 0028 §8: a Skeleton's band travels from --ui-bg-sunken up to
+  // --ui-bg-placeholder-sheen and back. A peak at or below the well is a band
+  // that darkens it — the receding read the sweep replaced — and one too close
+  // is no visible motion at all. Theme zero's sheet values are pinned: 1.19:1
+  // in light, 1.79:1 in dark, where an equal step was reviewed as too faint.
+  const LIGHTNESS = (hex: string) => toOklch(hex)!.L;
+  for (const { name, seed } of ALL_SEEDS) {
+    for (const scheme of ["light", "dark"] as const) {
+      const { theme } = resolveTheme(seed, { scheme });
+      const well = flatten(theme["--ui-bg-sunken"], theme["--ui-bg-base"]);
+      const peak = theme["--ui-bg-placeholder-sheen"];
+      assert.ok(LIGHTNESS(peak) > LIGHTNESS(well), `${name} (${scheme}): placeholder-sheen ${peak} is not lighter than the well ${well}`);
+      const ratio = contrastRatio(peak, well);
+      if (scheme === "light") {
+        // Nothing is lighter than the page in light, so the band's whole
+        // available strength is the well's depth: it must reach the page.
+        const depth = contrastRatio(well, theme["--ui-bg-base"]);
+        assert.ok(ratio >= depth - 0.005, `${name} (light): placeholder-sheen measures ${ratio.toFixed(3)} on the well, short of the page's ${depth.toFixed(3)}`);
+      } else {
+        assert.ok(ratio >= 1.4, `${name} (dark): placeholder-sheen measures ${ratio.toFixed(3)} on the well — too faint to read as motion`);
+      }
+    }
+  }
+  const { light, dark } = resolveThemePair(THEME_ZERO, { authored: ZERO_AUTHORED });
+  assert.equal(contrastRatio(light["--ui-bg-placeholder-sheen"], light["--ui-bg-sunken"]).toFixed(2), "1.19");
+  assert.equal(contrastRatio(dark["--ui-bg-placeholder-sheen"], dark["--ui-bg-sunken"]).toFixed(2), "1.79");
+});
+
 test("an intent ground carries its ink on ANY surface, not only on the page", () => {
   // A derived intent ground used to be a 14% tint, and the audit flattens
   // every pair over `bg-base` — so the measured number was the number you got

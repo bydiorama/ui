@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-motioncollapsiblepanel-clips-without-scrolling",
+  "date": "2026-12-01",
+  "item": "motion",
+  "kind": "fix",
+  "summary": "motionCollapsiblePanel clips with overflow-clip instead of overflow-hidden. Both cut the fold, but hidden made every panel a scroll container that scrollIntoView() or focus() on a row inside could scroll mid-fold, sliding the list up and back while the height opened. No rendered change at rest. ChatSources drops its own overflow-clip override, now redundant; Card's body already clipped.",
+  "affects": [
+    "export:motionCollapsiblePanel",
+    "item:sidebar",
+    "component:sidebar",
+    "item:card",
+    "component:card",
+    "item:chat-sources",
+    "component:chat-sources",
+    "item:chat-progress",
+    "component:chat-progress",
+    "item:chat-tasks",
+    "component:chat-tasks"
+  ]
+}

@@ -305,11 +305,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         shake: a validation message is not a rejected action.
 
         Each row's 8px above it is a block ::before INSIDE the row, not a
-        margin: Presence reads an arriving item's box at rest before closing
-        it, and that first read already starts a margin (or padding)
-        transition towards the closed box, which the reopen then cancels — so
-        a margin snapped open in one frame while only the text's height eased.
-        Inside the row, the spacer is part of the height that folds.
+        margin, so the row's rect starts at the control's bottom edge and its
+        room is part of the one height that folds. It began as a workaround —
+        Presence once let an arriving margin snap open — and stays because
+        one property easing reads as one motion.
       */}
       <Presence kind="collapse">
         {errorText ? (

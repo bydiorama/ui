@@ -52,7 +52,7 @@ Diagram                       label · description · nodes · edges · layout? 
     highlight: { type: "string[]", notes: "A path of node ids (lib/graph's shortestPath answers one): its edges turn active, everything off it dims." },
     renderNode: { type: "(node, { isSelected, isFocused, isDimmed }) => ReactNode", notes: "The node's content. The frame, its states and its size stay Diagram's." },
     height: { type: "number", default: "480", notes: "The frame's height in px." },
-    isLoading: { type: "boolean", default: "false", notes: "Three bg-sunken node blocks, aria-busy, and no tab stop." },
+    isLoading: { type: "boolean", default: "false", notes: "Three node blocks — composed Skeletons that sweep in the page's one phase — aria-busy, and no tab stop. The laid-out diagram does not fade in yet (Skeleton's knownGaps)." },
     emptyText: { type: "string", default: "\"Nothing to show yet.\"" },
     listLabel: { type: "string", default: "\"View as list\"" },
     inferredLabel: { type: "string", default: "\"inferred\"", notes: "The word an inferred edge carries. Every user-visible string is a prop." },

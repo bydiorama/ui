@@ -152,6 +152,8 @@ export const ZERO_AUTHORED: { light: Partial<ResolvedTheme>; dark: Partial<Resol
     // because the design is the same sweep on either ground.
     "--ui-gradient-accent": `linear-gradient(in oklab 90deg, ${BLUE[80]} 50%, ${BLUE[70]} 100%)`,
     "--ui-bg-muted": NEUTRAL[90],
+    // The Skeleton sheet's sweep peak: 1.19:1 above the well.
+    "--ui-bg-placeholder-sheen": NEUTRAL[98],
     "--ui-bg-overlay": NEUTRAL[80],
     // The media ground the sheet draws its scrim from: neutral-0, the ramp own darkest step.
     "--ui-bg-media": NEUTRAL[0],
@@ -277,6 +279,9 @@ export const ZERO_AUTHORED: { light: Partial<ResolvedTheme>; dark: Partial<Resol
     // draws its dots in border-subtle on a sunken container, and at the first
     // fill tried (#33302D, 1.04:1) the dots vanished. 1.12 here, light's 1.16.
     "--ui-bg-sunken": DARK[22],
+    // The sweep's peak, 1.79:1 above the sunken fill. The Skeleton sheet first
+    // drew DARK[28] (1.22:1, light's step) and review found it too faint.
+    "--ui-bg-placeholder-sheen": DARK[38],
 
     // Fields, per GROUND (ADR 0017, amended 2026-11-03). On the page the field
     // is a shallow well, 1.04:1 under it, and the hairline does the

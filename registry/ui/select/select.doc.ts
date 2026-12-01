@@ -20,6 +20,16 @@ export const selectDoc = {
     { part: "indicator", slot: "select-indicator", notes: "The tick on the chosen row." },
   ],
 
+  states: [
+    { state: "rest", draw: "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-md (8px); value in --ui-text-primary, placeholder in --ui-text-placeholder, a 16px ChevronDown in --ui-text-muted" },
+    { state: "hover", draw: "edge to --ui-border-default" },
+    { state: "focus", draw: "--ui-border-focus edge plus the 2px focus ring" },
+    { state: "invalid", draw: "edge in --ui-intent-danger-fg" },
+    { state: "disabled", draw: "--ui-bg-field-disabled fill, value in --ui-text-disabled" },
+    { state: "open", draw: "panel in --ui-bg-surface, 1px --ui-border-subtle edge, --ui-radius-md, --ui-shadow-md; rows at --ui-radius-sm, highlighted row --ui-bg-hover" },
+    { state: "selected row", draw: "bold label and a 16px Check in --ui-text-primary at the end; a disabled row in --ui-text-disabled" },
+  ],
+
   composition: `
 Select   label (required) / isLabelHidden?
          items (required)  { value, label, description?, isDisabled? }[]

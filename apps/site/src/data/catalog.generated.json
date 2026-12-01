@@ -1,5 +1,5 @@
 {
-  "sourceHash": "3b3cd0d73d65d3b79bb732ddbaa0315050d9e0f61a6df8735f57fb6665b870c5",
+  "sourceHash": "ae35b41f6206c1ea19b77c9c9c7a24e669c42827ce8ed8349362bfbdc0ed3bed",
   "categories": [
     "Actions",
     "Forms",
@@ -1214,6 +1214,36 @@
             "notes": "Trailing mark. Pass a real <button> here when it should be actionable."
           }
         ],
+        "states": [
+          {
+            "state": "selected",
+            "draw": "--ui-bg-accent fill and 1px edge, label in --ui-text-on-accent"
+          },
+          {
+            "state": "unselected",
+            "draw": "--ui-bg-base fill, 1px --ui-border-subtle edge, label in --ui-text-muted"
+          },
+          {
+            "state": "neutral",
+            "draw": "--ui-bg-sunken fill, 1px --ui-border-subtle edge, label in --ui-text-muted. For a category with no intent"
+          },
+          {
+            "state": "info",
+            "draw": "--ui-intent-info-bg fill, no edge, label in --ui-intent-info-fg"
+          },
+          {
+            "state": "success",
+            "draw": "--ui-intent-success-bg fill, no edge, label in --ui-intent-success-fg"
+          },
+          {
+            "state": "warning",
+            "draw": "--ui-intent-warning-bg fill, no edge, label in --ui-intent-warning-fg"
+          },
+          {
+            "state": "danger",
+            "draw": "--ui-intent-danger-bg fill, no edge, label in --ui-text-on-danger-subtle"
+          }
+        ],
         "composition": "Badge\n├─ children   ReactNode — the label\n└─ iconEnd?   ReactElement — arrow, check, or a real <button> for remove",
         "props": {
           "variant": {
@@ -1398,6 +1428,22 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-states-button-badge-tabs-select",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Button, Badge, Tabs and Select carry typed `states`, so the MCP design view and the Markdown reference say which tokens draw each variant and state, read from the shipped classes. Button: each of the six variants at rest, hover and press, with focus, busy and disabled. Badge: which fill, edge and ink make each of the seven variants, where the view had listed its colours as one flat set. Tabs: the track, the selected tab and its derived 3.5px radius. Select: the trigger's five states, the open panel and the selected row. Input's rest state said its edge was 1px; it is the 1.5px hairline, --ui-stroke-hairline. No component, prop, token value or stylesheet changed.",
+          "affects": [
+            "package:cli",
+            "item:button",
+            "item:badge",
+            "item:tabs",
+            "item:select",
+            "item:input"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-data-slot-is-component-owned-at",
@@ -2205,6 +2251,44 @@
             "notes": "Trailing icon — chevrons for menu triggers."
           }
         ],
+        "states": [
+          {
+            "state": "primary",
+            "draw": "--ui-bg-accent fill and ring (rings 1.5px), label --ui-text-on-accent; hover --ui-bg-accent-hover, press --ui-bg-accent-active"
+          },
+          {
+            "state": "secondary",
+            "draw": "--ui-border-subtle ring, label --ui-text-muted; hover ring --ui-border-default, label --ui-text-secondary; press ring --ui-border-strong, label --ui-text-primary"
+          },
+          {
+            "state": "outline",
+            "draw": "--ui-border-control ring, label --ui-text-secondary; hover ring --ui-border-strong; press label --ui-text-primary"
+          },
+          {
+            "state": "ghost",
+            "draw": "no ring, label --ui-text-secondary; hover fill --ui-bg-elevated (--ui-bg-hover on elevated); press label --ui-text-primary"
+          },
+          {
+            "state": "danger",
+            "draw": "--ui-intent-danger-bg fill, --ui-intent-danger-border ring, label --ui-text-on-danger-subtle; hover fill --ui-intent-danger-bg-hover"
+          },
+          {
+            "state": "inverse",
+            "draw": "on --ui-bg-inverse only: ring, label and focus outline in --ui-text-inverse; hover --ui-bg-inverse-hover, press --ui-bg-inverse-active"
+          },
+          {
+            "state": "focus",
+            "draw": "2px --ui-border-focus outline at --ui-focus-ring-offset"
+          },
+          {
+            "state": "busy",
+            "draw": "16px spinner in place of the leading icon"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-elevated fill and ring, label --ui-text-disabled; ghost: label only; inverse: ring and label --ui-text-inverse-muted"
+          }
+        ],
         "composition": "Button\n├─ icon?        ReactElement — griddy-icons only\n├─ children     ReactNode — omitted when isIconOnly\n└─ iconEnd?     ReactElement",
         "props": {
           "variant": {
@@ -2568,6 +2652,22 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-states-button-badge-tabs-select",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Button, Badge, Tabs and Select carry typed `states`, so the MCP design view and the Markdown reference say which tokens draw each variant and state, read from the shipped classes. Button: each of the six variants at rest, hover and press, with focus, busy and disabled. Badge: which fill, edge and ink make each of the seven variants, where the view had listed its colours as one flat set. Tabs: the track, the selected tab and its derived 3.5px radius. Select: the trigger's five states, the open panel and the selected row. Input's rest state said its edge was 1px; it is the 1.5px hairline, --ui-stroke-hairline. No component, prop, token value or stylesheet changed.",
+          "affects": [
+            "package:cli",
+            "item:button",
+            "item:badge",
+            "item:tabs",
+            "item:select",
+            "item:input"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-button-press-scale-kept-at-every-motion-level",
@@ -17491,7 +17591,7 @@
         "states": [
           {
             "state": "rest",
-            "draw": "--ui-bg-field fill, 1px --ui-border-subtle edge at --ui-radius-md (8px); value in --ui-text-primary, placeholder in --ui-text-placeholder"
+            "draw": "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-md (8px); value in --ui-text-primary, placeholder in --ui-text-placeholder"
           },
           {
             "state": "hover",
@@ -17744,6 +17844,22 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-states-button-badge-tabs-select",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Button, Badge, Tabs and Select carry typed `states`, so the MCP design view and the Markdown reference say which tokens draw each variant and state, read from the shipped classes. Button: each of the six variants at rest, hover and press, with focus, busy and disabled. Badge: which fill, edge and ink make each of the seven variants, where the view had listed its colours as one flat set. Tabs: the track, the selected tab and its derived 3.5px radius. Select: the trigger's five states, the open panel and the selected row. Input's rest state said its edge was 1px; it is the 1.5px hairline, --ui-stroke-hairline. No component, prop, token value or stylesheet changed.",
+          "affects": [
+            "package:cli",
+            "item:button",
+            "item:badge",
+            "item:tabs",
+            "item:select",
+            "item:input"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-presence-collapse-arrival-folds-the-whole-box",
@@ -23910,6 +24026,36 @@
             "notes": "The tick on the chosen row."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-md (8px); value in --ui-text-primary, placeholder in --ui-text-placeholder, a 16px ChevronDown in --ui-text-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "edge to --ui-border-default"
+          },
+          {
+            "state": "focus",
+            "draw": "--ui-border-focus edge plus the 2px focus ring"
+          },
+          {
+            "state": "invalid",
+            "draw": "edge in --ui-intent-danger-fg"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-field-disabled fill, value in --ui-text-disabled"
+          },
+          {
+            "state": "open",
+            "draw": "panel in --ui-bg-surface, 1px --ui-border-subtle edge, --ui-radius-md, --ui-shadow-md; rows at --ui-radius-sm, highlighted row --ui-bg-hover"
+          },
+          {
+            "state": "selected row",
+            "draw": "bold label and a 16px Check in --ui-text-primary at the end; a disabled row in --ui-text-disabled"
+          }
+        ],
         "composition": "Select   label (required) / isLabelHidden?\n         items (required)  { value, label, description?, isDisabled? }[]\n                           description → a muted second line in the popup row only\n         value? / defaultValue? / onValueChange?\n         placeholder? / size? / isDisabled?\n         helperText? / errorText? / container?",
         "props": {
           "label": {
@@ -24157,6 +24303,22 @@
           "migration": {
             "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
           }
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-states-button-badge-tabs-select",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Button, Badge, Tabs and Select carry typed `states`, so the MCP design view and the Markdown reference say which tokens draw each variant and state, read from the shipped classes. Button: each of the six variants at rest, hover and press, with focus, busy and disabled. Badge: which fill, edge and ink make each of the seven variants, where the view had listed its colours as one flat set. Tabs: the track, the selected tab and its derived 3.5px radius. Select: the trigger's five states, the open panel and the selected row. Input's rest state said its edge was 1px; it is the 1.5px hairline, --ui-stroke-hairline. No component, prop, token value or stylesheet changed.",
+          "affects": [
+            "package:cli",
+            "item:button",
+            "item:badge",
+            "item:tabs",
+            "item:select",
+            "item:input"
+          ]
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
@@ -29967,6 +30129,28 @@
             "notes": "role=tabpanel, paired with its tab both ways."
           }
         ],
+        "states": [
+          {
+            "state": "track",
+            "draw": "enclosed: --ui-bg-surface fill, 1.5px --ui-border-subtle edge at --ui-radius-md (8px), 3px inset. Ghost: no fill or edge"
+          },
+          {
+            "state": "unselected",
+            "draw": "no fill, label in --ui-text-muted. Hover: label --ui-text-secondary"
+          },
+          {
+            "state": "selected",
+            "draw": "--ui-bg-selected fill, label in --ui-text-primary. Enclosed radius is the track's 8px minus the 3px inset and the 1.5px stroke (3.5px); ghost uses --ui-radius-md"
+          },
+          {
+            "state": "focus",
+            "draw": "the 2px focus ring (--ui-focus-ring)"
+          },
+          {
+            "state": "disabled",
+            "draw": "label in --ui-text-disabled; it stays focusable"
+          }
+        ],
         "composition": "Tabs                     value? / defaultValue? / onValueChange?\n                         orientation? / variant?\n├─ Tabs.List\n│  ├─ Tabs.Tab value=\"…\" count? isDisabled?\n│  └─ …\n└─ Tabs.Panel value=\"…\"",
         "props": {
           "value": {
@@ -30135,6 +30319,22 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-states-button-badge-tabs-select",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Button, Badge, Tabs and Select carry typed `states`, so the MCP design view and the Markdown reference say which tokens draw each variant and state, read from the shipped classes. Button: each of the six variants at rest, hover and press, with focus, busy and disabled. Badge: which fill, edge and ink make each of the seven variants, where the view had listed its colours as one flat set. Tabs: the track, the selected tab and its derived 3.5px radius. Select: the trigger's five states, the open panel and the selected row. Input's rest state said its edge was 1px; it is the 1.5px hairline, --ui-stroke-hairline. No component, prop, token value or stylesheet changed.",
+          "affects": [
+            "package:cli",
+            "item:button",
+            "item:badge",
+            "item:tabs",
+            "item:select",
+            "item:input"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-27-the-indicator-slides-only-for-a",

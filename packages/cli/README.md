@@ -240,8 +240,17 @@ The data is generated in this repository (`pnpm agent-context`) and ships in
 such as LM Studio's `mcp.json`:
 
 ```json
-{ "mcpServers": { "diorama-ui": { "command": "npx", "args": ["-y", "@bydiorama/ui", "mcp"] } } }
+{ "mcpServers": { "diorama-ui": { "command": "npx", "args": ["-y", "@bydiorama/ui@latest", "mcp"] } } }
 ```
+
+`@latest` keeps the client on the newest release with nothing to edit: npx
+asks the registry on every launch and installs a newer version when there is
+one, so a release reaches every client at its next start. A bare
+`@bydiorama/ui` does the same from npx's cache, but takes a copy installed in
+the current project first. Pin a version (`@bydiorama/ui@0.3.0`) where runs
+must be comparable, as in an eval, and record it: a pinned version is never
+re-checked and starts offline. The server names its version in the MCP
+handshake (`serverInfo`).
 
 From a checkout, use `"command": "node"` with
 `["--experimental-strip-types", "<checkout>/packages/cli/bin/ui.ts", "mcp"]`.

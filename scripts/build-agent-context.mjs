@@ -15,6 +15,7 @@ import { ROOT } from "./lib/manifest.mjs";
 import { classesIn, stripComments } from "./lib/classes.mjs";
 import { card, designView, foundations, readTheme, tokenGroups, tokensUsed } from "./lib/agent-context.mjs";
 import { buildPatterns } from "./lib/patterns.mjs";
+import { COLOUR_ROLES } from "../packages/tokens/src/roles.ts";
 
 const output = join(ROOT, "packages/cli/data/agent-context.generated.json");
 const catalog = JSON.parse(readFileSync(join(ROOT, "apps/site/src/data/catalog.generated.json"), "utf8"));
@@ -37,7 +38,7 @@ const items = catalog.items.map(item => {
 // The same records the site serves at /patterns/<name>.md, with the same install command.
 const patterns = buildPatterns(ROOT, { install }).map(({ name, kind, title, intent, markdown }) => ({ name, kind, title, intent, markdown }));
 
-const data = `${JSON.stringify({ sourceHash: catalog.sourceHash, categories: catalog.categories, foundations: foundations(theme), items, patterns, tokens: tokenGroups(theme) }, null, 2)}\n`;
+const data = `${JSON.stringify({ sourceHash: catalog.sourceHash, categories: catalog.categories, foundations: foundations(theme, COLOUR_ROLES), items, patterns, tokens: tokenGroups(theme) }, null, 2)}\n`;
 if (process.argv.includes("--check")) {
   if (!existsSync(output) || readFileSync(output, "utf8") !== data) {
     console.error("Agent context data is stale. Run pnpm agent-context after changing typed docs, examples, block or screen stories, or theme zero.");

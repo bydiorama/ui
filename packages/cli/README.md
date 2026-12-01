@@ -217,9 +217,12 @@ through MCP, such as a local model drawing in Paper
 ([ADR 0031](../../ledger/decisions/0031-agent-context-over-mcp.md)). Two
 tools, with definitions of about 170 tokens together:
 
-- `ui_index` lists components by category with one-line descriptions, the
-  block and screen patterns, and the token groups. An optional word filters
-  it.
+- `ui_index` opens with the foundations: the typeface, the control, field,
+  radius, stroke, space and type-size scales, and what each colour family is
+  for with the ink that goes on each fill. Then it lists components by
+  category with one-line descriptions, the block and screen patterns, and
+  the token groups. An optional word filters the lists, never the
+  foundations.
 - `ui_get` takes names. View `design` (the default) returns parts, the token
   values the component uses, type roles, colour roles and what to avoid.
   View `code` returns the component's card: install line, composition,
@@ -228,6 +231,9 @@ tools, with definitions of about 170 tokens together:
   the rest that `ui_index` lists. Or patterns: `patterns/stat-tiles` returns
   the same record as the site's `/patterns/stat-tiles.md`, with the intent,
   a JSX skeleton of the parts and a snippet.
+
+A harness that reads URLs instead gets the same foundations and every token
+group from the site's `/tokens.md`.
 
 The data is generated in this repository (`pnpm agent-context`) and ships in
 `data/`, so the server needs no network. In an MCP client's configuration,

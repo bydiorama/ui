@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { foundations, readTheme } from "./agent-context.mjs";
+import { colourRoleLines, foundations, readTheme, tokenReference } from "./agent-context.mjs";
 import { ROOT } from "./manifest.mjs";
 
 const theme = css => readTheme(`@theme inline {}\n:root {\n${css}\n}`);
@@ -41,4 +41,21 @@ test("theme zero's foundations stay short enough to open every index", () => {
   assert.match(text, /Typeface: Aspekta/);
   assert.match(text, /Type sizes: 48, 32, 24, 20, 16, 14, 13, 12px/);
   assert.ok(text.length < 800, `${text.length} characters`);
+});
+
+test("colour role lines name the family, its tokens, its job, what it is not for and the ink", () => {
+  const [line] = colourRoleLines([{ name: "Status", tokens: ["--ui-intent-*"], use: "Status only", notFor: "a checked control", pairs: [["--ui-intent-success-bg", "--ui-intent-success-fg"]] }]);
+  assert.equal(line, "- Status (--ui-intent-*): Status only. Not for a checked control. Ink: --ui-intent-success-fg on --ui-intent-success-bg.");
+  const [summed] = colourRoleLines([{ name: "Status", tokens: ["--ui-intent-*"], use: "Status only", ink: "each -fg on its -bg", pairs: [["--ui-intent-success-bg", "--ui-intent-success-fg"]] }]);
+  assert.match(summed, /Ink: each -fg on its -bg\.$/);
+});
+
+test("the token reference opens with the foundations and then every group", () => {
+  const css = readFileSync(join(ROOT, "registry/themes/theme-zero/theme-zero.css"), "utf8");
+  const text = tokenReference(readTheme(css), [{ name: "Accent", tokens: ["--ui-bg-accent*"], use: "The one accent" }]);
+  assert.match(text, /^# Diorama UI tokens\n/);
+  assert.ok(text.indexOf("## Foundations") < text.indexOf("# Every token, by group"));
+  assert.match(text, /- Accent \(--ui-bg-accent\*\): The one accent\./);
+  assert.match(text, /\n## space\n\n- --ui-space-xs: 4px/);
+  assert.doesNotMatch(text, /# Tokens: /);
 });

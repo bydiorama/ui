@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-cli-mcp-serves-foundations-and-colour-roles",
+  "date": "2026-12-01",
+  "item": "system",
+  "kind": "addition",
+  "summary": "CLI 0.2.0 adds `bydiorama-ui mcp`, a stdio MCP server with two tools for agents that reach the design system only through MCP, such as a local model drawing in Paper (ADR 0031, now accepted). `ui_index` opens with the foundations: the typeface, the control, field, radius, stroke, space and type-size scales, and one line per colour family saying what it is for, what it is not for and which ink goes on each fill. It then lists components, patterns and token groups; `ui_get` returns a component's design or code view, a token group or a pattern record. The colour guidance comes from a new @bydiorama/tokens export, COLOUR_ROLES (packages/tokens/src/roles.ts): every colour token in the contract belongs to a family, and every pair it names is one the contrast audit measures, or its test fails. The site serves the same foundations and every token group at /tokens.md, linked from llms.txt and the agents guide. No component, prop, token value or stylesheet changed.",
+  "affects": [
+    "package:cli",
+    "package:tokens",
+    "site:tokens-reference",
+    "site:agents"
+  ],
+  "migration": {
+    "manual": "None needed. To use the server, add it to an MCP client's configuration, for example LM Studio's mcp.json: { \"mcpServers\": { \"diorama-ui\": { \"command\": \"npx\", \"args\": [\"-y\", \"@bydiorama/ui\", \"mcp\"] } } }. See packages/cli/README.md."
+  }
+}

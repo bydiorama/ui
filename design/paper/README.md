@@ -29,6 +29,14 @@ title-lg/md/sm, body-md/sm, label-md, caption and button-sm, each with a size an
 aliases, insets and the other seven type roles. Add them from the library file
 when a design needs them.
 
+The baseline's colour descriptions say what each colour is for, what it is not
+for, and the ink that goes on it or the fill it goes on. They come from
+`COLOUR_ROLES` in `packages/tokens/src/roles.ts`; regenerate them with
+`node scripts/paper-colour-descriptions.mjs <token names>` and paste the output
+into `set_tokens` (written 2026-12-01, token hash `1ba5929a`). A model reads
+descriptions only through `get_tokens`, not `get_basic_info`; they add about
+1,600 characters to it. The library file's descriptions are unchanged.
+
 A file outside the library, such as a site or a product, is a consumer file: it
 copies the baseline tokens in and does not edit them. Values still flow repo →
 library file → baseline; neither file is a source.

@@ -267,8 +267,18 @@ const FOUNDATION_SCALES = [
 const TYPE_SIZE = /^--ui-text-(?:display|title|body|label|caption|footnote|button|figure|dense)(?:-[a-z]+)?$/;
 const px = value => value.replace(/px$/, "");
 
-/** Typeface and size scales as Markdown, resolved from the theme. */
-export function foundations(theme) {
+/** One line per colour family: its tokens, its job, what it is not for, and the ink on each fill. */
+export function colourRoleLines(roles) {
+  return roles.map(role => {
+    const not = role.notFor ? ` Not for ${role.notFor}.` : "";
+    const said = role.ink ?? role.pairs?.map(([fill, ink]) => `${ink} on ${fill}`).join(", ");
+    const pairs = said ? ` Ink: ${said}.` : "";
+    return `- ${role.name} (${role.tokens.join(", ")}): ${role.use}.${not}${pairs}`;
+  });
+}
+
+/** Typeface, size scales and, when given, colour roles, as Markdown resolved from the theme. */
+export function foundations(theme, roles = []) {
   const font = theme.values.has("--ui-font-body") ? resolveValue("--ui-font-body", theme).split(",")[0].trim().replace(/^["']|["']$/g, "") : null;
   const lines = font ? [`- Typeface: ${font} (--ui-font-body), for all text`] : [];
   for (const [label, prefix, steps, suffix] of FOUNDATION_SCALES) {
@@ -282,7 +292,24 @@ export function foundations(theme) {
     .map(name => Number(px(resolveValue(name, theme).split("–").pop().trim()))))]
     .filter(Number.isFinite).sort((a, b) => b - a);
   if (sizes.length) lines.push(`- Type sizes: ${sizes.join(", ")}px (roles and weights in tokens/type)`);
-  return `## Foundations\nDraw with these values. A size between them is off the system.\n${lines.join("\n")}\n`;
+  const colour = roles.length ? `\nColour: take every colour from a token, by its job.\n${colourRoleLines(roles).join("\n")}\n` : "";
+  return `## Foundations\nDraw with these values. A size between them is off the system.\n${lines.join("\n")}\n${colour}`;
+}
+
+/**
+ * The whole token reference as one Markdown page, served at `/tokens.md`:
+ * the foundations the MCP index opens with, then every group `ui_get
+ * tokens/<group>` returns. The same renderer, so the two cannot disagree.
+ */
+export function tokenReference(theme, roles = []) {
+  const groups = Object.entries(tokenGroups(theme)).map(([group, text]) => text.replace(/^# Tokens: .*\n/, `## ${group}\n`).trimEnd());
+  return [
+    "# Diorama UI tokens",
+    "Theme zero at default density. Colours are the light value, with the dark one in brackets where it differs; a fluid size gives its range. Use the token, not the value: a raw value does not follow the theme.",
+    foundations(theme, roles).trimEnd(),
+    "# Every token, by group",
+    ...groups,
+  ].join("\n\n") + "\n";
 }
 
 /** Each token group as Markdown, for `ui_get tokens/<group>`. */

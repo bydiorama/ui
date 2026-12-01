@@ -25,4 +25,10 @@ export function related(docs: { alternatives?: readonly Alternative[] }): string
 export function cleanExample(source: string): string;
 export function card(item: CardItem, options?: { install?: string; example?: string }): string;
 /** Typeface and size scales as Markdown, resolved from a theme read by `readTheme`. */
-export function foundations(theme: unknown): string;
+export function foundations(theme: unknown, roles?: readonly ColourRoleLike[]): string;
+/** The fields of `ColourRole` (packages/tokens/src/roles.ts) the renderer reads. */
+export interface ColourRoleLike { name: string; tokens: readonly string[]; use: string; notFor?: string; ink?: string; pairs?: ReadonlyArray<readonly [string, string]> }
+/** Foundations and every token group as one Markdown page, for `/tokens.md`. */
+export function tokenReference(theme: unknown, roles?: readonly ColourRoleLike[]): string;
+export function readTheme(css: string): unknown;
+export function colourRoleLines(roles: readonly ColourRoleLike[]): string[];

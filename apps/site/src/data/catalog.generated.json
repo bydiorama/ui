@@ -1,5 +1,5 @@
 {
-  "sourceHash": "ee9d42dfb9cbc15db2db932dc8a2a3e6749ae7e8fb8c84d4b46713ac167ce5a4",
+  "sourceHash": "97be2007427ded12f4bff567f482d946d4dd9a65ee62566c571c74eefb697d6b",
   "categories": [
     "Actions",
     "Forms",
@@ -1799,6 +1799,16 @@
           "Do not set onDismiss without dismissLabel; it will not compile, which is the point.",
           "Do not pass a plain <Button variant=\"primary\"> as the action on a tinted banner — its fill measures 1.22-1.26:1 against the tint. Banner.Action picks the right treatment per role."
         ],
+        "alternatives": [
+          {
+            "name": "toast",
+            "when": "the message briefly confirms an action and belongs to no surface"
+          },
+          {
+            "name": "modal",
+            "when": "the message must be acknowledged before going on"
+          }
+        ],
         "a11y": {
           "role": "none by default — a static banner is part of the page, not an announcement. role=status + aria-live=polite only when isLive is set.",
           "name": "The message itself. The dismiss button carries its own required aria-label.",
@@ -1931,6 +1941,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-typed-docs-name-alternatives",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Typed docs gain an optional `alternatives` field: [{ name, when }], naming another public item by registry name and saying when to pick it instead. Ten docs carry it, for pairs whose docs already warn against picking one for the other: Checkbox and Switch, Select with Combobox and Multiselect, Sheet with Drawer and Modal, Toast with Banner and Modal, Tooltip and Popover. Cards, design views and the Markdown reference show it as a Related line. `pnpm check:graph` fails when an alternative names an item that is not public. No component, prop or style changed.",
+          "affects": [
+            "item:checkbox",
+            "item:switch",
+            "item:select",
+            "item:combobox",
+            "item:sheet",
+            "item:drawer",
+            "item:toast",
+            "item:banner",
+            "item:tooltip",
+            "item:popover",
+            "component:checkbox",
+            "component:switch",
+            "component:select",
+            "component:combobox",
+            "component:sheet",
+            "component:drawer",
+            "component:toast",
+            "component:banner",
+            "component:tooltip",
+            "component:popover",
+            "docs:alternatives"
+          ],
+          "migration": {
+            "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -10333,6 +10377,12 @@
           "Do not drop the label for a box-only checkbox, or pass aria-label instead — use isLabelHidden, which keeps the name in the DOM.",
           "Do not rely on the box alone as the target. The label is the target; keeping it short does not shrink the 24px floor."
         ],
+        "alternatives": [
+          {
+            "name": "switch",
+            "when": "the change takes effect the moment it is flipped, with no form to submit"
+          }
+        ],
         "a11y": {
           "role": "checkbox (native). Mixed state comes from the `indeterminate` DOM property, which maps to aria-checked=\"mixed\" without an ARIA attribute.",
           "name": "The children, via the wrapping <label>. No aria-label is used or needed — isLabelHidden clips the text with sr-only rather than removing it, so the name survives.",
@@ -10446,6 +10496,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-typed-docs-name-alternatives",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Typed docs gain an optional `alternatives` field: [{ name, when }], naming another public item by registry name and saying when to pick it instead. Ten docs carry it, for pairs whose docs already warn against picking one for the other: Checkbox and Switch, Select with Combobox and Multiselect, Sheet with Drawer and Modal, Toast with Banner and Modal, Tooltip and Popover. Cards, design views and the Markdown reference show it as a Related line. `pnpm check:graph` fails when an alternative names an item that is not public. No component, prop or style changed.",
+          "affects": [
+            "item:checkbox",
+            "item:switch",
+            "item:select",
+            "item:combobox",
+            "item:sheet",
+            "item:drawer",
+            "item:toast",
+            "item:banner",
+            "item:tooltip",
+            "item:popover",
+            "component:checkbox",
+            "component:switch",
+            "component:select",
+            "component:combobox",
+            "component:sheet",
+            "component:drawer",
+            "component:toast",
+            "component:banner",
+            "component:tooltip",
+            "component:popover",
+            "docs:alternatives"
+          ],
+          "migration": {
+            "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-density-bound-choice-row-floor-and",
@@ -11459,6 +11543,12 @@
           "Do not bold matched substrings: bold is already the selection channel (see knownGaps).",
           "Do not import Base UI types into your own props — check:boundaries fails the build (ADR 0012)."
         ],
+        "alternatives": [
+          {
+            "name": "select",
+            "when": "it is one value from a short, known list and typing adds nothing"
+          }
+        ],
         "a11y": {
           "role": "The ARIA 1.2 combobox: an <input role=\"combobox\" aria-autocomplete=\"list\"> controlling a role=listbox, with role=group sections named by their headings and role=option rows (links included). From Base UI.",
           "name": "label via <label for>. errorText and helperText join aria-describedby, error first. The clear control and chevron carry clearLabel and triggerLabel.",
@@ -11733,6 +11823,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-typed-docs-name-alternatives",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Typed docs gain an optional `alternatives` field: [{ name, when }], naming another public item by registry name and saying when to pick it instead. Ten docs carry it, for pairs whose docs already warn against picking one for the other: Checkbox and Switch, Select with Combobox and Multiselect, Sheet with Drawer and Modal, Toast with Banner and Modal, Tooltip and Popover. Cards, design views and the Markdown reference show it as a Related line. `pnpm check:graph` fails when an alternative names an item that is not public. No component, prop or style changed.",
+          "affects": [
+            "item:checkbox",
+            "item:switch",
+            "item:select",
+            "item:combobox",
+            "item:sheet",
+            "item:drawer",
+            "item:toast",
+            "item:banner",
+            "item:tooltip",
+            "item:popover",
+            "component:checkbox",
+            "component:switch",
+            "component:select",
+            "component:combobox",
+            "component:sheet",
+            "component:drawer",
+            "component:toast",
+            "component:banner",
+            "component:tooltip",
+            "component:popover",
+            "docs:alternatives"
+          ],
+          "migration": {
+            "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-picker-chevrons-cross-fade-through-iconswap",
@@ -13986,6 +14110,12 @@
           "Do not rely on the drag alone. Without snapPoints a tap on the handle closes it; with them a tap STEPS UP and wraps from the tallest back to the shortest, so both directions stay reachable, and dismissal moves to the scrim and Escape.",
           "Do not import Base UI types into your own props — `check:boundaries` fails the build (ADR 0002)."
         ],
+        "alternatives": [
+          {
+            "name": "sheet",
+            "when": "the panel holds navigation or slides in from a side edge, with no drag to dismiss"
+          }
+        ],
         "a11y": {
           "role": "dialog, modal (from Base UI). The page behind is inert and does not scroll while open.",
           "name": "The `label` prop, as aria-label.",
@@ -14077,6 +14207,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-typed-docs-name-alternatives",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Typed docs gain an optional `alternatives` field: [{ name, when }], naming another public item by registry name and saying when to pick it instead. Ten docs carry it, for pairs whose docs already warn against picking one for the other: Checkbox and Switch, Select with Combobox and Multiselect, Sheet with Drawer and Modal, Toast with Banner and Modal, Tooltip and Popover. Cards, design views and the Markdown reference show it as a Related line. `pnpm check:graph` fails when an alternative names an item that is not public. No component, prop or style changed.",
+          "affects": [
+            "item:checkbox",
+            "item:switch",
+            "item:select",
+            "item:combobox",
+            "item:sheet",
+            "item:drawer",
+            "item:toast",
+            "item:banner",
+            "item:tooltip",
+            "item:popover",
+            "component:checkbox",
+            "component:switch",
+            "component:select",
+            "component:combobox",
+            "component:sheet",
+            "component:drawer",
+            "component:toast",
+            "component:banner",
+            "component:tooltip",
+            "component:popover",
+            "docs:alternatives"
+          ],
+          "migration": {
+            "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-drawer-detent-height-eases",
@@ -21668,6 +21832,12 @@
           "Do not give list rows Menu's 46px padding back with a className; the density is the list panel's, and the 12px lane the search glyph sits on depends on it.",
           "Do not reach for a Popover as a tooltip. A tooltip is hover-triggered and non-interactive; this is a focusable dialog."
         ],
+        "alternatives": [
+          {
+            "name": "tooltip",
+            "when": "it only names a control on hover or focus, with nothing to reach inside"
+          }
+        ],
         "a11y": {
           "role": "dialog (from Base UI). The trigger carries aria-haspopup=\"dialog\" and aria-expanded, verified in Chromium.",
           "name": "Popover.Title, wired through aria-labelledby automatically. A panel with no Title needs an explicit aria-label.",
@@ -21767,6 +21937,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-typed-docs-name-alternatives",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Typed docs gain an optional `alternatives` field: [{ name, when }], naming another public item by registry name and saying when to pick it instead. Ten docs carry it, for pairs whose docs already warn against picking one for the other: Checkbox and Switch, Select with Combobox and Multiselect, Sheet with Drawer and Modal, Toast with Banner and Modal, Tooltip and Popover. Cards, design views and the Markdown reference show it as a Related line. `pnpm check:graph` fails when an alternative names an item that is not public. No component, prop or style changed.",
+          "affects": [
+            "item:checkbox",
+            "item:switch",
+            "item:select",
+            "item:combobox",
+            "item:sheet",
+            "item:drawer",
+            "item:toast",
+            "item:banner",
+            "item:tooltip",
+            "item:popover",
+            "component:checkbox",
+            "component:switch",
+            "component:select",
+            "component:combobox",
+            "component:sheet",
+            "component:drawer",
+            "component:toast",
+            "component:banner",
+            "component:tooltip",
+            "component:popover",
+            "docs:alternatives"
+          ],
+          "migration": {
+            "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-popover-list-panel",
@@ -22298,7 +22502,7 @@
             "notes": "Width-driven, not transform — scaling would squash the rounded ends into ellipses."
           }
         ],
-        "composition": "Progress\n├─ value          number (required) — clamped into 0…max\n├─ max?           default 100\n├─ label          string (required) — the accessible name\n├─ isLabelHidden? / hasValueText?\n└─ size?          lg (20px) | sm (8px)",
+        "composition": "Progress\n├─ value          number (required) — clamped into 0…max\n├─ max?           default 100\n├─ label          string (required) — the accessible name\n├─ isLabelHidden? / hasValueText?\n└─ size?          md (16px) | sm (8px) | xs (6px)",
         "props": {
           "value": {
             "type": "number",
@@ -22321,9 +22525,9 @@
             "notes": "Shows the rounded percentage beside the label, as the sheet draws it."
           },
           "size": {
-            "type": "\"md\" | \"sm\"",
+            "type": "\"md\" | \"sm\" | \"xs\"",
             "default": "\"md\"",
-            "notes": "16px and 8px tracks, both drawn. RENAMED from lg|sm and the large track resized from 20px: the sheet draws --ui-space-lg (16), and Slider's own scale calls 16px `md`. A `lg` that meant 20px here and 24px there is exactly the shared-vocabulary problem CONVENTIONS §2 exists to prevent."
+            "notes": "16px, 8px and 6px tracks. xs is the track the Image Upload sheet draws inside a file row; it exists so that row reuses Progress instead of hand-rolling a bar. RENAMED from lg|sm and the large track resized from 20px: the sheet draws --ui-space-lg (16), and Slider's own scale calls 16px `md`. A `lg` that meant 20px here and 24px there is exactly the shared-vocabulary problem CONVENTIONS §2 exists to prevent."
           },
           "variant": {
             "type": "\"solid\" | \"gradient\"",
@@ -22334,7 +22538,7 @@
         "do": [
           "Give every bar a label, even when hidden; it is the accessible name.",
           "Use max for counts ('3 of 4 files') rather than converting to a percentage yourself.",
-          "Use sm inline in dense lists and lg where progress is the point of the screen."
+          "Use sm inline in dense lists and md where progress is the point of the screen."
         ],
         "dont": [
           "Do not use Progress for an unknown duration — an indeterminate state is not drawn and is not implemented; see knownGaps.",
@@ -22422,6 +22626,19 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-progress-doc-names-xs-size",
+          "date": "2026-12-01",
+          "item": "progress",
+          "kind": "fix",
+          "summary": "Progress's typed doc now matches its source: `size` is \"md\" | \"sm\" | \"xs\" (16, 8 and 6px tracks), where the doc listed only md and sm and its composition tree still said lg (20px). xs is the track Image Upload draws inside a file row. The do entry that said lg now says md. No component, prop or style changed; only the documentation, so cards and the agent context no longer call xs invalid.",
+          "affects": [
+            "prop:size",
+            "docs:progress",
+            "component:progress"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-data-slot-is-component-owned-at",
@@ -23628,6 +23845,16 @@
           "Do not import Base UI types into your own props — `check:boundaries` fails the build (ADR 0002).",
           "Do not put the description into the label (\"Viewer — read only\"): it then appears in the trigger and is announced as part of the name."
         ],
+        "alternatives": [
+          {
+            "name": "combobox",
+            "when": "the list is long or free text matters, so people type to find the option"
+          },
+          {
+            "name": "multiselect",
+            "when": "more than one value can be chosen"
+          }
+        ],
         "a11y": {
           "role": "A button trigger paired with a listbox (from Base UI), with one option per item and the chosen one marked.",
           "name": "The `label` prop via aria-labelledby. errorText and helperText are wired through aria-describedby together. An option with a description is named by its label alone (aria-labelledby on the option) and described by the second line (aria-describedby) — without the labelledby, its name would be computed from the whole row and the description read twice.",
@@ -23776,6 +24003,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-typed-docs-name-alternatives",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Typed docs gain an optional `alternatives` field: [{ name, when }], naming another public item by registry name and saying when to pick it instead. Ten docs carry it, for pairs whose docs already warn against picking one for the other: Checkbox and Switch, Select with Combobox and Multiselect, Sheet with Drawer and Modal, Toast with Banner and Modal, Tooltip and Popover. Cards, design views and the Markdown reference show it as a Related line. `pnpm check:graph` fails when an alternative names an item that is not public. No component, prop or style changed.",
+          "affects": [
+            "item:checkbox",
+            "item:switch",
+            "item:select",
+            "item:combobox",
+            "item:sheet",
+            "item:drawer",
+            "item:toast",
+            "item:banner",
+            "item:tooltip",
+            "item:popover",
+            "component:checkbox",
+            "component:switch",
+            "component:select",
+            "component:combobox",
+            "component:sheet",
+            "component:drawer",
+            "component:toast",
+            "component:banner",
+            "component:tooltip",
+            "component:popover",
+            "docs:alternatives"
+          ],
+          "migration": {
+            "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-select-option-rows-ease-their-highlight",
@@ -24167,6 +24428,16 @@
           "Do not nest a Sheet in a Sheet. A drawer that opens a drawer is a step in a flow, not a layer.",
           "Do not import Base UI types into your own props — `check:boundaries` fails the build (ADR 0002)."
         ],
+        "alternatives": [
+          {
+            "name": "drawer",
+            "when": "a quick task comes up from the bottom on a phone and is dismissed by dragging"
+          },
+          {
+            "name": "modal",
+            "when": "it is a decision or short task on desktop, where a side panel is more than it needs"
+          }
+        ],
         "a11y": {
           "role": "dialog, modal (from Base UI). The page behind is inert and does not scroll while open.",
           "name": "The `label` prop as aria-label, and `Sheet.Title` as aria-labelledby when there is one. BOTH are set and aria-labelledby wins, so two that disagree announce the Title and leave `label` silently unused — asserted in the browser suite, in both directions.",
@@ -24251,6 +24522,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-typed-docs-name-alternatives",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Typed docs gain an optional `alternatives` field: [{ name, when }], naming another public item by registry name and saying when to pick it instead. Ten docs carry it, for pairs whose docs already warn against picking one for the other: Checkbox and Switch, Select with Combobox and Multiselect, Sheet with Drawer and Modal, Toast with Banner and Modal, Tooltip and Popover. Cards, design views and the Markdown reference show it as a Related line. `pnpm check:graph` fails when an alternative names an item that is not public. No component, prop or style changed.",
+          "affects": [
+            "item:checkbox",
+            "item:switch",
+            "item:select",
+            "item:combobox",
+            "item:sheet",
+            "item:drawer",
+            "item:toast",
+            "item:banner",
+            "item:tooltip",
+            "item:popover",
+            "component:checkbox",
+            "component:switch",
+            "component:select",
+            "component:combobox",
+            "component:sheet",
+            "component:drawer",
+            "component:toast",
+            "component:banner",
+            "component:tooltip",
+            "component:popover",
+            "docs:alternatives"
+          ],
+          "migration": {
+            "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -28290,6 +28595,12 @@
           "Do not add on/off text inside the track; the label already says what it does, and the role announces the state.",
           "Do not override the track with an unlayered `[data-slot=track]` rule — it outranks every state, disabled included. Use the two custom properties."
         ],
+        "alternatives": [
+          {
+            "name": "checkbox",
+            "when": "the choice is part of a form that is saved or submitted later"
+          }
+        ],
         "a11y": {
           "role": "switch, on a native checkbox input. The role changes only how it is ANNOUNCED — 'on/off' rather than 'checked' — which is the entire difference from Checkbox at this layer.",
           "name": "The children, via the wrapping <label>. No aria-label is used or needed.",
@@ -28388,6 +28699,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-typed-docs-name-alternatives",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Typed docs gain an optional `alternatives` field: [{ name, when }], naming another public item by registry name and saying when to pick it instead. Ten docs carry it, for pairs whose docs already warn against picking one for the other: Checkbox and Switch, Select with Combobox and Multiselect, Sheet with Drawer and Modal, Toast with Banner and Modal, Tooltip and Popover. Cards, design views and the Markdown reference show it as a Related line. `pnpm check:graph` fails when an alternative names an item that is not public. No component, prop or style changed.",
+          "affects": [
+            "item:checkbox",
+            "item:switch",
+            "item:select",
+            "item:combobox",
+            "item:sheet",
+            "item:drawer",
+            "item:toast",
+            "item:banner",
+            "item:tooltip",
+            "item:popover",
+            "component:checkbox",
+            "component:switch",
+            "component:select",
+            "component:combobox",
+            "component:sheet",
+            "component:drawer",
+            "component:toast",
+            "component:banner",
+            "component:tooltip",
+            "component:popover",
+            "docs:alternatives"
+          ],
+          "migration": {
+            "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-switch-on-track-themable-per-instance",
@@ -28970,7 +29315,7 @@
           "The focus ring on a row is square; the sheet draws it at radius-sm. A <tr> cannot reliably take a border-radius in either border model, and the ring is drawn on the row rather than on its cells."
         ],
         "motion": "Rows transition `background-color` on hover; sortable header cells transition `background-color` and `color`; the sort indicator transitions `opacity` and `rotate`, so it fades in when a column is asked about and flips between ascending and descending. All at --ui-duration-fast with --ui-ease-out. `rotate` is named individually — Tailwind v4 writes it standalone. The glyph is always in the layout, so revealing it moves nothing.",
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/SWQ-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/29FY-0"
       },
       "files": [
         {
@@ -31091,6 +31436,16 @@
           "Do not put a second action in a toast. One action plus Close is the whole vocabulary; more is a dialog.",
           "Do not import Base UI's Toast directly for custom internals — compose a request to design instead (the per-toast anatomy is deliberately not public API)."
         ],
+        "alternatives": [
+          {
+            "name": "banner",
+            "when": "the message belongs to one surface and should stay beside it"
+          },
+          {
+            "name": "modal",
+            "when": "the message must be acknowledged before going on"
+          }
+        ],
         "a11y": {
           "role": "The viewport is a landmark region (Base UI), named by `label`; each toast announces via the manager's live region.",
           "name": "Viewport: `label` (required). Close buttons: `dismissLabel` (required). Both required at the type level because an unnamed landmark and a nameless icon button are the two failures nothing visual ever catches.",
@@ -31255,6 +31610,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-typed-docs-name-alternatives",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Typed docs gain an optional `alternatives` field: [{ name, when }], naming another public item by registry name and saying when to pick it instead. Ten docs carry it, for pairs whose docs already warn against picking one for the other: Checkbox and Switch, Select with Combobox and Multiselect, Sheet with Drawer and Modal, Toast with Banner and Modal, Tooltip and Popover. Cards, design views and the Markdown reference show it as a Related line. `pnpm check:graph` fails when an alternative names an item that is not public. No component, prop or style changed.",
+          "affects": [
+            "item:checkbox",
+            "item:switch",
+            "item:select",
+            "item:combobox",
+            "item:sheet",
+            "item:drawer",
+            "item:toast",
+            "item:banner",
+            "item:tooltip",
+            "item:popover",
+            "component:checkbox",
+            "component:switch",
+            "component:select",
+            "component:combobox",
+            "component:sheet",
+            "component:drawer",
+            "component:toast",
+            "component:banner",
+            "component:tooltip",
+            "component:popover",
+            "docs:alternatives"
+          ],
+          "migration": {
+            "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-toast-type-glyph-cross-fades-through-iconswap",
@@ -31452,6 +31841,12 @@
           "Do not use one for validation. An error has to stay visible while the field is being fixed; that is Input's errorText.",
           "Do not use one for a paragraph. That is a Popover, which can be reached, scrolled and dismissed."
         ],
+        "alternatives": [
+          {
+            "name": "popover",
+            "when": "the content is more than a phrase, holds a control, or is needed to finish the task"
+          }
+        ],
         "a11y": {
           "role": "role=\"tooltip\" on the chip, and aria-describedby on the trigger pointing at it. BOTH ARE SET BY THIS COMPONENT, not by the behaviour layer: measured against @base-ui/react@1.7.0, an open popup carries data-open, data-side, data-align and a tabindex and no role, and the trigger gets an id and data-popup-open and no aria-describedby. A tooltip built on the primitive alone is decoration — visible to a pointer and absent to a screen reader.",
           "name": "None of its own. It DESCRIBES the trigger; the trigger keeps whatever accessible name it already had, which is why an icon-only Button still needs its aria-label.",
@@ -31545,6 +31940,40 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-typed-docs-name-alternatives",
+          "date": "2026-12-01",
+          "item": "system",
+          "kind": "addition",
+          "summary": "Typed docs gain an optional `alternatives` field: [{ name, when }], naming another public item by registry name and saying when to pick it instead. Ten docs carry it, for pairs whose docs already warn against picking one for the other: Checkbox and Switch, Select with Combobox and Multiselect, Sheet with Drawer and Modal, Toast with Banner and Modal, Tooltip and Popover. Cards, design views and the Markdown reference show it as a Related line. `pnpm check:graph` fails when an alternative names an item that is not public. No component, prop or style changed.",
+          "affects": [
+            "item:checkbox",
+            "item:switch",
+            "item:select",
+            "item:combobox",
+            "item:sheet",
+            "item:drawer",
+            "item:toast",
+            "item:banner",
+            "item:tooltip",
+            "item:popover",
+            "component:checkbox",
+            "component:switch",
+            "component:select",
+            "component:combobox",
+            "component:sheet",
+            "component:drawer",
+            "component:toast",
+            "component:banner",
+            "component:tooltip",
+            "component:popover",
+            "docs:alternatives"
+          ],
+          "migration": {
+            "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",

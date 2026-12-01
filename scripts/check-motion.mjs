@@ -55,9 +55,21 @@ import { ROOT } from "./lib/manifest.mjs";
  * duration to be worth the false positives.
  */
 const LITERALS = [
-  { test: /\b\d+ms\b/, what: "a literal duration in milliseconds" },
-  { test: /cubic-bezier\s*\(/, what: "a literal cubic-bezier easing" },
-  { test: /\b(?:duration|delay|ease)-\[/, what: "an arbitrary-value timing utility" },
+  {
+    test: /\b\d+ms\b/,
+    what: "a literal duration in milliseconds",
+    fix: "Use duration-(--ui-duration-fast|base|slow|enter), or the recipe pair motionMicro / motionStandard / motionDeliberate from @/lib/motion. For a repeating animation use duration-(--ui-duration-loop); for a computed repeating beat use --ui-tick.",
+  },
+  {
+    test: /cubic-bezier\s*\(/,
+    what: "a literal cubic-bezier easing",
+    fix: "Use ease-(--ui-ease-out), or --ui-ease-in / --ui-ease-default / --ui-ease-spring when the motion calls for one.",
+  },
+  {
+    test: /\b(?:duration|delay|ease)-\[/,
+    what: "an arbitrary-value timing utility",
+    fix: "Use duration-(--ui-duration-*) or ease-(--ui-ease-*) with parentheses, not brackets. For a staged entrance, wrap the items in the Stagger component (registry/ui/stagger); a hand-written stagger uses [transition-delay:calc(var(--ui-stagger-index)*var(--ui-stagger-step))]. There is no other delay token.",
+  },
 ];
 
 /**
@@ -232,12 +244,9 @@ for (const dir of ["registry/ui", "registry/blocks", "registry/lib", "registry/h
     const source = stripComments(readFileSync(file, "utf8"));
     scanned++;
 
-    for (const { test, what } of LITERALS) {
+    for (const { test, what, fix } of LITERALS) {
       if (test.test(source)) {
-        errors.push(
-          `${rel}: ${what}. Motion timing comes from --ui-duration-* / --ui-ease-* ` +
-            `(ADR 0005) — use the custom-property form, e.g. duration-(--ui-duration-base).`,
-        );
+        errors.push(`${rel}: ${what}. ${fix} Timing comes from tokens (ADR 0005).`);
       }
     }
 
@@ -245,25 +254,25 @@ for (const dir of ["registry/ui", "registry/blocks", "registry/lib", "registry/h
     if (delay) {
       errors.push(
         `${rel}: \`${delay[0]}\` hands a behaviour-layer prop a bare number. ` +
-          `A delay is not a duration — nothing is animating while it runs, and it is read by ` +
-          `JavaScript rather than CSS, so it cannot be a --ui-duration-* token. Import the named ` +
-          `constant from @/lib/motion instead: HOVER_INTENT_DELAY_MS, HOVER_INTENT_CLOSE_MS, ` +
-          `HOVER_INTENT_SKIP_MS.`,
+          `Import the named constant from @/lib/motion instead: HOVER_INTENT_DELAY_MS, ` +
+          `HOVER_INTENT_CLOSE_MS or HOVER_INTENT_SKIP_MS. A delay is read by JavaScript, ` +
+          `so it cannot be a --ui-duration-* token.`,
       );
     }
 
     if (TRANSITION_ALL.test(source)) {
       errors.push(
-        `${rel}: transitions \`all\`. Enumerate the animated properties (CONVENTIONS §6) — ` +
-          `\`all\` animates whatever a later change happens to introduce.`,
+        `${rel}: transitions \`all\`. Name the properties that change: transition-colors, transition-opacity, ` +
+          `transition-transform (covers translate, scale and rotate), or transition-[a,b] for others ` +
+          `(CONVENTIONS §6). \`all\` animates whatever a later change happens to introduce.`,
       );
     }
 
     if (rel !== LEVEL_SOURCE && MEDIA_QUERY.test(source)) {
       errors.push(
-        `${rel}: asks \`prefers-reduced-motion\` directly, so it ignores the motion level an ` +
-          `app sets with data-ui-motion. Ask \`motionLevel(element)\` from @/lib/motion, and ` +
-          `\`subscribeMotionLevel\` for anything long-lived (ADR 0028).`,
+        `${rel}: asks \`prefers-reduced-motion\` directly. Call \`motionLevel(element)\` from @/lib/motion, ` +
+          `and \`subscribeMotionLevel\` for anything long-lived, so the level an app sets with ` +
+          `data-ui-motion is honoured (ADR 0028).`,
       );
     }
 
@@ -271,18 +280,18 @@ for (const dir of ["registry/ui", "registry/blocks", "registry/lib", "registry/h
       for (const [utility] of literal.matchAll(ENTER_EXIT_TRAVEL)) {
         if (TRAVEL_TOKEN.test(utility)) continue;
         errors.push(
-          `${rel}: \`${utility}\` moves an entering or leaving surface by a literal amount, which ` +
-            `\`reduced\` cannot take away. Write a scale as scale-(--ui-enter-scale) and a slide ` +
-            `against --ui-motion-travel, e.g. translate-y-[calc(100%*var(--ui-motion-travel))] (ADR 0028).`,
+          `${rel}: \`${utility}\` moves an entering or leaving surface by a literal amount. Write a scale ` +
+            `as scale-(--ui-enter-scale) and a slide against --ui-motion-travel, e.g. ` +
+            `translate-y-[calc(100%*var(--ui-motion-travel))], so \`reduced\` can take the travel away (ADR 0028).`,
         );
       }
 
       if (HEIGHT_TRANSITION.test(literal) && VERTICAL_PADDING.test(literal) && !PADDING_TRANSITION.test(literal)) {
         errors.push(
-          `${rel}: transitions height on an element that also holds vertical padding. With ` +
-            `border-box sizing height 0 stops at padding + border, so the fold stalls there and ` +
-            `then jumps shut. Transition padding-top and padding-bottom with the height, or move ` +
-            `the padding to an inner element (Presence's collapse, ADR 0030 study).`,
+          `${rel}: transitions height on an element that also holds vertical padding. Move the padding ` +
+            `to an inner element, or transition padding-top and padding-bottom with the height ` +
+            `(transition-[height,padding-top,padding-bottom]). With border-box sizing height 0 stops ` +
+            `at padding + border, so the fold stalls there and then jumps shut (ADR 0030 study).`,
         );
       }
 
@@ -291,10 +300,10 @@ for (const dir of ["registry/ui", "registry/blocks", "registry/lib", "registry/h
       const unguarded = keyframes.filter((k) => !literal.includes(`motion-safe:${k}`));
       if (unguarded.length && !REDUCE_GUARD.test(literal) && !MOTION_SAFE.test(literal)) {
         errors.push(
-          `${rel}: \`${unguarded[0]}\` runs below the \`full\` motion level. A keyframe carries ` +
-            `its own timing, so the token layer cannot collapse it — prefix \`motion-safe:\` ` +
-            `or add \`motion-reduce:animate-none\` on the same element. Both variants read the ` +
-            `motion level as well as the OS (ADR 0028).`,
+          `${rel}: \`${unguarded[0]}\` runs below the \`full\` motion level. Prefix it \`motion-safe:\` ` +
+            `or add \`motion-reduce:animate-none\` on the same element; both variants read the ` +
+            `motion level as well as the OS. A keyframe carries its own timing, so the token ` +
+            `layer cannot collapse it (ADR 0028).`,
         );
       }
     }
@@ -320,7 +329,8 @@ for (const dir of ["registry/ui", "registry/blocks", "registry/lib", "registry/h
     } else if (pair[1] !== classes[1] || pair[2] !== classes[2]) {
       errors.push(
         `${recipe} is ${classes[1]} + ${classes[2]}, but --ui-motion-${intent} is ${pair[1]} + ${pair[2]}. ` +
-          `A recipe and its intent are one pair (ADR 0028 §7): change both, or neither.`,
+          `Make them match: edit registry/lib/motion/motion.ts and packages/tokens/src/base.ts together ` +
+          `(ADR 0028 §7).`,
       );
     }
   }
@@ -346,8 +356,9 @@ for (const [root, name] of ["registry/ui", "registry/blocks"].flatMap((r) => rea
   }
   errors.push(
     `${relative(ROOT, doc)}: ${name} animates and declares no top-level \`motion:\` note. ` +
-      `Say what moves, what drives it, and what reduced motion does to it — the visual ` +
-      `baselines capture one static frame and can never describe this.`,
+      `Add a \`motion:\` string at the top level of the doc (two-space indent) saying what moves, ` +
+      `what drives it, and what reduced motion does to it; registry/ui/sheet/sheet.doc.ts is a model. ` +
+      `The visual baselines capture one static frame and cannot describe this.`,
   );
 }
 

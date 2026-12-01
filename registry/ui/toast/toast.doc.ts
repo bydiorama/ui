@@ -67,6 +67,12 @@ Toast.Provider               limit? timeout?          — once, around the app
     "Do not import Base UI's Toast directly for custom internals — compose a request to design instead (the per-toast anatomy is deliberately not public API).",
   ],
 
+  // Other items to pick instead, by registry name, and when.
+  alternatives: [
+    { name: "banner", when: "the message belongs to one surface and should stay beside it" },
+    { name: "modal", when: "the message must be acknowledged before going on" },
+  ],
+
   a11y: {
     role: "The viewport is a landmark region (Base UI), named by `label`; each toast announces via the manager's live region.",
     name: "Viewport: `label` (required). Close buttons: `dismissLabel` (required). Both required at the type level because an unnamed landmark and a nameless icon button are the two failures nothing visual ever catches.",

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { CARD_AVOID_COUNT, CARD_MAX_BYTES } from "./lib/agent-context.mjs";
+import { buildPatterns } from "./lib/patterns.mjs";
 import { join, relative, resolve } from "node:path";
 import { ROOT, readManifest } from "./lib/manifest.mjs";
 import { isPublicItem, GROWTH_METRIC } from "./lib/site.mjs";
@@ -9,14 +11,36 @@ const errors = [];
 const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]);
 if (!existsSync(out)) throw Error("Build the site before checking its output.");
 for (const item of readManifest().items.filter(isPublicItem)) {
-  for (const path of [`components/${item.name}/index.html`, `components/${item.name}.md`, `r/${item.name}.json`]) {
+  for (const path of [`components/${item.name}/index.html`, `components/${item.name}.md`, `components/${item.name}.card.md`, `r/${item.name}.json`]) {
     if (!existsSync(join(out, path))) errors.push(`Missing public output: ${path}`);
+  }
+  const cardPath = join(out, `components/${item.name}.card.md`);
+  if (existsSync(cardPath)) {
+    const bytes = statSync(cardPath).size;
+    // Cards are what an agent reads first, so they stay small (docs/agent-context-plan.md, Step 1).
+    if (bytes > CARD_MAX_BYTES) errors.push(`${item.name}: card is ${bytes} B, over the ${CARD_MAX_BYTES} B cap. Shorten the example in apps/site/src/examples/${item.name}.tsx, the composition tree or the first ${CARD_AVOID_COUNT} \`dont\` entries in its .doc.ts.`);
   }
   const reference = join(out, `components/${item.name}/index.html`);
   if (existsSync(reference)) {
     const html = readFileSync(reference, "utf8");
     // The stage holds the live example, and the example's source is highlighted into the page at build time.
     if (!html.includes('class="preview-frame"') || !html.includes('class="astro-code')) errors.push(`${item.name}: public references must include a preview and its example source.`);
+  }
+}
+// Pattern records (Step 4): one per block and screen. Their size cap is
+// enforced when the generator runs, so only the route is checked here.
+for (const { name } of buildPatterns(ROOT)) {
+  if (!existsSync(join(out, `patterns/${name}.md`))) errors.push(`Missing public output: patterns/${name}.md`);
+}
+// Agent-facing Markdown links by site path, so a broken link would not show
+// up in the HTML walk below. Code blocks are skipped.
+const agentMarkdown = walk(out).filter(path => /[\\/]patterns[\\/][^\\/]+\.md$|\.card\.md$/.test(path) || path === join(out, "llms.txt"));
+for (const file of agentMarkdown) {
+  const text = readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "");
+  for (const match of text.matchAll(/(?:\]\(|^|\s)(\/[a-z0-9][\w./-]*)/gm)) {
+    const path = match[1].replace(/[.,;:]+$/, "");
+    const target = join(out, path);
+    if (!existsSync(path.endsWith("/") ? join(target, "index.html") : target)) errors.push(`${relative(out, file)}: broken local link ${path}`);
   }
 }
 const index = JSON.parse(readFileSync(join(out, "r/registry.json"), "utf8"));
@@ -42,4 +66,4 @@ for (const file of walk(out).filter(path => path.endsWith(".html"))) {
   }
 }
 if (errors.length) { console.error([...new Set(errors)].join("\n")); process.exit(1); }
-console.log("public routes, registry index, local links and home copy checked");
+console.log("public routes, card sizes, pattern routes, registry index, local links and home copy checked");

@@ -45,6 +45,7 @@ import { addItems, type FileWriter } from "../src/add.ts";
 import { nodeThemeIo, resolveTokensEntry, runTheme, THEME_SCHEMES, type ThemeScheme } from "../src/theme.ts";
 
 import { initProject, readProjectConfig } from "../src/project-config.ts";
+import { readContextData, serve } from "../src/mcp.ts";
 
 const GITHUB_OWNER = "bydiorama";
 const GITHUB_REPO = "ui";
@@ -332,6 +333,22 @@ async function cmdTheme(flags: Record<string, string | boolean>) {
 }
 
 const HELP: Record<string, string> = {
+  mcp: `Usage: bydiorama-ui mcp
+
+Runs an MCP server over stdin/stdout for agents that reach the design system
+only through MCP, such as a local model drawing in Paper. Two tools:
+
+  ui_index   Components by category with one-line descriptions, the block and
+             screen patterns, and the token groups. Takes an optional filter
+             word.
+  ui_get     Components by name: view "design" (parts, sizes, type, colour
+             roles, what to avoid) or "code" (props, composition, example).
+             Also token groups, such as tokens/space or tokens/type, and
+             patterns, such as patterns/stat-tiles (intent, skeleton, snippet).
+
+The data ships with the CLI and needs no network. In an MCP client config:
+
+  { "mcpServers": { "diorama-ui": { "command": "npx", "args": ["-y", "@bydiorama/ui", "mcp"] } } }`,
   init: `Usage: bydiorama-ui init [--src <source-directory>]
 
 Creates ui.config.json for the owned install channel. Existing shadcn aliases
@@ -346,6 +363,7 @@ Commands:
   lock <item...>  Record already-installed items in ui.lock.json (or --all).
   sync            Report drift for every locked item, with applicable ledger entries.
   theme           Emit a brand seed's theme stylesheet (or --check it is current).
+  mcp             Serve the design system to an agent over MCP (stdio).
 
 Flags (all commands):
   --cwd <path>               Consumer app root (default: the current directory).
@@ -454,6 +472,10 @@ async function main() {
     await cmdSync(flags);
   } else if (command === "theme") {
     await cmdTheme(flags);
+  } else if (command === "mcp") {
+    // stdout carries the protocol; nothing else may print to it.
+    const { version } = JSON.parse(await readFile(new URL(existsSync(new URL("../package.json", import.meta.url)) ? "../package.json" : "../../package.json", import.meta.url), "utf8")) as { version: string };
+    await serve(readContextData(), version);
   } else {
     console.error(HELP.general);
     process.exitCode = 1;

@@ -136,10 +136,10 @@ Work through `CONVENTIONS.md` §1–§10 with the file open. The ones that bit:
 
 ### 4 · Typed doc (`*.doc.ts`)
 
-Write `lead`, a short public sentence about what the component does. Keep
-library totals, test totals and internal issue history out of it. The detailed
-`summary` remains the reasoning. Public pages and Markdown twins read this
-same file; do not write a second component reference in `apps/site`.
+Write `lead`: one public sentence on what the component does, with no
+library or test totals and no issue history. `summary` keeps the reasoning.
+Site pages and twins read this file; write no second reference in
+`apps/site`.
 
 Anatomy, composition tree (agents compose from trees, not prose), props with
 *why* notes, do/don't, an a11y block with an explicit keyboard table and
@@ -147,17 +147,23 @@ declared contrast pairs for the audit, a `forwarding` block once the component i
 compound, and an honest `knownGaps` list. This file feeds docs/Storybook/MCP —
 prose elsewhere doesn't exist.
 
+Order `dont` by cost of the mistake: the card (`/components/<name>.card.md`),
+which agents read first, carries the first three and fails
+`check-site-output` over 3 KB. When a `dont` points at another item, add
+`alternatives: [{ name, when }]` (`when`: one line, no `;`), the card's
+Related line; `pnpm graph` checks it.
+
 ### 5 · Stories (`*.stories.tsx`)
 
-Minimum set: `Playground`, a `Matrix` mirroring the Paper sheet's own layout
-(so visual diffing is like-for-like), `States`, and **`BrandThemed` — theme
+Minimum set: `Playground`, a `Matrix` mirroring the Paper sheet's layout
+(so visual diffs are like-for-like), `States`, and **`BrandThemed` — theme
 zero beside a hostile brand seed (pale-yellow accent) — mandatory** per
 AGENTS.md.
 
 **Stories are gates, not demos:** every story runs through axe at error
 severity in the `stories` vitest project, so an inaccessible story fails CI.
 Give interactive stories a real handler (`onClick: fn()`) — a control with no
-observable response *reads as broken* and generates false bug reports. Don't
+observable response *reads as broken* and draws false bug reports. Don't
 spread the args bag into components with discriminated-union props
 (`exactOptionalPropertyTypes` breaks the union); pass what the story needs.
 
@@ -174,7 +180,7 @@ spread the args bag into components with discriminated-union props
 - **`await` running transitions before reading computed style.** A read taken
   immediately after a state change returns the value the property is
   transitioning *from* — so a working focus ring reads as broken. Use a
-  `settled(el)` helper over `el.getAnimations()`. This cost an hour once.
+  `settled(el)` helper over `el.getAnimations()`.
 - Cover, at minimum: the keyboard contract, the focus indicator *painted*
   (not declared), per-size typography as computed values, the forwarding
   contract, and every state the design draws.
@@ -207,8 +213,9 @@ spread the args bag into components with discriminated-union props
   the manifest, typed docs, registry, contrast report and ledger. Every public
   item gets its reference page, Markdown twin, search entry and registry route
   from that data; no route or catalog list to edit. `pnpm check:site-data`
-  fails on drift. Run it LAST: `contrast:build`, `skills:build` and a ledger
-  edit all change its inputs, and running it before them leaves it stale. Run `pnpm site:build` to prove the routes and links exist.
+  fails on drift. Run it LAST, since `contrast:build`, `skills:build` and
+  ledger edits change its inputs; then `pnpm agent-context`, then
+  `pnpm site:build` to prove the routes and links exist.
 - A live specimen's Buttons stay at the default size. `size="sm"` there
   needs a `size sm:` comment naming the dense part it sits in, or
   `check:site-source` fails (ADR 0029). Stories may show every size; a

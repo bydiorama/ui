@@ -15,6 +15,31 @@ import {
 import { readManifest, ROOT } from "./lib/manifest.mjs";
 import { join } from "node:path";
 
+/**
+ * A SKILL.md is read whole into an agent's context once its description wins,
+ * so its size is a per-use token cost. Over the limit, split it: the ordered
+ * steps stay in SKILL.md and detail moves to a `reference/` file read on demand.
+ * The limit is in bytes (`wc -c`), not lines: a table's long rows cost the
+ * same as many short lines.
+ */
+const MAX_SKILL_BYTES = 12 * 1024;
+
+/**
+ * Skills allowed over the limit, each with a byte ceiling at its size when it
+ * was declared, so an exception can never grow, and a reason. An exception is
+ * a debt: the entry fails once the skill fits under the limit, and its ceiling
+ * must come down with any trim (a deliberate ratchet: the check fails on
+ * shrink as well as growth, so the ceiling always equals the real size).
+ * Re-measure with `wc -c` on each registry/skills/<name>/SKILL.md when a skill changes.
+ */
+const OVERSIZE = new Map([
+  ["design-component", { ceiling: 28669, reason: "split pending the skill-loading comparison in docs/agent-context-plan.md Step 2" }],
+  ["add-component", { ceiling: 15700, reason: "split pending the skill-loading comparison in docs/agent-context-plan.md Step 2" }],
+  ["build-demo-page", { ceiling: 13887, reason: "split pending the skill-loading comparison in docs/agent-context-plan.md Step 2" }],
+  ["polish-interface", { ceiling: 13628, reason: "craft rule numbering and MIT notice — maintainer decision" }],
+  ["build-motion-component", { ceiling: 12535, reason: "split pending the skill-loading comparison in docs/agent-context-plan.md Step 2" }],
+]);
+
 const errors = [];
 const skills = readSkills();
 const seenNames = new Set();
@@ -76,6 +101,23 @@ for (const skill of skills) {
     }
   }
 
+  const bytes = Buffer.byteLength(skill.source, "utf8");
+  const exception = OVERSIZE.get(skill.dir);
+  if (exception) {
+    if (bytes <= MAX_SKILL_BYTES) {
+      errors.push(`${where}: SKILL.md is ${bytes} bytes, under the ${MAX_SKILL_BYTES} limit — remove its OVERSIZE entry`);
+    } else if (bytes > exception.ceiling) {
+      errors.push(`${where}: SKILL.md is ${bytes} bytes, over its OVERSIZE ceiling of ${exception.ceiling} — an exception cannot grow; move detail to reference/`);
+    } else if (bytes < exception.ceiling) {
+      errors.push(`${where}: SKILL.md shrank to ${bytes} bytes — lower its OVERSIZE ceiling from ${exception.ceiling} to ${bytes} so it cannot grow back`);
+    }
+  } else if (bytes > MAX_SKILL_BYTES) {
+    errors.push(
+      `${where}: SKILL.md is ${bytes} bytes, over the ${MAX_SKILL_BYTES} limit. ` +
+        `Move per-step detail to a reference/ file read on demand, or split the skill.`,
+    );
+  }
+
   // A shipped skill's manifest entry names its SKILL.md and where the plugin
   // carries it. Reference files beside it travel with it (skills:build).
   if (skill.isDistributed) {
@@ -85,6 +127,12 @@ for (const skill of skills) {
       errors.push(`${where}: the manifest item must list one file, its SKILL.md, with target "${expected}" (got "${target}")`);
     }
   }
+}
+
+for (const [dir, { ceiling, reason }] of OVERSIZE) {
+  if (!skills.some((s) => s.dir === dir)) errors.push(`OVERSIZE lists "${dir}", which is not a skill. Remove the entry.`);
+  if (!reason || !reason.trim()) errors.push(`OVERSIZE entry "${dir}" needs a reason`);
+  if (!Number.isInteger(ceiling) || ceiling <= MAX_SKILL_BYTES) errors.push(`OVERSIZE entry "${dir}" needs an integer ceiling above ${MAX_SKILL_BYTES}`);
 }
 
 // A skill declared in the manifest with no source directory would generate a

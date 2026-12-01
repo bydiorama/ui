@@ -92,8 +92,10 @@ for (const item of manifest.items.filter(({ type }) => type === "ui")) {
     }
     if (/<svg\b/.test(source)) {
       errors.push(
-        `${file.path}: renders a raw <svg>. Use griddy-icons, or use CSS for a ` +
-          `non-icon visual state such as a spinner. A missing glyph is an icon-set gap, not a private asset.`,
+        `${file.path}: renders a raw <svg>. Import the glyph from griddy-icons; if the set has none, ` +
+          `file an icon-set gap and do not draw one. For a non-icon visual state such as a spinner, use CSS. ` +
+          `Only a component whose output IS a drawing computed from props (a plot, a pattern) is exempt, ` +
+          `through an ALLOWED_RAW_SVG entry in scripts/check-icons.mjs that a reviewer must accept (ADR 0004, CONVENTIONS §7).`,
       );
     }
   }

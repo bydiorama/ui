@@ -105,7 +105,7 @@ These gaps are why the plan measures before it builds.
 | Constrained composition tree for small models | Late experiment only | The format tax falls on exactly the open-weight tier it was meant to help. If tried: flat element map, two passes |
 | Relations graph | Derived edges only, plus a few authored | Unproven. `registryDependencies` (73 of 97 items) and the token-consumer check already hold the derived edges |
 | Tiered docs per model | No | One generated set with progressive disclosure; the model's budget decides how far it reads |
-| Shorter skills | Keep, gated | Four skills exceed the 200-line limit `create-skill` sets, and no check enforces it. The heavy context is also what produced the one good result, so each cut needs the eval |
+| Shorter skills | Keep, gated | Four skills exceed the 200-line limit `create-skill` set, and no check enforced it (since replaced by a 12 KB limit in `check:skills`). The heavy context is also what produced the one good result, so each cut needs the eval |
 
 ## Measurements
 

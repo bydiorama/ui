@@ -1,0 +1,268 @@
+// Short agent-facing views of a public item, generated from the same catalog
+// data as the site's full Markdown twins (docs/agent-context-plan.md, Step 1).
+//
+// A card is what an agent reads before the twin: what the item is, how to
+// install it, its props without their notes, its composition, the first three
+// things to avoid and one type-checked example. The twin stays the complete
+// reference; the card links to it.
+//
+// Plain `.mjs` with a `.d.mts` beside it, like geometry-laws.mjs: the site
+// imports it from TypeScript and gates run it in a cold clone.
+
+/** Cards over this many bytes fail `check:site-output`. */
+export const CARD_MAX_BYTES = 3 * 1024;
+/** How many `dont` entries a card carries, in authored order. */
+export const CARD_AVOID_COUNT = 3;
+
+const inline = value => String(value).replaceAll("\n", " ").trim();
+
+/**
+ * Site-only scaffolding in examples: the `specimen-*` and `example-*` classes
+ * from the site stylesheet. Other classes in the same attribute stay; an
+ * attribute left empty is removed.
+ */
+export function cleanExample(source) {
+  return source.replace(/(\s+)className="([^"]*)"/g, (whole, space, classes) => {
+    const kept = classes.split(/\s+/).filter(name => name && !/^(?:specimen|example)-/.test(name));
+    return kept.length ? `${space}className="${kept.join(" ")}"` : "";
+  }).trim();
+}
+
+/**
+ * The authored alternative-to relation as one line (Step 5): which item to
+ * pick instead, and when. Empty when the doc names none.
+ */
+export function related(docs) {
+  const alternatives = docs.alternatives ?? [];
+  if (!alternatives.length) return "";
+  return `Related: ${alternatives.map(({ name, when }) => `use \`${name}\` when ${inline(when).replace(/\.$/, "")}`).join("; ")}.`;
+}
+
+function prop(name, { type, default: fallback, required }) {
+  const head = fallback === undefined || fallback === null || fallback === "" ? name : `${name} = ${inline(fallback)}`;
+  return `- ${head}: ${type ? inline(type) : "unknown"}${required ? " (required)" : ""}`;
+}
+
+/**
+ * @param item a catalog item (apps/site/src/data/catalog.generated.json)
+ * @param options.install the command that installs the item
+ * @param options.example the item's example source, if it has one
+ */
+export function card(item, { install, example } = {}) {
+  const { docs } = item;
+  const composition = docs.composition?.trim() ?? "";
+  // The composition tree already names most props, often with more context
+  // than a type; listing them again would double the card's largest part.
+  const named = new Set(composition.match(/[A-Za-z_$][\w$]*/g) ?? []);
+  const props = Object.entries(docs.props ?? {}).filter(([name]) => !named.has(name));
+  const avoid = (docs.dont ?? []).slice(0, CARD_AVOID_COUNT);
+  const code = example ? cleanExample(example) : "";
+  const relation = related(docs);
+  const body = [
+    `# ${item.title}`,
+    item.lead,
+    [`Install: \`${install}\``, `Full reference: /components/${item.name}.md`].join("\n"),
+    ...(relation ? [relation] : []),
+    ...(composition ? ["## Composition", `\`\`\`text\n${composition}\n\`\`\``] : []),
+    ...(props.length ? [composition ? "## Other props" : "## Props", props.map(([name, value]) => prop(name, value)).join("\n")] : []),
+    ...(avoid.length ? ["## Avoid", avoid.map(text => `- ${inline(text)}`).join("\n")] : []),
+  ];
+  const withExample = [...body, ...(code ? ["## Example", `\`\`\`tsx\n${code}\n\`\`\``] : [])].join("\n\n") + "\n";
+  if (new TextEncoder().encode(withExample).length <= CARD_MAX_BYTES) return withExample;
+  // The example is the one part the full reference repeats verbatim, so it
+  // gives way first; anything still over the cap fails check:site-output.
+  return [...body, `Example: in the full reference, /components/${item.name}.md`].join("\n\n") + "\n";
+}
+
+// ---------------------------------------------------------------------------
+// The `design` view (Step 6): what a model drawing in Paper needs and cannot
+// read from colour tokens alone — parts, the sizes and radii the component
+// actually uses, with their values, and the type roles it sets.
+
+/** Declarations of one top-level block, `@theme inline` or `:root`. */
+function block(css, opener) {
+  const start = css.indexOf(`${opener} {`);
+  if (start < 0) throw Error(`theme stylesheet has no ${opener} block`);
+  let depth = 0, i = css.indexOf("{", start);
+  const from = i + 1;
+  for (; i < css.length; i++) {
+    if (css[i] === "{") depth++;
+    else if (css[i] === "}" && --depth === 0) break;
+  }
+  const map = new Map();
+  for (const [, name, value] of css.slice(from, i).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) map.set(name, value.trim());
+  return map;
+}
+
+/** Theme zero's Tailwind map and its `:root` values (default density). */
+export function readTheme(css) {
+  return { utilities: block(css, "@theme inline"), values: block(css, ":root") };
+}
+
+/** The argument list of the call that opens at `open`, and where it ends. */
+function call(text, open) {
+  let depth = 0, i = open;
+  for (; i < text.length; i++) {
+    if (text[i] === "(") depth++;
+    else if (text[i] === ")" && --depth === 0) break;
+  }
+  const args = [], inner = text.slice(open + 1, i);
+  let level = 0, last = 0;
+  for (let j = 0; j < inner.length; j++) {
+    if (inner[j] === "(") level++;
+    else if (inner[j] === ")") level--;
+    else if (inner[j] === "," && level === 0) { args.push(inner.slice(last, j).trim()); last = j + 1; }
+  }
+  args.push(inner.slice(last).trim());
+  return { args, end: i + 1 };
+}
+
+/** A token's value with every `var()` followed and rem written as px. */
+export function resolveValue(name, theme, seen = new Set()) {
+  if (seen.has(name)) return null;
+  seen.add(name);
+  let value = theme.values.get(name) ?? theme.utilities.get(name);
+  if (value === undefined) return null;
+  for (let at = value.indexOf("var("); at >= 0; at = value.indexOf("var(")) {
+    const { args, end } = call(value, at + 3);
+    const inner = resolveValue(args[0], theme, new Set(seen)) ?? (args[1] !== undefined ? args[1] : "?");
+    value = value.slice(0, at) + inner + value.slice(end);
+  }
+  for (let at = value.indexOf("clamp("); at >= 0; at = value.indexOf("clamp(")) {
+    const { args, end } = call(value, at + 5);
+    value = `${value.slice(0, at)}${args[0]}–${args[2]}${value.slice(end)}`;
+  }
+  for (let at = value.indexOf("light-dark("); at >= 0; at = value.indexOf("light-dark(")) {
+    const { args, end } = call(value, at + 10);
+    value = `${value.slice(0, at)}${args[0]} (dark ${args[1]})${value.slice(end)}`;
+  }
+  return value.replace(/(-?\d*\.?\d+)rem\b/g, (_, n) => `${+(n * 16).toFixed(2)}px`);
+}
+
+// Tokens that are behaviour rather than something drawn: stacking, motion,
+// and the focus ring's composite (its width is listed under stroke).
+const NOT_DRAWN = /^--ui-(?:z-|press-|duration-|ease-|motion-|stagger-|enter-|focus-ring$)/;
+const SPACING = /^(?:size|h|w|min-h|min-w|max-h|max-w|p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|inset(?:-[xy])?|top|right|bottom|left|start|end|space-[xy])$/;
+const KIND = { spacing: "size", radius: "radius", text: "type", color: "colour", "border-width": "stroke", "ring-width": "stroke", "outline-width": "stroke", "default-border-width": "stroke", "default-ring-width": "stroke", shadow: "elevation" };
+
+/** Which theme variable a utility reads, as [namespace, variable] candidates. */
+function candidates(utility) {
+  const direct = utility.match(/\((--ui-[\w-]+)\)|var\((--ui-[\w-]+)/);
+  if (direct) return [["direct", direct[1] ?? direct[2]]];
+  if (utility.includes("[")) return [];
+  const bare = { border: "default-border-width", ring: "default-ring-width", outline: "default-outline-width" }[utility];
+  if (bare) return [[bare, `--${bare}`]];
+  const match = utility.match(/^(-?)([a-z]+(?:-[a-z]+)?)-(.+)$/);
+  if (!match) return [];
+  let [, , prefix, key] = match;
+  key = key.replace(/\/\d+$/, "");
+  // `min-h-…` and `border-t-…` split one hyphen too early or late; retry.
+  const first = utility.match(/^([a-z]+)-(.+)$/);
+  const options = [[prefix, key], ...(first ? [[first[1], first[2].replace(/\/\d+$/, "")]] : [])];
+  const out = [];
+  for (const [p, k] of options) {
+    if (SPACING.test(p)) out.push(["spacing", `--spacing-${k}`]);
+    if (/^rounded(?:-[tblrse]{1,2})?$/.test(p)) out.push(["radius", `--radius-${k}`]);
+    if (p === "rounded" && k) out.push(["radius", `--radius-${k}`]);
+    if (p === "text") out.push(["text", `--text-${k}`], ["color", `--color-${k}`]);
+    if (/^(?:bg|fill|stroke|divide|from|to|via|accent|caret|decoration)$/.test(p)) out.push(["color", `--color-${k}`]);
+    if (/^(?:border|ring|outline)(?:-[xytrblse])?$/.test(p)) {
+      const kind = p.split("-")[0];
+      out.push([`${kind}-width`, `--${kind}-width-${k}`], ["color", `--color-${k}`]);
+    }
+    if (p === "shadow") out.push(["shadow", `--shadow-${k}`]);
+  }
+  return out;
+}
+
+/**
+ * The tokens a set of utilities reads, grouped by kind, each with its
+ * resolved value. Tailwind's numeric spacing (`size-4.5`) is not a token;
+ * it is reported as a size with the utility named.
+ */
+export function tokensUsed(classes, theme) {
+  const used = { size: new Map(), radius: new Map(), type: new Map(), stroke: new Map(), colour: new Map(), elevation: new Map() };
+  for (const raw of classes) {
+    const utility = raw.replace(/^(?:[^:[\]()]+:|[^:]*\[[^\]]*\]:)+/, "").replace(/^!|!$/g, "").replace(/^-/, "");
+    const numeric = utility.match(/^(size|h|w|min-h|min-w|gap|p[xy]?|m[xy]?)-(\d+(?:\.5)?)$/);
+    if (numeric) { if (+numeric[2]) used.size.set(utility, `${+numeric[2] * 4}px (Tailwind scale, not a token)`); continue; }
+    for (const [space, variable] of candidates(utility)) {
+      const mapped = space === "direct" ? variable : theme.utilities.get(variable);
+      if (mapped === undefined) continue;
+      const token = mapped.match(/^var\((--ui-[\w-]+)\)$/)?.[1] ?? (variable.startsWith("--ui-") ? variable : null);
+      if (!token || NOT_DRAWN.test(token)) continue;
+      // The token's own name wins over the utility's namespace: `p-px`-style
+      // spacing can read a stroke width, and that is still a stroke.
+      const kind = /^--ui-(?:stroke-|focus-ring-width)/.test(token) ? "stroke"
+        : /radius/.test(token) ? "radius"
+        : space === "direct"
+          ? (/^--ui-(?:bg|text|border|intent|data)-/.test(token) && !/-(?:height|inset|width)$/.test(token) ? "colour" : "size")
+          : KIND[space] ?? "size";
+      if (kind === "type") {
+        const weight = resolveValue(`${token}-weight`, theme);
+        used.type.set(token, `${resolveValue(token, theme)}${weight ? `, weight ${weight}` : ""}`);
+      } else used[kind].set(token, resolveValue(token, theme));
+      break;
+    }
+  }
+  return used;
+}
+
+const firstSentences = (text, max = 160) => {
+  const flat = inline(text ?? "");
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "));
+  return end > 40 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
+};
+
+/** The design view of one item: what to draw, with which values. */
+export const DESIGN_MAX_BYTES = 3 * 1024;
+export function designView(item, used, noteLength = 160) {
+  const { docs } = item;
+  const values = (map, label) => map.size ? [`## ${label}`, [...map].sort(([a], [b]) => a.localeCompare(b)).map(([name, value]) => `- ${name}: ${value}`).join("\n")] : [];
+  const relation = related(docs);
+  const view = [
+    `# ${item.title}: design`,
+    item.lead,
+    ...(docs.design ? [`Paper sheet: ${docs.design}`] : []),
+    ...(relation ? [relation] : []),
+    ...(docs.anatomy?.length ? ["## Parts", docs.anatomy.map(part => `- ${part.part}${part.notes && noteLength ? `: ${firstSentences(part.notes, noteLength)}` : ""}`).join("\n")] : []),
+    ...values(used.size, "Sizes (default density)"),
+    ...values(used.radius, "Radius"),
+    ...values(used.stroke, "Stroke"),
+    ...values(used.type, "Type"),
+    ...(used.colour.size ? ["## Colour roles", [...used.colour.keys()].sort().join(", ")] : []),
+    ...((docs.dont?.length) ? ["## Avoid", docs.dont.slice(0, CARD_AVOID_COUNT).map(text => `- ${inline(text)}`).join("\n")] : []),
+  ].join("\n\n") + "\n";
+  // Part notes give way first, then go: the values are what Paper lacks.
+  if (new TextEncoder().encode(view).length <= DESIGN_MAX_BYTES || noteLength === 0) return view;
+  return designView(item, used, noteLength > 80 ? 80 : 0);
+}
+
+const TOKEN_GROUPS = {
+  space: /^--ui-space-/,
+  control: /^--ui-(?:control|field|hit-area|choice|row)-/,
+  radius: /^--ui-(?:radius|control-radius)-/,
+  stroke: /^--ui-(?:stroke|focus-ring-(?:width|offset))/,
+  type: /^--ui-text-(?:display|title|body|label|caption|footnote|button|figure|dense)-[a-z]+$|^--ui-text-(?:caption|footnote|figure)$|^--ui-(?:font|weight)-/,
+  "colour/text": /^--ui-text-(?!(?:display|title|body|label|caption|footnote|button|figure|dense)\b)/,
+  "colour/bg": /^--ui-bg-/,
+  "colour/border": /^--ui-border-/,
+  "colour/intent": /^--ui-intent-/,
+  elevation: /^--ui-shadow-/,
+};
+
+/** Each token group as Markdown, for `ui_get tokens/<group>`. */
+export function tokenGroups(theme) {
+  const groups = {};
+  for (const [group, pattern] of Object.entries(TOKEN_GROUPS)) {
+    const names = [...theme.values.keys()].filter(name => pattern.test(name) && !/-(?:weight|leading|tracking)$/.test(name) || (group === "type" && /^--ui-(?:font|weight)-/.test(name)));
+    const lines = names.map(name => {
+      const weight = group === "type" ? resolveValue(`${name}-weight`, theme) : null;
+      return `- ${name}: ${resolveValue(name, theme)}${weight ? `, weight ${weight}` : ""}`;
+    });
+    groups[group] = `# Tokens: ${group}\n\n${lines.join("\n")}\n`;
+  }
+  return groups;
+}

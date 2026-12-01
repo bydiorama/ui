@@ -90,6 +90,11 @@ Combobox   label (required) / isLabelHidden?
     "Do not import Base UI types into your own props — check:boundaries fails the build (ADR 0012).",
   ],
 
+  // Other items to pick instead, by registry name, and when.
+  alternatives: [
+    { name: "select", when: "it is one value from a short, known list and typing adds nothing" },
+  ],
+
   a11y: {
     role: "The ARIA 1.2 combobox: an <input role=\"combobox\" aria-autocomplete=\"list\"> controlling a role=listbox, with role=group sections named by their headings and role=option rows (links included). From Base UI.",
     name: "label via <label for>. errorText and helperText join aria-describedby, error first. The clear control and chevron carry clearLabel and triggerLabel.",

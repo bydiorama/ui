@@ -55,6 +55,12 @@ Select   label (required) / isLabelHidden?
     "Do not put the description into the label (\"Viewer — read only\"): it then appears in the trigger and is announced as part of the name.",
   ],
 
+  // Other items to pick instead, by registry name, and when.
+  alternatives: [
+    { name: "combobox", when: "the list is long or free text matters, so people type to find the option" },
+    { name: "multiselect", when: "more than one value can be chosen" },
+  ],
+
   a11y: {
     role: "A button trigger paired with a listbox (from Base UI), with one option per item and the chosen one marked.",
     name: "The `label` prop via aria-labelledby. errorText and helperText are wired through aria-describedby together. An option with a description is named by its label alone (aria-labelledby on the option) and described by the second line (aria-describedby) — without the labelledby, its name would be computed from the whole row and the description read twice.",

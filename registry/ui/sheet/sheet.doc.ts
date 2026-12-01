@@ -95,6 +95,12 @@ Sheet
     "Do not import Base UI types into your own props — `check:boundaries` fails the build (ADR 0002).",
   ],
 
+  // Other items to pick instead, by registry name, and when.
+  alternatives: [
+    { name: "drawer", when: "a quick task comes up from the bottom on a phone and is dismissed by dragging" },
+    { name: "modal", when: "it is a decision or short task on desktop, where a side panel is more than it needs" },
+  ],
+
   a11y: {
     role: "dialog, modal (from Base UI). The page behind is inert and does not scroll while open.",
     name: "The `label` prop as aria-label, and `Sheet.Title` as aria-labelledby when there is one. BOTH are set and aria-labelledby wins, so two that disagree announce the Title and leave `label` silently unused — asserted in the browser suite, in both directions.",

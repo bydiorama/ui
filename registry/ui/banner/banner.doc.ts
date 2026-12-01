@@ -68,6 +68,12 @@ Banner
     "Do not pass a plain <Button variant=\"primary\"> as the action on a tinted banner — its fill measures 1.22-1.26:1 against the tint. Banner.Action picks the right treatment per role.",
   ],
 
+  // Other items to pick instead, by registry name, and when.
+  alternatives: [
+    { name: "toast", when: "the message briefly confirms an action and belongs to no surface" },
+    { name: "modal", when: "the message must be acknowledged before going on" },
+  ],
+
   a11y: {
     role: "none by default — a static banner is part of the page, not an announcement. role=status + aria-live=polite only when isLive is set.",
     name: "The message itself. The dismiss button carries its own required aria-label.",

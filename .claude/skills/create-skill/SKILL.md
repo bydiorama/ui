@@ -88,8 +88,12 @@ phrasings someone would actually type when they need it.
   it.
 - **Do not restate `CONVENTIONS.md`.** It is the binding rulebook; a skill
   that copies it will drift from it. Reference the rule and name the token.
-- Keep it under ~200 lines. A skill that needs more is two skills, or is
-  documentation wearing a skill's front matter.
+- Keep `SKILL.md` under 12 KB (12288 bytes, `wc -c`). Lines are the wrong
+  unit: long table rows cost the same as many short lines. A skill that
+  needs more is two skills, or is documentation wearing a skill's front
+  matter. Move per-step detail to a `reference/` file read on demand.
+  `check:skills` enforces the limit; an oversize skill needs a declared
+  exception in `scripts/validate-skills.mjs` with a byte ceiling and a reason.
 
 ## Steps
 

@@ -27,5 +27,11 @@ try {
   writeFileSync(button, edited);
   run(["add", "button", "--registry-path", root, "--revision", revision]);
   assert.equal(readFileSync(button, "utf8"), edited);
-  console.log("Packed npx CLI: owned init, dependency installation, provenance, sync and local edit preservation passed.");
+  // The MCP server reads data/ from the package; a tarball without it fails here.
+  const mcp = execFileSync("npm", ["exec", "--offline", "--yes", `--package=${tarball}`, "--", "bydiorama-ui", "mcp"], {
+    cwd: temporary, encoding: "utf8",
+    input: `${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "ui_get", arguments: { names: ["button"] } } })}\n`,
+  });
+  assert.match(JSON.parse(mcp.trim().split("\n").at(-1)).result.content[0].text, /^# Button: design/);
+  console.log("Packed npx CLI: owned init, dependency installation, provenance, sync, local edit preservation and the MCP server passed.");
 } finally { rmSync(temporary, { recursive: true, force: true }); }

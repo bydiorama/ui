@@ -14,6 +14,49 @@ editable source.** Token flow is repo → Paper, never the reverse.
 | Section exports | `exports/` (PDF) — the whole Style Guide is `exports/style-guide.pdf` |
 | Geometry, as numbers | `specs/<item>.geometry.json` — see below |
 
+## Two public token files
+
+| File | Tokens | For |
+|---|---|---|
+| [Diorama UI — Baseline tokens](https://app.paper.design/file/01M8RPF5AQSA7GV845T8T47KNX) | 27 colour roles + 44 structural | The starting point for any file that uses the system. A model reads every token in a file on each `get_basic_info`, so this set stays small |
+| [The library file](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R) | Every theme-zero token Paper can type, plus palette primitives | The component sheets and full granularity: insets, per-role leading and tracking, dense and figure type, glass |
+
+The baseline's structural set: `--ui-font-body`; the ten type roles display-lg/md,
+title-lg/md/sm, body-md/sm, label-md, caption and button-sm, each with a size and a
+`-weight`; the space scale `xs`…`4xl`; control heights 24/32/44 and field heights
+32/40/48; `--ui-hit-area-min`; the three stroke widths; radius `sm`…`xl` and
+`full`. Left out: leading and tracking (every role uses -0.02em), the stack and inset
+aliases, insets and the other seven type roles. Add them from the library file
+when a design needs them.
+
+A file outside the library, such as a site or a product, is a consumer file: it
+copies the baseline tokens in and does not edit them. Values still flow repo →
+library file → baseline; neither file is a source.
+
+**Synced 2026-12-01.** All 174 tokens the library file shared with theme zero
+matched the light scheme, so nothing was corrected. 90 were added: control,
+field, row, nav and choice sizes, field shape, strokes, focus-ring width and
+offset, control radii, glass and placeholder colours, four type roles, and
+`-weight`, `-leading` and `-tracking` for all 17 roles. 42 theme tokens have no
+Paper type and are not in the file: motion (19), shadows (8), z (8), measure (3),
+gradients (2), the composite `--ui-focus-ring` and `--ui-type-step`.
+
+The same day, 12 Paper-only aliases were removed. Their usages were rebound to
+the contract role each resolved to, so nothing changed on the canvas, and the
+labels on the chart, graph, Questionnaire, Media and Style Guide sheets now name
+that role. The aliases: data `grid`/`axis`/`label`/`highlight` → border-subtle,
+border-default, text-muted, bg-hover (ADR 0023 §5); `graph-edge`/`-edge-active`/
+`-node-ring`/`-canvas` → border-control, text-primary, border-strong, bg-base;
+`tool-active-bg`/`-ink` → bg-emphasis, text-on-emphasis; `canvas-selection` →
+border-focus; `border-width` → stroke-default. Kept, and described as proposed
+in Paper: `--ui-data-seq-1…7` and `--ui-data-div-*`, the Heatmap ramps in
+`docs/charts-and-graphs-plan.md`, which no contract role can stand in for.
+
+The Table sheet got the body clip the code has (radius 11 = radius-lg − padding
+− border) in all eight tables, replacing 12px corners on the first and last rows,
+and `specs/table.geometry.json` is now taken from it rather than from a site
+page.
+
 ## The Style Guide sheet
 
 `Components - Design` (page `4-0`), artboard

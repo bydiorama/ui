@@ -94,6 +94,11 @@ const NAMESPACES = [
   [/^(?:fill|stroke)-(.+)$/, "--color-"],
   [/^text-ink-(.+)$/, "--color-ink-"],
   [TYPE_SIZE, "--text-"],
+  // The ring OFFSET: a number is a width (the digit rule below waves it
+  // through; check:strokes rejects any but 0), anything else is a colour.
+  // Without this entry `ring-offset-0` fell to the ring colour pattern and
+  // asked for `--color-offset-0`.
+  [/^ring-offset-(.+)$/, "--color-"],
   [/^ring-(.+)$/, "--color-"],
   // Border COLOUR (widths/styles are numeric or keywords, filtered below).
   // Absent until Input arrived, because Button draws its resting edge with a
@@ -348,8 +353,10 @@ for (const { rel, source, classes, isStory } of sources) {
   // A box-shadow focus ring needs an outline fallback for forced colours.
   if (source.includes(FOCUS_RING) && !FORCED_FALLBACK.test(source)) {
     errors.push(
-      `${rel}: draws its focus ring with ${FOCUS_RING} but has no \`forced-colors:outline\` fallback — ` +
-        `forced-colors mode forces box-shadow to none, so the indicator DISAPPEARS in Windows High Contrast.`,
+      `${rel}: draws its focus ring with ${FOCUS_RING} but has no \`forced-colors:outline\` fallback. ` +
+        `Add focus-visible:forced-colors:outline focus-visible:forced-colors:outline-focus beside it ` +
+        `(registry/ui/tabs/tabs.tsx is a model). Forced-colors mode forces box-shadow to none, so ` +
+        `the indicator disappears in Windows High Contrast.`,
     );
   }
 
@@ -361,9 +368,9 @@ for (const { rel, source, classes, isStory } of sources) {
   for (const list of lists) {
     if (/\btransform\b/.test(list[1])) {
       errors.push(
-        `${rel}: "${list[0]}" lists \`transform\`, which no scale/translate/rotate utility sets in ` +
-          `Tailwind v4 — they set the standalone properties. Name \`scale\`/\`translate\`/\`rotate\`, ` +
-          `or use transition-transform.`,
+        `${rel}: "${list[0]}" lists \`transform\`. Name \`scale\`, \`translate\` or \`rotate\` in the list, ` +
+          `or use transition-transform. In Tailwind v4 those utilities set the standalone properties, ` +
+          `so a \`transform\` entry transitions nothing.`,
       );
     }
   }
@@ -372,8 +379,9 @@ for (const { rel, source, classes, isStory } of sources) {
   for (const property of new Set([...source.matchAll(ENTER_EXIT)].map((m) => m[1]))) {
     if (covered || lists.some((l) => new RegExp(`\\b${property}\\b`).test(l[1]))) continue;
     errors.push(
-      `${rel}: enters or exits with \`${property}-*\` but no transition names \`${property}\` — ` +
-        `it will snap, not animate. Add it to the transition list, or use transition-transform.`,
+      `${rel}: enters or exits with \`${property}-*\` but no transition names \`${property}\`. ` +
+        `Add \`${property}\` to the transition list, or use transition-transform; ` +
+        `without one the surface snaps into place.`,
     );
   }
 
@@ -392,7 +400,10 @@ for (const { rel, source, classes, isStory } of sources) {
     if (sizing && SPACING_STEPS.has(sizing[1])) {
       errors.push(
         `${rel}: "${rawCls}" resolves to the SPACING step --ui-space-${sizing[1]}, not a width. ` +
-          `Use a purpose-named chrome token (max-w-nav, max-w-dialog-md) or an explicit value.`,
+          `For a control or icon square use size-control-sm|md|lg or size-nav-rail-item; for a dialog or ` +
+          `nav width use a chrome token (max-w-dialog-md, max-w-dialog-lg, max-w-nav); for a text measure ` +
+          `use max-w-(--ui-measure-prose). Otherwise use an explicit value such as max-w-[24rem] or w-full, ` +
+          `or declare [--ui-<component>-max-width:...] on the component and read it with max-w-(--ui-<component>-max-width).`,
       );
       continue;
     }
@@ -408,8 +419,8 @@ for (const { rel, source, classes, isStory } of sources) {
     // browser suite's computed-value assertions are the second net there.
     if (!isStory && /(?:^|:)z-\d+$/.test(cls)) {
       errors.push(
-        `${rel}: "${rawCls}" hard-codes a z-index step. Components layer on the scale — ` +
-          `z-(--ui-z-*) — so the stacking order is decided once, in tokens ` +
+        `${rel}: "${rawCls}" hard-codes a z-index step. Use z-(--ui-z-sticky|overlay|modal|toast|dropdown|tooltip), ` +
+          `picking the role from the Stacking table in CONVENTIONS §7a, so the order is decided once, in tokens ` +
           `(registry/ui/z-scale.browser.test.tsx asserts each consumer's computed value).`,
       );
       continue;
@@ -425,7 +436,12 @@ for (const { rel, source, classes, isStory } of sources) {
       // Numeric keys are Tailwind's built-in scale (ring-1, p-0, size-6).
       if (BUILTIN.has(key) || /^\d/.test(key)) break;
       if (!declared.has(namespace + key)) {
-        errors.push(`${rel}: "${rawCls}" needs ${namespace}${key}, which the token theme does not emit`);
+        errors.push(
+          `${rel}: "${rawCls}" needs ${namespace}${key}, which the token theme does not emit. ` +
+            `Fix the spelling to a name the theme does emit (minted in ` +
+            `packages/tokens/src/emit/tailwind.ts). No utility is created for a missing name, so a new ` +
+            `role has to be added to the token layer first.`,
+        );
       }
       break;
     }
@@ -439,7 +455,9 @@ for (const { rel, isStory, declares, reads } of sources) {
     if (contractTokens.has(name) || componentProps.has(name)) continue;
     errors.push(
       `${rel}: reads "${name}", which is neither a token the theme emits nor a property any ` +
-        `component declares — it resolves to nothing, and the utility silently falls back.`,
+        `component declares. Fix the spelling to match the declaring component's [--ui-...:value] ` +
+        `or a contract token (packages/tokens/src/contract.ts), or declare it where it is owned. ` +
+        `As written it resolves to nothing and the utility silently falls back.`,
     );
   }
   for (const name of declares) {
@@ -449,17 +467,18 @@ for (const { rel, isStory, declares, reads } of sources) {
       // customisation surface the component does not have.
       if (!componentProps.has(name)) {
         errors.push(
-          `${rel}: sets "${name}", which no component declares — a story cannot mint a ` +
-            `custom property, so this override reaches nothing.`,
+          `${rel}: sets "${name}", which no component declares. Override a property a component ` +
+            `declares (fix the spelling), or declare it in the component first; a story cannot ` +
+            `mint one, so this override reaches nothing.`,
         );
       }
       continue;
     }
     if (!reads.has(name) && !contractTokens.has(name)) {
       errors.push(
-        `${rel}: declares "${name}" and never reads it. Either the read is spelled ` +
-          `differently, or the property is dead — CONVENTIONS §6 properties exist to be ` +
-          `consumed by the component that owns them.`,
+        `${rel}: declares "${name}" and never reads it. Fix the spelling of the read ` +
+          `(max-w-(${name}) and the like) or delete the declaration; CONVENTIONS §6 properties ` +
+          `exist to be consumed by the component that owns them.`,
       );
     }
   }
@@ -493,9 +512,10 @@ const cnSource = readFileSync(CN_PATH, "utf8");
 const spacingList = cnSource.match(/spacing:\s*\[([^\]]*)\]/);
 if (!spacingList) {
   errors.push(
-    `registry/lib/cn/cn.ts: no theme.spacing list found. tailwind-merge cannot ` +
-      `classify this system's spacing names without it, so every consumer override ` +
-      `of a component's padding, width or gap silently keeps both classes.`,
+    `registry/lib/cn/cn.ts: no theme.spacing list found. Restore the \`spacing: [ ... ]\` array in ` +
+      `extend.theme, listing every --spacing-* name the emitter mints. Without it tailwind-merge ` +
+      `cannot classify this system's spacing names, so every consumer override of a ` +
+      `component's padding, width or gap silently keeps both classes.`,
   );
 } else {
   const registered = new Set(

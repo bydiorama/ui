@@ -87,6 +87,11 @@ Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissa
     "Do not import Base UI types into your own props — `check:boundaries` fails the build (ADR 0002).",
   ],
 
+  // Other items to pick instead, by registry name, and when.
+  alternatives: [
+    { name: "sheet", when: "the panel holds navigation or slides in from a side edge, with no drag to dismiss" },
+  ],
+
   a11y: {
     role: "dialog, modal (from Base UI). The page behind is inert and does not scroll while open.",
     name: "The `label` prop, as aria-label.",

@@ -210,6 +210,36 @@ beside it. Run from `node_modules` with neither, it fails with an error that
 names both ways out. Once the tokens publish as JS, this becomes an ordinary
 dependency and the flag becomes optional.
 
+### `mcp`
+
+An MCP server over stdio, for agents that reach the design system only
+through MCP, such as a local model drawing in Paper
+([ADR 0031](../../ledger/decisions/0031-agent-context-over-mcp.md)). Two
+tools, with definitions of about 170 tokens together:
+
+- `ui_index` lists components by category with one-line descriptions, the
+  block and screen patterns, and the token groups. An optional word filters
+  it.
+- `ui_get` takes names. View `design` (the default) returns parts, the token
+  values the component uses, type roles, colour roles and what to avoid.
+  View `code` returns the component's card: install line, composition,
+  props and an example. Names can also be token groups: `tokens/space`,
+  `tokens/control`, `tokens/radius`, `tokens/type`, `tokens/colour/bg` and
+  the rest that `ui_index` lists. Or patterns: `patterns/stat-tiles` returns
+  the same record as the site's `/patterns/stat-tiles.md`, with the intent,
+  a JSX skeleton of the parts and a snippet.
+
+The data is generated in this repository (`pnpm agent-context`) and ships in
+`data/`, so the server needs no network. In an MCP client's configuration,
+such as LM Studio's `mcp.json`:
+
+```json
+{ "mcpServers": { "diorama-ui": { "command": "npx", "args": ["-y", "@bydiorama/ui", "mcp"] } } }
+```
+
+From a checkout, use `"command": "node"` with
+`["--experimental-strip-types", "<checkout>/packages/cli/bin/ui.ts", "mcp"]`.
+
 ## Target paths
 
 Every command maps a registry file's `target` to a path in the consumer app

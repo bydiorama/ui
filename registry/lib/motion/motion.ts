@@ -60,11 +60,17 @@ export const motionDeliberate = "duration-(--ui-duration-slow) ease-(--ui-ease-o
  * panel contributes nothing and its unmount does not snap the gap away —
  * `margin-top` is in the transition list for exactly that.
  *
+ * It clips with `overflow-clip`, not `overflow-hidden`: both cut the fold, but
+ * hidden also makes the panel a scroll container, which `scrollIntoView()` or
+ * `focus()` on a row inside can scroll mid-fold, sliding the list up and back
+ * while the height opens. A clipped panel cannot be scrolled, so the page
+ * scrolls instead. ChatSources found this first and overrode the recipe.
+ *
  * Accordion is not a consumer: it reads `--accordion-panel-height`. One literal
  * string on purpose — Tailwind only compiles class names it finds in source.
  */
 export const motionCollapsiblePanel =
-  "overflow-hidden h-(--collapsible-panel-height) transition-[height,margin-top] duration-(--ui-duration-base) ease-(--ui-ease-out) data-[starting-style]:h-0 data-[ending-style]:h-0";
+  "overflow-clip h-(--collapsible-panel-height) transition-[height,margin-top] duration-(--ui-duration-base) ease-(--ui-ease-out) data-[starting-style]:h-0 data-[ending-style]:h-0";
 
 /**
  * Hover intent — the wait BEFORE anything happens.

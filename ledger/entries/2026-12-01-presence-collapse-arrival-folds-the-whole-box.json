@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-presence-collapse-arrival-folds-the-whole-box",
+  "date": "2026-12-01",
+  "item": "presence",
+  "kind": "fix",
+  "summary": "A collapse arrival now opens its margin, vertical padding and border from 0 with its height. Before, only the height eased: no transition ran for the rest of the box, so a row with a margin or padding snapped that much open in its first frame. Presence now closes the arriving box with its box transitions suspended (opacity's fade keeps running), so the reopen is the one motion. Exits were already correct. Input, Textarea and RadioGroup keep their ::before spacers, which no longer work around anything.",
+  "affects": [
+    "prop:kind",
+    "item:input",
+    "component:input"
+  ]
+}

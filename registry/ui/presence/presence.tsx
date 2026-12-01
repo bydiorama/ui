@@ -288,8 +288,16 @@ function PresenceItem({ entry, kind, onSettled }: PresenceItemProps) {
         const target = rest.current ?? measureBox(el);
         el.style.overflow = "clip";
         if (!turning) {
+          // Closing is not a motion, so the box closes with its own
+          // transitions suspended, and only the reopen is one. Measured in
+          // Chromium with them left on: no margin, padding or border
+          // transition ran on arrival at all — they opened in one frame while
+          // only height eased. Opacity stays listed: its `@starting-style`
+          // fade is already running and must not be cancelled.
+          el.style.transitionProperty = "opacity";
           setBox(el, "closed");
           void el.offsetHeight; // commit the closed box before opening it
+          el.style.transitionProperty = "";
         }
         setBox(el, target);
       }

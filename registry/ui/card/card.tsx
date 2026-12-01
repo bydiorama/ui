@@ -355,11 +355,10 @@ function CardBody({ children, className, ...rest }: CardBodyProps) {
    * height: a closed body contributes nothing, and `hidden` arriving at the
    * end of the fold does not snap 16px away.
    *
-   * The recipe comes FIRST, so the body's own `overflow-clip` wins the merge
-   * over the recipe's `overflow-hidden`: either clips the fold (Base UI's
-   * scrollHeight measurement reads the same through both — measured), and
-   * clip is what the body has always had, with no programmatic scroll box
-   * around the scroller. At rest the height is `auto`, so a caller's
+   * The recipe clips with `overflow-clip`, which is what the body has always
+   * had: no programmatic scroll box around the scroller (Base UI's
+   * scrollHeight measurement reads the same through clip and hidden —
+   * measured). At rest the height is `auto`, so a caller's
    * `max-h-*` caps the body and the scroller inherits it exactly as before.
    */
   return (

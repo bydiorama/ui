@@ -1,5 +1,5 @@
 {
-  "sourceHash": "5c1b38db9b66dcd0320ba6d89ac8afbcb737cab29fafc1ffff3eed386f4cd4c2",
+  "sourceHash": "da1d77fdb26d16e74f34c55ddf3a65b519b7634ba709ec4deeb7e4a45030a0cd",
   "categories": [
     "Actions",
     "Forms",
@@ -3828,6 +3828,27 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-motioncollapsiblepanel-clips-without-scrolling",
+          "date": "2026-12-01",
+          "item": "motion",
+          "kind": "fix",
+          "summary": "motionCollapsiblePanel clips with overflow-clip instead of overflow-hidden. Both cut the fold, but hidden made every panel a scroll container that scrollIntoView() or focus() on a row inside could scroll mid-fold, sliding the list up and back while the height opened. No rendered change at rest. ChatSources drops its own overflow-clip override, now redundant; Card's body already clipped.",
+          "affects": [
+            "export:motionCollapsiblePanel",
+            "item:sidebar",
+            "component:sidebar",
+            "item:card",
+            "component:card",
+            "item:chat-sources",
+            "component:chat-sources",
+            "item:chat-progress",
+            "component:chat-progress",
+            "item:chat-tasks",
+            "component:chat-tasks"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",
           "date": "2026-11-30",
           "item": "motion",
@@ -7125,6 +7146,27 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-motioncollapsiblepanel-clips-without-scrolling",
+          "date": "2026-12-01",
+          "item": "motion",
+          "kind": "fix",
+          "summary": "motionCollapsiblePanel clips with overflow-clip instead of overflow-hidden. Both cut the fold, but hidden made every panel a scroll container that scrollIntoView() or focus() on a row inside could scroll mid-fold, sliding the list up and back while the height opened. No rendered change at rest. ChatSources drops its own overflow-clip override, now redundant; Card's body already clipped.",
+          "affects": [
+            "export:motionCollapsiblePanel",
+            "item:sidebar",
+            "component:sidebar",
+            "item:card",
+            "component:card",
+            "item:chat-sources",
+            "component:chat-sources",
+            "item:chat-progress",
+            "component:chat-progress",
+            "item:chat-tasks",
+            "component:chat-tasks"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",
           "date": "2026-11-30",
           "item": "motion",
@@ -8301,7 +8343,7 @@
           {
             "part": "panel",
             "slot": "chat-sources-panel",
-            "notes": "The Collapsible panel holding the list. Its height folds (motionCollapsiblePanel) and it clips while it does, with `overflow-clip` rather than the recipe's `overflow-hidden`, so it is never a scroll container a marker's press could scroll; it is unmounted when folded, so it is not keepMounted."
+            "notes": "The Collapsible panel holding the list. Its height folds (motionCollapsiblePanel) and it clips while it does, with the recipe's `overflow-clip`, so it is never a scroll container a marker's press could scroll; it is unmounted when folded, so it is not keepMounted."
           },
           {
             "part": "list",
@@ -8788,6 +8830,27 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-motioncollapsiblepanel-clips-without-scrolling",
+          "date": "2026-12-01",
+          "item": "motion",
+          "kind": "fix",
+          "summary": "motionCollapsiblePanel clips with overflow-clip instead of overflow-hidden. Both cut the fold, but hidden made every panel a scroll container that scrollIntoView() or focus() on a row inside could scroll mid-fold, sliding the list up and back while the height opened. No rendered change at rest. ChatSources drops its own overflow-clip override, now redundant; Card's body already clipped.",
+          "affects": [
+            "export:motionCollapsiblePanel",
+            "item:sidebar",
+            "component:sidebar",
+            "item:card",
+            "component:card",
+            "item:chat-sources",
+            "component:chat-sources",
+            "item:chat-progress",
+            "component:chat-progress",
+            "item:chat-tasks",
+            "component:chat-tasks"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",
@@ -9451,6 +9514,27 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-motioncollapsiblepanel-clips-without-scrolling",
+          "date": "2026-12-01",
+          "item": "motion",
+          "kind": "fix",
+          "summary": "motionCollapsiblePanel clips with overflow-clip instead of overflow-hidden. Both cut the fold, but hidden made every panel a scroll container that scrollIntoView() or focus() on a row inside could scroll mid-fold, sliding the list up and back while the height opened. No rendered change at rest. ChatSources drops its own overflow-clip override, now redundant; Card's body already clipped.",
+          "affects": [
+            "export:motionCollapsiblePanel",
+            "item:sidebar",
+            "component:sidebar",
+            "item:card",
+            "component:card",
+            "item:chat-sources",
+            "component:chat-sources",
+            "item:chat-progress",
+            "component:chat-progress",
+            "item:chat-tasks",
+            "component:chat-tasks"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",
@@ -17320,6 +17404,19 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-presence-collapse-arrival-folds-the-whole-box",
+          "date": "2026-12-01",
+          "item": "presence",
+          "kind": "fix",
+          "summary": "A collapse arrival now opens its margin, vertical padding and border from 0 with its height. Before, only the height eased: no transition ran for the rest of the box, so a row with a margin or padding snapped that much open in its first frame. Presence now closes the arriving box with its box transitions suspended (opacity's fade keeps running), so the reopen is the one motion. Exits were already correct. Input, Textarea and RadioGroup keep their ::before spacers, which no longer work around anything.",
+          "affects": [
+            "prop:kind",
+            "item:input",
+            "component:input"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-field-messages-fold-in-and-out",
           "date": "2026-11-30",
           "item": "input",
@@ -21877,6 +21974,19 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-presence-collapse-arrival-folds-the-whole-box",
+          "date": "2026-12-01",
+          "item": "presence",
+          "kind": "fix",
+          "summary": "A collapse arrival now opens its margin, vertical padding and border from 0 with its height. Before, only the height eased: no transition ran for the rest of the box, so a row with a margin or padding snapped that much open in its first frame. Presence now closes the arriving box with its box transitions suspended (opacity's fade keeps running), so the reopen is the one motion. Exits were already correct. Input, Textarea and RadioGroup keep their ::before spacers, which no longer work around anything.",
+          "affects": [
+            "prop:kind",
+            "item:input",
+            "component:input"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-field-messages-fold-in-and-out",
           "date": "2026-11-30",
           "item": "input",
@@ -24575,6 +24685,27 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-motioncollapsiblepanel-clips-without-scrolling",
+          "date": "2026-12-01",
+          "item": "motion",
+          "kind": "fix",
+          "summary": "motionCollapsiblePanel clips with overflow-clip instead of overflow-hidden. Both cut the fold, but hidden made every panel a scroll container that scrollIntoView() or focus() on a row inside could scroll mid-fold, sliding the list up and back while the height opened. No rendered change at rest. ChatSources drops its own overflow-clip override, now redundant; Card's body already clipped.",
+          "affects": [
+            "export:motionCollapsiblePanel",
+            "item:sidebar",
+            "component:sidebar",
+            "item:card",
+            "component:card",
+            "item:chat-sources",
+            "component:chat-sources",
+            "item:chat-progress",
+            "component:chat-progress",
+            "item:chat-tasks",
+            "component:chat-tasks"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-motioncollapsiblepanel-one-panel-height-recipe",

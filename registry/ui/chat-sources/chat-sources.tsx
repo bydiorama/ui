@@ -1039,18 +1039,17 @@ const ChatSourcesBlock = forwardRef<HTMLDivElement, ChatSourcesProps>(function C
             gap-sm, so the panel also folds that gap with its height: a closed
             panel contributes nothing, and its unmount does not snap 8px away.
             Not keepMounted — a folded block has no list to point at. The
-            panel clips with `overflow-clip` (it wins the merge over the
-            recipe's `overflow-hidden`), which is NOT a scroll container: a
-            marker's press scrolls its row into view while the panel is still
-            unfolding, and a hidden-overflow panel would be the thing scrolled,
-            sliding the list up and back. Clipped, the press scrolls the page
-            instead. The rows draw their focus ring inside themselves
-            (ROW_FOCUS_RING). */}
+            recipe clips with `overflow-clip`, which is NOT a scroll
+            container: a marker's press scrolls its row into view while the
+            panel is still unfolding, and a hidden-overflow panel would be the
+            thing scrolled, sliding the list up and back. Clipped, the press
+            scrolls the page instead. The rows draw their focus ring inside
+            themselves (ROW_FOCUS_RING). */}
         <Collapsible.Panel
           data-slot="chat-sources-panel"
           className={cn(
             motionCollapsiblePanel,
-            "overflow-clip data-[starting-style]:-mt-sm data-[ending-style]:-mt-sm",
+            "data-[starting-style]:-mt-sm data-[ending-style]:-mt-sm",
           )}
         >
           {list}

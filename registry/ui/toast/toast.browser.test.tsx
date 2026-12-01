@@ -50,6 +50,25 @@ async function settled(element: Element) {
   await Promise.all(late.map((a) => a.finished.catch(() => undefined)));
 }
 
+/**
+ * Moves the pointer to the empty top-right corner: away from the viewport
+ * (bottom right) and from anything mounted in the flow (top left).
+ *
+ * The test before a style read may click the toast's action, which leaves the
+ * pointer exactly where the next toast's action appears. Chromium gives an
+ * element that arrives under a resting pointer its :hover only on the next
+ * synthetic mouse move, which runs on a timer. Under CI load that move
+ * sometimes landed before the read, and the action reported its hover ring
+ * (--ui-border-default) against the resting reference (--ui-border-subtle).
+ */
+async function parkPointer() {
+  const spot = document.createElement("div");
+  spot.style.cssText = "position:fixed;top:0;right:0;width:8px;height:8px";
+  document.body.appendChild(spot);
+  await userEvent.hover(spot);
+  spot.remove();
+}
+
 function Grab({ onManager }: { onManager: (manager: ToastManager) => void }) {
   const manager = useToast();
   useEffect(() => {
@@ -314,6 +333,7 @@ describe("controls", () => {
   });
 
   test("the action IS Button secondary md — the relationship, not the numbers", async () => {
+    await parkPointer();
     mount(
       <Harness>
         <Button variant="secondary" size="md" data-slot="reference-button">

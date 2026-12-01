@@ -150,6 +150,13 @@ Asked to commit? Commit exactly what was agreed and nothing else. Never
 `git checkout`/`restore` a file to undo your own probe — it destroys
 uncommitted work alongside it.
 
+Asked to open a pull request? Title it `<Area>: <change>` and write the
+description in the sections of `.github/pull_request_template.md`. GitHub
+applies the template only in the web form, not to a PR opened through the
+API, so a tool that opens one must fill it in itself. The PR description
+workflow fails a title without an area, an empty description, and an empty
+"What changed and why" or "Gates".
+
 ## What not to do
 
 - Do not commit or push anything without explicit consent — see § Git.

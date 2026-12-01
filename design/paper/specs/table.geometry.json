@@ -3,10 +3,10 @@
   "item": "table",
   "source": {
     "tool": "paper",
-    "url": "https://app.paper.design/file/01M5D1CCKC5MQZ9JZJ83G954CR/p-5-0/1MH-0",
-    "artboard": "Site --- Component page \u00b7 1280 \u00b7 Light",
-    "extracted": "2026-11-13",
-    "how": "Corrected public API reference. get_node_info world coordinates: frame (5176,404), clip (5181,409); get_computed_styles radius 16 / 11, padding 4 and border 1. Tests cover frame/clip geometry, not documentation-specific row heights."
+    "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/29FY-0",
+    "artboard": "Component --- Table",
+    "extracted": "2026-12-01",
+    "how": "Table / md in Sizes. get_node_info world coordinates: frame (7898,-1832) 1152x182, body clip (7903,-1827) 1142x172; get_computed_styles radius-lg 16 / 11, padding space-xs 4 and border 1. The body clip was added to the sheet on 2026-12-01 to match the shipped anatomy; before that the sheet rounded the header and last row at 12px, which ignored the frame's border."
   },
   "tolerance": 0.5,
   "cases": [
@@ -14,9 +14,9 @@
       "name": "table-frame",
       "axis": "vertical",
       "nodes": {
-        "container": "1UV-0",
+        "container": "29JZ-0",
         "children": [
-          "7LZ-0"
+          "4AZX-0"
         ]
       },
       "slots": {
@@ -31,8 +31,8 @@
       ],
       "sheet": {
         "container": {
-          "width": 560,
-          "height": 319,
+          "width": 1152,
+          "height": 182,
           "padding": 4,
           "border": 1,
           "radius": 16,
@@ -45,8 +45,8 @@
         "gap": 0,
         "children": [
           {
-            "width": 550,
-            "height": 309,
+            "width": 1142,
+            "height": 172,
             "radius": 11
           }
         ],

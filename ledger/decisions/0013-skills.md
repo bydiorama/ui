@@ -1,6 +1,6 @@
 # 0013 — One skill tree, two audiences; `.claude/skills/` is generated
 
-**Status:** accepted · 2026-08-04 · amended by ADR 0027 (shipped skills travel as the `ui` agent plugin; names lose the `diorama-` prefix; reference files may ship)
+**Status:** accepted · 2026-08-04 · amended by ADR 0027 (shipped skills travel as the `ui` agent plugin; names lose the `diorama-` prefix; reference files may ship) and on 2026-12-01 (§5: a 12 KB size limit)
 
 ## Context
 
@@ -53,6 +53,14 @@ distribution gates walk. Each location is load-bearing for a different reason.
    front matter, the naming rule per tier, install targets, and generated
    freshness. The description rules are the substantive ones: a floor of 80
    characters, a ceiling of 900, and a required trigger clause.
+
+   *Amended 2026-12-01:* a `SKILL.md` is at most 12 KB (12,288 bytes,
+   `wc -c`), because a loaded skill is a per-use token cost. Detail over the
+   limit moves to a `reference/` file. Exceptions are declared in
+   `scripts/validate-skills.mjs` with a reason and a byte ceiling equal to
+   the skill's size, so an exception can neither grow nor shrink without the
+   ceiling being updated
+   ([plan, Step 2](../../docs/agent-context-plan.md#step-2-shorter-skills)).
 
 6. **This repo dogfoods its product skills.** `diorama-ui-craft` is generated
    into `.claude/skills/` alongside the authoring skills, at the exact path a

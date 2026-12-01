@@ -65,6 +65,11 @@ Switch
     "Do not override the track with an unlayered `[data-slot=track]` rule — it outranks every state, disabled included. Use the two custom properties.",
   ],
 
+  // Other items to pick instead, by registry name, and when.
+  alternatives: [
+    { name: "checkbox", when: "the choice is part of a form that is saved or submitted later" },
+  ],
+
   a11y: {
     role: "switch, on a native checkbox input. The role changes only how it is ANNOUNCED — 'on/off' rather than 'checked' — which is the entire difference from Checkbox at this layer.",
     name: "The children, via the wrapping <label>. No aria-label is used or needed.",

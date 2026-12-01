@@ -1,7 +1,34 @@
 # Agent context plan
 
-Date: 2026-12-01. Status: proposal, nothing built. Evidence and measurements
-are in [`agent-context-research.md`](agent-context-research.md).
+Date: 2026-12-01. Status: in progress on branch `agent-context/implementation`.
+Evidence and measurements are in
+[`agent-context-research.md`](agent-context-research.md).
+
+## Progress
+
+Sizes are bytes (`wc -c`, `Buffer.byteLength`) or characters, measured on
+2026-12-01 after `pnpm site:build`. Token figures are characters divided by
+four unless marked otherwise.
+
+| Step | State | Measured |
+| --- | --- | --- |
+| 0 Baseline | Scaffolded, not run. Paper tasks and scoring rules in [`evals/`](../evals/README.md); the to-do prompt is still a placeholder until the trial's verbatim prompt is added. Code pack built: `pnpm eval:score <dir>` counts imports, props, utilities, strokes and raw hex per file (`--type-check` adds a types column), with three code tasks and a smoke fixture. `evals/results/` holds only the template | Smoke fixture: `good.tsx` 0, `bad.tsx` 15 (imports 4, props 3, utilities 4, strokes 2, hex 2). Scorer over `registry/ui`: 0 utilities, strokes and imports on shipped files |
+| 0.5 Tokens in the Paper file | Files made, not run. Split in two public files: a baseline (27 colour + 44 structural) and the library file, which now holds every theme token Paper can type (90 added; the 174 already there all matched). The Step 0 arm is a copy of the trial file, taken before the trial file was tidied; the trial file is site work, not an eval arm. See [`evals/paper-reference.md`](../evals/paper-reference.md) and [`design/paper/README.md`](../design/paper/README.md#two-public-token-files). The colour pairings are deferred until the baseline shows misuse | The first 100-token version added 8,128 characters (about 1,260 tokens in total on this plan's calibration). The 44-token baseline adds 3,503: about 690 in total. The cap was raised to 1,000 to keep it whole; an LM Studio count confirms the figure |
+| 1 Cards | Built: `/components/<name>.card.md`, linked from `llms.txt` and `/docs/agents/`, 3 KB cap in `check-site-output`. Examples lose the site's `specimen-*` and `example-*` classes | 69 cards, median 1,727 B, max 2,940 B (drawer); twins median 8,937 B |
+| 2 Shorter skills | Enforcement only. `check:skills` fails a `SKILL.md` over 12 KB (12,288 B) unless declared, with a reason and a ceiling at its exact size; `create-skill` and ADR 0013 say so. **No skill split**: the gate is a skill-loading harness comparison, not run | Exceptions: design-component 28,669 B, add-component 15,700, build-demo-page 13,887, polish-interface 13,628, build-motion-component 12,535 |
+| 3 Check messages | Built. Each message in `check-strokes`, `check-utilities`, `check-icons` and `check-motion` names the fix first, or says none exists. `check-utilities` no longer reads `ring-offset-*` as a colour role | All four checks pass; violations seeded in a scratch copy print the intended messages |
+| 4 Pattern records | Built, not evaluated. `/patterns/<name>.md` for the 3 blocks and 1 screen, generated from stories by `scripts/lib/patterns.mjs` (20 tests in `pnpm test`), listed in `llms.txt` and served by the MCP server as `patterns/<name>`. The screen has no rendered reference yet | chart-card 1,458 B, knowledge-graph-explorer 2,031, stat-tiles 2,146, market-intelligence 3,569; generator cap 4 KB |
+| 5 Relations | Built, not evaluated. `pnpm graph` writes `apps/site/src/data/graph.generated.json`; `check:graph` is in `verify`. Ten typed docs carry `alternatives`, rendered as each card's Related line. Token-consumer edges are not in the graph | 332 depends-on, 10 renamed-to, 14 alternative-to edges; the Related line adds 93–202 B per card |
+| 6 Micro-MCP | Built, not released: `bydiorama-ui mcp`, [ADR 0031](../ledger/decisions/0031-agent-context-over-mcp.md) (proposed). Now also serves pattern records. Kept only if Step 0 says so | Tool definitions 664 characters, about 170 tokens; design view median 1,948 B, max 3,010 B; index 6,154 characters, about 1.5k tokens, of which the pattern list is 508 |
+| 7 Experiment | Not started. Waits for the code pack to show invented components or props | — |
+
+No step is yet "kept": every "Kept if" rule below needs eval runs, and none
+has been made.
+
+Two departures from the text below. Cards list only the props the
+composition tree does not already name, because the tree repeats most of
+them. When a card would pass 3 KB, it drops its example, which the twin now
+carries.
 
 Make the design system cheap for an agent to load and usable by models from
 local to frontier, without lowering the quality of what they build. This
@@ -40,7 +67,7 @@ There are two settings, and steps say which they serve:
 
 | Measure | Today | Target | How it is read |
 | --- | --- | --- | --- |
-| Tokens this system adds to a Paper first prompt | about 250 (colour tokens) | at most 600 fixed, including MCP tool definitions | LM Studio prompt count, with and without |
+| Tokens this system adds to a Paper first prompt | about 250 (colour tokens) | at most 1,000 fixed, including MCP tool definitions (raised from 600 on 2026-12-01: the baseline file is about 690, the definitions about 170) | LM Studio prompt count, with and without |
 | Tokens returned per component looked up | none available | under 500 | tool result size |
 | Component reference a coding agent reads first | median 8.5 KB twin | median under 2 KB card, hard cap 3 KB | build check |
 | Largest shipped skill body | 28.7 KB | at most 12 KB | `check:skills` |
@@ -134,8 +161,8 @@ only.
 
 ## Step 2: shorter skills
 
-`create-skill` already says a skill stays under about 200 lines and that
-optional detail goes in a companion reference. Four skills break the first
+`create-skill` said a skill stays under about 200 lines (it now says 12 KB)
+and that optional detail goes in a companion reference. Four skills break the first
 rule and no check enforces it. Reference files beside a `SKILL.md` already
 travel with it through `skills:build`.
 
@@ -166,8 +193,8 @@ does not assume either.
 same shape as `check:token-consumers`. Five skills exceed it today
 (design-component, add-component, build-demo-page, polish-interface,
 build-motion-component), so it lands with their splits or exceptions. The
-12 KB figure is a proposal; `create-skill`'s 200-line sentence changes to
-match whatever is chosen.
+12 KB figure is a proposal; `create-skill`'s 200-line sentence now says
+12 KB to match.
 
 **Process.** Each edit goes through the `create-skill` skill, then
 `pnpm skills:build`, a ledger entry for shipped skills, `pnpm site:data`,
@@ -382,3 +409,28 @@ Not validated, and stated as such:
   full.
 - Whether cards, shorter skills, skeletons or relations improve results.
   That is what Step 0 exists to find out.
+
+### Implementation review, 2026-12-01
+
+Steps 0 (code pack), 0.5, 2, 3, 4 and 5 were built by separate agents. Each
+stream was then reviewed adversarially by a different agent that re-ran its
+checks and probed it with seeded inputs. The builder fixed or answered every
+finding, and one integration pass then ran every regenerator and gate:
+`pnpm verify`, `type-check`, `lint`, `test`, `site:build` and
+`test:cli-package` all pass.
+
+| Stream | Findings | Still open |
+| --- | --- | --- |
+| Check messages (3) | 3 important, 3 minor: a fix that the next check rejected (`ring-offset-0`), a wrong section citation, a stagger fix that led back to a rejected utility | The sizing message lists chrome token names by hand and can drift from the emitter. The seeded probes were not re-run after the fixes. The `ring-offset` detection bug was fixed at integration |
+| Pattern records (4) | 2 important, 3 minor: a wrapper's children skipped the manifest check, and props were kept by value shape, so a story fixture id leaked | `LAYOUT_PROPS` is a hand-kept list. The screen record is 3,569 of 4,096 B, so a larger screen will hit the cap. The screen intent is authored in `SCREEN_INTENT`, and the screen has no render |
+| Relations (5) | 1 important, 4 minor: the drawer→sheet note named a difference the two do not have | Modal names no alternatives. No token-consumer edges. The ledger uses both `item:` and `component:` in `affects`, and the CLI reads only `component:` |
+| Eval scorer (0) | 3 important, 3 minor: `--type-check` could not resolve half the library, counting units differed by column, and shadcn-style imports went unscored | The utility table and stroke pattern are copies of the gates' own, kept in step by a documented drift check. Any `@bydiorama/*` import scores, tokens included. A hyphenated data string such as `"to-do"` can score a false utility |
+| Skill limit (2) | 1 important, 3 minor: the add-component ceiling counted another stream's uncommitted lines | Nothing open. As handed over, `validate-skills.mjs` did not parse: a comment written in the fix round contained `*/`. Integration fixed it and re-measured the ceilings |
+| Paper reference (0.5) | 2 important, 4 minor: the read cost was under-reported and the budget breach was not stated | The read-cost figures are rebuilt from tool output, not captured. The two reference files differ in artboards as well as tokens. The budget decision is open |
+
+The integration pass made changes of its own that no second agent
+reviewed: patterns in the MCP data and tools, `cleanExample` stripping
+classes token by token, the pattern-route and Markdown-link checks in
+`check-site-output`, the `ring-offset` routing in `check-utilities`, and
+the Progress doc fix. The two checks were probed by seeding failures; the
+rest rests on the gates above.

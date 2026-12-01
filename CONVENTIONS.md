@@ -434,6 +434,13 @@ notes. That file feeds the docs site, Storybook and the MCP server from one
 source. Prose that is not in a typed doc file does not exist as far as tooling
 is concerned.
 
+Order matters in two fields. A card carries the first three `dont` entries,
+so they go in order of the cost of the mistake. When a `dont` sends the
+reader to another item, add `alternatives: [{ name, when }]`: `name` is a
+public item, `when` is one line, without `;`, saying when to pick that item
+instead. It renders as the card's Related line, and `pnpm graph` fails on a
+name that is not a public item.
+
 ## 12. Effects
 
 Materials, light and ambient motion are a layer over finished components,

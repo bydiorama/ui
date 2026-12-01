@@ -52,6 +52,8 @@ to be read, owned and modified downstream.
 | `pnpm lint` | ESLint |
 | `pnpm site:data` | Regenerate public library data from the manifest, typed docs, registry, contrast report and ledger |
 | `pnpm check:site-data` | Fail if the public library data is stale or a public component lacks documentation |
+| `pnpm graph` | Regenerate the relation graph (`registryDependencies`, `renamed`, typed-doc `alternatives`); `check:graph` fails if stale or an edge names a missing item |
+| `pnpm agent-context` | Regenerate the CLI's MCP data (cards, design views, pattern records, token groups) after `pnpm site:data`; `check:agent-context` fails if stale |
 | `pnpm site:build` | Build the public site and check generated routes and internal links |
 | `pnpm site:dev` | Start the local public library site |
 | `pnpm test:site` | Build and test public pages, accessibility and rendered theme preferences in Chromium |
@@ -103,7 +105,7 @@ Invoke it before starting; the steps below are the summary, not the manual.
 
 Public registration is part of adding a component: the manifest needs
 `category` and `docs`, and its typed doc needs a public `lead`. Run
-`pnpm site:data` after registry and ledger changes. The public catalog,
+`pnpm site:data`, then `pnpm graph`, then `pnpm agent-context`, after registry and ledger changes. The public catalog,
 reference routes, Markdown twins and agent index are generated from those
 sources; there is no second list to register. A live specimen still needs
 an explicit composition importing registry source. See

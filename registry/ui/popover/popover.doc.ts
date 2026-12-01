@@ -77,6 +77,11 @@ Popover.Panel variant="list"  (#55)
     "Do not reach for a Popover as a tooltip. A tooltip is hover-triggered and non-interactive; this is a focusable dialog.",
   ],
 
+  // Other items to pick instead, by registry name, and when.
+  alternatives: [
+    { name: "tooltip", when: "it only names a control on hover or focus, with nothing to reach inside" },
+  ],
+
   a11y: {
     role: "dialog (from Base UI). The trigger carries aria-haspopup=\"dialog\" and aria-expanded, verified in Chromium.",
     name: "Popover.Title, wired through aria-labelledby automatically. A panel with no Title needs an explicit aria-label.",

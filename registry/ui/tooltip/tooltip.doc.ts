@@ -95,6 +95,11 @@ Tooltip.Provider          — once, at the app root. Renders nothing.
     "Do not use one for a paragraph. That is a Popover, which can be reached, scrolled and dismissed.",
   ],
 
+  // Other items to pick instead, by registry name, and when.
+  alternatives: [
+    { name: "popover", when: "the content is more than a phrase, holds a control, or is needed to finish the task" },
+  ],
+
   a11y: {
     role:
       'role="tooltip" on the chip, and aria-describedby on the trigger pointing at it. BOTH ARE SET BY THIS COMPONENT, not by the behaviour layer: measured against @base-ui/react@1.7.0, an open popup carries data-open, data-side, data-align and a tabindex and no role, and the trigger gets an id and data-popup-open and no aria-describedby. A tooltip built on the primitive alone is decoration — visible to a pointer and absent to a screen reader.',

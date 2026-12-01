@@ -123,11 +123,16 @@ const SPECS: Spec[] = [
  * the sheet's own composition, and nothing else.
  */
 const CASES: Record<string, () => ReactElement> = {
-  "table-frame": () => <Table caption="Props" size="sm" columns={[
-    { key: "name", header: "Prop", cell: row => row.name },
-    { key: "type", header: "Type", cell: row => row.type },
-  ]} rows={[{ name: "variant", type: "primary | secondary | outline | ghost | danger | inverse" }, { name: "size", type: "sm | md | lg" }]}
-    getRowId={row => row.name} rowDetails={row => row.name === "variant" ? <p>Choose the emphasis for this action.</p> : null} />,
+  // The sheet's "Table / md": header plus three rows, at the drawn default size.
+  "table-frame": () => <Table caption="Designers" size="md" columns={[
+    { key: "name", header: "Name", cell: row => row.name },
+    { key: "discipline", header: "Discipline", width: 160, cell: row => row.discipline },
+    { key: "year", header: "Year", width: 72, isNumeric: true, cell: row => row.year },
+  ]} rows={[
+    { name: "Jan Tschichold", discipline: "Asymmetric typography", year: 1928 },
+    { name: "Josef Müller-Brockmann", discipline: "Grid systems", year: 1961 },
+    { name: "Guglielmo Marconi", discipline: "Radio telegraphy", year: 1895 },
+  ]} getRowId={row => row.name} />,
 
   // ONE item, because `measure` takes every [data-slot="accordion-trigger"] on
   // screen — a second row would put its trigger into the union the gap

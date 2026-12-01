@@ -86,6 +86,11 @@ Checkbox
     "Do not rely on the box alone as the target. The label is the target; keeping it short does not shrink the 24px floor.",
   ],
 
+  // Other items to pick instead, by registry name, and when.
+  alternatives: [
+    { name: "switch", when: "the change takes effect the moment it is flipped, with no form to submit" },
+  ],
+
   a11y: {
     role: "checkbox (native). Mixed state comes from the `indeterminate` DOM property, which maps to aria-checked=\"mixed\" without an ARIA attribute.",
     name: "The children, via the wrapping <label>. No aria-label is used or needed — isLabelHidden clips the text with sr-only rather than removing it, so the name survives.",

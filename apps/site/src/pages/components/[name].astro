@@ -6,7 +6,7 @@ import Outro from "../../components/Outro.astro";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Close } from "griddy-icons";
 import { Badge } from "@/ui/badge";
 import { buttonClassName } from "@/ui/button";
-import { catalog, type Item } from "../../lib/catalog";
+import { catalog, exampleSource as exampleFor, type Item } from "../../lib/catalog";
 import { hasExample } from "../../components/Specimen";
 import { Stage } from "../../components/detail/Stage";
 import { PropsReference } from "../../components/detail/PropsReference";
@@ -14,12 +14,11 @@ import { Code } from "astro:components";
 import { InstallPill } from "../../home/InstallPill";
 import { changeLabels, contrastSwatches, keycaps, neighbours, shortDate } from "../../lib/detail";
 import { installCommand } from "../../lib/install";
-const sources = import.meta.glob<string>("../../examples/*.tsx", { eager: true, query: "?raw", import: "default" });
 export function getStaticPaths() { return catalog.items.map(item => ({ params: { name: item.name }, props: { item } })); }
 const { item } = Astro.props as { item: Item };
 const { docs } = item;
 const hasSpecimen = hasExample(item.name);
-const exampleSource = sources[`../../examples/${item.name}.tsx`] ?? "";
+const exampleSource = exampleFor(item.name);
 const { nearby, next } = neighbours(item);
 // A few docs spell the column `keys`, not `key`; read either rather than draw an empty keycap.
 const keyboard = (docs.a11y.keyboard ?? []).map(row => ({ key: row.key ?? (row as unknown as { keys?: string }).keys ?? "", does: row.does }));

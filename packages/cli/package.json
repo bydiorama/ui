@@ -1,7 +1,7 @@
 {
   "name": "@bydiorama/ui",
   "version": "0.1.2",
-  "description": "The consumer CLI for the bydiorama/ui registry: `add` installs items and their registry dependencies directly (the owned channel — no third-party CLI in the path) and locks them as it goes; `lock`/`sync` compute drift between an installed item and its current upstream, distinguishing a consumer's own edits from an unapplied upstream change, and report which ledger entries apply; `theme` emits a brand seed's installable theme stylesheet (or `--check`s it), reading @bydiorama/tokens from a bydiorama/ui checkout until that package publishes.",
+  "description": "The consumer CLI for the bydiorama/ui registry: `add` installs items and their registry dependencies directly (the owned channel — no third-party CLI in the path) and locks them as it goes; `lock`/`sync` compute drift between an installed item and its current upstream, distinguishing a consumer's own edits from an unapplied upstream change, and report which ledger entries apply; `theme` emits a brand seed's installable theme stylesheet (or `--check`s it), reading @bydiorama/tokens from a bydiorama/ui checkout until that package publishes; `mcp` serves the design system's components and tokens to an agent over MCP (stdio).",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -17,6 +17,7 @@
   },
   "files": [
     "dist",
+    "data",
     "src",
     "bin",
     "tsconfig.build.json",
@@ -37,7 +38,8 @@
     "registry",
     "shadcn-compatible",
     "lockfile",
-    "drift"
+    "drift",
+    "mcp"
   ],
   "publishConfig": {
     "access": "public"

@@ -1,0 +1,34 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-typed-docs-name-alternatives",
+  "date": "2026-12-01",
+  "item": "system",
+  "kind": "addition",
+  "summary": "Typed docs gain an optional `alternatives` field: [{ name, when }], naming another public item by registry name and saying when to pick it instead. Ten docs carry it, for pairs whose docs already warn against picking one for the other: Checkbox and Switch, Select with Combobox and Multiselect, Sheet with Drawer and Modal, Toast with Banner and Modal, Tooltip and Popover. Cards, design views and the Markdown reference show it as a Related line. `pnpm check:graph` fails when an alternative names an item that is not public. No component, prop or style changed.",
+  "affects": [
+    "item:checkbox",
+    "item:switch",
+    "item:select",
+    "item:combobox",
+    "item:sheet",
+    "item:drawer",
+    "item:toast",
+    "item:banner",
+    "item:tooltip",
+    "item:popover",
+    "component:checkbox",
+    "component:switch",
+    "component:select",
+    "component:combobox",
+    "component:sheet",
+    "component:drawer",
+    "component:toast",
+    "component:banner",
+    "component:tooltip",
+    "component:popover",
+    "docs:alternatives"
+  ],
+  "migration": {
+    "manual": "None needed. A copied .doc.ts may take the new field when you next pull it; nothing reads it at runtime."
+  }
+}

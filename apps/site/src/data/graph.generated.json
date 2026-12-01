@@ -1,0 +1,2285 @@
+{
+  "nodes": [
+    {
+      "name": "accordion",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "animate-app-interactions",
+      "type": "skill",
+      "public": false
+    },
+    {
+      "name": "apply-effects",
+      "type": "skill",
+      "public": false
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "avatar",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "badge",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "banner",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "build-demo-page",
+      "type": "skill",
+      "public": false
+    },
+    {
+      "name": "button",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "calendar",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "card",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "card-sorting",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "chart",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "chart-card",
+      "type": "block",
+      "public": true
+    },
+    {
+      "name": "chat-composer",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "chat-message",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "chat-progress",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "chat-questionnaire",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "chat-run-dock",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "chat-sources",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "chat-tasks",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "chat-widget",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "checkbox",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "chrome-control",
+      "type": "lib",
+      "public": false
+    },
+    {
+      "name": "cn",
+      "type": "lib",
+      "public": false
+    },
+    {
+      "name": "color-picker",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "combobox",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "compare-ui-to-design",
+      "type": "skill",
+      "public": false
+    },
+    {
+      "name": "compose-event-handlers",
+      "type": "lib",
+      "public": false
+    },
+    {
+      "name": "context-menu",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "count",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "data-slot",
+      "type": "lib",
+      "public": false
+    },
+    {
+      "name": "date-picker",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "design-component",
+      "type": "skill",
+      "public": false
+    },
+    {
+      "name": "diagram",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "dot-pattern",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "drawer",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "empty-state",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "eslint-preset",
+      "type": "file",
+      "public": false
+    },
+    {
+      "name": "fade",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "fade-ramp",
+      "type": "lib",
+      "public": false
+    },
+    {
+      "name": "feedback",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "field-lane",
+      "type": "lib",
+      "public": false
+    },
+    {
+      "name": "font-aspekta",
+      "type": "file",
+      "public": false
+    },
+    {
+      "name": "fx",
+      "type": "lib",
+      "public": false
+    },
+    {
+      "name": "graph",
+      "type": "lib",
+      "public": false
+    },
+    {
+      "name": "header",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "hydrate-components",
+      "type": "skill",
+      "public": false
+    },
+    {
+      "name": "icon-swap",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "image-edit",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "image-overlay",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "image-upload",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "input",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "knowledge-graph-explorer",
+      "type": "block",
+      "public": true
+    },
+    {
+      "name": "media-toggle",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "menu",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "menu-surface",
+      "type": "lib",
+      "public": false
+    },
+    {
+      "name": "meter",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "modal",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "motion",
+      "type": "lib",
+      "public": false
+    },
+    {
+      "name": "multiselect",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "nav-rail",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "network",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "network-canvas",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "polish-interface",
+      "type": "skill",
+      "public": false
+    },
+    {
+      "name": "popover",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "presence",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "progress",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "radio",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "range-slider",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "render-demo-media",
+      "type": "skill",
+      "public": false
+    },
+    {
+      "name": "select",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "shader",
+      "type": "lib",
+      "public": false
+    },
+    {
+      "name": "sheet",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "sidebar",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "site-header",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "skeleton",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "slider",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "sparkline",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "stagger",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "stat-tiles",
+      "type": "block",
+      "public": true
+    },
+    {
+      "name": "status-matrix",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "switch",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "table",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "tabs",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "text-swap",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "textarea",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "theme-zero-css",
+      "type": "file",
+      "public": false
+    },
+    {
+      "name": "thumbnail",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "toast",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "tooltip",
+      "type": "ui",
+      "public": true
+    },
+    {
+      "name": "use-controllable-state",
+      "type": "hook",
+      "public": false
+    },
+    {
+      "name": "use-graph-viewport",
+      "type": "hook",
+      "public": false
+    },
+    {
+      "name": "use-is-stuck",
+      "type": "hook",
+      "public": false
+    },
+    {
+      "name": "use-scroll-edges",
+      "type": "hook",
+      "public": false
+    },
+    {
+      "name": "visual-diff",
+      "type": "file",
+      "public": false
+    },
+    {
+      "name": "viz",
+      "type": "lib",
+      "public": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "accordion",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "accordion",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "accordion",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "aspect-ratio",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "aspect-ratio",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "avatar",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "avatar",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "badge",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "badge",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "banner",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "banner",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "banner",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "banner",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "button",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "button",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "calendar",
+      "to": "chrome-control",
+      "kind": "depends-on"
+    },
+    {
+      "from": "calendar",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "calendar",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "calendar",
+      "to": "icon-swap",
+      "kind": "depends-on"
+    },
+    {
+      "from": "calendar",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "calendar",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card",
+      "to": "fade",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card",
+      "to": "use-scroll-edges",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card-sorting",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card-sorting",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card-sorting",
+      "to": "compose-event-handlers",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card-sorting",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card-sorting",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "card-sorting",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chart",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chart",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chart",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chart",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chart",
+      "to": "skeleton",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chart",
+      "to": "table",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chart",
+      "to": "viz",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chart-card",
+      "to": "chart",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chart-card",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chart-card",
+      "to": "stat-tiles",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-composer",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-composer",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-composer",
+      "to": "compose-event-handlers",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-composer",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-composer",
+      "to": "icon-swap",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-composer",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-composer",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-message",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-message",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-message",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-message",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-progress",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-progress",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-progress",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-progress",
+      "to": "fade",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-progress",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-progress",
+      "to": "progress",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-progress",
+      "to": "status-matrix",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-progress",
+      "to": "text-swap",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-progress",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-questionnaire",
+      "to": "aspect-ratio",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-questionnaire",
+      "to": "badge",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-questionnaire",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-questionnaire",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-questionnaire",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-questionnaire",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-questionnaire",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-run-dock",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-run-dock",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-run-dock",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-run-dock",
+      "to": "presence",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-run-dock",
+      "to": "status-matrix",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-sources",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-sources",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-sources",
+      "to": "compose-event-handlers",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-sources",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-sources",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-sources",
+      "to": "popover",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-sources",
+      "to": "status-matrix",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-sources",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-tasks",
+      "to": "badge",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-tasks",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-tasks",
+      "to": "chat-widget",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-tasks",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-tasks",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-tasks",
+      "to": "icon-swap",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-tasks",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-tasks",
+      "to": "status-matrix",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-tasks",
+      "to": "text-swap",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-tasks",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-widget",
+      "to": "aspect-ratio",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-widget",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-widget",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-widget",
+      "to": "fade",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chat-widget",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "checkbox",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "checkbox",
+      "to": "compose-event-handlers",
+      "kind": "depends-on"
+    },
+    {
+      "from": "checkbox",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "checkbox",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "checkbox",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "chrome-control",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "color-picker",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "color-picker",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "color-picker",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "color-picker",
+      "to": "icon-swap",
+      "kind": "depends-on"
+    },
+    {
+      "from": "color-picker",
+      "to": "input",
+      "kind": "depends-on"
+    },
+    {
+      "from": "color-picker",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "color-picker",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "combobox",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "combobox",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "combobox",
+      "to": "fade",
+      "kind": "depends-on"
+    },
+    {
+      "from": "combobox",
+      "to": "field-lane",
+      "kind": "depends-on"
+    },
+    {
+      "from": "combobox",
+      "to": "icon-swap",
+      "kind": "depends-on"
+    },
+    {
+      "from": "combobox",
+      "to": "menu-surface",
+      "kind": "depends-on"
+    },
+    {
+      "from": "combobox",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "combobox",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "combobox",
+      "to": "use-scroll-edges",
+      "kind": "depends-on"
+    },
+    {
+      "from": "context-menu",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "context-menu",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "context-menu",
+      "to": "menu",
+      "kind": "depends-on"
+    },
+    {
+      "from": "context-menu",
+      "to": "menu-surface",
+      "kind": "depends-on"
+    },
+    {
+      "from": "count",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "count",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "date-picker",
+      "to": "calendar",
+      "kind": "depends-on"
+    },
+    {
+      "from": "date-picker",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "date-picker",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "date-picker",
+      "to": "field-lane",
+      "kind": "depends-on"
+    },
+    {
+      "from": "date-picker",
+      "to": "icon-swap",
+      "kind": "depends-on"
+    },
+    {
+      "from": "date-picker",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "date-picker",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "diagram",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "diagram",
+      "to": "chrome-control",
+      "kind": "depends-on"
+    },
+    {
+      "from": "diagram",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "diagram",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "diagram",
+      "to": "dot-pattern",
+      "kind": "depends-on"
+    },
+    {
+      "from": "diagram",
+      "to": "graph",
+      "kind": "depends-on"
+    },
+    {
+      "from": "diagram",
+      "to": "skeleton",
+      "kind": "depends-on"
+    },
+    {
+      "from": "diagram",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "diagram",
+      "to": "use-graph-viewport",
+      "kind": "depends-on"
+    },
+    {
+      "from": "dot-pattern",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "dot-pattern",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "drawer",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "drawer",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "drawer",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "drawer",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "empty-state",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "empty-state",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "fade",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "fade",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "fade",
+      "to": "fade-ramp",
+      "kind": "depends-on"
+    },
+    {
+      "from": "fade",
+      "to": "use-scroll-edges",
+      "kind": "depends-on"
+    },
+    {
+      "from": "feedback",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "feedback",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "feedback",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "header",
+      "to": "chrome-control",
+      "kind": "depends-on"
+    },
+    {
+      "from": "header",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "header",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "header",
+      "to": "fade",
+      "kind": "depends-on"
+    },
+    {
+      "from": "header",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "header",
+      "to": "use-is-stuck",
+      "kind": "depends-on"
+    },
+    {
+      "from": "icon-swap",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "icon-swap",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-edit",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-edit",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-edit",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-edit",
+      "to": "slider",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-edit",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-overlay",
+      "to": "aspect-ratio",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-overlay",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-overlay",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-upload",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-upload",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-upload",
+      "to": "field-lane",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-upload",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "image-upload",
+      "to": "progress",
+      "kind": "depends-on"
+    },
+    {
+      "from": "input",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "input",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "input",
+      "to": "field-lane",
+      "kind": "depends-on"
+    },
+    {
+      "from": "input",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "input",
+      "to": "presence",
+      "kind": "depends-on"
+    },
+    {
+      "from": "knowledge-graph-explorer",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "knowledge-graph-explorer",
+      "to": "checkbox",
+      "kind": "depends-on"
+    },
+    {
+      "from": "knowledge-graph-explorer",
+      "to": "chrome-control",
+      "kind": "depends-on"
+    },
+    {
+      "from": "knowledge-graph-explorer",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "knowledge-graph-explorer",
+      "to": "combobox",
+      "kind": "depends-on"
+    },
+    {
+      "from": "knowledge-graph-explorer",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "knowledge-graph-explorer",
+      "to": "graph",
+      "kind": "depends-on"
+    },
+    {
+      "from": "knowledge-graph-explorer",
+      "to": "network",
+      "kind": "depends-on"
+    },
+    {
+      "from": "knowledge-graph-explorer",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "media-toggle",
+      "to": "chrome-control",
+      "kind": "depends-on"
+    },
+    {
+      "from": "media-toggle",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "media-toggle",
+      "to": "compose-event-handlers",
+      "kind": "depends-on"
+    },
+    {
+      "from": "media-toggle",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "media-toggle",
+      "to": "icon-swap",
+      "kind": "depends-on"
+    },
+    {
+      "from": "media-toggle",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "media-toggle",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "menu",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "menu",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "menu",
+      "to": "menu-surface",
+      "kind": "depends-on"
+    },
+    {
+      "from": "menu-surface",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "menu-surface",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "meter",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "meter",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "meter",
+      "to": "viz",
+      "kind": "depends-on"
+    },
+    {
+      "from": "modal",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "modal",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "modal",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "multiselect",
+      "to": "badge",
+      "kind": "depends-on"
+    },
+    {
+      "from": "multiselect",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "multiselect",
+      "to": "count",
+      "kind": "depends-on"
+    },
+    {
+      "from": "multiselect",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "multiselect",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "nav-rail",
+      "to": "chrome-control",
+      "kind": "depends-on"
+    },
+    {
+      "from": "nav-rail",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "nav-rail",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "nav-rail",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "network",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "network",
+      "to": "chrome-control",
+      "kind": "depends-on"
+    },
+    {
+      "from": "network",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "network",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "network",
+      "to": "dot-pattern",
+      "kind": "depends-on"
+    },
+    {
+      "from": "network",
+      "to": "graph",
+      "kind": "depends-on"
+    },
+    {
+      "from": "network",
+      "to": "skeleton",
+      "kind": "depends-on"
+    },
+    {
+      "from": "network",
+      "to": "table",
+      "kind": "depends-on"
+    },
+    {
+      "from": "network",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "network",
+      "to": "use-graph-viewport",
+      "kind": "depends-on"
+    },
+    {
+      "from": "network-canvas",
+      "to": "network",
+      "kind": "depends-on"
+    },
+    {
+      "from": "popover",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "popover",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "popover",
+      "to": "menu-surface",
+      "kind": "depends-on"
+    },
+    {
+      "from": "popover",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "presence",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "presence",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "progress",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "progress",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "progress",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "radio",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "radio",
+      "to": "compose-event-handlers",
+      "kind": "depends-on"
+    },
+    {
+      "from": "radio",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "radio",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "radio",
+      "to": "presence",
+      "kind": "depends-on"
+    },
+    {
+      "from": "radio",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "range-slider",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "range-slider",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "range-slider",
+      "to": "slider",
+      "kind": "depends-on"
+    },
+    {
+      "from": "range-slider",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "select",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "select",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "select",
+      "to": "field-lane",
+      "kind": "depends-on"
+    },
+    {
+      "from": "select",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "shader",
+      "to": "fx",
+      "kind": "depends-on"
+    },
+    {
+      "from": "shader",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sheet",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sheet",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sheet",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sidebar",
+      "to": "chrome-control",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sidebar",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sidebar",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sidebar",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sidebar",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "site-header",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "site-header",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "site-header",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "site-header",
+      "to": "fade-ramp",
+      "kind": "depends-on"
+    },
+    {
+      "from": "site-header",
+      "to": "header",
+      "kind": "depends-on"
+    },
+    {
+      "from": "site-header",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "site-header",
+      "to": "sheet",
+      "kind": "depends-on"
+    },
+    {
+      "from": "site-header",
+      "to": "use-is-stuck",
+      "kind": "depends-on"
+    },
+    {
+      "from": "skeleton",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "skeleton",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "skeleton",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "slider",
+      "to": "chrome-control",
+      "kind": "depends-on"
+    },
+    {
+      "from": "slider",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "slider",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "slider",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "slider",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sparkline",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sparkline",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sparkline",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sparkline",
+      "to": "skeleton",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sparkline",
+      "to": "viz",
+      "kind": "depends-on"
+    },
+    {
+      "from": "stagger",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "stagger",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "stagger",
+      "to": "presence",
+      "kind": "depends-on"
+    },
+    {
+      "from": "stat-tiles",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "stat-tiles",
+      "to": "count",
+      "kind": "depends-on"
+    },
+    {
+      "from": "stat-tiles",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "stat-tiles",
+      "to": "icon-swap",
+      "kind": "depends-on"
+    },
+    {
+      "from": "stat-tiles",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "stat-tiles",
+      "to": "skeleton",
+      "kind": "depends-on"
+    },
+    {
+      "from": "status-matrix",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "status-matrix",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "status-matrix",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "switch",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "switch",
+      "to": "compose-event-handlers",
+      "kind": "depends-on"
+    },
+    {
+      "from": "switch",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "switch",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "switch",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "table",
+      "to": "checkbox",
+      "kind": "depends-on"
+    },
+    {
+      "from": "table",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "table",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "table",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "table",
+      "to": "skeleton",
+      "kind": "depends-on"
+    },
+    {
+      "from": "table",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
+      "from": "tabs",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "tabs",
+      "to": "count",
+      "kind": "depends-on"
+    },
+    {
+      "from": "tabs",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "tabs",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "text-swap",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "text-swap",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "text-swap",
+      "to": "presence",
+      "kind": "depends-on"
+    },
+    {
+      "from": "textarea",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "textarea",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "textarea",
+      "to": "field-lane",
+      "kind": "depends-on"
+    },
+    {
+      "from": "textarea",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "textarea",
+      "to": "presence",
+      "kind": "depends-on"
+    },
+    {
+      "from": "thumbnail",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "thumbnail",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "thumbnail",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "toast",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "toast",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "toast",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "toast",
+      "to": "icon-swap",
+      "kind": "depends-on"
+    },
+    {
+      "from": "toast",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "tooltip",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "tooltip",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "tooltip",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "use-graph-viewport",
+      "to": "graph",
+      "kind": "depends-on"
+    },
+    {
+      "from": "app-motion",
+      "to": "animate-app-interactions",
+      "kind": "renamed-to"
+    },
+    {
+      "from": "craft",
+      "to": "polish-interface",
+      "kind": "renamed-to"
+    },
+    {
+      "from": "demo-page",
+      "to": "build-demo-page",
+      "kind": "renamed-to"
+    },
+    {
+      "from": "effects",
+      "to": "apply-effects",
+      "kind": "renamed-to"
+    },
+    {
+      "from": "motion-media",
+      "to": "build-demo-page",
+      "kind": "renamed-to"
+    },
+    {
+      "from": "static-rendering",
+      "to": "hydrate-components",
+      "kind": "renamed-to"
+    },
+    {
+      "from": "stills-render",
+      "to": "render-demo-media",
+      "kind": "renamed-to"
+    },
+    {
+      "from": "ui-craft",
+      "to": "polish-interface",
+      "kind": "renamed-to"
+    },
+    {
+      "from": "video-render",
+      "to": "render-demo-media",
+      "kind": "renamed-to"
+    },
+    {
+      "from": "visual-review",
+      "to": "compare-ui-to-design",
+      "kind": "renamed-to"
+    },
+    {
+      "from": "banner",
+      "to": "modal",
+      "kind": "alternative-to",
+      "when": "the message must be acknowledged before going on"
+    },
+    {
+      "from": "banner",
+      "to": "toast",
+      "kind": "alternative-to",
+      "when": "the message briefly confirms an action and belongs to no surface"
+    },
+    {
+      "from": "checkbox",
+      "to": "switch",
+      "kind": "alternative-to",
+      "when": "the change takes effect the moment it is flipped, with no form to submit"
+    },
+    {
+      "from": "combobox",
+      "to": "select",
+      "kind": "alternative-to",
+      "when": "it is one value from a short, known list and typing adds nothing"
+    },
+    {
+      "from": "drawer",
+      "to": "sheet",
+      "kind": "alternative-to",
+      "when": "the panel holds navigation or slides in from a side edge, with no drag to dismiss"
+    },
+    {
+      "from": "popover",
+      "to": "tooltip",
+      "kind": "alternative-to",
+      "when": "it only names a control on hover or focus, with nothing to reach inside"
+    },
+    {
+      "from": "select",
+      "to": "combobox",
+      "kind": "alternative-to",
+      "when": "the list is long or free text matters, so people type to find the option"
+    },
+    {
+      "from": "select",
+      "to": "multiselect",
+      "kind": "alternative-to",
+      "when": "more than one value can be chosen"
+    },
+    {
+      "from": "sheet",
+      "to": "drawer",
+      "kind": "alternative-to",
+      "when": "a quick task comes up from the bottom on a phone and is dismissed by dragging"
+    },
+    {
+      "from": "sheet",
+      "to": "modal",
+      "kind": "alternative-to",
+      "when": "it is a decision or short task on desktop, where a side panel is more than it needs"
+    },
+    {
+      "from": "switch",
+      "to": "checkbox",
+      "kind": "alternative-to",
+      "when": "the choice is part of a form that is saved or submitted later"
+    },
+    {
+      "from": "toast",
+      "to": "banner",
+      "kind": "alternative-to",
+      "when": "the message belongs to one surface and should stay beside it"
+    },
+    {
+      "from": "toast",
+      "to": "modal",
+      "kind": "alternative-to",
+      "when": "the message must be acknowledged before going on"
+    },
+    {
+      "from": "tooltip",
+      "to": "popover",
+      "kind": "alternative-to",
+      "when": "the content is more than a phrase, holds a control, or is needed to finish the task"
+    }
+  ]
+}

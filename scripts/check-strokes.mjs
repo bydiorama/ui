@@ -57,12 +57,13 @@ for (const file of files) {
     if (!m) continue;
     const value = m[1] ?? m[2];
     if (value !== undefined && /^0(?:px)?$/.test(value)) continue;
-    errors.push(
-      `${rel}: \`${cls}\` is a literal stroke width. Use the scale (ADR 0020 §2): ` +
-        `bare border/ring/outline for the default stroke, -hairline for a control's ` +
-        `1.5px edge, -thick for selection and emphasis, outline-focus for a focus ` +
-        `indicator.`,
-    );
+    // ring-offset is a width in CSS but has no named step in the scale.
+    const fix = /^-?ring-offset-/.test(cls)
+      ? `There is no ring-offset scale. For a focus indicator, use outline-focus outline-offset-focus; ` +
+        `otherwise remove the offset and space the element with a spacing token.`
+      : `Use the scale: bare border/ring/outline for the default stroke, -hairline for a control's ` +
+        `1.5px edge, -thick for selection and emphasis, outline-focus for a focus indicator.`;
+    errors.push(`${rel}: \`${cls}\` is a literal stroke width. ${fix} (ADR 0020 §2)`);
   }
 }
 
@@ -87,16 +88,22 @@ for (const file of files) {
 const DASHED_UTILITY = /(?:^|:)(?:border(?:-[xytrbles])?|outline|divide|decoration)-(?:dashed|dotted|double)$/;
 const DASHED_VALUE =
   /stroke-?dasharray|(?:border|outline|text-decoration|textDecoration|borderTop|borderRight|borderBottom|borderLeft|border-(?:top|right|bottom|left)|outline)-?[sS]tyle["']?\s*[:=]\s*["']?(?:dashed|dotted)/g;
+const SOLID_FIX =
+  "Draw it solid: an empty slot is a fill (bg-sunken), a drop target is a fill change, " +
+  "a pending item is text-ink-muted, and a divider is a bare border or divide-y/divide-x.";
 const allFiles = walk(join(ROOT, "registry"));
 for (const file of allFiles) {
   const rel = relative(ROOT, file);
   const source = readFileSync(file, "utf8");
   for (const cls of classesIn(source)) {
     if (!DASHED_UTILITY.test(cls)) continue;
-    errors.push(`${rel}: \`${cls}\` draws a dashed or dotted line. Strokes are solid (CONVENTIONS §6).`);
+    errors.push(`${rel}: \`${cls}\` draws a dashed, dotted or double line. ${SOLID_FIX} (CONVENTIONS §6, strokes are solid)`);
   }
   for (const value of stripComments(source).matchAll(DASHED_VALUE)) {
-    errors.push(`${rel}: "${value[0]}" draws a dashed or dotted line. Strokes are solid (CONVENTIONS §6).`);
+    errors.push(
+      `${rel}: "${value[0]}" draws a dashed or dotted line. Delete the dash declaration so the stroke is solid ` +
+        `(for an SVG, drop stroke-dasharray). ${SOLID_FIX} (CONVENTIONS §6, strokes are solid)`,
+    );
   }
 }
 

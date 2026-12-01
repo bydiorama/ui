@@ -21,7 +21,7 @@ Progress
 ├─ max?           default 100
 ├─ label          string (required) — the accessible name
 ├─ isLabelHidden? / hasValueText?
-└─ size?          lg (20px) | sm (8px)
+└─ size?          md (16px) | sm (8px) | xs (6px)
   `.trim(),
 
   props: {
@@ -29,7 +29,7 @@ Progress
     max: { type: "number", default: "100", notes: "Reported as aria-valuemax rather than rescaled away, so '3 of 4' is announced as 3 of 4." },
     label: { type: "string", required: true, notes: "Required — a bar with no name announces only a number. Use isLabelHidden when the design shows none." },
     hasValueText: { type: "boolean", default: "false", notes: "Shows the rounded percentage beside the label, as the sheet draws it." },
-    size: { type: '"md" | "sm"', default: '"md"', notes: "16px and 8px tracks, both drawn. RENAMED from lg|sm and the large track resized from 20px: the sheet draws --ui-space-lg (16), and Slider's own scale calls 16px `md`. A `lg` that meant 20px here and 24px there is exactly the shared-vocabulary problem CONVENTIONS §2 exists to prevent." },
+    size: { type: '"md" | "sm" | "xs"', default: '"md"', notes: "16px, 8px and 6px tracks. xs is the track the Image Upload sheet draws inside a file row; it exists so that row reuses Progress instead of hand-rolling a bar. RENAMED from lg|sm and the large track resized from 20px: the sheet draws --ui-space-lg (16), and Slider's own scale calls 16px `md`. A `lg` that meant 20px here and 24px there is exactly the shared-vocabulary problem CONVENTIONS §2 exists to prevent." },
     variant: {
       type: '"solid" | "gradient"',
       default: '"solid"',
@@ -40,7 +40,7 @@ Progress
   do: [
     "Give every bar a label, even when hidden; it is the accessible name.",
     "Use max for counts ('3 of 4 files') rather than converting to a percentage yourself.",
-    "Use sm inline in dense lists and lg where progress is the point of the screen.",
+    "Use sm inline in dense lists and md where progress is the point of the screen.",
   ],
 
   dont: [

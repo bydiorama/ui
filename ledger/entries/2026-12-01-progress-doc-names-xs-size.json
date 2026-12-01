@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-progress-doc-names-xs-size",
+  "date": "2026-12-01",
+  "item": "progress",
+  "kind": "fix",
+  "summary": "Progress's typed doc now matches its source: `size` is \"md\" | \"sm\" | \"xs\" (16, 8 and 6px tracks), where the doc listed only md and sm and its composition tree still said lg (20px). xs is the track Image Upload draws inside a file row. The do entry that said lg now says md. No component, prop or style changed; only the documentation, so cards and the agent context no longer call xs invalid.",
+  "affects": ["prop:size", "docs:progress", "component:progress"]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-figma-variables-from-dtcg",
+  "date": "2026-12-01",
+  "item": "system",
+  "kind": "addition",
+  "summary": "ADR 0032, step 1, the Figma half: scripts/figma-variables.mjs turns the DTCG files into Figma variables and styles, and `script colour|base|styles` prints the complete use_figma script for each part, idempotent by name. It made the Figma file \"Diorama UI — Theme zero tokens\": a Colour collection with Light and Dark modes (115 variables), a Base collection (166: space, type sizes, weights, tracking, families, control and layout sizes, radii, strokes, durations, z), the 27 DTCG aliases kept as variable aliases, every variable scoped to the pickers it belongs in and given WEB code syntax var(--ui-…) and the role description, plus 18 effect styles (shadows and the focus ring, per scheme) and 4 gradient paint styles at their CSS angles. Not in Figma: the three cubic-bezier easings and the three transitions, which have no variable type, and the 17 type-role text styles, because Aspekta is not available in Figma; the type variables carry every size, weight and tracking.",
+  "affects": [
+    "design:figma-variables",
+    "script:figma-variables"
+  ]
+}

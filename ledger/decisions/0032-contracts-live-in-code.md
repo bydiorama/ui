@@ -75,12 +75,17 @@ In order, each step useful on its own:
 
 1. **DTCG emitter and its staleness check.** Then regenerate the baseline
    Paper descriptions from it, and create a Figma variables file from it.
-   *Built 2026-12-01, except the Figma file:* `toDtcg`, `pnpm check:dtcg`,
+   *Built 2026-12-01:* `toDtcg`, `pnpm check:dtcg`,
    the files in `packages/tokens/dtcg/theme-zero/` served at `/tokens/`,
    `TYPE_ROLE_USE` and `SIZE_USE` for the descriptions that had been typed
    into Paper, and `scripts/paper-tokens.mjs`, which generated the baseline
    file's payload. Values matched the live file exactly; only the
-   hand-typed descriptions changed.
+   hand-typed descriptions changed. `scripts/figma-variables.mjs` generated
+   the Figma file *Diorama UI — Theme zero tokens*
+   (`figma.com/design/fWgmXBM63CMSNHoa0UYRMW`): a `Colour` collection with
+   Light and Dark modes (115), a `Base` collection (166, with the DTCG
+   aliases), and effect and paint styles for the shadows and gradients.
+   Text styles wait for Aspekta to be available in Figma.
 2. **`states` for the remaining interactive and variant items,** read from
    their class strings, as was done for the first eight. Then turn the
    requirement on.

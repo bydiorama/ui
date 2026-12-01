@@ -19,6 +19,18 @@ export const buttonDoc = {
     { part: "iconEnd", slot: "iconEnd", notes: "Trailing icon — chevrons for menu triggers." },
   ],
 
+  states: [
+    { state: "primary", draw: "--ui-bg-accent fill and ring (rings 1.5px), label --ui-text-on-accent; hover --ui-bg-accent-hover, press --ui-bg-accent-active" },
+    { state: "secondary", draw: "--ui-border-subtle ring, label --ui-text-muted; hover ring --ui-border-default, label --ui-text-secondary; press ring --ui-border-strong, label --ui-text-primary" },
+    { state: "outline", draw: "--ui-border-control ring, label --ui-text-secondary; hover ring --ui-border-strong; press label --ui-text-primary" },
+    { state: "ghost", draw: "no ring, label --ui-text-secondary; hover fill --ui-bg-elevated (--ui-bg-hover on elevated); press label --ui-text-primary" },
+    { state: "danger", draw: "--ui-intent-danger-bg fill, --ui-intent-danger-border ring, label --ui-text-on-danger-subtle; hover fill --ui-intent-danger-bg-hover" },
+    { state: "inverse", draw: "on --ui-bg-inverse only: ring, label and focus outline in --ui-text-inverse; hover --ui-bg-inverse-hover, press --ui-bg-inverse-active" },
+    { state: "focus", draw: "2px --ui-border-focus outline at --ui-focus-ring-offset" },
+    { state: "busy", draw: "16px spinner in place of the leading icon" },
+    { state: "disabled", draw: "--ui-bg-elevated fill and ring, label --ui-text-disabled; ghost: label only; inverse: ring and label --ui-text-inverse-muted" },
+  ],
+
   /** Agents compose more reliably from an explicit tree than from prose. */
   composition: `
 Button

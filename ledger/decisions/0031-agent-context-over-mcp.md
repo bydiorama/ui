@@ -35,7 +35,11 @@ are 109 KB across the library.
 
 3. **`bydiorama-ui mcp`, stdio, two tools.** `ui_index` lists components by
    category with their leads, opening with one line that a design system
-   applies. `ui_get` takes names and a view: `design` (parts, the token
+   applies and then the foundations: the typeface and the control, field,
+   radius, stroke, space and type-size scales, resolved from theme zero by
+   `foundations()` in the same renderer. They print even under a filter
+   word, because every drawing needs them; in the first Step 0 runs no model
+   used the typeface and every model invented sizes. `ui_get` takes names and a view: `design` (parts, the token
    values the component's utilities resolve to, type roles with weights,
    colour roles, what to avoid) or `code` (the card). It also returns token
    groups, `tokens/space` and so on, and the block and screen pattern
@@ -79,8 +83,9 @@ spacing (`size-4.5`) is not a token and is labelled as such.
   or theme changes.
 - The order of `dont` entries in a typed doc now matters: cards and design
   views carry the first three.
-- The index result is about 1.5k tokens; small models pay it once per call.
-  A filter word narrows it. Its pattern section, one line per block or
+- The index result is about 1.7k tokens; small models pay it once per call.
+  A filter word narrows it. The foundations are about 150 of those tokens
+  and are not filtered. Its pattern section, one line per block or
   screen, costs about 130 of those tokens.
 - Pattern records (Step 4) ship in the same data: `ui_get patterns/<name>`
   returns the record the site serves at `/patterns/<name>.md`, built by

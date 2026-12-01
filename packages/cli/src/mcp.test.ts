@@ -13,6 +13,7 @@ const data: ContextData = {
     { name: "stat-tiles", kind: "block", title: "Stat tiles", intent: "A row of headline numbers.", markdown: "# Stat tiles\nskeleton\n" },
   ],
   tokens: { space: "# Tokens: space\n" },
+  foundations: "## Foundations\n- Typeface: Aspekta (--ui-font-body), for all text\n",
 };
 
 test("the index opens by saying a design system applies, then lists by category", () => {
@@ -21,6 +22,16 @@ test("the index opens by saying a design system applies, then lists by category"
   assert.match(text, /## Actions\n- button: Starts an action\./);
   assert.match(text, /tokens\/space/);
   assert.match(text, /## Patterns\n.*\n- patterns\/stat-tiles: A row of headline numbers\./);
+});
+
+test("the index puts the foundations straight after its opening line, even when filtered", () => {
+  for (const text of [index(data), index(data, "select"), index(data, "zzz")]) {
+    const [head, second] = text.split("\n\n");
+    assert.match(head!, /typeface/);
+    assert.match(second!, /^## Foundations\n- Typeface: Aspekta/);
+  }
+  const bare: ContextData = { categories: data.categories, items: data.items, tokens: data.tokens };
+  assert.doesNotMatch(index(bare), /Foundations/);
 });
 
 test("the index filters by a word and says when nothing matches", () => {

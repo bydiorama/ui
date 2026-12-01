@@ -12,6 +12,7 @@
     "Conversation",
     "Utilities"
   ],
+  "foundations": "## Foundations\nDraw with these values. A size between them is off the system.\n- Typeface: Aspekta (--ui-font-body), for all text\n- Controls (buttons, toggles): 24, 32, 44px (--ui-control-{sm,md,lg}-height)\n- Fields (inputs, selects): 32, 40, 48px (--ui-field-{sm,md,lg}-height)\n- Radius: 4, 8, 16, 24, 32, 999px (--ui-radius-{sm,md,lg,xl,2xl,full})\n- Stroke: 1, 1.5, 2px (--ui-stroke-{default,hairline,thick})\n- Space: 4, 8, 12, 16, 24, 32, 48, 64px (--ui-space-{xs,sm,md,lg,xl,2xl,3xl,4xl})\n- Type sizes: 48, 32, 24, 20, 16, 14, 13, 12px (roles and weights in tokens/type)\n",
   "items": [
     {
       "name": "accordion",

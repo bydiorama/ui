@@ -24,3 +24,5 @@ export interface CardItem {
 export function related(docs: { alternatives?: readonly Alternative[] }): string;
 export function cleanExample(source: string): string;
 export function card(item: CardItem, options?: { install?: string; example?: string }): string;
+/** Typeface and size scales as Markdown, resolved from a theme read by `readTheme`. */
+export function foundations(theme: unknown): string;

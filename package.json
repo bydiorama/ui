@@ -51,7 +51,6 @@
     "check:graph": "node scripts/build-graph.mjs --check",
     "agent-context": "node scripts/build-agent-context.mjs",
     "check:agent-context": "node scripts/build-agent-context.mjs --check",
-    "eval:score": "node --experimental-strip-types scripts/eval-score.mjs",
     "check:site-source": "node scripts/check-site-source.mjs",
     "site:dev": "pnpm --filter @bydiorama/site dev",
     "site:build": "pnpm --filter @bydiorama/site build",

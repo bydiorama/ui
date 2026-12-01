@@ -12,14 +12,14 @@ four unless marked otherwise.
 
 | Step | State | Measured |
 | --- | --- | --- |
-| 0 Baseline | Scaffolded, not run. Paper tasks and scoring rules in [`evals/`](../evals/README.md); the to-do prompt is still a placeholder until the trial's verbatim prompt is added. Code pack built: `pnpm eval:score <dir>` counts imports, props, utilities, strokes and raw hex per file (`--type-check` adds a types column), with three code tasks and a smoke fixture. `evals/results/` holds only the template | Smoke fixture: `good.tsx` 0, `bad.tsx` 15 (imports 4, props 3, utilities 4, strokes 2, hex 2). Scorer over `registry/ui`: 0 utilities, strokes and imports on shipped files |
-| 0.5 Tokens in the Paper file | Files made, not run. Split in two public files: a baseline (27 colour + 44 structural) and the library file, which now holds every theme token Paper can type (90 added; the 174 already there all matched). The Step 0 arm is a copy of the trial file, taken before the trial file was tidied; the trial file is site work, not an eval arm. See [`evals/paper-reference.md`](../evals/paper-reference.md) and [`design/paper/README.md`](../design/paper/README.md#two-public-token-files). The colour pairings are deferred until the baseline shows misuse | The first 100-token version added 8,128 characters (about 1,260 tokens in total on this plan's calibration). The 44-token baseline adds 3,503: about 690 in total. The cap was raised to 1,000 to keep it whole; an LM Studio count confirms the figure |
+| 0 Baseline | Running: run 1 of the to-do task for both models, in [`results/2026-12-01-step-0.md`](https://github.com/bydiorama/ui-evals/blob/main/results/2026-12-01-step-0.md) of the private [`bydiorama/ui-evals`](https://github.com/bydiorama/ui-evals) repository, with one exploratory run with the MCP server and three frontier references. Scored per instance, with a `font` code; a raw colour equal to a token's value still counts. Paper tasks and scoring rules in its [README](https://github.com/bydiorama/ui-evals#readme); the to-do prompt is the trial's, verbatim, plus a `Paper: [Link]` line. Code pack built: `pnpm score <dir>` there counts imports, props, utilities, strokes and raw hex per file (`--type-check` adds a types column), with three code tasks and a smoke fixture. Paper scores, run 1 of the to-do task: Inkling 2 Mini 40, Bonsai 27B 54; size is the largest code in every run, and no run used Aspekta. Inkling with the server: 8 | Smoke fixture: `good.tsx` 0, `bad.tsx` 15 (imports 4, props 3, utilities 4, strokes 2, hex 2). Scorer over `registry/ui`: 0 utilities, strokes and imports on shipped files |
+| 0.5 Tokens in the Paper file | Files made, not run. Split in two public files: a baseline (27 colour + 44 structural) and the library file, which now holds every theme token Paper can type (90 added; the 174 already there all matched). The Step 0 arm is `[Template] Diorama UI Eval`: the trial's 27 colour tokens on one empty page, so the arms differ only in tokens. The trial file is site work, not an eval arm, and its to-do artboards are not run 1. See [`paper-reference.md`](https://github.com/bydiorama/ui-evals/blob/main/paper-reference.md) and [`design/paper/README.md`](../design/paper/README.md#two-public-token-files). The colour pairings are deferred until the baseline shows misuse | The first 100-token version added 8,128 characters (about 1,260 tokens in total on this plan's calibration). The 44-token baseline adds 3,503: about 690 in total. The cap was raised to 1,000 to keep it whole; an LM Studio count confirms the figure |
 | 1 Cards | Built: `/components/<name>.card.md`, linked from `llms.txt` and `/docs/agents/`, 3 KB cap in `check-site-output`. Examples lose the site's `specimen-*` and `example-*` classes | 69 cards, median 1,727 B, max 2,940 B (drawer); twins median 8,937 B |
 | 2 Shorter skills | Enforcement only. `check:skills` fails a `SKILL.md` over 12 KB (12,288 B) unless declared, with a reason and a ceiling at its exact size; `create-skill` and ADR 0013 say so. **No skill split**: the gate is a skill-loading harness comparison, not run | Exceptions: design-component 28,669 B, add-component 15,700, build-demo-page 13,887, polish-interface 13,628, build-motion-component 12,535 |
 | 3 Check messages | Built. Each message in `check-strokes`, `check-utilities`, `check-icons` and `check-motion` names the fix first, or says none exists. `check-utilities` no longer reads `ring-offset-*` as a colour role | All four checks pass; violations seeded in a scratch copy print the intended messages |
 | 4 Pattern records | Built, not evaluated. `/patterns/<name>.md` for the 3 blocks and 1 screen, generated from stories by `scripts/lib/patterns.mjs` (20 tests in `pnpm test`), listed in `llms.txt` and served by the MCP server as `patterns/<name>`. The screen has no rendered reference yet | chart-card 1,458 B, knowledge-graph-explorer 2,031, stat-tiles 2,146, market-intelligence 3,569; generator cap 4 KB |
 | 5 Relations | Built, not evaluated. `pnpm graph` writes `apps/site/src/data/graph.generated.json`; `check:graph` is in `verify`. Ten typed docs carry `alternatives`, rendered as each card's Related line. Token-consumer edges are not in the graph | 332 depends-on, 10 renamed-to, 14 alternative-to edges; the Related line adds 93–202 B per card |
-| 6 Micro-MCP | Built, not released: `bydiorama-ui mcp`, [ADR 0031](../ledger/decisions/0031-agent-context-over-mcp.md) (proposed). Now also serves pattern records. Kept only if Step 0 says so | Tool definitions 664 characters, about 170 tokens; design view median 1,948 B, max 3,010 B; index 6,154 characters, about 1.5k tokens, of which the pattern list is 508 |
+| 6 Micro-MCP | Built, not released: `bydiorama-ui mcp`, [ADR 0031](../ledger/decisions/0031-agent-context-over-mcp.md) (proposed). Serves pattern records. The index now opens with the foundations (typeface, control, field, radius, stroke, space and type-size scales), generated from theme zero, after the one server run drew in Inter. Kept only if Step 0 says so | Tool definitions 664 characters, about 170 tokens, unchanged; design view median 1,948 B, max 3,010 B; index 6,739 characters, about 1.7k tokens, of which the foundations are 574 and the pattern list 508 |
 | 7 Experiment | Not started. Waits for the code pack to show invented components or props | — |
 
 No step is yet "kept": every "Kept if" rule below needs eval runs, and none
@@ -83,28 +83,29 @@ The budgets are starting points, not findings. Step 0 may move them.
 ## Step 0: baseline in the tested setting
 
 1. **Fix the task.** The to-do screen prompt, saved verbatim under
-   `evals/tasks/todo-paper/prompt.md`, plus two more Paper tasks of the same
+   `tasks/todo-paper/prompt.md` in `bydiorama/ui-evals`, plus two more Paper tasks of the same
    size: a settings form and a table with an empty state.
 2. **Score by deviation count.** By hand, from the artboard, one point per:
    colour not from a token; a role used for the wrong job (a status colour
    as accent); control height, radius or checkbox size off the system's
    values; a state drawn ambiguously; content clipped or the frame left
-   half empty. Read values with Paper's computed styles, not from a
-   screenshot.
+   half empty; a text layer not in Aspekta, once per family. Read values
+   with Paper's computed styles, not from a screenshot.
 3. **Baseline.** Inkling 2 Mini and Bonsai 27B, tokens-only file, three runs
-   per task: 18 runs. Record LM Studio's prompt token count for each. The
-   two existing artboards are run one of the first cell.
+   per task: 18 runs, each on a fresh copy of the empty template. Record LM
+   Studio's prompt token count for each. The trial's two artboards are not
+   run one: they were drawn in the full site file.
 4. **Each later step is an A/B** against this baseline in the same setup.
 
 The code setting gets its own pack later, when a small model is first tried
-there: `scripts/eval-score.mjs <output-dir>` reporting type-check result,
+there: `scripts/eval-score.mjs <output-dir>` (now in `bydiorama/ui-evals`) reporting type-check result,
 imports missing from the manifest, rejected prop values, utilities that
 resolve to no token (`check-utilities.mjs` logic), literal strokes
 (`check-strokes.mjs`) and raw hex. Seven check scripts hard-code `registry/`
 as their root, so the scorer imports their patterns or they gain a path
 argument.
 
-Done when: the baseline table is committed under `evals/results/`.
+Done when: the baseline table is committed under `results/` in `bydiorama/ui-evals`.
 
 ## Step 0.5: put the non-colour tokens in the Paper file
 
@@ -369,7 +370,11 @@ The first three rows are the path the trial points at.
    0.5 has been measured. The plan says measure first.
 2. polish-interface: exempt from the size limit, or split with the notice
    repeated?
-3. Where eval results live and whether they are committed.
+3. ~~Where eval results live and whether they are committed.~~ Decided
+   2026-12-01: in the private `bydiorama/ui-evals` repository, committed
+   there. Kept out of this repo so an agent under test in a checkout cannot
+   read the tasks, scoring rules or results; each score names the library
+   commit it ran against.
 4. Whether the 3 KB card cap, the 12 KB skill limit and the 4,000-token
    target survive Step 0.
 

@@ -253,6 +253,38 @@ const TOKEN_GROUPS = {
   elevation: /^--ui-shadow-/,
 };
 
+// The scales every drawing needs before any component, for the top of
+// `ui_index`. In the first Step 0 runs no model used the system's typeface,
+// and every model, with the MCP server or without, invented control heights,
+// radii and type sizes (bydiorama/ui-evals, results/2026-12-01-step-0.md).
+const FOUNDATION_SCALES = [
+  ["Controls (buttons, toggles)", "--ui-control-", ["sm", "md", "lg"], "-height"],
+  ["Fields (inputs, selects)", "--ui-field-", ["sm", "md", "lg"], "-height"],
+  ["Radius", "--ui-radius-", ["sm", "md", "lg", "xl", "2xl", "full"], ""],
+  ["Stroke", "--ui-stroke-", ["default", "hairline", "thick"], ""],
+  ["Space", "--ui-space-", ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"], ""],
+];
+const TYPE_SIZE = /^--ui-text-(?:display|title|body|label|caption|footnote|button|figure|dense)(?:-[a-z]+)?$/;
+const px = value => value.replace(/px$/, "");
+
+/** Typeface and size scales as Markdown, resolved from the theme. */
+export function foundations(theme) {
+  const font = theme.values.has("--ui-font-body") ? resolveValue("--ui-font-body", theme).split(",")[0].trim().replace(/^["']|["']$/g, "") : null;
+  const lines = font ? [`- Typeface: ${font} (--ui-font-body), for all text`] : [];
+  for (const [label, prefix, steps, suffix] of FOUNDATION_SCALES) {
+    const present = steps.filter(step => theme.values.has(`${prefix}${step}${suffix}`));
+    if (!present.length) continue;
+    const values = present.map(step => px(resolveValue(`${prefix}${step}${suffix}`, theme)));
+    lines.push(`- ${label}: ${values.join(", ")}px (${prefix}{${present.join(",")}}${suffix})`);
+  }
+  // Fluid roles list a range; the drawn size is its largest end.
+  const sizes = [...new Set([...theme.values.keys()].filter(name => TYPE_SIZE.test(name) && !/-(?:weight|leading|tracking)$/.test(name))
+    .map(name => Number(px(resolveValue(name, theme).split("–").pop().trim()))))]
+    .filter(Number.isFinite).sort((a, b) => b - a);
+  if (sizes.length) lines.push(`- Type sizes: ${sizes.join(", ")}px (roles and weights in tokens/type)`);
+  return `## Foundations\nDraw with these values. A size between them is off the system.\n${lines.join("\n")}\n`;
+}
+
 /** Each token group as Markdown, for `ui_get tokens/<group>`. */
 export function tokenGroups(theme) {
   const groups = {};

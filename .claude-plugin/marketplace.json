@@ -10,7 +10,7 @@
     {
       "name": "ui",
       "source": "./plugins/ui",
-      "description": "Agent skills for the Diorama design system (@bydiorama/ui): craft rules, effects, motion, static rendering and visual review for apps; designing components in Paper; and demo pages, videos and stills of the UI."
+      "description": "Agent skills for the Diorama design system (@bydiorama/ui): craft rules, effects, motion, static rendering and visual review for apps; designing components as contracts drawn in Paper or Figma; and demo pages, videos and stills of the UI."
     }
   ]
 }

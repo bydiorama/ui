@@ -75,8 +75,8 @@ export function card(item, { install, example } = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// The `design` view (Step 6): what a model drawing in Paper needs and cannot
-// read from colour tokens alone — parts, the sizes and radii the component
+// The `design` view (Step 6): what a model drawing in any tool (Paper, Figma)
+// or coding needs and cannot read from colour tokens alone — parts, the sizes and radii the component
 // actually uses, with their values, and the type roles it sets.
 
 /** Declarations of one top-level block, `@theme inline` or `:root`. */
@@ -238,7 +238,9 @@ export function designView(item, used, noteLength = NOTE_STEPS[0]) {
   const view = [
     `# ${item.title}: design`,
     item.lead,
-    ...(docs.design ? [`Paper sheet: ${docs.design}`] : []),
+    // A link to a drawing of the contract, never the contract (ADR 0032): the
+    // view is complete without it, and opening it needs a design-tool account.
+    ...(docs.design ? [`Reference drawing (optional): ${docs.design}`] : []),
     ...(relation ? [relation] : []),
     ...(docs.anatomy?.length ? ["## Parts", docs.anatomy.map(part => `- ${part.part}${part.notes && noteLength ? `: ${firstSentences(part.notes, noteLength)}` : ""}`).join("\n")] : []),
     // Before the value lists: a flat list of colour roles does not say which
@@ -252,7 +254,7 @@ export function designView(item, used, noteLength = NOTE_STEPS[0]) {
     ...((docs.dont?.length) ? ["## Avoid", docs.dont.slice(0, CARD_AVOID_COUNT).map(text => `- ${inline(text)}`).join("\n")] : []),
   ].join("\n\n") + "\n";
   // Part notes shorten by whole sentences first, then go: the values and
-  // states are what Paper lacks.
+  // states are what a drawing tool lacks.
   const step = NOTE_STEPS.indexOf(noteLength);
   if (new TextEncoder().encode(view).length <= DESIGN_MAX_BYTES || noteLength === 0) return view;
   return designView(item, used, NOTE_STEPS[step + 1] ?? 0);

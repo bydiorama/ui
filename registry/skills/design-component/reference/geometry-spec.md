@@ -1,8 +1,17 @@
-# Extract the geometry into a spec (ADR 0019)
+# Write the geometry contract (ADR 0019, ADR 0032)
 
-An exported PNG is evidence of approval, not a value. The numbers the sheet
-lays out belong in `registry/<kind>/<item>/<item>.geometry.json`, where
-`check:design-spec` and the geometry browser test both read them.
+An exported PNG is evidence of approval, not a value. The layout an item must
+produce is its geometry contract, `registry/<kind>/<item>/<item>.geometry.json`,
+where `check:design-spec` and the geometry browser test both read it. Each
+case's `contract` holds the numbers: container size, padding, used border,
+radius, each child's box, and the four `gaps`. The contract is the source; a
+sheet is one way to arrive at the numbers, and the arithmetic of the tokens is
+another (track = border + padding + child + padding + border).
+
+When the numbers come from a sheet, record where in `provenance` (`tool`,
+`url`, `artboard`, `extracted`) and each case's `nodes`, so they can be
+re-measured. Neither is required, and neither makes the sheet the authority.
+The calls, for Paper:
 
 ```js
 get_computed_styles({ nodeIds: [container, ...children] })  // declared: padding, radius, gap

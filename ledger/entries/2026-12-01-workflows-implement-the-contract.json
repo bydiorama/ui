@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-workflows-implement-the-contract",
+  "date": "2026-12-01",
+  "item": "system",
+  "kind": "decision",
+  "summary": "ADR 0032, step 4: the workflows implement against the contract in code, not a Paper sheet. AGENTS.md step 1 now reads \"the contract exists in code\" (the typed doc's anatomy and states, the geometry contract, tokens). design-component ends in a contract diff and binds Figma to variables from the DTCG files; its find_nodes sweep moved to reference/paper-traps.md to stay under the 12 KB limit. add-component implements against that contract, lists `states` in its definition of done, and records contract changes a design proposed instead of pushing fixes back into Paper. The MCP design view's `Paper sheet:` line reads `Reference drawing (optional):`, so the view names no design tool as its source.",
+  "affects": [
+    "skill:design-component",
+    "skill:add-component",
+    "docs:agents",
+    "mcp:design-view"
+  ]
+}

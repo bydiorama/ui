@@ -50,7 +50,7 @@ function pluginReadme() {
 # \`${PLUGIN_NAME}\` — the Diorama UI agent plugin
 
 Agent skills for building with [\`@bydiorama/ui\`](https://github.com/bydiorama/ui):
-apps, Paper designs, and demo videos and stills of the UI. Claude shows each
+apps, Paper and Figma designs, and demo videos and stills of the UI. Claude shows each
 skill as \`${PLUGIN_NAME}:<skill>\`.
 
 | Skill | What it is for |

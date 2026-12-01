@@ -1,17 +1,19 @@
 ---
 name: design-component
-description: Design a component and its states in Paper before implementation. Use when turning references into a token-based spec, extending a component sheet, drawing motion frames or preparing a handoff.
+description: Design a component and its states before implementation, as a contract in code drawn in Paper or Figma. Use when turning references into a token-based spec, extending a component sheet, drawing motion frames or preparing a handoff.
 ---
 
 # Design a component
 
-This is the step **before** `add-component`. Its output is a Paper artboard
-that an implementer can build from without guessing, plus the design gaps it
-surfaced. `CONVENTIONS.md` and `AGENTS.md` win over anything here.
+This is the step **before** `add-component`. Its output is a **contract
+diff** (§ 8) that an implementer can build from without guessing, a sheet in
+Paper or Figma that illustrates it, and the design gaps it surfaced. The
+contract lives in code (ADR 0032); the sheet never defines it.
+`CONVENTIONS.md` and `AGENTS.md` win over anything here.
 
-One rule governs the rest.
+One rule governs the sheet.
 
-**A sheet is a contract, not a picture.** Every value on it will be
+**Draw only what the contract can say.** Every value on it will be
 transcribed by someone who cannot see your intent — so a value that is not a
 token, or a state that is not drawn, becomes an invention at implementation
 time. `add-component`'s § 1 tells implementers that raw hex on a sheet is a
@@ -83,9 +85,10 @@ a motion-levels table, and every frame value computed with
 eye. It also lists the decisions such a sheet surfaces, which belong to the
 user, and the Paper traps this work hit.
 
-### 2 · Get the token values from the REPO, not from Paper
+### 2 · Get the token values from the REPO, not from the tool
 
-**Paper's token list is light-only.** A flat file cannot hold a
+In Figma, bind to variables imported from `packages/tokens/dtcg/theme-zero/`
+(light and dark modes); never type a hex. **Paper's token list is light-only.** A flat file cannot hold a
 `light-dark()` pair (`design/paper/README.md`), so the dark column of any
 sheet is a mock and the resolver owns the real values. Dump both schemes
 before drawing anything:
@@ -165,8 +168,8 @@ sheet, whose dark half may still show the mid-grey ramp.
   1x and was there.
 - **List the new tokens explicitly in your reply.** A token invented on a
   sheet and mentioned nowhere is a defect the implementer inherits.
-- Export the artboard into `design/` and record the Paper URL — the ledger
-  entry for the implementation uses it as provenance. Anything you could not
+- Export the artboard into `design/` and put its URL in the doc's `design`
+  field: provenance for the ledger, an optional link in the MCP view. Anything you could not
   resolve goes to the user *and* into the doc's `needsDesign`, which
   `pnpm design:gaps` collects.
 - An asset URL that will not download: read **`reference/paper-traps.md`**
@@ -174,33 +177,20 @@ sheet, whose dark half may still show the mid-grey ramp.
 - `finish_working_on_nodes` when done. Never leave node IDs in user-facing text.
 
 **Sweep the board before you call it done — a screenshot cannot see any of
-this.** Each `find_nodes` query below must come back empty; each one is a
-defect that shipped on a sheet that looked finished.
+this.** Run the `find_nodes` queries in **`reference/paper-traps.md`** § *The
+sweep*; each must come back empty, and each is a defect that shipped on a
+sheet that looked finished. **No dashed or dotted lines, ever** — a codified
+decision covering borders, rules, legend swatches and SVG strokes; a
+secondary line is a lighter role, never a dash. Report the counts — "verified
+0" is evidence; "looks right" is not.
 
-```js
-find_nodes({ nodeId, filters: [{ styleName: "font-family", styleValue: "system-ui, sans-serif" }] })
-find_nodes({ nodeId, filters: [{ styleName: "font-family", styleValue: "*Mono*" }] })
-find_nodes({ nodeId, filters: [{ styleName: "font-size",   styleValue: "11px" }] })   // and 10px
-find_nodes({ nodeId, filters: [{ styleName: "border-radius", styleValue: "6px" }] })  // and 2px, 3px
-find_nodes({ nodeId, filters: [{ styleName: "*border*style*", styleValue: "dashed" }] }) // and dotted
-```
+### 8 · Write the contract diff (ADR 0032)
 
-**No dashed or dotted lines, ever** — a codified decision, not a taste call.
-That covers borders, rules, legend swatches and SVG strokes (no
-`stroke-dasharray`). A line that must read as secondary is a lighter role
-(`--ui-border-default` beside a `--ui-text-primary` one), never a dash. The
-search above does not see an SVG's `stroke-dasharray`, so check every SVG you
-wrote by eye at `scale: 2`.
-
-Then `find_nodes` for `box-shadow: *` and check every hit against a resolved
-`--ui-shadow-*` value. Report the counts — "verified 0" is evidence; "looks
-right" is not.
-
-### 8 · Extract the geometry into a spec (ADR 0019)
-
-Read **`reference/geometry-spec.md`** before writing
-`registry/<kind>/<item>/<item>.geometry.json`: the calls, and the traps that
-make Paper's coordinates lie.
+What the sheet settled goes into code, and review happens on that diff:
+the typed doc's `anatomy` and `states` (one line per state, token names and
+sizes, CONVENTIONS § 11), new tokens in `packages/tokens`, and the geometry
+contract `<item>.geometry.json` — read **`reference/geometry-spec.md`**
+first: the calls, and the traps that make Paper's coordinates lie.
 
 ## Placeholder data
 
@@ -221,7 +211,7 @@ gradient that does not appear, a clone that collapses.
 
 ## Definition of done
 
-Every state the component can enter, drawn · all three sizes · **both
+**The contract diff: `states`, tokens, geometry** · every state drawn · all three sizes · **both
 schemes, with the interaction ramp checked as a sequence** · every colour a
 role token or a named new one · **every icon extracted from the set and its
 layer named for the export** · a token map section · **a Gaps section

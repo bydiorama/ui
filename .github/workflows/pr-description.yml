@@ -1,0 +1,30 @@
+# Fails a pull request whose title or description skips
+# .github/pull_request_template.md.
+#
+# GitHub applies the template only in the web form and in `gh pr create`'s
+# editor. A tool that opens the PR through the API sends its own body, often
+# empty, and a title taken from the branch name.
+#
+# Separate from CI so editing the description re-runs this check alone.
+
+name: PR description
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  description:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Title and description follow the template
+        run: node scripts/check-pr-description.mjs

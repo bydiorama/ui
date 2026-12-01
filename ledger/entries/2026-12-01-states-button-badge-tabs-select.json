@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-states-button-badge-tabs-select",
+  "date": "2026-12-01",
+  "item": "system",
+  "kind": "addition",
+  "summary": "Button, Badge, Tabs and Select carry typed `states`, so the MCP design view and the Markdown reference say which tokens draw each variant and state, read from the shipped classes. Button: each of the six variants at rest, hover and press, with focus, busy and disabled. Badge: which fill, edge and ink make each of the seven variants, where the view had listed its colours as one flat set. Tabs: the track, the selected tab and its derived 3.5px radius. Select: the trigger's five states, the open panel and the selected row. Input's rest state said its edge was 1px; it is the 1.5px hairline, --ui-stroke-hairline. No component, prop, token value or stylesheet changed.",
+  "affects": [
+    "package:cli",
+    "item:button",
+    "item:badge",
+    "item:tabs",
+    "item:select",
+    "item:input"
+  ]
+}

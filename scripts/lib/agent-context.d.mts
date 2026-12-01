@@ -32,3 +32,9 @@ export interface ColourRoleLike { name: string; tokens: readonly string[]; use: 
 export function tokenReference(theme: unknown, roles?: readonly ColourRoleLike[]): string;
 export function readTheme(css: string): unknown;
 export function colourRoleLines(roles: readonly ColourRoleLike[]): string[];
+/** Whole sentences from the start of `text` that fit in `max` characters, always the first. */
+export function firstSentences(text: string | undefined, max?: number): string;
+/** What one visual state draws, authored in a typed doc's `states`. */
+export interface DrawnState { state: string; draw: string }
+/** `--ui-*` names in authored states that the theme does not define. */
+export function unknownStateTokens(states: readonly DrawnState[] | undefined, theme: unknown): string[];

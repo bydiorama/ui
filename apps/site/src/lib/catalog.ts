@@ -15,6 +15,8 @@ export interface Item {
   docs: {
     summary: string; composition?: string; design?: string;
     anatomy: { part: string; slot?: string | null; notes?: string }[];
+    /** What each visual state draws, with token names; the MCP design view's States section (CONVENTIONS §11). */
+    states?: { state: string; draw: string }[];
     props: Record<string, { type?: string; default?: unknown; notes?: string }>;
     do?: string[]; dont?: string[]; motion?: string;
     /** alternative-to: another public item and when to pick it instead (checked by `check:graph`). */
@@ -41,6 +43,7 @@ export function markdown(item: Item) {
     "## Props", ["| Prop | Type | Default | Notes |", "| --- | --- | --- | --- |",
       ...Object.entries(item.docs.props).map(([name, prop]) => `| ${cell(name)} | ${cell(prop.type)} | ${cell(prop.default)} | ${cell(prop.notes)} |`)].join("\n"),
     "## Anatomy", list(item.docs.anatomy.map(part => `${part.part}${part.slot ? ` (data-slot=${part.slot})` : ""}: ${part.notes ?? ""}`)),
+    ...((item.docs.states?.length ?? 0) ? ["## States", list(item.docs.states!.map(({ state, draw }) => `${state}: ${draw}`))] : []),
     ...(item.docs.composition ? ["## Composition", `\`\`\`text\n${item.docs.composition}\n\`\`\``] : []),
     ...(exampleSource(item.name) ? ["## Example", `\`\`\`tsx\n${cleanExample(exampleSource(item.name))}\n\`\`\``] : []),
     "## Accessibility", item.docs.a11y.role ?? "See the keyboard contract below.",

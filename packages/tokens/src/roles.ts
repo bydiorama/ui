@@ -89,7 +89,11 @@ export const COLOUR_ROLES: readonly ColourRole[] = [
     name: "Border",
     tokens: ["--ui-border-*", "--ui-focus-ring-color"],
     match: /^--ui-(?:border-[a-z]+|focus-ring-color)$/,
-    use: "Edges: subtle for dividers and cards, control for a field or unchecked control, strong for emphasis, focus for the focus ring",
+    // A field rests on subtle and steps to default on hover (Input, Select,
+    // Textarea, Combobox, DatePicker); control is the unchecked checkbox and
+    // radio. The first eval index said "control for a field" and every MCP run
+    // drew field edges in it (bydiorama/ui-evals, round 1).
+    use: "Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio, strong for emphasis and an off switch, focus for the focus ring",
   },
   {
     name: "Text",

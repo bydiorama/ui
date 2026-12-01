@@ -19,7 +19,7 @@ four unless marked otherwise.
 | 3 Check messages | Built. Each message in `check-strokes`, `check-utilities`, `check-icons` and `check-motion` names the fix first, or says none exists. `check-utilities` no longer reads `ring-offset-*` as a colour role | All four checks pass; violations seeded in a scratch copy print the intended messages |
 | 4 Pattern records | Built, not evaluated. `/patterns/<name>.md` for the 3 blocks and 1 screen, generated from stories by `scripts/lib/patterns.mjs` (21 tests in `pnpm test`), listed in `llms.txt` and served by the MCP server as `patterns/<name>`. Each links its reference render, `/patterns/<name>.png`, by absolute URL: `pnpm patterns:render` draws the record's own story in Chromium, light scheme, theme zero, 1280×900 viewport at DPR 1, a block cropped to its width. Renders are from macOS and byte-identical across two runs; `check-site-output` fails on a record without a render or a render without a record. The block links to the visual matrix's Linux baseline are gone | Records: chart-card 1,423 B, knowledge-graph-explorer 1,996, stat-tiles 2,111, market-intelligence 3,695; generator cap 4 KB. Renders: chart-card 822×438 22,387 B, knowledge-graph-explorer 1,248×642 75,848, stat-tiles 1,200×169 18,648, market-intelligence 1,280×900 66,842 |
 | 5 Relations | Built, not evaluated. `pnpm graph` writes `apps/site/src/data/graph.generated.json`; `check:graph` is in `verify`. Ten typed docs carry `alternatives`, rendered as each card's Related line. Token-consumer edges are not in the graph | 332 depends-on, 10 renamed-to, 14 alternative-to edges; the Related line adds 93–202 B per card |
-| 6 Micro-MCP | Built and accepted ([ADR 0031](../ledger/decisions/0031-agent-context-over-mcp.md)); CLI 0.2.0 prepared with a ledger entry, not yet tagged. Serves pattern records. The index opens with the foundations, generated from theme zero and `COLOUR_ROLES`: typeface, size scales, and one line per colour family with its job, what it is not for and the ink on each fill. The site serves the same foundations and every token group at `/tokens.md` | Tool definitions 664 characters, about 170 tokens, unchanged; design view median 1,948 B, max 3,010 B; index 8,601 characters, about 2.2k tokens, of which the foundations are 2,436 (colour roles 1,854) and the pattern list 508; `/tokens.md` 9.5 KB |
+| 6 Micro-MCP | Built, accepted ([ADR 0031](../ledger/decisions/0031-agent-context-over-mcp.md)) and released: `@bydiorama/ui@0.2.0` on npm, 2026-12-01 (`npx @bydiorama/ui@0.2.0 mcp`). Serves pattern records. The index opens with the foundations, generated from theme zero and `COLOUR_ROLES`: typeface, size scales, and one line per colour family with its job, what it is not for and the ink on each fill. The site serves the same foundations and every token group at `/tokens.md` | Tool definitions 664 characters, about 170 tokens, unchanged; design view median 1,948 B, max 3,010 B; index 8,601 characters, about 2.2k tokens, of which the foundations are 2,436 (colour roles 1,854) and the pattern list 508; `/tokens.md` 9.5 KB |
 | 7 Experiment | Not started. Waits for the code pack to show invented components or props | — |
 
 **Direction, 2026-12-01.** The maintainer chose to build the remaining steps
@@ -370,10 +370,14 @@ The first three rows are the path the trial points at.
 
 ## Open decisions
 
-1. Whether the micro-MCP is worth a new distribution surface before Step
-   0.5 has been measured. The plan says measure first.
-2. polish-interface: exempt from the size limit, or split with the notice
-   repeated?
+1. ~~Whether the micro-MCP is worth a new distribution surface before Step
+   0.5 has been measured.~~ Decided 2026-12-01: yes. The maintainer chose to
+   build on the first runs (Inkling 2 Mini 40 → 8 with the server) and
+   measure later; ADR 0031 accepted, released in CLI 0.2.0.
+2. ~~polish-interface: exempt from the size limit, or split with the notice
+   repeated?~~ Decided 2026-12-01: exempt, kept whole. Its rules are cited
+   as "craft rule N" and it carries an MIT notice; the exception in
+   `scripts/validate-skills.mjs` says so.
 3. ~~Where eval results live and whether they are committed.~~ Decided
    2026-12-01: in the private `bydiorama/ui-evals` repository, committed
    there. Kept out of this repo so an agent under test in a checkout cannot

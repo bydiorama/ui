@@ -2,11 +2,11 @@
 // Run: node --test scripts/lib/patterns.test.mjs
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { PATTERN_MAX_BYTES, buildPatterns, patternRecords, readPatternFiles, skeleton, stripSiteClasses } from "./patterns.mjs";
+import { PATTERN_MAX_BYTES, SITE_ORIGIN, buildPatterns, patternRecords, readPatternFiles, renderPath, skeleton, stripSiteClasses } from "./patterns.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const manifest = JSON.parse(readFileSync(join(root, "ui.manifest.json"), "utf8"));
@@ -113,6 +113,11 @@ test("a block with no story throws", () => {
   assert.throws(() => patternRecords({ manifest, files: without }), /block stat-tiles has no story/);
 });
 
+test("render links use the site's own origin", () => {
+  const site = /\bsite:\s*"([^"]+)"/.exec(readFileSync(join(root, "apps/site/astro.config.mjs"), "utf8"))?.[1];
+  assert.equal(SITE_ORIGIN, site, "SITE_ORIGIN in scripts/lib/patterns.mjs must match `site` in apps/site/astro.config.mjs");
+});
+
 test("site-only classes leave examples", () => {
   assert.equal(stripSiteClasses('<div className="specimen-stack w-full"><X className="example-explorer" /></div>'), '<div className="w-full"><X /></div>');
 });
@@ -127,6 +132,10 @@ test("the repository's records build, stay under the cap and link only public pa
     for (const part of record.uses) assert.ok(publicNames.has(part), `${record.name} uses ${part}`);
     assert.doesNotMatch(record.markdown, /className="[^"]*\b(?:specimen|example)-/);
   }
+  // Each record links its reference render, and the site has one for each record and no other.
+  const renders = readdirSync(join(root, "apps/site/public/patterns")).filter(file => file.endsWith(".png")).sort();
+  assert.deepEqual(renders, records.map(record => `${record.name}.png`).sort(), "apps/site/public/patterns/ against the records: run `pnpm patterns:render`");
+  for (const record of records) assert.ok(record.markdown.includes(`\nReference render: ${SITE_ORIGIN}${renderPath(record.name)} `), `${record.name} links its render`);
   const statTiles = records.find(record => record.name === "stat-tiles");
   assert.match(statTiles.markdown, /add stat-tiles button\n/);
   assert.doesNotMatch(records.find(record => record.name === "knowledge-graph-explorer").markdown, /aicher/);

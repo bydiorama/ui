@@ -54,6 +54,7 @@ to be read, owned and modified downstream.
 | `pnpm check:site-data` | Fail if the public library data is stale or a public component lacks documentation |
 | `pnpm graph` | Regenerate the relation graph (`registryDependencies`, `renamed`, typed-doc `alternatives`); `check:graph` fails if stale or an edge names a missing item |
 | `pnpm agent-context` | Regenerate the CLI's MCP data (cards, design views, pattern records, token groups) after `pnpm site:data`; `check:agent-context` fails if stale |
+| `pnpm patterns:render` | Re-render each block and screen pattern's reference PNG into `apps/site/public/patterns/` after its story changes; look at each before committing. `pnpm test` and `site:build` fail when a render and a pattern record do not match one for one |
 | `pnpm site:build` | Build the public site and check generated routes and internal links |
 | `pnpm site:dev` | Start the local public library site |
 | `pnpm test:site` | Build and test public pages, accessibility and rendered theme preferences in Chromium |

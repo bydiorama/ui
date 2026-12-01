@@ -66,6 +66,7 @@
     "../../registry/**/*.stories.tsx",
     ".storybook/**/*.ts",
     "scripts/**/*.ts",
+    "render/**/*.tsx",
     "css.d.ts"
   ],
   "exclude": ["node_modules"]

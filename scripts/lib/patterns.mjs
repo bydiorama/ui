@@ -1,7 +1,8 @@
 // Pattern records (docs/agent-context-plan.md, Step 4): one short Markdown
 // record per block and screen, generated from what already exists. Each one
 // is a line or two of intent, a JSX skeleton read from a story, a snippet and
-// links to the reference page and render.
+// links to the reference page and to a PNG of the same story
+// (`pnpm patterns:render`, apps/storybook/render/patterns.render.tsx).
 //
 // The skeleton keeps element and component names. Props are kept or elided by
 // NAME, never by the shape of their value: layout props (`size`,
@@ -33,10 +34,19 @@ import { isPublicItem } from "./site.mjs";
 /** Records over this many bytes make the generator throw. */
 export const PATTERN_MAX_BYTES = 4 * 1024;
 
-const RAW = "https://raw.githubusercontent.com/bydiorama/ui/main";
 const BLOB = "https://github.com/bydiorama/ui/blob/main";
-/** The visual matrix's light baseline: check:visual-coverage keeps one per block. */
-const render = name => `${RAW}/registry/visual/__screenshots__/matrix.visual.test.tsx/${name}-light-chromium-linux.png`;
+/**
+ * The public site's origin: `site` in apps/site/astro.config.mjs, which a
+ * probe in patterns.test.mjs keeps equal to this. Render links are absolute
+ * because the CLI's MCP data carries these records away from the site.
+ */
+export const SITE_ORIGIN = "https://ui.bydiorama.com";
+/**
+ * Where the site serves a pattern's reference render. `pnpm patterns:render`
+ * writes it to apps/site/public/patterns/; check-site-output fails on a
+ * record without one, or one without a record.
+ */
+export const renderPath = name => `/patterns/${name}.png`;
 
 /**
  * Screens have no typed doc, so their intent line lives here until they do.
@@ -630,7 +640,7 @@ export function patternRecords({ manifest, files, example = () => "", install = 
       if (!doc) throw Error(`block ${name} has no typed doc`);
       title = docField(doc, "name") ?? name;
       intent = [docField(doc, "lead"), firstSentence(docField(doc, "summary") ?? "")].filter(Boolean).join(" ");
-      links = [`Reference: /components/${name}/ (Markdown: /components/${name}.md)`, `Render: ${render(name)}`];
+      links = [`Reference: /components/${name}/ (Markdown: /components/${name}.md)`];
       const code = example(name) ? cleanExample(example(name)) : "";
       // The example may use other items (a Button beside the block): install them too.
       const items = [name];
@@ -645,14 +655,15 @@ export function patternRecords({ manifest, files, example = () => "", install = 
       intent = SCREEN_INTENT[name];
       if (!intent) throw Error(`screen ${name} has no intent line; add one to SCREEN_INTENT in scripts/lib/patterns.mjs`);
       title = files[source.story].match(/title:\s*"Screens\/([^"]+)"/)?.[1] ?? name;
-      // A screen is a story, not an item: no reference page and, so far, no baseline render.
+      // A screen is a story, not an item: no reference page, so its source is the reference.
       links = [`Reference: ${BLOB}/${source.story}`];
       snippet = [`\`\`\`sh\n${install(uses.join(" "))}\n\`\`\``];
     }
     const markdown = [
       `# ${title}`,
       `${kind === "block" ? "Block" : "Screen"}. ${intent}`,
-      [...links, `Parts: ${uses.map(item => `[${item}](/components/${item}.card.md)`).join(", ")}`].join("\n"),
+      // A picture for vision-capable models and the eval's reference, not an instruction.
+      [...links, `Reference render: ${SITE_ORIGIN}${renderPath(name)} (the ${story} story, light scheme, theme zero)`, `Parts: ${uses.map(item => `[${item}](/components/${item}.card.md)`).join(", ")}`].join("\n"),
       "## Skeleton",
       `From the ${story} story. Text and prop values are elided as …, except layout props; handlers and class names are dropped.`,
       `\`\`\`tsx\n${text}\n\`\`\``,

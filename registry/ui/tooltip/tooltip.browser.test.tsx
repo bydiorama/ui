@@ -11,6 +11,7 @@ import { Button } from "../button/button.tsx";
 import {
   HOVER_INTENT_DELAY_MS,
   HOVER_INTENT_CLOSE_MS,
+  HOVER_INTENT_SKIP_MS,
 } from "@/lib/motion";
 
 let container: HTMLDivElement | null = null;
@@ -312,14 +313,24 @@ describe("timing comes from lib/motion, not from a call site", () => {
 
     // The neighbour must open WITHOUT waiting out the open delay. Base UI
     // marks a popup opened in the provider's instant phase with
-    // data-instant="delay", so read that rather than racing a clock: a
-    // deadline of half the open delay failed on loaded CI runners with the
-    // behaviour intact. Without the provider the chip still opens, after the
-    // delay, and carries no mark, so this assertion is still the one that
-    // fails.
-    await userEvent.hover(second!);
-    await vi.waitFor(() => expect(chip()?.textContent ?? "").toContain("Second"), { timeout: HOVER_INTENT_DELAY_MS * 3 });
-    expect(chip()!.getAttribute("data-instant")).toBe("delay");
+    // data-instant="delay". That phase lasts HOVER_INTENT_SKIP_MS of
+    // setTimeout after the first chip closes, and on loaded CI runners the
+    // second chip's open sometimes committed after that timer fired: the
+    // group reset, the chip opened after the full delay, unmarked, with the
+    // behaviour intact. So setTimeout is frozen across the move and advanced
+    // by half the skip window. The skip timer cannot run out, and the open
+    // delay cannot elapse either: without the provider no chip is open after
+    // the move, and the assertion still fails.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      await userEvent.hover(second!);
+      await vi.advanceTimersByTimeAsync(HOVER_INTENT_SKIP_MS / 2);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      expect(chip()?.textContent ?? "").toContain("Second");
+      expect(chip()!.getAttribute("data-instant")).toBe("delay");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test("only ONE tooltip is open at a time, whatever the callers ask for", async () => {

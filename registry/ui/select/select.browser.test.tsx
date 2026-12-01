@@ -327,18 +327,27 @@ describe("Select's panel is the system's panel", () => {
   });
 
   test("the enter transition ACTUALLY runs on scale", async () => {
-    mount(<Select label="Services" items={ITEMS} />);
-    await userEvent.click(trigger());
     // v4's scale-* writes the standalone property; a list naming `transform`
     // covers nothing, which is how Modal and Popover shipped a dead entrance.
     //
-    // POLLED, not sampled once: Base UI writes an inline `transition: none`
-    // for the first frame of an open, so a single sample taken there finds no
-    // animations and reads as a dead transition on working code. That is what
-    // made this test flake on main.
-    await expect
-      .poll(() => panel()!.getAnimations().map((a) => (a as CSSTransition).transitionProperty))
-      .toContain("scale");
+    // Read from the panel's `transitionrun` events, not from
+    // `getAnimations()`. Sampling once flaked because Base UI writes an inline
+    // `transition: none` for the first frame of an open; polling flaked in CI
+    // because on a loaded runner the short entrance had finished before the
+    // first poll. The event is dispatched even for a transition that has
+    // already ended, and names its property.
+    const ran = new Set<string>();
+    const capture = (event: Event) => {
+      if ((event.target as Element).matches?.('[data-slot="select-panel"]')) ran.add((event as TransitionEvent).propertyName);
+    };
+    document.addEventListener("transitionrun", capture, true);
+    try {
+      mount(<Select label="Services" items={ITEMS} />);
+      await userEvent.click(trigger());
+      await expect.poll(() => [...ran]).toContain("scale");
+    } finally {
+      document.removeEventListener("transitionrun", capture, true);
+    }
   });
 });
 

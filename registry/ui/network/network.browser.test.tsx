@@ -369,17 +369,27 @@ describe("the world layer glides on zoom and fit only at full", () => {
   const control = (c: HTMLElement, name: string) =>
     c.querySelector<HTMLButtonElement>(`[data-slot="network-controls"] button[aria-label="${name}"]`)!;
 
-  /** The transitions an interaction STARTS, captured at `transitionrun` so a 200ms glide cannot finish first. */
+  /**
+   * The properties an interaction starts a transition on, read from the
+   * `transitionrun` events themselves. Reading `getAnimations()` inside the
+   * handler flaked in CI: the event is dispatched on a later frame, and on a
+   * loaded runner that frame came after the 200ms glide had finished, so the
+   * list was empty for a transition that ran. The event names its property
+   * either way.
+   */
   async function startedBy(el: Element, interaction: () => Promise<void>) {
     const seen = new Set<string>();
-    const capture = () => {
-      for (const a of el.getAnimations()) seen.add((a as CSSTransition).transitionProperty);
+    const capture = (event: Event) => {
+      if (event.target === el) seen.add((event as TransitionEvent).propertyName);
     };
     el.addEventListener("transitionrun", capture);
-    await interaction();
-    await frames();
-    capture();
-    el.removeEventListener("transitionrun", capture);
+    try {
+      await interaction();
+      await expect.poll(() => seen.size, { timeout: 1000 }).toBeGreaterThan(0).catch(() => undefined);
+      await frames();
+    } finally {
+      el.removeEventListener("transitionrun", capture);
+    }
     return [...seen];
   }
 

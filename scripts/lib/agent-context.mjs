@@ -183,29 +183,103 @@ function candidates(utility) {
 export function tokensUsed(classes, theme) {
   const used = { size: new Map(), radius: new Map(), type: new Map(), stroke: new Map(), colour: new Map(), elevation: new Map() };
   for (const raw of classes) {
-    const utility = raw.replace(/^(?:[^:[\]()]+:|[^:]*\[[^\]]*\]:)+/, "").replace(/^!|!$/g, "").replace(/^-/, "");
-    const numeric = utility.match(/^(size|h|w|min-h|min-w|gap|p[xy]?|m[xy]?)-(\d+(?:\.5)?)$/);
-    if (numeric) { if (+numeric[2]) used.size.set(utility, `${+numeric[2] * 4}px (Tailwind scale, not a token)`); continue; }
-    for (const [space, variable] of candidates(utility)) {
-      const mapped = space === "direct" ? variable : theme.utilities.get(variable);
-      if (mapped === undefined) continue;
-      const token = mapped.match(/^var\((--ui-[\w-]+)\)$/)?.[1] ?? (variable.startsWith("--ui-") ? variable : null);
-      if (!token || NOT_DRAWN.test(token)) continue;
-      // The token's own name wins over the utility's namespace: `p-px`-style
-      // spacing can read a stroke width, and that is still a stroke.
-      const kind = /^--ui-(?:stroke-|focus-ring-width)/.test(token) ? "stroke"
-        : /radius/.test(token) ? "radius"
-        : space === "direct"
-          ? (/^--ui-(?:bg|text|border|intent|data)-/.test(token) && !/-(?:height|inset|width)$/.test(token) ? "colour" : "size")
-          : KIND[space] ?? "size";
-      if (kind === "type") {
-        const weight = resolveValue(`${token}-weight`, theme);
-        used.type.set(token, `${resolveValue(token, theme)}${weight ? `, weight ${weight}` : ""}`);
-      } else used[kind].set(token, resolveValue(token, theme));
-      break;
-    }
+    const read = readUtility(raw, theme);
+    if (read) used[read.kind].set(read.token, read.value);
   }
   return used;
+}
+
+/**
+ * The value of a type role as a drawing tool sets it: size, line height and
+ * weight. Without the line height, the first Inkling 2 Mini run chose 1.2
+ * and 1.3 of its own (bydiorama/ui-evals, 2026-12-01).
+ */
+export function typeValue(token, theme) {
+  const leading = resolveValue(`${token}-leading`, theme);
+  const weight = resolveValue(`${token}-weight`, theme);
+  return `${resolveValue(token, theme)}${leading ? `, line height ${leading}` : ""}${weight ? `, weight ${weight}` : ""}`;
+}
+
+/**
+ * One utility class read against the theme: the token it sets, its kind, its
+ * value and the CSS property it sets (`h`, `px`, `rounded`, `text`). Null
+ * when it reads no drawn token.
+ */
+export function readUtility(raw, theme) {
+  const utility = raw.replace(/^(?:[^:[\]()]+:|[^:]*\[[^\]]*\]:)+/, "").replace(/^!|!$/g, "").replace(/^-/, "");
+  const numeric = utility.match(/^(size|h|w|min-h|min-w|gap|p[xy]?|m[xy]?)-(\d+(?:\.5)?)$/);
+  if (numeric) return +numeric[2] ? { kind: "size", token: utility, value: `${+numeric[2] * 4}px (Tailwind scale, not a token)`, property: numeric[1] } : null;
+  for (const [space, variable] of candidates(utility)) {
+    const mapped = space === "direct" ? variable : theme.utilities.get(variable);
+    if (mapped === undefined) continue;
+    const token = mapped.match(/^var\((--ui-[\w-]+)\)$/)?.[1] ?? (variable.startsWith("--ui-") ? variable : null);
+    if (!token || NOT_DRAWN.test(token)) continue;
+    // The token's own name wins over the utility's namespace: `p-px`-style
+    // spacing can read a stroke width, and that is still a stroke.
+    const kind = /^--ui-(?:stroke-|focus-ring-width)/.test(token) ? "stroke"
+      : /radius/.test(token) ? "radius"
+      : space === "direct"
+        ? (/^--ui-(?:bg|text|border|intent|data)-/.test(token) && !/-(?:height|inset|width)$/.test(token) ? "colour" : "size")
+        : KIND[space] ?? "size";
+    const property = utility.match(/^([a-z]+(?:-[a-z]{1,2}(?=-))?)/)?.[1] ?? utility;
+    return { kind, token, value: kind === "type" ? typeValue(token, theme) : resolveValue(token, theme), property };
+  }
+  return null;
+}
+
+/** Size steps, in the order a per-size table lists them. */
+const STEPS = ["xs", "sm", "md", "lg", "xl", "2xl"];
+const PROPERTY = { h: "height", "min-h": "min height", w: "width", size: "size", px: "inline padding", py: "block padding", p: "padding", pe: "end padding", ps: "start padding", gap: "gap", rounded: "radius", text: "type", ring: "ring", border: "border" };
+
+/**
+ * Per-size class records in a component's source: `const SIZE = { sm: "…",
+ * md: "…" }`, merged per step across records. Icon-only records are left
+ * out; they would mix a square button's values into the labelled one's.
+ */
+export function sizeRecords(source) {
+  const merged = new Map();
+  for (const [, name, body] of source.matchAll(/const\s+(\w+)\s*=\s*\{([^{}]*)\}/g)) {
+    if (/icon/i.test(name)) continue;
+    const entries = [...body.matchAll(/(?:^|[{,])\s*"?(xs|sm|md|lg|xl|2xl)"?\s*:\s*"([^"]*)"/g)];
+    const keys = body.replace(/\/\/.*$/gm, "").replace(/"[^"]*"/g, '""').match(/(?:^|[{,])\s*"?[\w-]+"?\s*:/g) ?? [];
+    if (entries.length < 2 || entries.length !== keys.length) continue;
+    for (const [, step, classes] of entries) merged.set(step, [...(merged.get(step) ?? []), ...classes.split(/\s+/).filter(Boolean)]);
+  }
+  return new Map(STEPS.filter(step => merged.has(step)).map(step => [step, merged.get(step)]));
+}
+
+/**
+ * One line per size: what each value is for. A flat list of three heights,
+ * three insets and five radii left the first Inkling run guessing which
+ * radius a 24px button takes.
+ */
+export function sizeRows(records, theme, fallback) {
+  const covered = new Set();
+  const rows = [];
+  for (const [step, classes] of records) {
+    const cells = [];
+    for (const raw of classes) {
+      const read = readUtility(raw, theme);
+      if (!read || read.kind === "colour" || read.kind === "elevation") continue;
+      covered.add(read.token);
+      // Input's end inset narrows when a button closes the field.
+      const label = `${PROPERTY[read.property] ?? read.property}${/^has-\[>button/.test(raw) ? " with a button at the end" : ""}`;
+      const value = read.token.startsWith("--ui-") ? `${read.value} (${read.token})` : read.value;
+      cells.push(`${label} ${value}`);
+    }
+    if (cells.length) rows.push(`- ${step}${step === fallback ? " (default)" : ""}: ${[...new Set(cells)].join("; ")}`);
+  }
+  return { rows, covered };
+}
+
+/**
+ * A `dont` entry about code rather than the drawing: its first clause names a
+ * prop, a ref, children, an attribute or a Tailwind variant. The design view
+ * leaves these to the code view; Checkbox's three were all of this kind.
+ */
+export function isCodeOnly(text) {
+  const clause = inline(text).split(/ — |; |\. /)[0];
+  return /\b(?:is|has|on|default|use)[A-Z]\w*|\bref\b|\bchildren\b|`|\b(?:disabled|enabled|hover|focus|data-[\w-]+):|\bclassName\b|\btabIndex\b|\bprops?\b|\battribute\b|\bhook\b/.test(clause);
 }
 
 /**
@@ -231,9 +305,16 @@ const stateLines = states => states.map(({ state, draw }) => `- ${state}: ${inli
 /** The design view of one item: what to draw, with which values. */
 export const DESIGN_MAX_BYTES = 3 * 1024;
 const NOTE_STEPS = [Infinity, 240, 120, 0];
-export function designView(item, used, noteLength = NOTE_STEPS[0]) {
+export function designView(item, used, noteLength = NOTE_STEPS[0], { sizes = [], covered = new Set(), icons = [] } = {}) {
   const { docs } = item;
-  const values = (map, label) => map.size ? [`## ${label}`, [...map].sort(([a], [b]) => a.localeCompare(b)).map(([name, value]) => `- ${name}: ${value}`).join("\n")] : [];
+  // A token the per-size rows already give is not listed again below them.
+  const values = (map, label) => {
+    const left = [...map].filter(([name]) => !covered.has(name));
+    return left.length ? [`## ${label}`, left.sort(([a], [b]) => a.localeCompare(b)).map(([name, value]) => `- ${name}: ${value}`).join("\n")] : [];
+  };
+  const avoid = (docs.dont ?? []).filter(text => !isCodeOnly(text)).slice(0, CARD_AVOID_COUNT);
+  const drawn = new Set((docs.states ?? []).flatMap(({ draw }) => draw.match(/--ui-[\w-]+/g) ?? []));
+  const colours = [...used.colour.keys()].filter(name => !drawn.has(name)).sort();
   const relation = related(docs);
   const view = [
     `# ${item.title}: design`,
@@ -246,18 +327,33 @@ export function designView(item, used, noteLength = NOTE_STEPS[0]) {
     // Before the value lists: a flat list of colour roles does not say which
     // token is the unchecked edge and which the checked fill.
     ...(docs.states?.length ? ["## States", stateLines(docs.states)] : []),
-    ...values(used.size, "Sizes (default density)"),
+    ...(sizes.length ? ["## Per size (default density)", sizes.join("\n")] : []),
+    ...values(used.size, sizes.length ? "Other sizes" : "Sizes (default density)"),
     ...values(used.radius, "Radius"),
     ...values(used.stroke, "Stroke"),
     ...values(used.type, "Type"),
-    ...(used.colour.size ? ["## Colour roles", [...used.colour.keys()].sort().join(", ")] : []),
-    ...((docs.dont?.length) ? ["## Avoid", docs.dont.slice(0, CARD_AVOID_COUNT).map(text => `- ${inline(text)}`).join("\n")] : []),
+    // States name most colours with their job; only the rest are listed.
+    ...(colours.length ? [docs.states?.length ? "## Other colour roles" : "## Colour roles", colours.join(", ")] : []),
+    ...(icons.length ? ["## Icons", `${icons.map(name => `icons/${name}`).join(", ")}: call ui_get with these names for the SVG to paste. Never draw a glyph by hand.`] : []),
+    ...(avoid.length ? ["## Avoid", avoid.map(text => `- ${inline(text)}`).join("\n")] : []),
   ].join("\n\n") + "\n";
   // Part notes shorten by whole sentences first, then go: the values and
   // states are what a drawing tool lacks.
   const step = NOTE_STEPS.indexOf(noteLength);
   if (new TextEncoder().encode(view).length <= DESIGN_MAX_BYTES || noteLength === 0) return view;
-  return designView(item, used, NOTE_STEPS[step + 1] ?? 0);
+  return designView(item, used, NOTE_STEPS[step + 1] ?? 0, { sizes, covered, icons });
+}
+
+/**
+ * One griddy-icons glyph as SVG a design tool takes as it is (ADR 0031):
+ * the layer named for the export, so a handoff names the import; the
+ * authored 24px viewBox, sized to the 16px control slot; and the fill on each
+ * path, because `currentColor` does not inherit in Paper. `paths` are the
+ * attribute objects of the package's `regular` weight.
+ */
+export function iconSvg(name, paths, fill = "var(--ui-text-primary)") {
+  const attr = ({ d, fillRule, clipRule }) => `<path d="${d}"${fillRule ? ` fill-rule="${fillRule}"` : ""}${clipRule ? ` clip-rule="${clipRule}"` : ""} fill="${fill}"/>`;
+  return `<svg layer-name="${name}" width="16" height="16" viewBox="0 0 24 24" fill="none">${paths.map(attr).join("")}</svg>`;
 }
 
 /** `--ui-*` names in authored states that theme zero does not define. */
@@ -339,7 +435,9 @@ export function foundations(theme, roles = []) {
   if (sizes.length) lines.push(`- Type sizes: ${sizes.join(", ")}px (roles and weights in tokens/type)`);
   // No token: each component sizes its own slot (CONVENTIONS §7), and every
   // round-1 eval run drew its icons by hand, at a size of its own.
-  lines.push("- Icons: griddy-icons glyphs, never drawn by hand; 16px in every control slot");
+  // The first Inkling 2 Mini run read "never drawn by hand", found no way to
+  // fetch a glyph, and drew its check by hand (bydiorama/ui-evals, 2026-12-01).
+  lines.push("- Icons: griddy-icons, never drawn by hand: `ui_get icons/<Name>` gives the SVG to paste (`ui_get icons` lists them); 16px in every control slot");
   const colour = roles.length ? `\nColour: take every colour from a token, by its job.\n${colourRoleLines(roles).join("\n")}\n` : "";
   return `## Foundations\nDraw with these values. A size between them is off the system.\n${lines.join("\n")}\n${colour}`;
 }
@@ -365,10 +463,7 @@ export function tokenGroups(theme) {
   const groups = {};
   for (const [group, pattern] of Object.entries(TOKEN_GROUPS)) {
     const names = [...theme.values.keys()].filter(name => pattern.test(name) && !/-(?:weight|leading|tracking)$/.test(name) || (group === "type" && /^--ui-(?:font|weight)-/.test(name)));
-    const lines = names.map(name => {
-      const weight = group === "type" ? resolveValue(`${name}-weight`, theme) : null;
-      return `- ${name}: ${resolveValue(name, theme)}${weight ? `, weight ${weight}` : ""}`;
-    });
+    const lines = names.map(name => `- ${name}: ${group === "type" && !/^--ui-(?:font|weight)-/.test(name) ? typeValue(name, theme) : resolveValue(name, theme)}`);
     groups[group] = `# Tokens: ${group}\n\n${lines.join("\n")}\n`;
   }
   return groups;

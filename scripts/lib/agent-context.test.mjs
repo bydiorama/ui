@@ -47,8 +47,10 @@ test("theme zero's foundations stay short enough to open every index", () => {
   // import roots, the utility names and what each stroke is for, which no
   // view said (2026-12-02); about 1,560 once the to-do run's tracked
   // capitals and italics showed that case, slope and tracking were stated
-  // nowhere (2026-12-02). The cap keeps it from growing without a reason.
-  assert.ok(text.length < 1600, `${text.length} characters`);
+  // nowhere (2026-12-02); about 1,610 once the field's corner was derived
+  // around its end button's, which a run drew 8 in 8 (2026-12-02). The cap
+  // keeps it from growing without a reason.
+  assert.ok(text.length < 1650, `${text.length} characters`);
 });
 
 test("colour role lines name the family, its tokens, its job, what it is not for and the ink", () => {
@@ -77,6 +79,16 @@ test("a button pairs with a field one size under, and beside it only at a shared
   assert.match(text, /one size under: 32 in 48, 24 in 40, 24 in 32px\. Beside a field only where the heights match \(32px\)/);
   assert.match(text, /- Radius: 4px \(--ui-radius-\{sm\}\); a corner inside another/);
   assert.match(text, /- Icons: griddy-icons, never drawn by hand: `ui_get icons\/<Name>` gives the SVG to paste/);
+});
+
+test("the field's corner is derived around the button's, except where both are round", () => {
+  const heights = `
+    --ui-control-sm-height: 24px; --ui-control-md-height: 32px; --ui-control-lg-height: 44px;
+    --ui-field-sm-height: 32px; --ui-field-md-height: 40px; --ui-field-lg-height: 48px;`;
+  const soft = foundations(theme(`${heights} --ui-control-radius-sm: 4px; --ui-control-radius-md: 8px;`));
+  assert.match(soft, /24 in 32px, the field's corner the button's plus the gap: 16, 12, 8px\. Beside/);
+  const pill = foundations(theme(`${heights} --ui-control-radius-sm: 999px; --ui-control-radius-md: 999px;`));
+  assert.match(pill, /24 in 32px\. Beside/);
 });
 
 test("first sentences keep whole sentences and never cut a word", () => {

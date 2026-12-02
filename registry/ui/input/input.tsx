@@ -67,27 +67,42 @@ const SIZE = {
  * A pill's trailing control is a ROUND one (a submit), and a circle inside a
  * capsule only reads as concentric when its end gap equals its top gap. The
  * top gap is set by centring — (field − control) / 2 — so the end padding
- * collapses to the block padding minus the edge when the last child is a
- * button. That closes exactly for the documented pairing (lg field + md
- * Button, md + sm, sm + sm: 8 / 8 / 4px) and is asserted in the browser test.
+ * collapses to the gap minus the edge when the last child is a button. The
+ * gap is computed from the two height tokens rather than written as a
+ * spacing step, so the circle stays concentric under every density: the
+ * fixed 8 / 8 / 4px it replaced held at default density only (compact's md
+ * field has a 6px gap). Asserted in the browser test.
+ *
+ * A SOFT field holding a Button at its end grows its corner to wrap the
+ * Button's: the field's radius is the Button's plus the gap, and the end gap
+ * matches the top one. Theme zero: 16px around a 32px Button in the 48px
+ * field (8 + 8), 12px at md (4 + 8), 8px at sm (4 + 4). The Button keeps the
+ * system's control radius and the field is the corner that is derived, as a
+ * corner inside another always is. Drawn 8 in 8, the inner corner read as
+ * rounder than the outer one (bydiorama/ui-evals, results/2026-12-02-step-6.md).
+ * Keyed to Button's `data-slot`, not to any <button>, so a password field's
+ * bare reveal glyph keeps the corner every other field has. A project that
+ * wants every field's corner the same steps the Button's radius down
+ * instead: the Button's radius becomes the field's minus the gap, never
+ * under --ui-radius-sm.
  */
 const INSET = {
   soft: {
-    lg: "rounded-md px-field-inset-lg",
-    md: "rounded-md px-field-inset-md",
-    sm: "rounded-md px-field-inset-sm",
+    lg: "rounded-md px-field-inset-lg has-[>[data-slot=button]:last-child]:rounded-[calc(var(--ui-radius-md)+(var(--ui-field-lg-height)-var(--ui-control-md-height))/2)] has-[>[data-slot=button]:last-child]:pe-[calc((var(--ui-field-lg-height)-var(--ui-control-md-height))/2-var(--ui-stroke-hairline))]",
+    md: "rounded-md px-field-inset-md has-[>[data-slot=button]:last-child]:rounded-[calc(var(--ui-radius-sm)+(var(--ui-field-md-height)-var(--ui-control-sm-height))/2)] has-[>[data-slot=button]:last-child]:pe-[calc((var(--ui-field-md-height)-var(--ui-control-sm-height))/2-var(--ui-stroke-hairline))]",
+    sm: "rounded-md px-field-inset-sm has-[>[data-slot=button]:last-child]:rounded-[calc(var(--ui-radius-sm)+(var(--ui-field-sm-height)-var(--ui-control-sm-height))/2)] has-[>[data-slot=button]:last-child]:pe-[calc((var(--ui-field-sm-height)-var(--ui-control-sm-height))/2-var(--ui-stroke-hairline))]",
   },
   full: {
-    lg: "rounded-full px-[calc(var(--ui-field-lg-inset)+var(--ui-space-xs))] has-[>button:last-child]:pe-[calc(var(--ui-space-sm)-var(--ui-stroke-hairline))]",
-    md: "rounded-full px-[calc(var(--ui-field-md-inset)+var(--ui-space-xs))] has-[>button:last-child]:pe-[calc(var(--ui-space-sm)-var(--ui-stroke-hairline))]",
-    sm: "rounded-full px-[calc(var(--ui-field-sm-inset)+var(--ui-space-xs))] has-[>button:last-child]:pe-[calc(var(--ui-space-xs)-var(--ui-stroke-hairline))]",
+    lg: "rounded-full px-[calc(var(--ui-field-lg-inset)+var(--ui-space-xs))] has-[>button:last-child]:pe-[calc((var(--ui-field-lg-height)-var(--ui-control-md-height))/2-var(--ui-stroke-hairline))]",
+    md: "rounded-full px-[calc(var(--ui-field-md-inset)+var(--ui-space-xs))] has-[>button:last-child]:pe-[calc((var(--ui-field-md-height)-var(--ui-control-sm-height))/2-var(--ui-stroke-hairline))]",
+    sm: "rounded-full px-[calc(var(--ui-field-sm-inset)+var(--ui-space-xs))] has-[>button:last-child]:pe-[calc((var(--ui-field-sm-height)-var(--ui-control-sm-height))/2-var(--ui-stroke-hairline))]",
   },
 } as const satisfies Record<InputShape, Record<InputSize, string>>;
 
 const THEMED_INSET = {
-  sm: "rounded-[var(--ui-control-radius-md,var(--ui-radius-md))] px-[calc(var(--ui-field-sm-inset)+var(--ui-field-shape-inset,0px))] has-[>button:last-child]:pe-[var(--ui-field-shape-end-sm,var(--ui-field-sm-inset))]",
-  md: "rounded-[var(--ui-control-radius-md,var(--ui-radius-md))] px-[calc(var(--ui-field-md-inset)+var(--ui-field-shape-inset,0px))] has-[>button:last-child]:pe-[var(--ui-field-shape-end-md,var(--ui-field-md-inset))]",
-  lg: "rounded-[var(--ui-control-radius-md,var(--ui-radius-md))] px-[calc(var(--ui-field-lg-inset)+var(--ui-field-shape-inset,0px))] has-[>button:last-child]:pe-[var(--ui-field-shape-end-lg,var(--ui-field-lg-inset))]",
+  sm: "rounded-[var(--ui-control-radius-md,var(--ui-radius-md))] px-[calc(var(--ui-field-sm-inset)+var(--ui-field-shape-inset,0px))] has-[>button:last-child]:pe-[var(--ui-field-shape-end-sm,var(--ui-field-sm-inset))] has-[>[data-slot=button]:last-child]:rounded-[min(calc(var(--ui-control-radius-sm,var(--ui-radius-sm))+(var(--ui-field-sm-height)-var(--ui-control-sm-height))/2),var(--ui-radius-full))] has-[>[data-slot=button]:last-child]:pe-[calc((var(--ui-field-sm-height)-var(--ui-control-sm-height))/2-var(--ui-stroke-hairline))]",
+  md: "rounded-[var(--ui-control-radius-md,var(--ui-radius-md))] px-[calc(var(--ui-field-md-inset)+var(--ui-field-shape-inset,0px))] has-[>button:last-child]:pe-[var(--ui-field-shape-end-md,var(--ui-field-md-inset))] has-[>[data-slot=button]:last-child]:rounded-[min(calc(var(--ui-control-radius-sm,var(--ui-radius-sm))+(var(--ui-field-md-height)-var(--ui-control-sm-height))/2),var(--ui-radius-full))] has-[>[data-slot=button]:last-child]:pe-[calc((var(--ui-field-md-height)-var(--ui-control-sm-height))/2-var(--ui-stroke-hairline))]",
+  lg: "rounded-[var(--ui-control-radius-md,var(--ui-radius-md))] px-[calc(var(--ui-field-lg-inset)+var(--ui-field-shape-inset,0px))] has-[>button:last-child]:pe-[var(--ui-field-shape-end-lg,var(--ui-field-lg-inset))] has-[>[data-slot=button]:last-child]:rounded-[min(calc(var(--ui-control-radius-md,var(--ui-radius-md))+(var(--ui-field-lg-height)-var(--ui-control-md-height))/2),var(--ui-radius-full))] has-[>[data-slot=button]:last-child]:pe-[calc((var(--ui-field-lg-height)-var(--ui-control-md-height))/2-var(--ui-stroke-hairline))]",
 } as const satisfies Record<InputSize, string>;
 
 interface InputBaseProps

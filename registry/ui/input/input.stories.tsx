@@ -10,7 +10,7 @@ import {
   type ThemeSeed,
 } from "@bydiorama/tokens";
 
-import { ArrowRight, Search } from "griddy-icons";
+import { ArrowRight, Plus, Search } from "griddy-icons";
 
 import { Button } from "@/ui/button/button.tsx";
 import { Input } from "./input.tsx";
@@ -100,6 +100,40 @@ export const PillSearch: Story = {
                   icon={<ArrowRight aria-hidden="true" />}
                   onClick={fn()}
                 />
+              }
+            />
+          </form>
+        </Row>
+      ))}
+    </div>
+  ),
+};
+
+/**
+ * A soft field that submits what is typed: a Button one size under the
+ * field, in `iconEnd`. The Button keeps its own radius and the field's corner
+ * grows to wrap it — the Button's radius plus the gap (16 / 12 / 8px in
+ * theme zero) — so the two curves run parallel.
+ */
+export const WithButton: Story = {
+  render: () => (
+    <div>
+      {([
+        ["lg", "md"],
+        ["md", "sm"],
+        ["sm", "sm"],
+      ] as const).map(([size, buttonSize]) => (
+        <Row key={size} label={`${size} field · ${buttonSize} button`}>
+          <form onSubmit={(event) => event.preventDefault()}>
+            <Input
+              label="Add a task"
+              isLabelHidden
+              size={size}
+              placeholder="Add a task…"
+              iconEnd={
+                <Button type="submit" size={buttonSize} icon={<Plus aria-hidden="true" />} onClick={fn()}>
+                  Add
+                </Button>
               }
             />
           </form>

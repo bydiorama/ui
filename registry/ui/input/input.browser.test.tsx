@@ -310,29 +310,82 @@ describe("Input shape", () => {
     ["lg", "md"],
     ["md", "sm"],
     ["sm", "sm"],
-  ] as const)("a %s field holds a round %s Button concentrically", (size, buttonSize) => {
-    const { control } = mount(
-      <Input
-        label="Search"
-        isLabelHidden
-        size={size}
-        shape="full"
-        iconEnd={
-          <Button size={buttonSize} shape="full" isIconOnly aria-label="Search" icon={<ArrowRight />} />
-        }
-      />,
-    );
-    const field = control.getBoundingClientRect();
-    const button = control.querySelector("button")!.getBoundingClientRect();
+  ] as const)("a %s field holds a round %s Button concentrically at every density", (size, buttonSize) => {
+    for (const density of ["default", "compact", "comfortable"]) {
+      const { control, container } = mount(
+        <Input
+          label="Search"
+          isLabelHidden
+          size={size}
+          shape="full"
+          iconEnd={
+            <Button size={buttonSize} shape="full" isIconOnly aria-label="Search" icon={<ArrowRight />} />
+          }
+        />,
+      );
+      container.dataset.uiDensity = density;
+      const field = control.getBoundingClientRect();
+      const button = control.querySelector("button")!.getBoundingClientRect();
 
-    const top = button.top - field.top;
-    const bottom = field.bottom - button.bottom;
-    const end = field.right - button.right;
-    expect(Math.abs(top - bottom), "centred").toBeLessThan(0.01);
-    expect(Math.abs(end - top), `end ${end} vs top ${top}`).toBeLessThanOrEqual(0.5);
-    // And it is a circle inside the capsule, not clipped by it.
-    expect(button.width).toBe(button.height);
-    expect(top).toBeGreaterThan(0);
+      const top = button.top - field.top;
+      const bottom = field.bottom - button.bottom;
+      const end = field.right - button.right;
+      expect(Math.abs(top - bottom), `${density} centred`).toBeLessThan(0.01);
+      expect(Math.abs(end - top), `${density} end ${end} vs top ${top}`).toBeLessThanOrEqual(0.5);
+      // And it is a circle inside the capsule, not clipped by it.
+      expect(button.width).toBe(button.height);
+      expect(top).toBeGreaterThan(0);
+      unmount();
+    }
+  });
+
+  /**
+   * The soft field (theme zero's default, and shape="soft"): the Button keeps
+   * its own radius and the field's corner is derived around it, so the gap
+   * between the two curves is even. Concentric means the field's radius is
+   * the Button's plus the gap, and the end gap equals the top one. Checked
+   * at every density, because the gap moves with the height tokens.
+   */
+  test.each([
+    ["lg", "md"],
+    ["md", "sm"],
+    ["sm", "sm"],
+  ] as const)("a soft %s field wraps a %s Button concentrically at every density", (size, buttonSize) => {
+    for (const density of ["default", "compact", "comfortable"]) {
+      for (const shape of [undefined, "soft"] as const) {
+        const { control, container } = mount(
+          <Input
+            label="Task"
+            isLabelHidden
+            size={size}
+            {...(shape ? { shape } : {})}
+            iconEnd={<Button size={buttonSize}>Add</Button>}
+          />,
+        );
+        container.dataset.uiDensity = density;
+        const label = `${density} ${shape ?? "theme"}`;
+        const field = control.getBoundingClientRect();
+        const buttonEl = control.querySelector("button")!;
+        const button = buttonEl.getBoundingClientRect();
+        const top = button.top - field.top;
+        const end = field.right - button.right;
+        const outer = parseFloat(getComputedStyle(control).borderTopRightRadius);
+        const inner = parseFloat(getComputedStyle(buttonEl).borderTopRightRadius);
+        expect(Math.abs(top - (field.bottom - button.bottom)), `${label} centred`).toBeLessThan(0.01);
+        expect(Math.abs(end - top), `${label} end ${end} vs top ${top}`).toBeLessThanOrEqual(0.5);
+        expect(outer - top, `${label} radius ${outer} around ${inner}`).toBeCloseTo(inner, 1);
+        unmount();
+      }
+    }
+  });
+
+  test("a bare <button> at the end keeps the field's own corner", () => {
+    const bare = parseFloat(getComputedStyle(mount(<Input label="Password" />).control).borderTopLeftRadius);
+    unmount();
+    const { control } = mount(
+      <Input label="Password" type="password" iconEnd={<button type="button" aria-label="Show password">·</button>} />,
+    );
+    expect(parseFloat(getComputedStyle(control).borderTopLeftRadius)).toBe(bare);
   });
 
   test("the collapse is for a trailing BUTTON only — a glyph keeps the text inset", () => {

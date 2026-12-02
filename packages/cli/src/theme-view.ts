@@ -127,6 +127,10 @@ export const DESIGN_TOKENS = [
   // so a run drew the placeholder in --ui-text-muted (bydiorama/ui-evals,
   // results/2026-12-02-step-6.md, run 3).
   "--ui-text-placeholder",
+  // The Accent role says accent-coloured text is --ui-text-link, and no
+  // design file had it, so a run set two words in --ui-bg-accent-legible,
+  // a mark (bydiorama/ui-evals, results/2026-12-02-step-6.md, run 4).
+  "--ui-text-link",
   // The display face too: a seed's typography.fontDisplay reached no design
   // tool without it, and a file's own display token kept whatever it held
   // (bydiorama/ui-evals, results/2026-12-02-step-6.md).

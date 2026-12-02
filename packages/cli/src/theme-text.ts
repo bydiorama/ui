@@ -215,7 +215,7 @@ export function foundations(theme: ThemeText, roles: readonly ColourRoleLike[] =
   // round-1 eval run drew its icons by hand, at a size of its own.
   // The first Inkling 2 Mini run read "never drawn by hand", found no way to
   // fetch a glyph, and drew its check by hand (bydiorama/ui-evals, 2026-12-01).
-  lines.push("- Icons: griddy-icons, never drawn by hand: `ui_get icons/<Name>` gives the SVG to paste (`ui_get icons` lists them); 16px in every control slot");
+  lines.push("- Icons: griddy-icons, never drawn by hand: `ui_get icons/<Name>` gives the SVG to paste (`ui_get icons` lists them; fetch every glyph a drawing needs in one call); 16px in every control slot");
   // Code views and part notes name utilities, not variables. The emitter's
   // renames (text → ink, border → edge, an intent's -bg → -subtle) were
   // stated nowhere a model reads (packages/tokens/src/emit/tailwind.ts).
@@ -223,7 +223,10 @@ export function foundations(theme: ThemeText, roles: readonly ColourRoleLike[] =
   // model wrote @/ui/chart-card or the shadcn @/components/ui/button.
   lines.push("- Code: components from @/ui/<name>, blocks from @/components/blocks/<name>, fx from @/lib/fx, a glyph from griddy-icons as `icon={<Check />}`. In a composition, `prop!` is required. A note's \"the sheet\" is the reference drawing");
   lines.push("- Utilities: bg-X is --ui-bg-X, text-ink-X --ui-text-X, border-edge-X --ui-border-X, bg-danger-subtle and text-danger --ui-intent-danger-bg and -fg, p-md --ui-space-md");
-  const colour = roles.length ? `\nColour: take every colour from a token, by its job.\n${colourRoleLines(roles).join("\n")}\n` : "";
+  // A file missing a role's token got its nearest neighbour instead: with no
+  // --ui-text-link, a run set text in --ui-bg-accent-legible, a mark
+  // (bydiorama/ui-evals, results/2026-12-02-step-6.md, run 4).
+  const colour = roles.length ? `\nColour: take every colour from a token, by its job. If the file lacks a token a job names (--ui-text-link, say), add it with its value from tokens/colour/<group>; never use a neighbouring token in its place.\n${colourRoleLines(roles).join("\n")}\n` : "";
   return `## Foundations\nDraw with these values. A size between them is off the system.\n${lines.join("\n")}\n${colour}`;
 }
 

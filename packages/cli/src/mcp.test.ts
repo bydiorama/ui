@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { TOOLS, createSession, get, handle, index, readContextData, type ContextData, type Session } from "./mcp.ts";
+import { ALIASES, TOOLS, createSession, get, handle, index, readContextData, type ContextData, type Session } from "./mcp.ts";
 
 const data: ContextData = {
   categories: ["Actions", "Forms"],
@@ -58,8 +58,9 @@ test("get returns the design view by default, the code view on request, and toke
 test("get names an unknown entry without failing the whole call", () => {
   const partial = get(data, ["button", "toggle"]);
   assert.equal(partial.isError, false);
-  assert.match(partial.text, /"toggle" is not a Diorama UI component/);
+  assert.match(partial.text, /"toggle" is called switch here: ui_get "switch"\./);
   assert.equal(get(data, ["toggle"]).isError, true);
+  assert.match(get(data, ["sparkle"]).text, /"sparkle" is not a Diorama UI component/);
 });
 
 test("JSON-RPC: initialize, notifications, tools/list, tools/call, unknown method", () => {
@@ -103,6 +104,21 @@ test("the index tells a design tool to skip its own mood and palette brief", () 
   assert.match(index(data).split("\n\n")[0]!, /skip any mood, palette or type brief/);
 });
 
+// The hero run kept Paper's capitals, accent-coloured word and glow: only the
+// brief was said to give way (ui-evals, 2026-12-02-step-6.md, run 4).
+test("the index says its rules win over a design tool's style advice, and names what that advice asks for", () => {
+  const head = index(data).split("\n\n")[0]!;
+  assert.match(head, /Where the tool's style advice differs, these rules win: labels and eyebrows in sentence case, emphasis by size and weight rather than an accent-coloured word, and a glow, gradient or shadow only where a component's or an effect's view draws one/);
+});
+
+test("the index finds a component by the word a model reaches for, and shows the words beside its name", () => {
+  const aliased: ContextData = { ...data, items: [...data.items, { name: "badge", title: "Badge", category: "Display", lead: "Gives a status a name.", code: "", design: "" }], categories: [...data.categories, "Display"] };
+  for (const word of ["chip", "Tag", "status label"]) assert.match(index(aliased, word), /## Display\n- badge \(chip, tag, status label\): Gives a status a name\./, word);
+  assert.match(index(aliased, "zzz"), /ui_get any of them:\nbutton, checkbox, badge \(chip, tag, status label\)/);
+  const shipped = readContextData();
+  for (const name of Object.keys(ALIASES)) assert.ok(shipped.items.some((item) => item.name === name), `alias for "${name}", which is not an item`);
+});
+
 test("get returns an icon's SVG by name, in any case, and lists the icons", () => {
   const one = get(data, ["icons/check"]);
   assert.equal(one.isError, false);
@@ -111,7 +127,15 @@ test("get returns an icon's SVG by name, in any case, and lists the icons", () =
   const list = get(data, ["icons"]);
   assert.match(list.text, /Check/);
   assert.match(list.text, /MIT License/);
+  assert.match(list.text, /Fetch every glyph the drawing needs now, in one call/);
   assert.equal(get(data, ["icons/nope"]).isError, true);
+});
+
+// The Composition section said both, ten calls before a hero's product card
+// listed done tasks first with a rule under every row (ui-evals, run 4).
+test("the shipped Checkbox design view repeats the list rules where a list of checkboxes is drawn", () => {
+  const checkbox = readContextData().items.find((item) => item.name === "checkbox")!;
+  assert.match(checkbox.design, /## Avoid\n\n(?:- .*\n)*- Do not list checked rows above open ones, or draw a line between rows: in a list of checkboxes, open items come first and space separates the rows\./);
 });
 
 test("the shipped data has an SVG for every icon a design view names", () => {
@@ -165,6 +189,8 @@ test("ui_theme lays seed changes over a preset, gives tokens or a seed, and reje
   assert.deepEqual(payload.find((token) => token.name === "--ui-bg-accent"), { name: "--ui-bg-accent", type: "color", value: "#C2410C" });
   assert.deepEqual(payload.find((token) => token.name === "--ui-font-body"), { name: "--ui-font-body", type: "fontFamily", value: "\"Aspekta\"" });
   assert.deepEqual(payload.find((token) => token.name === "--ui-font-display"), { name: "--ui-font-display", type: "fontFamily", value: "\"Aspekta\"" });
+  // The Accent role names it for accent-coloured text; a file without it got --ui-bg-accent-legible as text.
+  assert.ok(payload.some((token) => token.name === "--ui-text-link" && token.type === "color"), "the link ink");
   assert.match(tokens, /Write every one, the fonts too/);
   assert.ok(payload.every((token) => !token.value.includes("dark")), "light values only");
   // A display face set in the seed reaches the design tool as one family,

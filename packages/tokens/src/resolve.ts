@@ -334,6 +334,8 @@ function deriveCounterpart(colors: SeedColors, target: Scheme): SeedColors {
       border: withAlpha("#ffffff", 0.14),
       // An accent legible on the page it will actually sit on.
       accent: legibleOn(colors.accent, neutral(0.16), 3),
+      // `derive` floors the link at AA against this page.
+      ...(colors.link !== undefined ? { link: colors.link } : {}),
     };
   }
 
@@ -345,6 +347,7 @@ function deriveCounterpart(colors: SeedColors, target: Scheme): SeedColors {
     textMuted: neutral(0.5, Math.min(tint, 0.008)),
     border: withAlpha("#000000", 0.12),
     accent: legibleOn(colors.accent, neutral(0.99), 3),
+    ...(colors.link !== undefined ? { link: colors.link } : {}),
   };
 }
 
@@ -354,7 +357,9 @@ function colorsFor(seed: ThemeSeed, scheme: Scheme): SeedColors {
   const primaryScheme: Scheme = isDark(primary.bg) ? "dark" : "light";
 
   if (scheme === primaryScheme) return primary;
-  if (seed.dark && scheme === "dark") return seed.dark;
+  // An authored dark scheme without a link of its own keeps the brand's link
+  // rather than falling back to its accent; `derive` floors it on the dark page.
+  if (seed.dark && scheme === "dark") return seed.dark.link === undefined && primary.link !== undefined ? { ...seed.dark, link: primary.link } : seed.dark;
   if (seed.dark && scheme === "light" && isDark(seed.dark.bg)) return primary;
   return deriveCounterpart(primary, scheme);
 }
@@ -603,6 +608,10 @@ export interface SurfaceSteps {
  * measured floor — elevated against surface, the field pairs, the contrast
  * audit — runs afterwards on the values that ship.
  *
+ * `page` is the page by default; a seed with `neutrals: "ink"` passes the
+ * body ink instead, which is how a white page with white cards gets warm
+ * steps without making every neutral page's steps warm.
+ *
  * This also warms the light scheme the resolver DERIVES for a dark-only
  * brand: `deriveCounterpart` gives it a pure-white surface on a page tinted
  * with the accent's hue, so its steps now carry that hue too.
@@ -650,8 +659,9 @@ function derive(seed: ThemeSeed, colors: SeedColors): ResolvedTheme {
   const awayFromInk = emphasisInk === INKS[0] ? 1 : -1;
 
   // A link is text, so it has to clear AA against the page — which a brand's
-  // raw accent frequently does not.
-  const link = legibleOn(accent, colors.bg);
+  // raw accent frequently does not. Its own seed colour when the brand has
+  // one, so an ink primary action can sit beside coloured links.
+  const link = legibleOn(colors.link ?? accent, colors.bg);
 
   // A spectrum from the brand's own accent: same lightness and chroma, hue
   // rotated, so any seed produces a coherent three-stop sweep instead of
@@ -672,7 +682,9 @@ function derive(seed: ThemeSeed, colors: SeedColors): ResolvedTheme {
   // Every surface STEP (elevated, sunken, hover, active, selected, the dark
   // page field) is a lightness move from the surface — carrying the page's
   // hue when the surface has none of its own. See `surfaceSteps`.
-  const steps = surfaceSteps(colors.surface, colors.bg);
+  // `neutrals: "ink"` borrows the ink's hue instead, for a white-on-white
+  // brand whose greys are warm (seed.ts).
+  const steps = surfaceSteps(colors.surface, seed.neutrals === "ink" ? colors.textPrimary : colors.bg);
 
   /**
    * The raised surface, and the two ways the obvious one-liner was wrong.

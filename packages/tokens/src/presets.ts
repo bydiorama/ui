@@ -84,6 +84,7 @@ export interface SeedChanges {
   typography?: ThemeSeed["typography"];
   shape?: Omit<NonNullable<ThemeSeed["shape"]>, "radiusPx"> & { radiusPx?: NonNullable<NonNullable<ThemeSeed["shape"]>["radiusPx"]> };
   chrome?: ThemeSeed["chrome"];
+  neutrals?: ThemeSeed["neutrals"];
 }
 
 const isEmpty = (value: object | undefined): boolean => !value || Object.values(value).every((v) => v === undefined || (typeof v === "object" && v !== null && isEmpty(v)));
@@ -97,6 +98,7 @@ export function presetSeed(name: PresetName, changes: SeedChanges = {}): ThemeSe
     ...(base.dark || changes.dark ? { dark: { ...(base.dark ?? base.colors), ...changes.dark } } : {}),
     ...(base.typography || changes.typography ? { typography: { ...base.typography, ...changes.typography } } : {}),
     ...(base.chrome || changes.chrome ? { chrome: { ...base.chrome, ...changes.chrome } } : {}),
+    ...(changes.neutrals !== undefined ? { neutrals: changes.neutrals } : {}),
   };
   if (base.shape || changes.shape) {
     const radiusPx = base.shape?.radiusPx || changes.shape?.radiusPx ? { ...base.shape?.radiusPx, ...changes.shape?.radiusPx } : undefined;

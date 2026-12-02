@@ -93,7 +93,7 @@ export const TOOLS = [
       type: "object",
       properties: {
         preset: { type: "string" },
-        seed: { type: "object", description: "colors, dark, typography, shape, chrome" },
+        seed: { type: "object", description: "colors, dark, neutrals, typography, shape, chrome" },
         format: { type: "string", enum: ["summary", "tokens", "seed"] },
       },
     },

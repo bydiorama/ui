@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-02-seed-link-and-neutrals",
+  "date": "2026-12-02",
+  "item": "system",
+  "kind": "addition",
+  "summary": "Two optional seed knobs (ADR 0006, 2026-12-02 amendment). `colors.link` (and `dark.link`) seeds the link and focus roles apart from the accent, so a brand can have an ink primary action (accent set to the ink) with coloured links; it is floored at AA and audited like the accent-derived link, and an authored dark scheme without one takes the light link. `neutrals: \"ink\"` gives a white page with white cards warm hover, active, selected, sunken and elevated steps from the ink's hue, where the default (`page`) leaves them grey on a neutral page. Seeds without either resolve exactly as before. The MCP server's `ui_theme` accepts both and `ui_get themes` says when to use them.",
+  "affects": [
+    "package:tokens",
+    "package:cli"
+  ],
+  "migration": {
+    "manual": "None. To use them, add `link` to a seed's colours or `neutrals: \"ink\"` to the seed and rerun `npx @bydiorama/ui theme`."
+  }
+}

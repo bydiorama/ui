@@ -172,3 +172,15 @@ test("ui_theme lays seed changes over a preset, gives tokens or a seed, and reje
   }
   assert.match(call(session, "ui_get", { names: ["tokens/colour/bg"] }).content[0]!.text, /- --ui-bg-accent: #C2410C/, "a rejected call leaves the last theme in place");
 });
+
+test("ui_theme takes a link colour apart from the accent: an ink primary with blue links", () => {
+  const session = createSession(readContextData());
+  assert.match(call(session, "ui_get", { names: ["themes"] }).content[0]!.text, /set colors\.accent to the ink and colors\.link/);
+  const applied = call(session, "ui_theme", { preset: "mono", seed: { colors: { link: "#1672C4" }, dark: { link: "#5CB8F0" } } });
+  assert.equal(applied.isError, false, applied.content[0]!.text);
+  assert.match(call(session, "ui_get", { names: ["tokens/colour/bg"] }).content[0]!.text, /- --ui-bg-accent: #111111/);
+  assert.match(call(session, "ui_get", { names: ["tokens/colour/text"] }).content[0]!.text, /- --ui-text-link: #0066b6 \(dark #5cb8f0\)/, "blue, floored at AA");
+  assert.equal(call(session, "ui_theme", { preset: "mono", seed: { colors: { link: "bluish" } } }).isError, true);
+  assert.equal(call(session, "ui_theme", { preset: "hockney", seed: { neutrals: "ink" } }).isError, false);
+  assert.match(call(session, "ui_theme", { preset: "hockney", seed: { neutrals: "warm" } }).content[0]!.text, /neutrals: must be page or ink/);
+});

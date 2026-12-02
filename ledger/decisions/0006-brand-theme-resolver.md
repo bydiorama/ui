@@ -1,7 +1,7 @@
 # 0006 — The Brand Theme resolver
 
 **Status:** accepted · **Date:** 2026-08-02 · amended by 0020 (stroke and
-type knobs join the seed; density is a mode, not a seed field)
+type knobs join the seed; density is a mode, not a seed field; and by the 2026-12-02 amendment below: a link colour and `neutrals`)
 
 ## Context
 
@@ -69,3 +69,35 @@ pick.
 - The old `--portal-*` namespace is absorbed; `themeVars.ts`'s CSP value
   sanitiser moves to seed intake, where a bad value is rejected loudly instead
   of silently dropped at emit time.
+
+## Amendment — a link colour and `neutrals` (2026-12-02)
+
+Two knobs from ADR 0033's list, each a gap a brand reference could not
+express. Both are optional; a seed without them resolves exactly as before.
+
+**A link colour (`colors.link`, `dark.link`).** The accent seeded every
+emphasis, link and focus role, so a brand whose primary action is ink (set
+the accent to the ink, as the Mono preset does) got ink links and an ink
+focus ring. `link`, when set, seeds `--ui-text-link`, its hover and the
+focus ring instead; the accent still fills every action and emphasis role.
+It is floored at AA against the page and audited like the accent-derived
+link. An authored dark scheme without its own `link` takes the light one,
+floored on the dark page, rather than falling back to its accent.
+
+**Where white surfaces get their greys (`neutrals: "page" | "ink"`).** An
+achromatic surface's steps (hover, active, selected, sunken, elevated)
+borrow the page's hue, so a neutral page leaves them grey on purpose. A
+brand drawn white on white with warm ink had no way to warm them: its
+borders and secondary text derive from the ink and were warm, its fills
+were cold. `neutrals: "ink"` borrows the ink's hue instead. Only hue moves,
+at a hint of chroma; lightness and every measured floor are unchanged. It
+is a knob rather than an inference because a neutral page with chromatic
+ink is also a deliberate grey UI.
+
+**Not knobs.** Tabular figures: every component that aligns numbers (Count,
+Table, Meter, Chart, Slider, the chat progress parts) already sets
+`tabular-nums` itself, so a brand-wide switch adds nothing. Capitalised,
+tracked labels: the label roles serve field labels, badges, tooltips and
+chart ticks alike, so a case knob first needs a decision on which of them
+are eyebrow labels; that is open.
+

@@ -105,8 +105,16 @@ export const TOOLS = [
  * palette. Paper's guide asks for a mood, palette and type brief "unless the
  * prompt already specifies a design system in great detail"; the first
  * Inkling 2 Mini run spent four paragraphs deciding whether that applied.
+ *
+ * The skip was obeyed, and it was the only rule that said it outranks the
+ * tool. On a landing-page hero the same model kept the rest of Paper's
+ * style advice against the foundations it had read: tracked capitals on
+ * three labels, "one brand moment" as an accent-coloured headline word, a
+ * glow behind the product card and a heavier shadow than the Card's
+ * (bydiorama/ui-evals, results/2026-12-02-step-6.md, run 4). So the line
+ * now names those too.
  */
-const INDEX_HEAD = "A design system applies here. Use its components and tokens; do not invent a palette, typeface, sizes or components it already has. Before drawing or coding a component, call ui_get with its name.\nThis is a design system given in detail: skip any mood, palette or type brief a design tool asks for, and say only what you will lay out. When the brief names a brand or a look, apply a preset with ui_theme (ui_get themes) rather than choosing colours yourself.";
+const INDEX_HEAD = "A design system applies here. Use its components and tokens; do not invent a palette, typeface, sizes or components it already has. Before drawing or coding a component, call ui_get with its name.\nThis is a design system given in detail: skip any mood, palette or type brief a design tool asks for, and say only what you will lay out. Where the tool's style advice differs, these rules win: labels and eyebrows in sentence case, emphasis by size and weight rather than an accent-coloured word, and a glow, gradient or shadow only where a component's or an effect's view draws one. When the brief names a brand or a look, apply a preset with ui_theme (ui_get themes) rather than choosing colours yourself.";
 
 /**
  * How a screen is put together, where no component decides it. Each line
@@ -116,21 +124,49 @@ const INDEX_HEAD = "A design system applies here. Use its components and tokens;
  */
 const COMPOSITION = "## Composition\n- Order a list by what the reader acts on next: open items above done ones.\n- Let content end where it ends: do not stretch a column to the page's height or spread its items apart to fill it.\n- Space separates the rows of a list; draw a rule only where a component's own design has one.";
 
+/**
+ * The words a model reaches for when it does not know a component's name.
+ * On a landing-page hero the model fetched Button, Card, Checkbox and
+ * SiteHeader, which it could name, and drew what it called a "tag chip" and
+ * a "progress bar" by hand: 11px tags in the wrong fill and a 4px bar
+ * (bydiorama/ui-evals, results/2026-12-02-step-6.md, run 4). The index
+ * matches these words and shows them beside the names.
+ */
+export const ALIASES: Readonly<Record<string, readonly string[]>> = {
+  badge: ["chip", "tag", "status label"],
+  banner: ["alert", "callout", "notice"],
+  combobox: ["autocomplete"],
+  "empty-state": ["zero state", "blank state"],
+  input: ["text field"],
+  menu: ["dropdown menu"],
+  meter: ["gauge"],
+  modal: ["dialog"],
+  progress: ["progress bar"],
+  select: ["dropdown"],
+  sheet: ["side panel"],
+  "site-header": ["navbar", "top bar"],
+  skeleton: ["loading placeholder"],
+  "stat-tiles": ["KPI", "metric"],
+  switch: ["toggle"],
+  toast: ["notification", "snackbar"],
+};
+
 const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
+const named = (name: string) => (ALIASES[name] ? `${name} (${ALIASES[name]!.join(", ")})` : name);
 
 export function index(data: ContextData, query?: string, context: readonly string[] = []): string {
   const word = query?.trim().toLowerCase();
-  const matches = (item: ContextItem) => !word || [item.name, item.title, item.lead, item.category].some((text) => text.toLowerCase().includes(word));
+  const matches = (item: ContextItem) => !word || [item.name, item.title, item.lead, item.category, ...(ALIASES[item.name] ?? [])].some((text) => text.toLowerCase().includes(word));
   const sections = data.categories
     .map((category) => [category, data.items.filter((item) => item.category === category && matches(item))] as const)
     .filter(([, items]) => items.length > 0)
-    .map(([category, items]) => `## ${category}\n${items.map((item) => `- ${item.name}: ${item.lead}`).join("\n")}`);
+    .map(([category, items]) => `## ${category}\n${items.map((item) => `- ${named(item.name)}: ${item.lead}`).join("\n")}`);
   const patterns = (data.patterns ?? []).filter((pattern) => !word || [pattern.name, pattern.title, pattern.intent].some((text) => text.toLowerCase().includes(word)));
   const patternList = patterns.length ? [`## Patterns\nWhole blocks and screens built from the components.\n${patterns.map((pattern) => `- patterns/${pattern.name}: ${firstSentence(pattern.intent)}`).join("\n")}`] : [];
   const tokens = `## Tokens\n${Object.keys(data.tokens).map((group) => `tokens/${group}`).join(", ")}\n\n## Themes and effects\nthemes: presets a brand starts from (ui_theme applies one). effects: glass, grain, sheen and others, and where each goes.`;
   // No match is not a dead end: with only "No component matches", the first
   // Inkling run picked its components from memory.
-  const names = data.items.map((item) => item.name).join(", ");
+  const names = data.items.map((item) => named(item.name)).join(", ");
   const found = sections.length || patternList.length ? [...sections, ...patternList]
     : [`No component matches "${query}". Compose it from these components; ui_get any of them:\n${names}`];
   // Foundations and composition come first and survive a filter: every drawing needs them.
@@ -151,7 +187,9 @@ export function get(data: ContextData, names: readonly string[], view: "design" 
       const wanted = name.slice("icons/".length);
       const found = Object.keys(icons).find((key) => key.toLowerCase() === wanted);
       if (found) { parts.push(`# Icon: ${found}\n\nPaste as it is. Keep the viewBox; set width and height to the slot (16px in a control); change the fill token to the ink for the surface.\n\n${icons[found]}\n`); continue; }
-      if (name === "icons" || name === "icons/") { parts.push(`# Icons\n\nThe glyphs served for drawing: ui_get icons/<Name> gives one as SVG. In code, import any griddy-icons export by name; this list is not the whole set. ${data.iconsNotice ?? ""}\n\n${Object.keys(icons).join(", ")}\n`); continue; }
+      // The hero run fetched Check, then drew ArrowRight and Plus from memory;
+      // its plus came out as a T (bydiorama/ui-evals, 2026-12-02-step-6.md, run 4).
+      if (name === "icons" || name === "icons/") { parts.push(`# Icons\n\nThe glyphs served for drawing: ui_get icons/<Name> gives one as SVG. Fetch every glyph the drawing needs now, in one call (names ["icons/Plus", "icons/ArrowRight"]): a glyph typed from memory is never the same path. In code, import any griddy-icons export by name; this list is not the whole set. ${data.iconsNotice ?? ""}\n\n${Object.keys(icons).join(", ")}\n`); continue; }
     } else if (name === "themes" || name.startsWith("themes/")) {
       const found = name.startsWith("themes/") ? themeView(name.slice("themes/".length)) : themesIndex(current);
       if (found) { parts.push(found); continue; }
@@ -167,7 +205,8 @@ export function get(data: ContextData, names: readonly string[], view: "design" 
       if (item) { parts.push(view === "code" ? item.code : item.design); continue; }
     }
     missing++;
-    parts.push(`"${raw}" is not a Diorama UI component, pattern, token group, theme or effect. Call ui_index for the names.\n`);
+    const alias = Object.keys(ALIASES).find((key) => ALIASES[key]!.some((word) => word.toLowerCase() === name));
+    parts.push(alias ? `"${raw}" is called ${alias} here: ui_get "${alias}".\n` : `"${raw}" is not a Diorama UI component, pattern, token group, theme or effect. Call ui_index for the names.\n`);
   }
   return { text: parts.join("\n---\n\n"), isError: missing === names.length };
 }

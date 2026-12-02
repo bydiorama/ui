@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-02-mcp-hero-eval-fixes",
+  "date": "2026-12-02",
+  "item": "system",
+  "kind": "fix",
+  "summary": "What the MCP server tells a model, after an Inkling 2 Mini landing-page hero in Paper. The index's opening says its rules win over a design tool's style advice, and names what that advice asked for: labels and eyebrows in sentence case, emphasis by size and weight rather than an accent-coloured word, and a glow, gradient or shadow only where a component's or an effect's view draws one. The index matches the words a model uses for a component it cannot name (chip or tag for Badge, progress bar for Progress, toggle for Switch, dialog for Modal) and shows them beside the names; `ui_get` with one of those words names the component to fetch. The colour section says to add a token the file lacks, with its value from tokens/colour, never to use a neighbour in its place; `ui_theme`'s design-tool tokens and the Paper baseline add `--ui-text-link` (74), the ink the Accent role names for accent-coloured text. The icons list says to fetch every glyph a drawing needs in one call. Checkbox's design view repeats the list rules where a list is drawn: open items above checked ones, and space rather than lines between rows.",
+  "affects": [
+    "package:cli",
+    "item:checkbox",
+    "token:--ui-text-link"
+  ]
+}

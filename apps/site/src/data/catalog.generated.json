@@ -1,5 +1,5 @@
 {
-  "sourceHash": "5d09a13f46e63b99eb4744b969cdeb7bc2b6e4e8188725aac6324a9915b47e9e",
+  "sourceHash": "9f4a1fb471588c98903dcffe3acc6073a0f710602005c57244b795a6aee344d5",
   "categories": [
     "Actions",
     "Forms",
@@ -10723,7 +10723,8 @@
           "Do not pass both isChecked and defaultIsChecked and expect the second to matter; the hook warns in development if a component switches modes.",
           "Do not set indeterminate through a ref yourself — it is a DOM property with no attribute, and the component already writes it in an effect.",
           "Do not drop the label for a box-only checkbox, or pass aria-label instead — use isLabelHidden, which keeps the name in the DOM.",
-          "Do not rely on the box alone as the target. The label is the target; keeping it short does not shrink the 24px floor."
+          "Do not rely on the box alone as the target. The label is the target; keeping it short does not shrink the 24px floor.",
+          "Do not list checked rows above open ones, or draw a line between rows: in a list of checkboxes, open items come first and space separates the rows."
         ],
         "alternatives": [
           {
@@ -10844,6 +10845,19 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-02-mcp-hero-eval-fixes",
+          "date": "2026-12-02",
+          "item": "system",
+          "kind": "fix",
+          "summary": "What the MCP server tells a model, after an Inkling 2 Mini landing-page hero in Paper. The index's opening says its rules win over a design tool's style advice, and names what that advice asked for: labels and eyebrows in sentence case, emphasis by size and weight rather than an accent-coloured word, and a glow, gradient or shadow only where a component's or an effect's view draws one. The index matches the words a model uses for a component it cannot name (chip or tag for Badge, progress bar for Progress, toggle for Switch, dialog for Modal) and shows them beside the names; `ui_get` with one of those words names the component to fetch. The colour section says to add a token the file lacks, with its value from tokens/colour, never to use a neighbour in its place; `ui_theme`'s design-tool tokens and the Paper baseline add `--ui-text-link` (74), the ink the Accent role names for accent-coloured text. The icons list says to fetch every glyph a drawing needs in one call. Checkbox's design view repeats the list rules where a list is drawn: open items above checked ones, and space rather than lines between rows.",
+          "affects": [
+            "package:cli",
+            "item:checkbox",
+            "token:--ui-text-link"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-typed-docs-name-alternatives",

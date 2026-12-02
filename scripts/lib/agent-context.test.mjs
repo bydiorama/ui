@@ -48,9 +48,18 @@ test("theme zero's foundations stay short enough to open every index", () => {
   // view said (2026-12-02); about 1,560 once the to-do run's tracked
   // capitals and italics showed that case, slope and tracking were stated
   // nowhere (2026-12-02); about 1,610 once the field's corner was derived
-  // around its end button's, which a run drew 8 in 8 (2026-12-02). The cap
-  // keeps it from growing without a reason.
-  assert.ok(text.length < 1650, `${text.length} characters`);
+  // around its end button's, which a run drew 8 in 8 (2026-12-02); about 1,650
+  // once the icons line said to fetch every glyph in one call, after a hero
+  // run drew its plus from memory (2026-12-02). The cap keeps it from growing
+  // without a reason.
+  assert.ok(text.length < 1700, `${text.length} characters`);
+});
+
+// With no --ui-text-link in the file, the hero run set two words in the
+// accent's -legible step, a mark (ui-evals, 2026-12-02-step-6.md, run 4).
+test("the colour section says to add a token the file lacks, never to stand a neighbour in for it", () => {
+  const text = foundations(theme("--ui-text-primary: #1d1b19;"), [{ name: "Text", tokens: ["--ui-text-*"], use: "Ink on surfaces" }]);
+  assert.match(text, /Colour: take every colour from a token, by its job\. If the file lacks a token a job names \(--ui-text-link, say\), add it with its value from tokens\/colour\/<group>; never use a neighbouring token in its place\.\n- Text/);
 });
 
 test("colour role lines name the family, its tokens, its job, what it is not for and the ink", () => {

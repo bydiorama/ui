@@ -242,44 +242,25 @@ describe("The surface paints the designed dialog", () => {
 
 
 /**
- * The transitions an interaction STARTS on an element that does not exist yet.
+ * The properties an interaction starts transitions on, for an element that
+ * does not exist yet, read from each `transitionrun` event's `propertyName`:
+ * the pattern Combobox, Diagram and Accordion use. The surface is portalled,
+ * so the listener sits on the document; the event bubbles. The list fills as
+ * events arrive, so read it inside `vi.waitFor`.
  *
- * Two traps, one after the other. Reading `getAnimations()` on the line after an
- * awaited click is a race with a deadline of the transition's own duration, and
- * it loses roughly one run in three once the suite is big enough that files
- * share workers — reported as a dead transition on code that works.
- * `transitionrun` fires when the browser CREATES the transition, so listening
- * there cannot race.
- *
- * The second trap is what listening COSTS here: the surface is portalled and
- * does not exist when the listener has to be attached, so the listener goes on
- * the document — and `document.documentElement.getAnimations()` returns the
- * ROOT's own animations, not its descendants'. Collecting there yields an empty
- * set on every run, which is a test that fails identically whether the
- * transition works or not. `document.getAnimations()` is the one that walks the
- * document; the result is then filtered to the element actually under test.
+ * This used to collect `document.getAnimations()` when the event fired and for
+ * five frames after. Tooltip's copy of that helper lost on a loaded CI runner
+ * (ui#107): the transition was over before either look, and the test reported
+ * none on a surface that had animated. An event's `propertyName` is there
+ * whenever the event arrives, so it cannot be missed that way.
  */
-async function transitionsStartedBy(target: () => Element | null, interaction: () => Promise<void>) {
-  const captured = new Set<Animation>();
-  const capture = () => {
-    for (const animation of document.getAnimations()) captured.add(animation);
+function recordTransitionRuns(target: () => Element | null) {
+  const ran: string[] = [];
+  const record = (event: TransitionEvent) => {
+    if (event.target === target()) ran.push(event.propertyName);
   };
-  document.addEventListener("transitionrun", capture, true);
-  await interaction();
-  // Up to five frames, not one. Base UI writes `style="transition: none"` on a
-  // surface for the frame it opens in — so it cannot animate from a stale
-  // position — which means the transition does not exist yet when the first
-  // callback runs. One frame passed in isolation and lost roughly one full-suite
-  // run in three, which is the same race one level down from the one this helper
-  // was written to remove.
-  const on = () => [...captured].some((a) => (a.effect as KeyframeEffect | null)?.target === target());
-  for (let i = 0; i < 5 && !on(); i++) {
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
-    capture();
-  }
-  document.removeEventListener("transitionrun", capture, true);
-  const el = target();
-  return [...captured].filter((a) => (a.effect as KeyframeEffect | null)?.target === el);
+  document.addEventListener("transitionrun", record, true);
+  return { ran, stop: () => document.removeEventListener("transitionrun", record, true) };
 }
 
 /**
@@ -426,18 +407,21 @@ describe("Modal wears Card's surface (#23)", () => {
 describe("Modal's motion and sizes are real, not declared", () => {
   test("the enter transition ACTUALLY runs on scale, not just opacity", async () => {
     mount(<Basic />);
-    // The surface is not in the DOM until the trigger is pressed, so the
-    // capture listens on the document — `transitionrun` bubbles.
-    const running = (await transitionsStartedBy(surface, () => userEvent.click(trigger()))).map(
-      (a) => (a as CSSTransition).transitionProperty,
-    );
-    // Tailwind v4's scale-* sets the standalone `scale` property, so the
-    // original `transition-[opacity,transform]` covered nothing: the dialog
-    // snapped to full size while only opacity eased. Asserted through
-    // getAnimations() because the class list, the compiled CSS and the
-    // computed transitionProperty all looked entirely correct.
-    expect(running).toContain("scale");
-    expect(running).toContain("opacity");
+    const { ran, stop } = recordTransitionRuns(surface);
+    try {
+      await userEvent.click(trigger());
+      // Tailwind v4's scale-* sets the standalone `scale` property, so the
+      // original `transition-[opacity,transform]` covered nothing: the dialog
+      // snapped to full size while only opacity eased. Asserted through the
+      // transitions the browser starts, because the class list, the compiled
+      // CSS and the computed transitionProperty all looked entirely correct.
+      await vi.waitFor(() => {
+        expect(ran).toContain("scale");
+        expect(ran).toContain("opacity");
+      });
+    } finally {
+      stop();
+    }
   });
 
   test("md and lg are DIFFERENT widths", async () => {

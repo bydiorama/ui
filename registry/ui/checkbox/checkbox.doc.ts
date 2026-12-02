@@ -93,6 +93,10 @@ Checkbox
     "Do not set indeterminate through a ref yourself — it is a DOM property with no attribute, and the component already writes it in an effect.",
     "Do not drop the label for a box-only checkbox, or pass aria-label instead — use isLabelHidden, which keeps the name in the DOM.",
     "Do not rely on the box alone as the target. The label is the target; keeping it short does not shrink the 24px floor.",
+    // The index's Composition section says both, ten calls before the
+    // drawing; a hero's product card still listed done tasks first, with a
+    // rule under every row (bydiorama/ui-evals, 2026-12-02-step-6.md, run 4).
+    "Do not list checked rows above open ones, or draw a line between rows: in a list of checkboxes, open items come first and space separates the rows.",
   ],
 
   // Other items to pick instead, by registry name, and when.

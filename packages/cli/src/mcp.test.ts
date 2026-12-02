@@ -31,6 +31,7 @@ test("the index puts the foundations straight after its opening line, even when 
     const [head, second] = text.split("\n\n");
     assert.match(head!, /typeface/);
     assert.match(second!, /^## Foundations\n- Typeface: Aspekta/);
+    assert.match(text.split("\n\n")[2]!, /^## Composition\n- Order a list by what the reader acts on next/);
   }
   const bare: ContextData = { categories: data.categories, items: data.items, tokens: data.tokens };
   assert.doesNotMatch(index(bare), /Foundations/);
@@ -128,7 +129,9 @@ test("themes lists every preset and says which theme answers use; themes/<name> 
   const list = call(session, "ui_get", { names: ["themes"] }).content[0]!.text;
   for (const name of ["zero", "graphite", "hockney", "mono", "soft"]) assert.match(list, new RegExp(`^- ${name} \\(`, "m"));
   assert.match(list, /Answers now use theme zero\./);
-  assert.match(list, /Keep the typeface Aspekta unless the brief names another/);
+  assert.match(list, /Aspekta sets all text\./);
+  // A brief's words reach the seed fields that answer them.
+  for (const field of [/typography\.fontDisplay/, /shape\.controlShape "full"/, /shape\.shadow/, /the sheen effect/]) assert.match(list, field);
   const hockney = call(session, "ui_get", { names: ["themes/Hockney"] }).content[0]!.text;
   assert.match(hockney, /"controlShape": "full"/);
   assert.match(hockney, /- --ui-control-radius-md: 999px/);
@@ -161,7 +164,16 @@ test("ui_theme lays seed changes over a preset, gives tokens or a seed, and reje
   const payload = JSON.parse(tokens.match(/```json\n(.*)\n```/s)![1]!) as { name: string; type: string; value: string }[];
   assert.deepEqual(payload.find((token) => token.name === "--ui-bg-accent"), { name: "--ui-bg-accent", type: "color", value: "#C2410C" });
   assert.deepEqual(payload.find((token) => token.name === "--ui-font-body"), { name: "--ui-font-body", type: "fontFamily", value: "\"Aspekta\"" });
+  assert.deepEqual(payload.find((token) => token.name === "--ui-font-display"), { name: "--ui-font-display", type: "fontFamily", value: "\"Aspekta\"" });
+  assert.match(tokens, /Write every one, the fonts too/);
   assert.ok(payload.every((token) => !token.value.includes("dark")), "light values only");
+  // A display face set in the seed reaches the design tool as one family,
+  // and the index's typeface line names it for headings.
+  const faced = createSession(readContextData());
+  const display = call(faced, "ui_theme", { preset: "zero", seed: { typography: { fontDisplay: "Example Display, serif" } }, format: "tokens" }).content[0]!.text;
+  const faces = JSON.parse(display.match(/```json\n(.*)\n```/s)![1]!) as { name: string; value: string }[];
+  assert.equal(faces.find((token) => token.name === "--ui-font-display")!.value, "\"Example Display\"");
+  assert.match(call(faced, "ui_index", {}).content[0]!.text, /- Typeface: Aspekta \(--ui-font-body\) for text; Example Display \(--ui-font-display\) for headings in the display and title roles/);
   const seed = call(session, "ui_theme", { preset: "mono", seed: { colors: { accent: "#C2410C" } }, format: "seed" }).content[0]!.text;
   assert.match(seed, /"accent": "#C2410C"/);
   assert.match(seed, /theme --seed theme\/brand\.json --out/);

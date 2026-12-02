@@ -86,7 +86,11 @@ export function themesIndex(current: string): string {
   return [
     "# Themes",
     `Answers now use ${current}.`,
-    "A preset is a starting point. Pick the one closest to the brief, then change seed fields with ui_theme: colors, dark, neutrals, typography, shape, chrome. The resolver derives every token from them and keeps text contrast at AA. Keep the typeface Aspekta unless the brief names another.",
+    "A preset is a starting point. Pick the one closest to the brief, then change seed fields with ui_theme: colors, dark, neutrals, typography, shape, chrome. The resolver derives every token from them and keeps text contrast at AA.",
+    // A to-do brief asked for a different display face, pill buttons, subtle
+    // gradients and elevation; the model found none of the fields that give
+    // them and drew each by hand (bydiorama/ui-evals, results/2026-12-02-step-6.md).
+    "Aspekta sets all text. A brief's words map to seed fields: a different face for headings is typography.fontDisplay and one for text typography.fontBody, each a single family the design tool has (keep Aspekta wherever the brief asks for no other); pill-shaped controls are shape.controlShape \"full\"; elevation is shape.shadow (none, subtle, standard, strong). A subtle gradient on a button, badge or progress fill is the sheen effect (ui_get effects).",
     "The accent fills the primary action and, unless colors.link is set, colours links and focus. For an ink primary action with coloured links, set colors.accent to the ink and colors.link to the link colour. On a white page with white cards, neutrals \"ink\" warms the hover and selected greys with the ink's hue.",
     lines.join("\n"),
     "ui_get themes/<name> gives a preset's seed and its values.",
@@ -119,7 +123,10 @@ export const DESIGN_TOKENS = [
   "--ui-intent-danger-fg", "--ui-intent-danger-bg", "--ui-nav-bg", "--ui-nav-hover-bg",
   "--ui-data-cat-1-solid", "--ui-data-cat-2-solid", "--ui-bg-inverse", "--ui-text-inverse",
   "--ui-bg-accent-legible", "--ui-border-control", "--ui-bg-selected", "--ui-border-strong",
-  "--ui-font-body",
+  // The display face too: a seed's typography.fontDisplay reached no design
+  // tool without it, and a file's own display token kept whatever it held
+  // (bydiorama/ui-evals, results/2026-12-02-step-6.md).
+  "--ui-font-body", "--ui-font-display",
   ...["display-lg", "display-md", "title-lg", "title-md", "title-sm", "body-md", "body-sm", "label-md", "caption", "button-sm"].map((role) => `--ui-text-${role}`),
   ...["display-lg", "display-md", "title-lg", "title-md", "title-sm", "body-md", "body-sm", "label-md", "caption", "button-sm"].map((role) => `--ui-text-${role}-weight`),
   ...["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"].map((step) => `--ui-space-${step}`),
@@ -187,7 +194,9 @@ export function runUiTheme(args: Record<string, unknown>): { text: string; isErr
   const head = `Applied ${label}. Later answers in this session (foundations, tokens, design views) use its values; nothing is written to disk.`;
   if (format === "tokens") {
     const tokens = DESIGN_TOKENS.map((token) => designToken(token, theme)).filter((entry) => entry !== null);
-    return { text: `${head}\n\nTokens for a design tool's own token write (Paper: set_tokens on an existing file, create_tokens on a new one). Light values.\n\n\`\`\`json\n${JSON.stringify(tokens)}\n\`\`\`\n`, isError: false, theme, label };
+    // The run behind this wrote the colours and left the font tokens out, so
+    // the file kept CSS font stacks, which Paper drew in its default face.
+    return { text: `${head}\n\nTokens for a design tool's own token write (Paper: set_tokens on an existing file, create_tokens on a new one). Light values. Write every one, the fonts too: a token left out keeps the file's old value. A font token holds one family name; Paper draws a CSS font stack in its own default face.\n\n\`\`\`json\n${JSON.stringify(tokens)}\n\`\`\`\n`, isError: false, theme, label };
   }
   if (format === "seed") {
     return {

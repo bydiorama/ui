@@ -40,7 +40,10 @@ export const COLOUR_ROLES: readonly ColourRole[] = [
     match: /^--ui-(?:bg-accent(?:-[a-z-]+)?|text-on-accent|gradient-accent)$/,
     // A selected date and a selected table row are -subtle (calendar.tsx,
     // table.tsx); the index once listed the date under the plain accent.
-    use: "The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row",
+    // Every -legible pair is measured as a non-text mark (progress, slider,
+    // chat-tasks docs); a to-do run set a heading's word and an eyebrow in
+    // it (bydiorama/ui-evals, results/2026-12-02-step-6.md).
+    use: "The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon), as a mark and never as text: accent-coloured text is --ui-text-link; -subtle for a selected date or table row",
     notFor: "status or decoration",
     pairs: [["--ui-bg-accent", "--ui-text-on-accent"], ["--ui-bg-accent-subtle", "--ui-text-primary"]],
   },

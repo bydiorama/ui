@@ -153,10 +153,40 @@ function fieldPairing(theme: ThemeText): string[] {
   return [`- A button with a field goes inside it, at its end, one size under: ${pairs.map(([f, c]) => `${c} in ${f}`).join(", ")}px.${shared.length ? ` Beside a field only where the heights match (${shared.join(", ")}px)` : ""}`];
 }
 
+/** A font token's first family, unquoted: the face a drawing sets. */
+const family = (name: string, theme: ThemeText) => theme.values.has(name) ? (resolveValue(name, theme) ?? "").split(",")[0]!.trim().replace(/^["']|["']$/g, "") || null : null;
+
+/**
+ * The typeface line. A seed's `typography.fontDisplay` gives headings their
+ * own face; saying only "the body face, for all text" left a model that had
+ * been asked for a different display face nowhere to put it
+ * (bydiorama/ui-evals, results/2026-12-02-step-6.md).
+ */
+function typefaceLines(theme: ThemeText): string[] {
+  const body = family("--ui-font-body", theme);
+  if (!body) return [];
+  const display = family("--ui-font-display", theme);
+  if (!display) return [`- Typeface: ${body} (--ui-font-body), for all text`];
+  if (display === body) return [`- Typeface: ${body} (--ui-font-body, --ui-font-display), for all text`];
+  return [`- Typeface: ${body} (--ui-font-body) for text; ${display} (--ui-font-display) for headings in the display and title roles`];
+}
+
+/**
+ * Case, slope and tracking. Every role is upright, in the case it is
+ * written, at its own tracking, and no view said so: asked for an
+ * editorial look, models with the MCP server and without set eyebrows in
+ * tracked capitals and coloured words in italic (the same run). No label
+ * is set in capitals by default (ADR 0006, "Not knobs").
+ */
+function typeStyle(theme: ThemeText): string {
+  const tracking = [...new Set([...theme.values.keys()].filter(name => /^--ui-text-[a-z-]+-tracking$/.test(name)).map(name => resolveValue(name, theme)))];
+  const spacing = tracking.length === 1 && tracking[0] ? `, letter spacing ${tracking[0]}` : "";
+  return `${spacing}; in sentence case and upright: no role is set in capitals or italic`;
+}
+
 /** Typeface, size scales and, when given, colour roles, as Markdown resolved from the theme. */
 export function foundations(theme: ThemeText, roles: readonly ColourRoleLike[] = []): string {
-  const font = theme.values.has("--ui-font-body") ? (resolveValue("--ui-font-body", theme) ?? "").split(",")[0]!.trim().replace(/^["']|["']$/g, "") : null;
-  const lines = font ? [`- Typeface: ${font} (--ui-font-body), for all text`] : [];
+  const lines = typefaceLines(theme);
   for (const [label, prefix, steps, suffix] of FOUNDATION_SCALES) {
     const present = steps.filter(step => theme.values.has(`${prefix}${step}${suffix}`));
     if (!present.length) continue;
@@ -174,7 +204,7 @@ export function foundations(theme: ThemeText, roles: readonly ColourRoleLike[] =
   const sizes = [...new Set([...theme.values.keys()].filter(name => TYPE_SIZE.test(name) && !/-(?:weight|leading|tracking)$/.test(name))
     .map(name => Number(px((resolveValue(name, theme) ?? "").split("–").pop()!.trim()))))]
     .filter(Number.isFinite).sort((a, b) => b - a);
-  if (sizes.length) lines.push(`- Type sizes: ${sizes.join(", ")}px (roles and weights in tokens/type)`);
+  if (sizes.length) lines.push(`- Type sizes: ${sizes.join(", ")}px (roles and weights in tokens/type)${typeStyle(theme)}`);
   // No token: each component sizes its own slot (CONVENTIONS §7), and every
   // round-1 eval run drew its icons by hand, at a size of its own.
   // The first Inkling 2 Mini run read "never drawn by hand", found no way to

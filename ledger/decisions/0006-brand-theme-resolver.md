@@ -97,7 +97,8 @@ ink is also a deliberate grey UI.
 **Not knobs.** Tabular figures: every component that aligns numbers (Count,
 Table, Meter, Chart, Slider, the chat progress parts) already sets
 `tabular-nums` itself, so a brand-wide switch adds nothing. Capitalised,
-tracked labels: the label roles serve field labels, badges, tooltips and
-chart ticks alike, so a case knob first needs a decision on which of them
-are eyebrow labels; that is open.
+tracked labels: decided 2026-12-02 that no label is set in capitals by
+default, so there is no case knob. Sidebar's group heading, the one label
+that was, is set in normal case. A product that wants capitals sets them
+where it renders the label.
 

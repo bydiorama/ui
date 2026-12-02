@@ -5,7 +5,7 @@
 // output into Paper's create_tokens (a new file) or set_tokens (an existing
 // one; set_tokens takes name, value and description and ignores type).
 //
-//   node scripts/paper-tokens.mjs --baseline            the baseline file's 71 tokens
+//   node scripts/paper-tokens.mjs --baseline            the baseline file's 72 tokens
 //   node scripts/paper-tokens.mjs --ui-bg-accent …      the tokens named
 //
 // Output: [{ "name", "type", "value", "description"? }], light scheme values.
@@ -19,7 +19,7 @@ const DIR = join(ROOT, "packages/tokens/dtcg/theme-zero");
 
 /**
  * The Diorama UI — Baseline tokens file (design/paper/README.md): 27 colour
- * roles and 44 structural tokens, small because a model reads every token in
+ * roles and 45 structural tokens, small because a model reads every token in
  * a Paper file on each get_basic_info. In Paper's order. The list lives with
  * the MCP server's `ui_theme`, which gives the same tokens for any theme.
  */

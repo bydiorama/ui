@@ -161,7 +161,7 @@ const SidebarNav = forwardRef<HTMLElement, SidebarProps>(function Sidebar(
           className={cn(
             isLabelHidden
               ? "sr-only"
-              : "px-row-inset pt-xs pb-sm text-label-sm font-body text-ink-nav-muted uppercase",
+              : "px-row-inset pt-xs pb-sm text-label-sm font-body text-ink-nav-muted",
           )}
         >
           {label}

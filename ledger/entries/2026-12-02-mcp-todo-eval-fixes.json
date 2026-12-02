@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-02-mcp-todo-eval-fixes",
+  "date": "2026-12-02",
+  "item": "system",
+  "kind": "fix",
+  "summary": "What the MCP server tells a model, after an Inkling 2 Mini to-do run in Paper. `ui_theme`'s design-tool tokens now include `--ui-font-display`, so a seed's `typography.fontDisplay` reaches the file, and the note on them says to write every token, the fonts too, each as one family name. The foundations' typeface line names the display face when it differs from the body face, and the type line says every role is set at its own letter spacing, in sentence case and upright: no role is set in capitals or italic. The themes list maps a brief's words to seed fields (a face for headings or text, pill-shaped controls, elevation) and points a subtle gradient on a fill to the sheen effect. A new Composition section in the index: open items above done ones, content that ends where it ends rather than a column stretched to the page's height, and space rather than rules between list rows. The accent's -legible step is a mark, never text; accent-coloured text is `--ui-text-link`. The Paper baseline token list gains `--ui-font-display` (72 tokens).",
+  "affects": [
+    "package:tokens",
+    "package:cli"
+  ]
+}

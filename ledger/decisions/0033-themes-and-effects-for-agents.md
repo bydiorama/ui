@@ -79,7 +79,8 @@ Three things stood in the way:
    - `ui_theme({ preset, seed, format })` resolves a preset with any seed
      fields changed and, from then on, the session's answers use that
      theme's values, in memory. `summary` gives the key values and what the
-     contrast audit moved; `tokens` gives the Paper baseline's 71 tokens as
+     contrast audit moved; `tokens` gives the Paper baseline's tokens (72 since the
+     display face joined them, 2026-12-02) as
      a design tool's own token write takes them (`set_tokens`); `seed` gives
      the seed to save and the `theme --seed` command that makes it the
      project's theme. The stylesheet itself (30 KB) is not returned: the
@@ -110,7 +111,8 @@ Three things stood in the way:
   link colour; label case and tabular figures; deriving warm greys over a
   pure-white surface. Each amends ADR 0006 when it is built. The link colour
   and `neutrals` were built on 2026-12-02 (ADR 0006's amendment); tabular
-  figures need no knob; label case waits on which labels are eyebrows.
+  figures need no knob; no label is set in capitals by default, so label
+  case needs none either (2026-12-02).
 - **Product roles,** such as a colour for an AI agent, stay in products.
 - **Website patterns** (hero, features, pricing) on the gradient ground.
 

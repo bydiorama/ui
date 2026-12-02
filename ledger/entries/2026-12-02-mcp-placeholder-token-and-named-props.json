@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-02-mcp-placeholder-token-and-named-props",
+  "date": "2026-12-02",
+  "item": "system",
+  "kind": "fix",
+  "summary": "Two gaps in what the MCP server tells a model. `ui_theme`'s design-tool tokens, and the Paper baseline they mirror, add `--ui-text-placeholder` (73 tokens): Input's design view named it for the placeholder, but no design file had it, so an Inkling 2 Mini run drew the placeholder in `--ui-text-muted`. And a component's code view keeps a prop that its composition names without the prop's values or default, such as Accordion's `variant`, Tabs' `orientation` and `variant`, Input's `size` (default `lg`), Chart's `xScale` and Diagram's `layout`, `direction` and `route`. Before, the card dropped every prop the tree named, so a model had to invent the values (#102).",
+  "affects": [
+    "package:cli"
+  ],
+  "migration": {
+    "manual": "None. A Paper file copied from the baseline before this change can add the token with `node scripts/paper-tokens.mjs --ui-text-placeholder` and Paper's set_tokens."
+  }
+}

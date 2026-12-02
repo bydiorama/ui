@@ -18,7 +18,7 @@ editable source.** Token flow is repo → Paper, never the reverse.
 
 | File | Tokens | For |
 |---|---|---|
-| [Diorama UI — Baseline tokens](https://app.paper.design/file/01M8RPF5AQSA7GV845T8T47KNX) | 27 colour roles + 45 structural | The starting point for any file that uses the system. A model reads every token in a file on each `get_basic_info`, so this set stays small |
+| [Diorama UI — Baseline tokens](https://app.paper.design/file/01M8RPF5AQSA7GV845T8T47KNX) | 28 colour roles + 45 structural | The starting point for any file that uses the system. A model reads every token in a file on each `get_basic_info`, so this set stays small |
 | [The library file](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R) | Every theme-zero token Paper can type, plus palette primitives | The component sheets and full granularity: insets, per-role leading and tracking, dense and figure type, glass |
 
 The baseline's structural set: `--ui-font-body` and `--ui-font-display`, each one
@@ -33,7 +33,7 @@ when a design needs them.
 The baseline's tokens, values and descriptions are generated from the code
 (ADR 0032), never typed in Paper. `node scripts/paper-tokens.mjs --baseline`
 prints the whole payload from the DTCG files in `packages/tokens/dtcg/theme-zero/`;
-`BASELINE` in that script is the list of 72. Paste it into `create_tokens` for a
+`BASELINE` in that script is the list of 73. Paste it into `create_tokens` for a
 new file or `set_tokens` for this one. A colour's description says what it is
 for, what it is not for, and the ink that goes on it or the fill it goes on
 (`COLOUR_ROLES`); a type role or size token says what it is for (`TYPE_ROLE_USE`,

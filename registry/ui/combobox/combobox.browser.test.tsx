@@ -370,13 +370,21 @@ describe("Keyboard contract", () => {
     expect(glyphs).toHaveLength(2);
     await frames(2);
 
+    // What the click STARTS, captured at `transitionrun` (the pattern Diagram
+    // and Accordion use). Reading getAnimations() after the panel opened let a
+    // loaded CI runner finish the micro fade first, and the test failed on a
+    // chevron that had faded correctly.
+    const ran = new Map<HTMLElement, string[]>(glyphs.map((g) => [g, []]));
+    const record = (e: TransitionEvent) => ran.get(e.target as HTMLElement)?.push(e.propertyName);
+    swaps[0]!.addEventListener("transitionrun", record);
+
     await userEvent.click(trigger);
     await vi.waitFor(() => expect(panel()).not.toBeNull());
     // Both glyphs move: one arriving, one leaving — neither snaps.
-    for (const g of glyphs) {
-      const opacity = g.getAnimations().find((a) => (a as CSSTransition).transitionProperty === "opacity");
-      expect(opacity, g.outerHTML).toBeDefined();
-    }
+    await vi.waitFor(() => {
+      for (const g of glyphs) expect(ran.get(g), g.outerHTML).toContain("opacity");
+    });
+    swaps[0]!.removeEventListener("transitionrun", record);
   });
 
   test("at Off the chevron swap runs at 1ms", async () => {

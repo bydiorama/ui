@@ -48,6 +48,31 @@ function prop(name, { type, default: fallback, required }) {
   return `- ${head}: ${type ? inline(type) : "unknown"}${required ? " (required)" : ""}`;
 }
 
+/** Whether a default is worth stating: `false` on an `is*` flag goes without saying. */
+const statedDefault = fallback => fallback !== undefined && fallback !== null && !/^(?:|false|undefined|null)$/.test(inline(fallback));
+
+/**
+ * Whether the composition says what a prop it names takes. A tree often names
+ * a prop bare (`variant?`) or with its values and not its default
+ * (`size? lg|md|sm`, default lg), and a card that dropped the prop left a
+ * model to invent the rest (#102). Read off the lines the name is on: every
+ * quoted value of the type, and the default written as `name? = value` or
+ * after the word default.
+ */
+function compositionStates(name, { type, default: fallback }, composition) {
+  const word = new RegExp(`(?<![\\w$.])${name.replace(/[$]/g, "\\$")}(?![\\w$])`);
+  const lines = composition.split("\n").filter(line => word.test(line));
+  if (!lines.length) return false;
+  const text = lines.join("\n");
+  const values = [...String(type ?? "").matchAll(/"([^"]+)"/g)].map(match => match[1]);
+  if (values.some(value => !new RegExp(`(?<![\\w-])${value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`).test(text))) return false;
+  if (!statedDefault(fallback)) return true;
+  const plain = inline(fallback).replace(/^["']|["']$/g, "");
+  // `name? = value` (Button's) or the word default; `name="value"` is a usage.
+  const quoted = plain.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`${name}(?:\\?\\s*|\\s+)=\\s*["']?${quoted}`).test(text) || new RegExp(`default:?\\s*["']?${quoted}`, "i").test(text);
+}
+
 /**
  * @param item a catalog item (apps/site/src/data/catalog.generated.json)
  * @param options.install the command that installs the item
@@ -57,9 +82,9 @@ export function card(item, { install, example } = {}) {
   const { docs } = item;
   const composition = docs.composition?.trim() ?? "";
   // The composition tree already names most props, often with more context
-  // than a type; listing them again would double the card's largest part.
-  const named = new Set(composition.match(/[A-Za-z_$][\w$]*/g) ?? []);
-  const props = Object.entries(docs.props ?? {}).filter(([name]) => !named.has(name));
+  // than a type; listing them again would double the card's largest part. A
+  // prop it names without its values or default is listed all the same.
+  const props = Object.entries(docs.props ?? {}).filter(([name, value]) => !compositionStates(name, value, composition));
   const avoid = (docs.dont ?? []).slice(0, CARD_AVOID_COUNT);
   const code = example ? cleanExample(example) : "";
   const relation = related(docs);

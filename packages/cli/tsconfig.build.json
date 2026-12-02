@@ -4,11 +4,16 @@
   // REFUSES to strip types for files inside node_modules, so the published
   // package must ship JS. `rewriteRelativeImportExtensions` turns the `.ts`
   // specifiers into `.js` on emit; nothing about the source changes.
+  //
+  // The tokens package compiles in too (ADR 0033): `theme` and the MCP server
+  // resolve seeds with no checkout and no runtime dependency. Hence rootDir
+  // `..`: the output is dist/cli/{bin,src} beside dist/tokens/src, the same
+  // relative layout as the checkout, so `../../tokens/src` resolves in both.
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
     "outDir": "dist",
-    "rootDir": ".",
+    "rootDir": "..",
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "rewriteRelativeImportExtensions": true,
@@ -16,6 +21,6 @@
     "declaration": false,
     "sourceMap": false
   },
-  "include": ["bin/**/*.ts", "src/**/*.ts"],
-  "exclude": ["src/**/*.test.ts"]
+  "include": ["bin/**/*.ts", "src/**/*.ts", "../tokens/src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts", "../tokens/src/**/*.test.ts"]
 }

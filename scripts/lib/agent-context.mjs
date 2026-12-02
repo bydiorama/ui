@@ -9,6 +9,11 @@
 // Plain `.mjs` with a `.d.mts` beside it, like geometry-laws.mjs: the site
 // imports it from TypeScript and gates run it in a cold clone.
 
+// The theme reader is shared with the MCP server, which reads a project's
+// own stylesheet with it at run time (ADR 0033).
+import { colourRoleLines, foundations, readTheme, resolveValue, tokenGroups, typeValue } from "../../packages/cli/src/theme-text.ts";
+export { colourRoleLines, foundations, readTheme, resolveValue, tokenGroups, typeValue };
+
 /** Cards over this many bytes fail `check:site-output`. */
 export const CARD_MAX_BYTES = 3 * 1024;
 /** How many `dont` entries a card carries, in authored order. */
@@ -80,65 +85,6 @@ export function card(item, { install, example } = {}) {
 // actually uses, with their values, and the type roles it sets.
 
 /** Declarations of one top-level block, `@theme inline` or `:root`. */
-function block(css, opener) {
-  const start = css.indexOf(`${opener} {`);
-  if (start < 0) throw Error(`theme stylesheet has no ${opener} block`);
-  let depth = 0, i = css.indexOf("{", start);
-  const from = i + 1;
-  for (; i < css.length; i++) {
-    if (css[i] === "{") depth++;
-    else if (css[i] === "}" && --depth === 0) break;
-  }
-  const map = new Map();
-  for (const [, name, value] of css.slice(from, i).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) map.set(name, value.trim());
-  return map;
-}
-
-/** Theme zero's Tailwind map and its `:root` values (default density). */
-export function readTheme(css) {
-  return { utilities: block(css, "@theme inline"), values: block(css, ":root") };
-}
-
-/** The argument list of the call that opens at `open`, and where it ends. */
-function call(text, open) {
-  let depth = 0, i = open;
-  for (; i < text.length; i++) {
-    if (text[i] === "(") depth++;
-    else if (text[i] === ")" && --depth === 0) break;
-  }
-  const args = [], inner = text.slice(open + 1, i);
-  let level = 0, last = 0;
-  for (let j = 0; j < inner.length; j++) {
-    if (inner[j] === "(") level++;
-    else if (inner[j] === ")") level--;
-    else if (inner[j] === "," && level === 0) { args.push(inner.slice(last, j).trim()); last = j + 1; }
-  }
-  args.push(inner.slice(last).trim());
-  return { args, end: i + 1 };
-}
-
-/** A token's value with every `var()` followed and rem written as px. */
-export function resolveValue(name, theme, seen = new Set()) {
-  if (seen.has(name)) return null;
-  seen.add(name);
-  let value = theme.values.get(name) ?? theme.utilities.get(name);
-  if (value === undefined) return null;
-  for (let at = value.indexOf("var("); at >= 0; at = value.indexOf("var(")) {
-    const { args, end } = call(value, at + 3);
-    const inner = resolveValue(args[0], theme, new Set(seen)) ?? (args[1] !== undefined ? args[1] : "?");
-    value = value.slice(0, at) + inner + value.slice(end);
-  }
-  for (let at = value.indexOf("clamp("); at >= 0; at = value.indexOf("clamp(")) {
-    const { args, end } = call(value, at + 5);
-    value = `${value.slice(0, at)}${args[0]}–${args[2]}${value.slice(end)}`;
-  }
-  for (let at = value.indexOf("light-dark("); at >= 0; at = value.indexOf("light-dark(")) {
-    const { args, end } = call(value, at + 10);
-    value = `${value.slice(0, at)}${args[0]} (dark ${args[1]})${value.slice(end)}`;
-  }
-  return value.replace(/(-?\d*\.?\d+)rem\b/g, (_, n) => `${+(n * 16).toFixed(2)}px`);
-}
-
 // Tokens that are behaviour rather than something drawn: stacking, motion,
 // and the focus ring's composite (its width is listed under stroke).
 const NOT_DRAWN = /^--ui-(?:z-|press-|duration-|ease-|motion-|stagger-|enter-|focus-ring$)/;
@@ -190,17 +136,6 @@ export function tokensUsed(classes, theme) {
 }
 
 /**
- * The value of a type role as a drawing tool sets it: size, line height and
- * weight. Without the line height, the first Inkling 2 Mini run chose 1.2
- * and 1.3 of its own (bydiorama/ui-evals, 2026-12-01).
- */
-export function typeValue(token, theme) {
-  const leading = resolveValue(`${token}-leading`, theme);
-  const weight = resolveValue(`${token}-weight`, theme);
-  return `${resolveValue(token, theme)}${leading ? `, line height ${leading}` : ""}${weight ? `, weight ${weight}` : ""}`;
-}
-
-/**
  * One utility class read against the theme: the token it sets, its kind, its
  * value and the CSS property it sets (`h`, `px`, `rounded`, `text`). Null
  * when it reads no drawn token.
@@ -239,7 +174,10 @@ const PROPERTY = { h: "height", "min-h": "min height", w: "width", size: "size",
 export function sizeRecords(source) {
   const merged = new Map();
   for (const [, name, body] of source.matchAll(/const\s+(\w+)\s*=\s*\{([^{}]*)\}/g)) {
-    if (/icon/i.test(name)) continue;
+    // An icon-only record mixes a square button's values in; a SOFT_* record
+    // is an opt-in shape, not the default, which follows the brand's
+    // --ui-control-radius-* (under a pill preset, 999px, not the soft 8px).
+    if (/icon|soft/i.test(name)) continue;
     const entries = [...body.matchAll(/(?:^|[{,])\s*"?(xs|sm|md|lg|xl|2xl)"?\s*:\s*"([^"]*)"/g)];
     const keys = body.replace(/\/\/.*$/gm, "").replace(/"[^"]*"/g, '""').match(/(?:^|[{,])\s*"?[\w-]+"?\s*:/g) ?? [];
     if (entries.length < 2 || entries.length !== keys.length) continue;
@@ -362,86 +300,6 @@ export function unknownStateTokens(states, theme) {
   return [...new Set(named)].filter(name => !theme.values.has(name));
 }
 
-const TOKEN_GROUPS = {
-  space: /^--ui-space-/,
-  control: /^--ui-(?:control|field|hit-area|choice|row)-/,
-  radius: /^--ui-(?:radius|control-radius)-/,
-  stroke: /^--ui-(?:stroke|focus-ring-(?:width|offset))/,
-  type: /^--ui-text-(?:display|title|body|label|caption|footnote|button|figure|dense)-[a-z]+$|^--ui-text-(?:caption|footnote|figure)$|^--ui-(?:font|weight)-/,
-  "colour/text": /^--ui-text-(?!(?:display|title|body|label|caption|footnote|button|figure|dense)\b)/,
-  "colour/bg": /^--ui-bg-/,
-  "colour/border": /^--ui-border-/,
-  "colour/intent": /^--ui-intent-/,
-  elevation: /^--ui-shadow-/,
-};
-
-// The scales every drawing needs before any component, for the top of
-// `ui_index`. In the first Step 0 runs no model used the system's typeface,
-// and every model, with the MCP server or without, invented control heights,
-// radii and type sizes (bydiorama/ui-evals, results/2026-12-01-step-0.md).
-const FOUNDATION_SCALES = [
-  ["Controls (buttons, toggles)", "--ui-control-", ["sm", "md", "lg"], "-height"],
-  ["Fields (inputs, selects)", "--ui-field-", ["sm", "md", "lg"], "-height"],
-  ["Radius", "--ui-radius-", ["sm", "md", "lg", "xl", "2xl", "full"], ""],
-  ["Stroke", "--ui-stroke-", ["default", "hairline", "thick"], ""],
-  ["Space", "--ui-space-", ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"], ""],
-];
-const TYPE_SIZE = /^--ui-text-(?:display|title|body|label|caption|footnote|button|figure|dense)(?:-[a-z]+)?$/;
-const px = value => value.replace(/px$/, "");
-
-/** One line per colour family: its tokens, its job, what it is not for, and the ink on each fill. */
-export function colourRoleLines(roles) {
-  return roles.map(role => {
-    const not = role.notFor ? ` Not for ${role.notFor}.` : "";
-    const said = role.ink ?? role.pairs?.map(([fill, ink]) => `${ink} on ${fill}`).join(", ");
-    const pairs = said ? ` Ink: ${said}.` : "";
-    return `- ${role.name} (${role.tokens.join(", ")}): ${role.use}.${not}${pairs}`;
-  });
-}
-
-/**
- * How a button sits with a field. The heights do not line up (24/32/44
- * against 32/40/48), and the first MCP eval run drew a 40px button to match a
- * 40px field. Input's iconEnd is concentric for one Button size under the
- * field (input.doc.ts, `shape`).
- */
-function fieldPairing(theme) {
-  const height = (kind, step) => theme.values.has(`--ui-${kind}-${step}-height`) ? px(resolveValue(`--ui-${kind}-${step}-height`, theme)) : null;
-  const pairs = [["lg", "md"], ["md", "sm"], ["sm", "sm"]].map(([field, control]) => [height("field", field), height("control", control)]).filter(([f, c]) => f && c);
-  if (!pairs.length) return [];
-  const fields = ["sm", "md", "lg"].map(step => height("field", step));
-  const shared = ["sm", "md", "lg"].map(step => height("control", step)).filter(value => value && fields.includes(value));
-  return [`- A button with a field goes inside it, at its end, one size under: ${pairs.map(([f, c]) => `${c} in ${f}`).join(", ")}px.${shared.length ? ` Beside a field only where the heights match (${shared.join(", ")}px)` : ""}`];
-}
-
-/** Typeface, size scales and, when given, colour roles, as Markdown resolved from the theme. */
-export function foundations(theme, roles = []) {
-  const font = theme.values.has("--ui-font-body") ? resolveValue("--ui-font-body", theme).split(",")[0].trim().replace(/^["']|["']$/g, "") : null;
-  const lines = font ? [`- Typeface: ${font} (--ui-font-body), for all text`] : [];
-  for (const [label, prefix, steps, suffix] of FOUNDATION_SCALES) {
-    const present = steps.filter(step => theme.values.has(`${prefix}${step}${suffix}`));
-    if (!present.length) continue;
-    const values = present.map(step => px(resolveValue(`${prefix}${step}${suffix}`, theme)));
-    // Nested corners are derived, as Tabs derives its tab from its track:
-    // a value between the steps there is on the system, not off it.
-    const nested = label === "Radius" ? "; a corner inside another is the outer radius minus the inset between them" : "";
-    lines.push(`- ${label}: ${values.join(", ")}px (${prefix}{${present.join(",")}}${suffix})${nested}`);
-    if (label.startsWith("Fields")) lines.push(...fieldPairing(theme));
-  }
-  // Fluid roles list a range; the drawn size is its largest end.
-  const sizes = [...new Set([...theme.values.keys()].filter(name => TYPE_SIZE.test(name) && !/-(?:weight|leading|tracking)$/.test(name))
-    .map(name => Number(px(resolveValue(name, theme).split("–").pop().trim()))))]
-    .filter(Number.isFinite).sort((a, b) => b - a);
-  if (sizes.length) lines.push(`- Type sizes: ${sizes.join(", ")}px (roles and weights in tokens/type)`);
-  // No token: each component sizes its own slot (CONVENTIONS §7), and every
-  // round-1 eval run drew its icons by hand, at a size of its own.
-  // The first Inkling 2 Mini run read "never drawn by hand", found no way to
-  // fetch a glyph, and drew its check by hand (bydiorama/ui-evals, 2026-12-01).
-  lines.push("- Icons: griddy-icons, never drawn by hand: `ui_get icons/<Name>` gives the SVG to paste (`ui_get icons` lists them); 16px in every control slot");
-  const colour = roles.length ? `\nColour: take every colour from a token, by its job.\n${colourRoleLines(roles).join("\n")}\n` : "";
-  return `## Foundations\nDraw with these values. A size between them is off the system.\n${lines.join("\n")}\n${colour}`;
-}
-
 /**
  * The whole token reference as one Markdown page, served at `/tokens.md`:
  * the foundations the MCP index opens with, then every group `ui_get
@@ -458,13 +316,29 @@ export function tokenReference(theme, roles = []) {
   ].join("\n\n") + "\n";
 }
 
-/** Each token group as Markdown, for `ui_get tokens/<group>`. */
-export function tokenGroups(theme) {
-  const groups = {};
-  for (const [group, pattern] of Object.entries(TOKEN_GROUPS)) {
-    const names = [...theme.values.keys()].filter(name => pattern.test(name) && !/-(?:weight|leading|tracking)$/.test(name) || (group === "type" && /^--ui-(?:font|weight)-/.test(name)));
-    const lines = names.map(name => `- ${name}: ${group === "type" && !/^--ui-(?:font|weight)-/.test(name) ? typeValue(name, theme) : resolveValue(name, theme)}`);
-    groups[group] = `# Tokens: ${group}\n\n${lines.join("\n")}\n`;
+/**
+ * The effects for `ui_get effects` and `effects/<name>` (ADR 0033): the list
+ * from `EFFECTS` in registry/lib/fx/fx.ts, and per effect its job, where it
+ * applies, its code and, for a CSS effect, how to draw it. Shaders are code
+ * only (2026-12-01).
+ */
+export function effectViews(effects, drawings) {
+  const head = "Effects finish a component that is already drawn. Put one only on a component its entry lists, and let one effect per screen draw the eye; the rest of the screen stays plain (ADR 0022). Code: `className={fx(\"glass\", \"edge\")}` from `@/lib/fx`.";
+  const lines = Object.entries(effects).map(([name, spec]) =>
+    `- ${name} (${spec.kind === "shader" ? "shader, code only, not drawn" : "css"}; on ${spec.on.join(", ")}): ${firstSentences(spec.job, 140)}`);
+  const views = {};
+  for (const [name, spec] of Object.entries(effects)) {
+    const drawing = drawings[name];
+    const install = spec.kind === "shader" ? "npx @bydiorama/ui add shader" : "npx @bydiorama/ui add fx";
+    views[name] = [
+      `# Effect: ${name}`,
+      spec.job,
+      `On: ${spec.on.join(", ")}. Anywhere else it does nothing.`,
+      `Code: \`className={fx("${name}")}\` (install: \`${install}\`).`,
+      spec.kind === "shader"
+        ? "## Drawing\nNot drawn: a shader is code only. Draw the component's own fill; that is what renders before the shader runs or where it cannot."
+        : `## Drawing\n${drawing.draw.map(line => `- ${line}`).join("\n")}${drawing.limit ? `\n- ${drawing.limit}` : ""}`,
+    ].join("\n\n") + "\n";
   }
-  return groups;
+  return { index: `# Effects\n\n${head}\n\n${lines.join("\n")}\n`, views };
 }

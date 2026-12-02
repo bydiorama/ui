@@ -20,25 +20,11 @@ const DIR = join(ROOT, "packages/tokens/dtcg/theme-zero");
 /**
  * The Diorama UI — Baseline tokens file (design/paper/README.md): 27 colour
  * roles and 44 structural tokens, small because a model reads every token in
- * a Paper file on each get_basic_info. In Paper's order.
+ * a Paper file on each get_basic_info. In Paper's order. The list lives with
+ * the MCP server's `ui_theme`, which gives the same tokens for any theme.
  */
-export const BASELINE = [
-  "--ui-bg-base", "--ui-bg-surface", "--ui-bg-elevated", "--ui-bg-sunken", "--ui-bg-field", "--ui-bg-accent",
-  "--ui-text-primary", "--ui-text-secondary", "--ui-text-muted", "--ui-text-on-accent", "--ui-border-subtle",
-  "--ui-intent-success-fg", "--ui-intent-success-bg", "--ui-intent-warning-fg", "--ui-intent-warning-bg",
-  "--ui-intent-danger-fg", "--ui-intent-danger-bg", "--ui-nav-bg", "--ui-nav-hover-bg",
-  "--ui-data-cat-1-solid", "--ui-data-cat-2-solid", "--ui-bg-inverse", "--ui-text-inverse",
-  "--ui-bg-accent-legible", "--ui-border-control", "--ui-bg-selected", "--ui-border-strong",
-  "--ui-font-body",
-  ...["display-lg", "display-md", "title-lg", "title-md", "title-sm", "body-md", "body-sm", "label-md", "caption", "button-sm"].map((role) => `--ui-text-${role}`),
-  ...["display-lg", "display-md", "title-lg", "title-md", "title-sm", "body-md", "body-sm", "label-md", "caption", "button-sm"].map((role) => `--ui-text-${role}-weight`),
-  ...["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"].map((step) => `--ui-space-${step}`),
-  "--ui-control-sm-height", "--ui-control-md-height", "--ui-control-lg-height",
-  "--ui-field-sm-height", "--ui-field-md-height", "--ui-field-lg-height",
-  "--ui-hit-area-min",
-  "--ui-stroke-default", "--ui-stroke-hairline", "--ui-stroke-thick",
-  "--ui-radius-sm", "--ui-radius-md", "--ui-radius-lg", "--ui-radius-xl", "--ui-radius-full",
-];
+export { DESIGN_TOKENS as BASELINE } from "../packages/cli/src/theme-view.ts";
+import { DESIGN_TOKENS as BASELINE } from "../packages/cli/src/theme-view.ts";
 
 /** Every DTCG token in base + light, keyed by its CSS variable, with its group path. */
 function readTokens() {

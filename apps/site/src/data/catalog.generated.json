@@ -1,5 +1,5 @@
 {
-  "sourceHash": "93e458e502ac4f0c34e252998908ac92682df7cb9427240369edfea74a100836",
+  "sourceHash": "8b91948f6f238efbfc449ac97294b906e15c4835fa8d90b525f8450db09509d0",
   "categories": [
     "Actions",
     "Forms",
@@ -2696,6 +2696,21 @@
             "item:select",
             "item:input"
           ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-01-button-brand-radius-record",
+          "date": "2026-12-01",
+          "item": "button",
+          "kind": "fix",
+          "summary": "Button's default corners (shape omitted) are now a size record, BRAND_RADIUS, in place of an inline ternary, so the agent context reads them per size: `radius 8px (--ui-control-radius-md)` at md in theme zero and 999px under a pill brand such as Hockney. The design view had given the opt-in soft radius (SOFT_RADIUS) as every button's, which only held while the brand's control shape was soft. The classes Button renders are unchanged.",
+          "affects": [
+            "item:button",
+            "package:cli"
+          ],
+          "migration": {
+            "manual": "None. A project that forked button.tsx can keep its fork: the rendered classes are the same."
+          }
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",

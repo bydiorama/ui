@@ -63,7 +63,7 @@ jobs:
       # every `npx @bydiorama/ui` actually runs.
       - name: Build and smoke-test the published binary
         working-directory: packages/cli
-        run: pnpm run build && node dist/bin/ui.js --help
+        run: pnpm run build && node dist/cli/bin/ui.js --help
 
       # Provenance is attached automatically with trusted publishing.
       - name: Publish

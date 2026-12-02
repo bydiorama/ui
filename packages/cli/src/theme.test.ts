@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 
 // The REAL resolver, imported the way the command imports it from a
 // checkout — so these tests break if the stylesheet composition and the CLI
@@ -123,20 +122,34 @@ test("pickSeed: --export, then default, then seed, then the only seed-shaped exp
   assert.throws(() => pickSeed({ a: { colours: {} } }, "a"), /not a ThemeSeed/);
 });
 
-test("tokens resolve from --registry-path, else from the checkout the CLI runs in, else a clear error", () => {
-  const checkoutBin = pathToFileURL(join(CHECKOUT, "packages/cli/bin/ui.ts")).href;
+test("tokens load from --registry-path when given, else from the copy compiled into this CLI", () => {
   const entry = join(CHECKOUT, "packages/tokens/src/index.ts");
   const exists = (path: string) => path === entry;
+  assert.equal(resolveTokensEntry({ registryPath: CHECKOUT, exists }), entry);
+  assert.equal(resolveTokensEntry({ exists }), null);
+  assert.throws(() => resolveTokensEntry({ registryPath: "/not-a-checkout", exists }), /is it a bydiorama\/ui checkout/);
+});
 
-  assert.equal(resolveTokensEntry({ registryPath: CHECKOUT, cliModuleUrl: "file:///elsewhere/bin/ui.js", exists }), entry);
-  assert.equal(resolveTokensEntry({ cliModuleUrl: checkoutBin, exists }), entry);
-  assert.throws(() => resolveTokensEntry({ registryPath: "/not-a-checkout", cliModuleUrl: checkoutBin, exists }), /is it a bydiorama\/ui checkout/);
+test("--preset resolves a preset under a header that regenerates it; --seed and --preset are exclusive", async () => {
+  const io = memoryIo({});
+  const result = await runTheme({ cwd: CWD, preset: "hockney", out: "src/theme.css" }, io);
+  assert.equal(result.status, "written");
+  assert.equal(result.command, "bydiorama-ui theme --preset hockney --out src/theme.css");
+  assert.equal(result.stylesheet, "src/theme.css");
+  assert.equal(result.preset, "hockney");
+  assert.equal(result.seedFile, undefined);
+  const css = io.files[join(CWD, "src/theme.css")]!;
+  assert.ok(css.includes("resolved from the hockney preset."));
+  assert.ok(css.includes(`--ui-bg-base: light-dark(${tokens.resolvePreset("hockney").light["--ui-bg-base"]}`));
 
-  // Published: the CLI runs from node_modules, where the tokens are neither
-  // installed (unpublished, issue #30) nor importable (Node will not strip
-  // TypeScript there) — even if a file happens to exist at the sibling path.
-  const published = pathToFileURL("/app/node_modules/@bydiorama/ui/dist/bin/ui.js").href;
-  assert.throws(() => resolveTokensEntry({ cliModuleUrl: published, exists: () => true }), /issue #30[\s\S]*--registry-path/);
+  await assert.rejects(runTheme({ cwd: CWD, preset: "nope", out: "x.css" }, io), /No preset "nope"\. Presets: zero, graphite/);
+  await assert.rejects(runTheme({ cwd: CWD, seed: "a.ts", preset: "zero", out: "x.css" }, io), ThemeCommandError);
+  await assert.rejects(runTheme({ cwd: CWD, out: "x.css" }, io), /--seed <file> or --preset <name>/);
+});
+
+test("the compiled-in loader is the tokens package itself", async () => {
+  const loaded = await nodeThemeIo(null).loadTokens();
+  assert.equal(Object.keys(loaded.PRESETS!).join(","), Object.keys(tokens.PRESETS).join(","));
 });
 
 test("the node loader reads a .json seed and imports a .ts seed whose type imports are erased", async () => {

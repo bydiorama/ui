@@ -32,6 +32,17 @@ try {
     cwd: temporary, encoding: "utf8",
     input: `${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "ui_get", arguments: { names: ["button"] } } })}\n`,
   });
-  assert.match(JSON.parse(mcp.trim().split("\n").at(-1)).result.content[0].text, /^# Button: design/);
-  console.log("Packed npx CLI: owned init, dependency installation, provenance, sync, local edit preservation and the MCP server passed.");
+  const buttonPage = JSON.parse(mcp.trim().split("\n").at(-1)).result.content[0].text;
+  assert.match(buttonPage, /^# Button: design/);
+  // The edited Button is this project's now, and its page says so (ADR 0033).
+  assert.match(buttonPage, /> Changed in this project: `src\/ui\/button\.tsx`/);
+  // A preset needs no checkout: the tokens are compiled into the CLI.
+  run(["theme", "--preset", "hockney", "--out", "src/styles/theme.css"]);
+  assert.equal(JSON.parse(readFileSync(join(temporary, "ui.config.json"), "utf8")).theme.preset, "hockney");
+  const index = execFileSync("npm", ["exec", "--offline", "--yes", `--package=${tarball}`, "--", "bydiorama-ui", "mcp"], {
+    cwd: temporary, encoding: "utf8",
+    input: `${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "ui_index", arguments: {} } })}\n`,
+  });
+  assert.match(JSON.parse(index.trim().split("\n").at(-1)).result.content[0].text, /read from src\/styles\/theme\.css \(generated from the hockney preset/);
+  console.log("Packed npx CLI: owned init, dependency installation, provenance, sync, local edit preservation, theme --preset and the MCP server's project view passed.");
 } finally { rmSync(temporary, { recursive: true, force: true }); }

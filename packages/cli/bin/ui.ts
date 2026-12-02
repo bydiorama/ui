@@ -16,11 +16,11 @@
  *                     every registry item that has files installed.
  *   sync [--json]     Diff every locked item against the registry's current
  *                     content and report status + applicable ledger entries.
- *   theme --seed <file> --out <css>
- *                     Resolve a brand ThemeSeed (.ts/.json) into the same
- *                     installable stylesheet theme-zero.css is. `--check`
- *                     fails if the file is stale. Needs a bydiorama/ui
- *                     checkout for @bydiorama/tokens (src/theme.ts).
+ *   theme --preset <name> | --seed <file> --out <css>
+ *                     Resolve a preset or a brand ThemeSeed (.ts/.json) into
+ *                     the same installable stylesheet theme-zero.css is, and
+ *                     record it as the project's theme in ui.config.json.
+ *                     `--check` fails if the file is stale.
  *
  * Flags (all commands):
  *   --cwd <path>              Consumer app root. Default: process.cwd().
@@ -32,7 +32,7 @@
 
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 import { resolveTargetPath } from "../src/target-path.ts";
 import { listRegistryItems, localRegistrySource, remoteRegistrySource, type RegistrySource } from "../src/registry-source.ts";
@@ -44,8 +44,9 @@ import { syncAll, type FileReader } from "../src/sync.ts";
 import { addItems, type FileWriter } from "../src/add.ts";
 import { nodeThemeIo, resolveTokensEntry, runTheme, THEME_SCHEMES, type ThemeScheme } from "../src/theme.ts";
 
-import { initProject, readProjectConfig } from "../src/project-config.ts";
-import { readContextData, serve } from "../src/mcp.ts";
+import { initProject, readProjectConfig, writeProjectTheme } from "../src/project-config.ts";
+import { createSession, readContextData, serve } from "../src/mcp.ts";
+import { readProject } from "../src/project.ts";
 
 const GITHUB_OWNER = "bydiorama";
 const GITHUB_REPO = "ui";
@@ -283,21 +284,23 @@ async function cmdSync(flags: Record<string, string | boolean>) {
 
 async function cmdTheme(flags: Record<string, string | boolean>) {
   const cwd = typeof flags.cwd === "string" ? flags.cwd : process.cwd();
-  if (typeof flags.seed !== "string" || typeof flags.out !== "string") throw new Error(HELP.theme);
+  const seed = typeof flags.seed === "string" ? flags.seed : undefined;
+  const preset = typeof flags.preset === "string" ? flags.preset : undefined;
+  if ((seed === undefined) === (preset === undefined) || typeof flags.out !== "string") throw new Error(HELP.theme);
   const scheme = flags.scheme === undefined ? "auto" : flags.scheme;
   if (typeof scheme !== "string" || !(THEME_SCHEMES as readonly string[]).includes(scheme)) {
     throw new Error(`--scheme must be one of ${THEME_SCHEMES.join(", ")}.`);
   }
   const tokensEntry = resolveTokensEntry({
     registryPath: typeof flags["registry-path"] === "string" ? flags["registry-path"] : undefined,
-    cliModuleUrl: import.meta.url,
     exists: existsSync,
   });
 
   const result = await runTheme(
     {
       cwd,
-      seed: flags.seed,
+      seed,
+      preset,
       out: flags.out,
       scheme: scheme as ThemeScheme,
       check: flags.check === true,
@@ -329,26 +332,36 @@ async function cmdTheme(flags: Record<string, string | boolean>) {
     console.log(`✓ ${result.outLabel} matches ${result.seedLabel}`);
   } else {
     console.log(`wrote ${result.outLabel} from ${result.seedLabel}`);
+    const recorded = await writeProjectTheme(cwd, {
+      stylesheet: result.stylesheet,
+      ...(result.preset !== undefined ? { preset: result.preset } : {}),
+      ...(result.seedFile !== undefined ? { seed: result.seedFile } : {}),
+    });
+    if (recorded) console.log("recorded it as the project's theme in ui.config.json");
   }
 }
 
 const HELP: Record<string, string> = {
-  mcp: `Usage: bydiorama-ui mcp
+  mcp: `Usage: bydiorama-ui mcp [--project <path>]
 
 Runs an MCP server over stdin/stdout for agents that reach the design system
-only through MCP, such as a local model drawing in Paper. Two tools:
+only through MCP, such as a local model drawing in Paper. Three tools:
 
-  ui_index   Components by category with one-line descriptions, the block and
-             screen patterns, and the token groups. Takes an optional filter
-             word.
+  ui_index   Foundations, then components by category, patterns and token
+             groups. Takes an optional filter word.
   ui_get     Components by name: view "design" (parts, sizes, type, colour
              roles, what to avoid) or "code" (props, composition, example).
-             Also token groups, such as tokens/space or tokens/type, and
-             patterns, such as patterns/stat-tiles (intent, skeleton, snippet).
+             Also tokens/<group>, patterns/<name>, icons/<Name>, themes,
+             themes/<preset>, effects and effects/<name>.
+  ui_theme   Use a preset, with any seed fields changed, for the rest of the
+             session: its values, a design tool's tokens, or the seed to save.
 
-The data ships with the CLI and needs no network. In an MCP client config:
+In a project (the directory the client starts it in, or --project), answers
+use the project's own theme stylesheet as it stands and mark the components
+it has changed. It never writes to disk. The data ships with the CLI and
+needs no network. In an MCP client config:
 
-  { "mcpServers": { "diorama-ui": { "command": "npx", "args": ["-y", "@bydiorama/ui", "mcp"] } } }`,
+  { "mcpServers": { "diorama-ui": { "command": "npx", "args": ["-y", "@bydiorama/ui", "mcp", "--project", "/path/to/app"] } } }`,
   init: `Usage: bydiorama-ui init [--src <source-directory>]
 
 Creates ui.config.json for the owned install channel. Existing shadcn aliases
@@ -362,7 +375,7 @@ Commands:
   add <item...>   Install items and their registry dependencies, then lock them.
   lock <item...>  Record already-installed items in ui.lock.json (or --all).
   sync            Report drift for every locked item, with applicable ledger entries.
-  theme           Emit a brand seed's theme stylesheet (or --check it is current).
+  theme           Write a preset's or a seed's theme stylesheet and record it (or --check it).
   mcp             Serve the design system to an agent over MCP (stdio).
 
 Flags (all commands):
@@ -414,14 +427,20 @@ Environment:
   GITHUB_TOKEN  A GitHub token (or GH_TOKEN) sent when listing the ledger
                 through the GitHub API, which allows only 60 anonymous calls
                 an hour per IP address. --registry-path avoids the API.`,
-  theme: `Usage: bydiorama-ui theme --seed <file> --out <css> [--scheme auto|light|dark]
-                          [--check] [--export <name>] [--registry-path <checkout>]
+  theme: `Usage: bydiorama-ui theme (--preset <name> | --seed <file>) --out <css>
+                          [--scheme auto|light|dark] [--check] [--export <name>]
+                          [--registry-path <checkout>]
 
-Resolves a brand ThemeSeed and writes the stylesheet an app imports once, after
-\`@import "tailwindcss";\` — the Tailwind v4 \`@theme inline\` map plus the token
-layer, exactly what theme-zero.css is for Diorama's own theme, with a GENERATED
-header naming the command that regenerates it.
+Resolves a preset or a brand ThemeSeed and writes the stylesheet an app imports
+once, after \`@import "tailwindcss";\` — the Tailwind v4 \`@theme inline\` map plus
+the token layer, exactly what theme-zero.css is for Diorama's own theme, with a
+header naming the command that regenerates it. When the project has a
+ui.config.json, the stylesheet is recorded there as the project's theme, which
+the MCP server reads. The stylesheet is yours to edit; regenerating replaces it.
 
+  --preset <name>     zero, graphite, hockney, mono or soft. To change a preset,
+                      copy its seed (\`bydiorama-ui mcp\`: ui_get themes/<name>)
+                      into a file and pass --seed.
   --seed <file>       A .ts/.mts/.js/.mjs module exporting a ThemeSeed (\`default\`,
                       \`seed\`, or its only seed-shaped export), or a .json seed.
                       Relative to --cwd.
@@ -431,10 +450,9 @@ header naming the command that regenerates it.
   --check             Write nothing; exit 1 if <css> differs from what the seed
                       resolves to now. For CI.
   --export <name>     The export to read when the module has several seeds.
-  --registry-path     The bydiorama/ui checkout to read @bydiorama/tokens from.
-                      Default: the checkout this CLI runs from. The tokens are
-                      unpublished (issue #30), so a CLI installed from npm needs
-                      this flag.
+  --registry-path     A bydiorama/ui checkout to read @bydiorama/tokens from, for
+                      a tokens change this CLI does not carry yet. Default: the
+                      tokens compiled into this CLI.
 
 Seed issues are printed; an \`error\` (an unsafe or unusable value) writes nothing
 and exits 1, an \`info\` (a valid value that resolves to something easy to
@@ -474,8 +492,12 @@ async function main() {
     await cmdTheme(flags);
   } else if (command === "mcp") {
     // stdout carries the protocol; nothing else may print to it.
-    const { version } = JSON.parse(await readFile(new URL(existsSync(new URL("../package.json", import.meta.url)) ? "../package.json" : "../../package.json", import.meta.url), "utf8")) as { version: string };
-    await serve(readContextData(), version);
+    // bin/ui.ts in a checkout, dist/cli/bin/ui.js published.
+    const { version } = JSON.parse(await readFile(new URL(existsSync(new URL("../package.json", import.meta.url)) ? "../package.json" : "../../../package.json", import.meta.url), "utf8")) as { version: string };
+    // The project: --project, else the directory the client started us in.
+    // A client that starts servers elsewhere (LM Studio) needs --project.
+    const root = typeof flags.project === "string" ? resolve(flags.project) : process.cwd();
+    await serve(createSession(readContextData(), readProject(root)), version);
   } else {
     console.error(HELP.general);
     process.exitCode = 1;

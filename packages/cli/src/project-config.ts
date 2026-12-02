@@ -7,6 +7,48 @@ export interface ProjectConfig {
   sourceRoot: string;
   aliases: Record<string, string>;
   registries: Record<string, string>;
+  theme?: ProjectTheme;
+}
+
+/**
+ * The project's theme (ADR 0033): the stylesheet it imports, and what that
+ * stylesheet was generated from. `theme` writes it with the stylesheet. The
+ * stylesheet is the truth — the consumer may edit it — and `preset`/`seed`
+ * are where it came from.
+ */
+export interface ProjectTheme {
+  stylesheet: string;
+  preset?: string;
+  seed?: string;
+}
+
+function readTheme(value: unknown): ProjectTheme | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const theme = value as Record<string, unknown>;
+  if (typeof theme.stylesheet !== "string") return undefined;
+  return {
+    stylesheet: theme.stylesheet,
+    ...(typeof theme.preset === "string" ? { preset: theme.preset } : {}),
+    ...(typeof theme.seed === "string" ? { seed: theme.seed } : {}),
+  };
+}
+
+/** The theme ui.config.json records, or null when there is no config or no theme. Never throws on a missing file. */
+export async function readProjectTheme(cwd: string): Promise<ProjectTheme | null> {
+  return readTheme((await readJson(join(cwd, "ui.config.json")))?.theme) ?? null;
+}
+
+/**
+ * Records the theme in ui.config.json, keeping every other field and its
+ * order. Returns false when the project has no ui.config.json (it was never
+ * `init`-ed): the stylesheet is still written, and nothing else is created.
+ */
+export async function writeProjectTheme(cwd: string, theme: ProjectTheme): Promise<boolean> {
+  const path = join(cwd, "ui.config.json");
+  const own = await readJson(path);
+  if (!own) return false;
+  await writeFile(path, JSON.stringify({ ...own, theme }, null, 2) + "\n", "utf8");
+  return true;
 }
 
 async function readJson(path: string): Promise<Record<string, unknown> | null> {
@@ -31,7 +73,8 @@ export async function readProjectConfig(cwd: string): Promise<ProjectConfig> {
   const own = await readJson(join(cwd, "ui.config.json"));
   if (own) {
     if (own.version !== 1 || typeof own.sourceRoot !== "string" || !own.aliases || typeof own.aliases !== "object") throw Error("Invalid ui.config.json. Expected version, sourceRoot and aliases from bydiorama-ui init.");
-    return { sourceRoot: validateSourceRoot(own.sourceRoot), aliases: own.aliases as Record<string, string>, registries: { "@bydiorama": DEFAULT_REGISTRY, ...(own.registries as Record<string, string> | undefined) } };
+    const theme = readTheme(own.theme);
+    return { sourceRoot: validateSourceRoot(own.sourceRoot), aliases: own.aliases as Record<string, string>, registries: { "@bydiorama": DEFAULT_REGISTRY, ...(own.registries as Record<string, string> | undefined) }, ...(theme ? { theme } : {}) };
   }
   const legacy = await readJson(join(cwd, "components.json"));
   if (!legacy?.aliases) throw Error("Run bydiorama-ui init first, or supply an existing shadcn components.json.");

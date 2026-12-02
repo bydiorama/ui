@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-01-themes-effects-over-mcp",
+  "date": "2026-12-01",
+  "item": "system",
+  "kind": "addition",
+  "summary": "Themes and effects reach agents, and the CLI answers for the project it runs in (ADR 0033). The site's looks (Zero, Graphite, Hockney, Mono, Soft) are now presets in @bydiorama/tokens (`PRESETS`, `presetSeed`, `resolvePreset`), which the site imports. The CLI compiles the tokens package into its build, so `theme` needs no checkout, takes `--preset <name>` as well as `--seed <file>`, and records the stylesheet and its source in ui.config.json as `theme`. The MCP server gains `ui_get themes`, `themes/<name>`, `effects` and `effects/<name>` (CSS effects with how to draw them; shaders are code only), and a third tool, `ui_theme`, which applies a preset with any seed fields changed for the rest of the session and gives its values, a design tool's tokens or the seed to save. Run in a project, or given `--project`, the server reads the project's own theme stylesheet as it stands, edits included, and marks each component whose files differ from ui.lock.json. It never writes to the project.",
+  "affects": [
+    "package:cli",
+    "package:tokens"
+  ],
+  "migration": {
+    "manual": "None required. The published CLI's entry moved to dist/cli/bin/ui.js; `npx @bydiorama/ui` and the `bydiorama-ui` bin resolve it. An MCP client that starts servers outside the project (LM Studio) can add `--project <path>` to its args to get the project's theme."
+  }
+}

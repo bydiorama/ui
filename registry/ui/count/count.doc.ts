@@ -71,9 +71,9 @@ Count (value: number, format?, locale?)
     "Pass locale on a server-rendered page, so the server and client format the same text.",
   ],
   dont: [
-    "Count through the values in between. Count shows the new value; a ticker that runs 1 → 2 → … → 1,250 is a different, rarely useful thing.",
-    "Animate a number on first paint to draw attention. The first render is still on purpose.",
-    "Put non-numeric text in it. Prose that changes is TextSwap's.",
+    "Do not count through the values in between. Count shows the new value; a ticker that runs 1 → 2 → … → 1,250 is a different, rarely useful thing.",
+    "Do not animate a number on first paint to draw attention. The first render is still on purpose.",
+    "Do not put non-numeric text in it. Prose that changes is TextSwap's.",
   ],
 
   a11y: {

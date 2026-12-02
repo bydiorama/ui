@@ -35,6 +35,7 @@ Modal
    │  ├─ src / alt           required
    │  ├─ shape?              "rect" | "circle"
    │  ├─ zoom? / defaultZoom? / onZoomChange? / minZoom? / maxZoom?
+   │  │                      percent of the cover fit: 100 = just fills the crop (default 100, range 100–300)
    │  ├─ hasRotation?        draws the second control
    │  └─ rotation? / defaultRotation? / onRotationChange? / maxRotation?
    └─ Modal.Footer
@@ -52,10 +53,10 @@ Modal
         "rect is 240x168 with corner marks; circle is a 168px mask for the avatar case. The circle deliberately has no corner marks — a round crop cannot deliver the rectangle a corner handle promises, and the sheet draws none on that row.",
     },
     zoom: {
-      type: "number",
+      type: "number (percent)",
       default: "100",
       notes:
-        "A percentage of the COVER FIT, not of the picture's own size: 100% is the smallest scale at which the picture fills the crop at its current rotation, so the crop can never contain a hole. It was previously a percentage of 'contained in the stage', which promised nothing about the crop — a 600x3000 picture fitted to 52x260 against a 240px-wide crop left 188px of nothing in the middle of the result. Controlled or uncontrolled through defaultZoom, via the shared useControllableState (§4).",
+        "A percentage of the COVER FIT, not of the picture's own size: 100% is the smallest scale at which the picture fills the crop at its current rotation, so the crop can never contain a hole. defaultZoom={120} is 1.2 times the cover fit; minZoom (default 100) and maxZoom (default 300) are in the same unit. It was previously a percentage of 'contained in the stage', which promised nothing about the crop — a 600x3000 picture fitted to 52x260 against a 240px-wide crop left 188px of nothing in the middle of the result. Controlled or uncontrolled through defaultZoom, via the shared useControllableState (§4).",
     },
     hasRotation: { type: "boolean", default: "false", notes: "Draws the rotation control. The sheet shows three rows without it and one with, so it is opt-in rather than always present." },
     rotation: {
@@ -82,7 +83,7 @@ Modal
 
   dont: [
     "Do not expect the crop window to resize; the window is fixed and the image moves. That is what the sheet draws, and it is why the corner marks carry no handlers.",
-    "Do not read `zoom` as a fraction of the picture's natural size — it is a fraction of the cover fit, so 100% means 'exactly fills the crop' and never means 'actual size'.",
+    "Do not read `zoom` as a percentage of the picture's natural size — it is a percentage of the cover fit, so 100 means 'exactly fills the crop' and never means 'actual size'. Do not pass a fraction: 1.2 is not 120%.",
     "Do not paint the stage with --ui-bg-emphasis. That role IS the accent, so a brand seed turns the stage into its brand colour and every colour in the picture is judged against it.",
     "Do not remove the keyboard hint to save space — it is the only announcement of the one interaction the sheet never drew.",
     "Do not use it for a 90° rotate or a flip; this control straightens, and neither is drawn.",

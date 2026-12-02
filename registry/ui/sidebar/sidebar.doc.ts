@@ -30,12 +30,15 @@ export const sidebarDoc = {
 
   composition: `
 Sidebar                    label (required) / isLabelHidden?
-├─ Sidebar.Group           the header band — children are slots
-├─ Sidebar.Item            href? isCurrent? icon? trailing?
-├─ Sidebar.Section         label (required) isCollapsible? isOpen? defaultIsOpen? onOpenChange? icon?
-│  └─ Sidebar.Item         …second level, rendered as <li>
-├─ Sidebar.Spacer
-└─ Sidebar.Item            e.g. a Progress, pinned to the bottom
+├─ Sidebar.Main            the navigation at rest; hidden while a Sidebar.Layer is open. Optional
+│  │                       without layers, where its children can sit straight in Sidebar.
+│  ├─ Sidebar.Group        the header band — children are slots
+│  ├─ Sidebar.Item         href? isCurrent? icon? trailing?
+│  ├─ Sidebar.Section      label (required) isCollapsible? isOpen? defaultIsOpen? onOpenChange? icon?
+│  │  └─ Sidebar.Item      …second level, rendered as <li>
+│  ├─ Sidebar.Spacer
+│  └─ Sidebar.Item         e.g. a Progress, pinned to the bottom
+└─ Sidebar.Layer?          a secondary layer, shown in Main's place — see Layer.* below
   `.trim(),
 
   props: {

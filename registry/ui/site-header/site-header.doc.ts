@@ -67,7 +67,7 @@ export const siteHeaderDoc = {
   dont: [
     "Do not add a second filled button. The CTA is the bar's only shape; a second one makes neither the call to action.",
     "Do not pass a brand-mark tile as the wordmark. A site's mark belongs in the favicon; the bar carries the name.",
-    "Do not rename the menu control to an icon. The text control is the design: a glyph on a chrome square is the app bar's, and would be the only boxed shape besides the CTA.",
+    "Do not replace the menu control's text label (\"Menu\") with a hamburger icon. The text control is the design: a glyph on a chrome square is the app bar's, and would be the only boxed shape besides the CTA.",
     "Do not turn the scrim off over photography you do not control. It is what the over-media contrast is measured against.",
     "Do not reach for Header.Item variant=\"quiet\" in an app bar to make it 'calmer'. The quiet item's rest ink is muted, which is the app bar's CURRENT-page ink — mixing the two variants in one bar inverts what current means.",
   ],

@@ -86,7 +86,7 @@ export function themesIndex(current: string): string {
   return [
     "# Themes",
     `Answers now use ${current}.`,
-    "A preset is a starting point. Pick the one closest to the brief, then change seed fields with ui_theme: colours, typography, shape, chrome. The resolver derives every token from them and keeps text contrast at AA. Keep the typeface Aspekta unless the brief names another.",
+    "A preset is a starting point. Pick the one closest to the brief, then change seed fields with ui_theme: colors, dark, neutrals, typography, shape, chrome. The resolver derives every token from them and keeps text contrast at AA. Keep the typeface Aspekta unless the brief names another.",
     "The accent fills the primary action and, unless colors.link is set, colours links and focus. For an ink primary action with coloured links, set colors.accent to the ink and colors.link to the link colour. On a white page with white cards, neutrals \"ink\" warms the hover and selected greys with the ink's hue.",
     lines.join("\n"),
     "ui_get themes/<name> gives a preset's seed and its values.",
@@ -182,7 +182,7 @@ export function runUiTheme(args: Record<string, unknown>): { text: string; isErr
   const moved = (["light", "dark"] as const).flatMap((scheme) => [...new Set(pair.adjustments[scheme].map((a) => a.token))].map((token) => `${token} (${scheme})`));
   const notes = [
     ...issues.filter((issue) => issue.severity === "info").map((issue) => `- ${issue.path}: ${issue.message}`),
-    ...(moved.length ? [`- The contrast audit moved ${moved.join(", ")} off the seed's colours to keep text at AA.`] : []),
+    ...(moved.length ? [`- The contrast audit moved ${moved.join(", ")} off the seed's colours, to keep text at AA and marks and edges at 3:1.`] : []),
   ];
   const head = `Applied ${label}. Later answers in this session (foundations, tokens, design views) use its values; nothing is written to disk.`;
   if (format === "tokens") {

@@ -9,10 +9,8 @@ export function Example() {
         render={<Button variant="outline">Filter projects</Button>}
       ></Sheet.Trigger>
       <Sheet.Panel label="Project filters">
-        <Sheet.Header>
-          <Sheet.Title>Project filters</Sheet.Title>
-        </Sheet.Header>
         <Sheet.Body>
+          <Sheet.Title>Project filters</Sheet.Title>
           <Checkbox defaultIsChecked>In progress</Checkbox>
           <Checkbox>Archived</Checkbox>
         </Sheet.Body>

@@ -128,9 +128,23 @@ function candidates(utility) {
  */
 export function tokensUsed(classes, theme) {
   const used = { size: new Map(), radius: new Map(), type: new Map(), stroke: new Map(), colour: new Map(), elevation: new Map() };
+  // A component's own variable (`[--ui-calendar-view-height:292px]`) has no
+  // theme value; it printed as "null", which reads as "none". Take the value
+  // the component sets, resolved through the theme where it is a var().
+  const local = new Map();
+  for (const raw of classes) {
+    const set = raw.match(/^\[(--ui-[\w-]+):(.+)\]$/);
+    if (set) local.set(set[1], set[2].replaceAll("_", " "));
+  }
+  const localValue = token => {
+    const value = local.get(token);
+    if (value === undefined) return "set per use by the component";
+    const ref = value.match(/^var\((--ui-[\w-]+)\)$/)?.[1];
+    return ref ? `${resolveValue(ref, theme) ?? value} (${ref})` : value;
+  };
   for (const raw of classes) {
     const read = readUtility(raw, theme);
-    if (read) used[read.kind].set(read.token, read.value);
+    if (read) used[read.kind].set(read.token, read.value ?? localValue(read.token));
   }
   return used;
 }
@@ -154,7 +168,9 @@ export function readUtility(raw, theme) {
     const kind = /^--ui-(?:stroke-|focus-ring-width)/.test(token) ? "stroke"
       : /radius/.test(token) ? "radius"
       : space === "direct"
-        ? (/^--ui-(?:bg|text|border|intent|data)-/.test(token) && !/-(?:height|inset|width)$/.test(token) ? "colour" : "size")
+        ? // A component's own colour variable (`--ui-switch-track-on-bg`) is
+        // named for its job, not its family; it was listed under sizes.
+        ((/^--ui-(?:bg|text|border|intent|data)-/.test(token) || /-(?:bg|ink|fill|color|colour)$/.test(token)) && !/-(?:height|inset|width)$/.test(token) ? "colour" : "size")
         : KIND[space] ?? "size";
     const property = utility.match(/^([a-z]+(?:-[a-z]{1,2}(?=-))?)/)?.[1] ?? utility;
     return { kind, token, value: kind === "type" ? typeValue(token, theme) : resolveValue(token, theme), property };

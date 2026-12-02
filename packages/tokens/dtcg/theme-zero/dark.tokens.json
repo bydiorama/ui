@@ -71,7 +71,7 @@
           ],
           "hex": "#faf7f3"
         },
-        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata, placeholder, disabled, link. Not for fills. Goes on --ui-bg-accent-subtle.",
+        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata; placeholder, disabled and link each take their own token. Not for fills. Goes on --ui-bg-accent-subtle.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-primary"
@@ -89,7 +89,7 @@
           ],
           "hex": "#d6d1cb"
         },
-        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata, placeholder, disabled, link. Not for fills.",
+        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata; placeholder, disabled and link each take their own token. Not for fills.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-secondary"
@@ -107,7 +107,7 @@
           ],
           "hex": "#a69f98"
         },
-        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata, placeholder, disabled, link. Not for fills.",
+        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata; placeholder, disabled and link each take their own token. Not for fills.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-muted"
@@ -125,7 +125,7 @@
           ],
           "hex": "#5f5a54"
         },
-        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata, placeholder, disabled, link. Not for fills.",
+        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata; placeholder, disabled and link each take their own token. Not for fills.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-disabled"
@@ -143,7 +143,7 @@
           ],
           "hex": "#948d86"
         },
-        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata, placeholder, disabled, link. Not for fills.",
+        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata; placeholder, disabled and link each take their own token. Not for fills.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-placeholder"
@@ -161,7 +161,7 @@
           ],
           "hex": "#1d1b19"
         },
-        "$description": "Inverse. A dark band, a tooltip, a strong secondary button. Goes on --ui-bg-inverse.",
+        "$description": "Inverse. The page's ink as a fill: a dark band, the inverse button. It inverts with the scheme. Goes on --ui-bg-inverse.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-inverse"
@@ -179,7 +179,7 @@
           ],
           "hex": "#69635d"
         },
-        "$description": "Inverse. A dark band, a tooltip, a strong secondary button.",
+        "$description": "Inverse. The page's ink as a fill: a dark band, the inverse button. It inverts with the scheme.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-inverse-muted"
@@ -197,7 +197,7 @@
           ],
           "hex": "#9edbf3"
         },
-        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata, placeholder, disabled, link. Not for fills.",
+        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata; placeholder, disabled and link each take their own token. Not for fills.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-link"
@@ -215,7 +215,7 @@
           ],
           "hex": "#d2ebf8"
         },
-        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata, placeholder, disabled, link. Not for fills.",
+        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata; placeholder, disabled and link each take their own token. Not for fills.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-link-hover"
@@ -233,7 +233,7 @@
           ],
           "hex": "#1d1b19"
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox, radio and switch, selected date. -legible where it stands alone on a surface (progress fill, icon); -subtle for a selected row. Not for status or decoration. Goes on --ui-bg-accent.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration. Goes on --ui-bg-accent.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-on-accent"
@@ -251,7 +251,7 @@
           ],
           "hex": "#1d1b19"
         },
-        "$description": "Inverse. A dark band, a tooltip, a strong secondary button. Goes on --ui-bg-emphasis.",
+        "$description": "Emphasis. A tooltip's fill. The ink in theme zero and the accent under a brand, so take it from the token. Not for a dark band or a ground for media (inverse and media are). Goes on --ui-bg-emphasis.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-on-emphasis"
@@ -269,7 +269,7 @@
           ],
           "hex": "#faf7f3"
         },
-        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata, placeholder, disabled, link. Not for fills.",
+        "$description": "Text. Ink on surfaces: primary for content, secondary for support, muted for metadata; placeholder, disabled and link each take their own token. Not for fills.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-on-muted"
@@ -305,7 +305,7 @@
           ],
           "hex": "#f6f3f0"
         },
-        "$description": "Media. Captions and controls over photos and video. Goes on --ui-bg-media-floor.",
+        "$description": "Media. Over photos and video: media as a control's fill and, at 72%, a caption scrim; media-floor is that scrim as an opaque colour, the ground to draw on-media ink against. Goes on --ui-bg-media-floor.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-on-media"
@@ -323,7 +323,7 @@
           ],
           "hex": "#dad4ce"
         },
-        "$description": "Media. Captions and controls over photos and video.",
+        "$description": "Media. Over photos and video: media as a control's fill and, at 72%, a caption scrim; media-floor is that scrim as an opaque colour, the ground to draw on-media ink against.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-on-media-muted"
@@ -361,7 +361,7 @@
           ],
           "hex": "#171411"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-base"
@@ -379,7 +379,7 @@
           ],
           "hex": "#1e1b18"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-surface"
@@ -397,7 +397,7 @@
           ],
           "hex": "#2a2724"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-elevated"
@@ -415,7 +415,7 @@
           ],
           "hex": "#383531"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-sunken"
@@ -433,7 +433,7 @@
           ],
           "hex": "#120f0c"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-field"
@@ -451,7 +451,7 @@
           ],
           "hex": "#221f1c"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-field-disabled"
@@ -469,7 +469,7 @@
           ],
           "hex": "#1e1b18"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-field-chrome"
@@ -487,7 +487,7 @@
           ],
           "hex": "#2a2724"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-field-chrome-disabled"
@@ -506,7 +506,7 @@
           "hex": "#171411",
           "alpha": 0.9
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-affix"
@@ -524,7 +524,7 @@
           ],
           "hex": "#2e2b29"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-affix-floor"
@@ -543,7 +543,7 @@
           "hex": "#1e1b18",
           "alpha": 0.92
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-glass"
@@ -561,7 +561,7 @@
           ],
           "hex": "#383533"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-glass-floor"
@@ -580,7 +580,7 @@
           "hex": "#1e1b18",
           "alpha": 0.97
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-glass-overlay"
@@ -598,7 +598,7 @@
           ],
           "hex": "#1e1b18"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-muted"
@@ -616,7 +616,7 @@
           ],
           "hex": "#5f5a54"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-placeholder-sheen"
@@ -635,7 +635,7 @@
           "hex": "#000000",
           "alpha": 0.55
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-overlay"
@@ -653,7 +653,7 @@
           ],
           "hex": "#2e2b28"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-hover"
@@ -671,7 +671,7 @@
           ],
           "hex": "#33302d"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-active"
@@ -689,7 +689,7 @@
           ],
           "hex": "#2c2926"
         },
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-selected"
@@ -707,7 +707,7 @@
           ],
           "hex": "#9edbf3"
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox, radio and switch, selected date. -legible where it stands alone on a surface (progress fill, icon); -subtle for a selected row. Not for status or decoration. Text and icons on it: --ui-text-on-accent.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration. Text and icons on it: --ui-text-on-accent.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent"
@@ -725,7 +725,7 @@
           ],
           "hex": "#79b8d3"
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox, radio and switch, selected date. -legible where it stands alone on a surface (progress fill, icon); -subtle for a selected row. Not for status or decoration.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent-hover"
@@ -743,7 +743,7 @@
           ],
           "hex": "#5799b1"
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox, radio and switch, selected date. -legible where it stands alone on a surface (progress fill, icon); -subtle for a selected row. Not for status or decoration.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent-active"
@@ -762,7 +762,7 @@
           "hex": "#9edbf3",
           "alpha": 0.1
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox, radio and switch, selected date. -legible where it stands alone on a surface (progress fill, icon); -subtle for a selected row. Not for status or decoration. Text and icons on it: --ui-text-primary.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration. Text and icons on it: --ui-text-primary.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent-subtle"
@@ -781,7 +781,7 @@
           "hex": "#9edbf3",
           "alpha": 0.16
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox, radio and switch, selected date. -legible where it stands alone on a surface (progress fill, icon); -subtle for a selected row. Not for status or decoration.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent-subtle-hover"
@@ -799,7 +799,7 @@
           ],
           "hex": "#9edbf3"
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox, radio and switch, selected date. -legible where it stands alone on a surface (progress fill, icon); -subtle for a selected row. Not for status or decoration.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent-legible"
@@ -817,7 +817,7 @@
           ],
           "hex": "#1d1b19"
         },
-        "$description": "Media. Captions and controls over photos and video.",
+        "$description": "Media. Over photos and video: media as a control's fill and, at 72%, a caption scrim; media-floor is that scrim as an opaque colour, the ground to draw on-media ink against.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-media"
@@ -835,7 +835,7 @@
           ],
           "hex": "#5c5b59"
         },
-        "$description": "Media. Captions and controls over photos and video. Text and icons on it: --ui-text-on-media.",
+        "$description": "Media. Over photos and video: media as a control's fill and, at 72%, a caption scrim; media-floor is that scrim as an opaque colour, the ground to draw on-media ink against. Text and icons on it: --ui-text-on-media.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-media-floor"
@@ -853,7 +853,7 @@
           ],
           "hex": "#f6f3f0"
         },
-        "$description": "Inverse. A dark band, a tooltip, a strong secondary button. Text and icons on it: --ui-text-on-emphasis.",
+        "$description": "Emphasis. A tooltip's fill. The ink in theme zero and the accent under a brand, so take it from the token. Not for a dark band or a ground for media (inverse and media are). Text and icons on it: --ui-text-on-emphasis.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-emphasis"
@@ -871,7 +871,7 @@
           ],
           "hex": "#ede8e3"
         },
-        "$description": "Inverse. A dark band, a tooltip, a strong secondary button.",
+        "$description": "Emphasis. A tooltip's fill. The ink in theme zero and the accent under a brand, so take it from the token. Not for a dark band or a ground for media (inverse and media are).",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-emphasis-hover"
@@ -889,7 +889,7 @@
           ],
           "hex": "#dad4ce"
         },
-        "$description": "Inverse. A dark band, a tooltip, a strong secondary button.",
+        "$description": "Emphasis. A tooltip's fill. The ink in theme zero and the accent under a brand, so take it from the token. Not for a dark band or a ground for media (inverse and media are).",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-emphasis-active"
@@ -907,7 +907,7 @@
           ],
           "hex": "#f6f3f0"
         },
-        "$description": "Inverse. A dark band, a tooltip, a strong secondary button. Text and icons on it: --ui-text-inverse.",
+        "$description": "Inverse. The page's ink as a fill: a dark band, the inverse button. It inverts with the scheme. Text and icons on it: --ui-text-inverse.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-inverse"
@@ -925,7 +925,7 @@
           ],
           "hex": "#ede8e3"
         },
-        "$description": "Inverse. A dark band, a tooltip, a strong secondary button.",
+        "$description": "Inverse. The page's ink as a fill: a dark band, the inverse button. It inverts with the scheme.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-inverse-hover"
@@ -943,7 +943,7 @@
           ],
           "hex": "#dad4ce"
         },
-        "$description": "Inverse. A dark band, a tooltip, a strong secondary button.",
+        "$description": "Inverse. The page's ink as a fill: a dark band, the inverse button. It inverts with the scheme.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-inverse-active"
@@ -1010,7 +1010,7 @@
             "position": 1
           }
         ],
-        "$description": "Surface. Page, panels, cards, fields, and rows when hovered or selected. The CSS direction and interpolation are in the source value; the format records stops only.",
+        "$description": "Surface. Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node. The CSS direction and interpolation are in the source value; the format records stops only.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-gradient-brand",
@@ -1046,7 +1046,7 @@
             "position": 1
           }
         ],
-        "$description": "Accent. The one accent: primary button, checked checkbox, radio and switch, selected date. -legible where it stands alone on a surface (progress fill, icon); -subtle for a selected row. Not for status or decoration. The CSS direction and interpolation are in the source value; the format records stops only.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration. The CSS direction and interpolation are in the source value; the format records stops only.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-gradient-accent",
@@ -1067,7 +1067,7 @@
           ],
           "hex": "#302d2a"
         },
-        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio, strong for emphasis and an off switch, focus for the focus ring.",
+        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio and an outline button's ring, strong for an edge that must stand out and an off switch, focus for a focused field's edge, --ui-focus-ring-color for the 2px ring outside it.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-border-subtle"
@@ -1085,7 +1085,7 @@
           ],
           "hex": "#45423e"
         },
-        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio, strong for emphasis and an off switch, focus for the focus ring.",
+        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio and an outline button's ring, strong for an edge that must stand out and an off switch, focus for a focused field's edge, --ui-focus-ring-color for the 2px ring outside it.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-border-default"
@@ -1103,7 +1103,7 @@
           ],
           "hex": "#857e77"
         },
-        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio, strong for emphasis and an off switch, focus for the focus ring.",
+        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio and an outline button's ring, strong for an edge that must stand out and an off switch, focus for a focused field's edge, --ui-focus-ring-color for the 2px ring outside it.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-border-control"
@@ -1121,7 +1121,7 @@
           ],
           "hex": "#a69f98"
         },
-        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio, strong for emphasis and an off switch, focus for the focus ring.",
+        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio and an outline button's ring, strong for an edge that must stand out and an off switch, focus for a focused field's edge, --ui-focus-ring-color for the 2px ring outside it.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-border-strong"
@@ -1139,7 +1139,7 @@
           ],
           "hex": "#9edbf3"
         },
-        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio, strong for emphasis and an off switch, focus for the focus ring.",
+        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio and an outline button's ring, strong for an edge that must stand out and an off switch, focus for a focused field's edge, --ui-focus-ring-color for the 2px ring outside it.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-border-focus"
@@ -1159,7 +1159,7 @@
           ],
           "hex": "#9edbf3"
         },
-        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio, strong for emphasis and an off switch, focus for the focus ring.",
+        "$description": "Border. Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio and an outline button's ring, strong for an edge that must stand out and an off switch, focus for a focused field's edge, --ui-focus-ring-color for the 2px ring outside it.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-focus-ring-color"

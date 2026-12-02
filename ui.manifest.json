@@ -1383,6 +1383,7 @@
       ],
       "registryDependencies": [
         "cn",
+        "chrome-control",
         "use-controllable-state",
         "motion",
         "data-slot"
@@ -1410,6 +1411,7 @@
       ],
       "registryDependencies": [
         "cn",
+        "chrome-control",
         "motion",
         "data-slot"
       ],

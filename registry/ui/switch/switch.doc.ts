@@ -18,7 +18,7 @@ export const switchDoc = {
   states: [
     { state: "off", draw: "36x20 track at --ui-radius-full in --ui-border-strong, fill and 1px edge; a 16px --ui-bg-surface thumb with --ui-shadow-sm, 1px from the start" },
     { state: "on", draw: "track fill and edge in --ui-bg-accent-legible; the thumb 1px from the end" },
-    { state: "hover", draw: "off: track to --ui-border-control. On: track to --ui-bg-accent-hover" },
+    { state: "hover", draw: "off: track to --ui-border-control. On: track to --ui-bg-accent-hover, the accent ramp's hover step rather than a step from the legible rest fill — so in light it is LIGHTER than --ui-bg-accent-legible (theme zero: #79B8D3 over #518CA2) and in dark slightly darker (#79B8D3 over #9EDBF3)" },
     { state: "disabled", draw: "track --ui-bg-sunken fill with a --ui-border-subtle edge, label in --ui-text-disabled" },
   ],
 

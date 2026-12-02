@@ -33,7 +33,7 @@ export const buttonDoc = {
 
   /** Agents compose more reliably from an explicit tree than from prose. */
   composition: `
-Button
+Button          isIconOnly? = false: boolean — true requires aria-label and takes no children
 ├─ icon?        ReactElement — griddy-icons only
 ├─ children     ReactNode — omitted when isIconOnly
 └─ iconEnd?     ReactElement
@@ -66,7 +66,7 @@ Button
     isIconOnly: {
       type: "boolean",
       default: "false",
-      notes: "Requires aria-label — enforced by the prop types, not by review.",
+      notes: "Renders the icon alone in a square control (the size's height on both axes). When true, `aria-label` is required and `children` is not allowed — enforced by the prop types, not by review.",
     },
     staticTap: { type: "boolean", default: "false", notes: "Opts out of the press-scale feedback." },
     icon: { type: "ReactElement", notes: "Slot. Icons come from griddy-icons only. The component sizes the slot at 16px, the size the sheet draws at every control size. Without that the glyph arrives at whatever the icon library defaults to — griddy hard-codes width/height=\"24\" as attributes — which rendered every icon 50% oversize." },

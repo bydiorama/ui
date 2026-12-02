@@ -65,7 +65,7 @@ Banner
     "Do not use a Banner for something requiring acknowledgement; that is a Modal.",
     "Do not pass a bare glyph as children to make an icon-only banner — the message is the point.",
     "Do not set onDismiss without dismissLabel; it will not compile, which is the point.",
-    "Do not pass a plain <Button variant=\"primary\"> as the action on a tinted banner — its fill measures 1.22-1.26:1 against the tint. Banner.Action picks the right treatment per role.",
+    "Do not pass a plain <Button> as the action. Use Banner.Action, which picks the treatment per role: primary on info only, where blue is already the banner's own family, and an outline on neutral, success, warning and danger, where the accent fill was measured at 1.22-1.26:1 against the tint.",
   ],
 
   // Other items to pick instead, by registry name, and when.

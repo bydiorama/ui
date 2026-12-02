@@ -13,10 +13,8 @@ export function Example() {
         handleLabel="Resize project view"
         snapPoints={[0.5, 0.9]}
       >
-        <Drawer.Header>
-          <Drawer.Title>Project view</Drawer.Title>
-        </Drawer.Header>
         <Drawer.Body>
+          <Drawer.Title>Project view</Drawer.Title>
           <RadioGroup label="Layout" defaultValue="grid">
             <Radio value="grid">Grid</Radio>
             <Radio value="list">List</Radio>

@@ -55,7 +55,7 @@ test("every type role says what it is for, and every entry names a role", () => 
 test("a colour description names its family, its job and its pairs", () => {
   assert.equal(
     colourDescription("--ui-bg-accent"),
-    "Accent. The one accent: primary button, checked checkbox, radio and switch, selected date. -legible where it stands alone on a surface (progress fill, icon); -subtle for a selected row. Not for status or decoration. Text and icons on it: --ui-text-on-accent.",
+    "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration. Text and icons on it: --ui-text-on-accent.",
   );
   assert.equal(colourDescription("--ui-radius-sm"), null);
 });

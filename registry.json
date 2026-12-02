@@ -1335,6 +1335,7 @@
       ],
       "registryDependencies": [
         "@bydiorama/cn",
+        "@bydiorama/chrome-control",
         "@bydiorama/use-controllable-state",
         "@bydiorama/motion",
         "@bydiorama/data-slot"
@@ -1361,6 +1362,7 @@
       ],
       "registryDependencies": [
         "@bydiorama/cn",
+        "@bydiorama/chrome-control",
         "@bydiorama/motion",
         "@bydiorama/data-slot"
       ],

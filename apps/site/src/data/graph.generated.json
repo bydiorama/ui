@@ -1214,6 +1214,11 @@
     },
     {
       "from": "drawer",
+      "to": "chrome-control",
+      "kind": "depends-on"
+    },
+    {
+      "from": "drawer",
       "to": "cn",
       "kind": "depends-on"
     },
@@ -1765,6 +1770,11 @@
     {
       "from": "shader",
       "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "sheet",
+      "to": "chrome-control",
       "kind": "depends-on"
     },
     {

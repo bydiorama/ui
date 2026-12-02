@@ -21,7 +21,7 @@ export const imageUploadDoc = {
     { part: "prompt", slot: "image-upload-prompt", notes: "The sentence, with the browse control inside it." },
     { part: "browse", slot: "image-upload-browse", notes: "A real button that clicks the input. The keyboard path for everything the drop target offers a pointer." },
     { part: "busy", slot: "image-upload-busy", notes: "role=status, so the upload announces itself to a screen reader that is not looking at it." },
-    { part: "spinner", slot: "image-upload-spinner", notes: "CSS, not an icon — griddy has no spinner glyph and check:icons forbids a private SVG. Suppressed under prefers-reduced-motion." },
+    { part: "spinner", slot: "image-upload-spinner", notes: "A 16px ring: a --ui-stroke-hairline (1.5px) circle in --ui-border-subtle with its top quarter in --ui-text-secondary, turning. Drawn in CSS, not an icon — griddy has no spinner glyph and check:icons forbids a private SVG. Under prefers-reduced-motion the ring stays and stops turning (`motion-safe:`)." },
     { part: "error", slot: "image-upload-error", notes: "The rejection headline, on the danger well. Referenced by the input's aria-describedby." },
     { part: "preview", slot: "image-upload-preview", notes: "The attached image slot. Takes an <img>, an AspectRatio or an ImageOverlay." },
     { part: "actions", slot: "image-upload-actions", notes: "Replace / Remove / Choose another file. A slot, so they are real Buttons at the call site." },

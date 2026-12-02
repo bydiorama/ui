@@ -134,12 +134,12 @@ function LookDrawer({ isVisible }: { isVisible: boolean }) {
           <span className="look-fab-swatch" aria-hidden="true" />
         </button>
       } />
-      <Drawer.Panel label="Change the look">
+      <Drawer.Content label="Change the look">
         <Drawer.Body>
           <Drawer.Title>Change the look</Drawer.Title>
           <div className="look-sheet"><LookControls name="look-drawer" /></div>
         </Drawer.Body>
-      </Drawer.Panel>
+      </Drawer.Content>
     </Drawer>
   );
 }

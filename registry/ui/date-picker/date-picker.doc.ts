@@ -46,6 +46,7 @@ DatePicker   label (required)
     },
     isDisabled: { type: "boolean", default: "false", notes: "The native attribute, never pointer-events: none — a disabled control still has to be hoverable to explain itself." },
     helperText: { type: "string", notes: "Persistent guidance, announced through aria-describedby alongside any error." },
+    isInvalid: { type: "boolean", default: "false", notes: "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)." },
     errorText: { type: "string", notes: "Its presence sets aria-invalid and the danger border, so the two cannot drift apart." },
     month: { type: "Date", notes: "Controlled visible month, forwarded to Calendar. Any date within it will do." },
     defaultMonth: { type: "Date", notes: "Which month opens first. Omit and the Calendar starts at the selection, or today." },

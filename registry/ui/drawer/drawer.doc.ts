@@ -10,7 +10,7 @@ export const drawerDoc = {
   anatomy: [
     { part: "trigger", slot: "drawer-trigger", notes: "The control that opens it. Pass your own element via `render` — never wrapped." },
     { part: "scrim", slot: "drawer-scrim", notes: "The backdrop, --ui-scrim. The sheet drew this as --ui-bg-emphasis-active, an opaque surface role with no alpha; corrected in Paper." },
-    { part: "panel", slot: "drawer-panel", notes: "The drawer. Inset 4px on three sides, radius-lg on all four corners, bg-base with a 1px edge and shadow-md. Capped at 80% of the viewport." },
+    { part: "panel", slot: "drawer-content", notes: "The drawer. Inset 4px on three sides, radius-lg on all four corners, bg-base with a 1px edge and shadow-md. Capped at 80% of the viewport." },
     { part: "handle", slot: "drawer-handle", notes: "A real <button> covering the full 32px handle band at the top of the panel — its own band, above the 48px Drawer.Header when there is one. Drag it to dismiss; tap it to dismiss without dragging." },
     { part: "handleBar", slot: "drawer-handle-bar", notes: "The 8px pill at 30% width, bg-sunken. Decorative — the button around it is the control." },
     { part: "header", slot: "drawer-header", notes: "The 48px chrome band the sheet draws on the desktop panel: `p-sm` uniform, justify-between, holding chromeControls — a fill with no edge is page chrome, not a Button (§7b). Sheet.Header's values exactly; both were drawn on this artboard. Optional, and an ADDITION to the handle rather than a replacement for it — see needsDesign." },
@@ -22,7 +22,7 @@ export const drawerDoc = {
   composition: `
 Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?
 ├─ Drawer.Trigger          render={<Button>…</Button>}
-└─ Drawer.Panel            label (required) / handleLabel? / container? / initialFocus? / finalFocus?
+└─ Drawer.Content            label (required) / handleLabel? / container? / initialFocus? / finalFocus?
    ├─ (drag handle)        drawn by Panel, not composed
    ├─ Drawer.Header?        the 48px chrome band — chromeControls, never a Title
    │  └─ Drawer.Close       render={<button className={chromeControl()} …/>} — chromeControl from "@/lib/chrome-control"
@@ -35,18 +35,18 @@ Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissa
   `.trim(),
 
   props: {
-    label: {
+    "Content.label": {
       type: "string",
       required: true,
       notes: "On Panel. A dialog with no accessible name is announced as 'dialog' and nothing else. Drawer.Title is visible content and is not wired to it automatically — use the same words in both.",
     },
-    handleLabel: {
+    "Content.handleLabel": {
       type: "string",
       default: '"Close"',
       notes: "The handle is a real button as well as a drag target, so it needs a name. Rename it when 'Close' would be ambiguous on the screen.",
     },
-    "Panel.initialFocus": { type: "RefObject<HTMLElement | null> | (() => HTMLElement | null)", notes: "Where focus lands when the drawer opens. The default is the first tabbable element inside it, which is the drag handle, and that handle is also a close button. Pass the ref of the control the drawer exists for. A function is called at open time; returning null, or a ref that is still empty, keeps the default rather than dropping focus. Restated as DrawerFocusTarget, the same shape as Sheet's SheetFocusTarget, and deliberately not Base UI's, whose `false` would leave focus behind the scrim." },
-    "Panel.finalFocus": { type: "RefObject<HTMLElement | null> | (() => HTMLElement | null)", notes: "Where focus goes when the drawer closes. The default is the trigger, or whatever was focused before it opened. Set it when that element will be gone. Same fallback rule as initialFocus." },
+    "Content.initialFocus": { type: "RefObject<HTMLElement | null> | (() => HTMLElement | null)", notes: "Where focus lands when the drawer opens. The default is the first tabbable element inside it, which is the drag handle, and that handle is also a close button. Pass the ref of the control the drawer exists for. A function is called at open time; returning null, or a ref that is still empty, keeps the default rather than dropping focus. Restated as DrawerFocusTarget, the same shape as Sheet's SheetFocusTarget, and deliberately not Base UI's, whose `false` would leave focus behind the scrim." },
+    "Content.finalFocus": { type: "RefObject<HTMLElement | null> | (() => HTMLElement | null)", notes: "Where focus goes when the drawer closes. The default is the trigger, or whatever was focused before it opened. Set it when that element will be gone. Same fallback rule as initialFocus." },
     isOpen: { type: "boolean", notes: "Controlled. Omit and the drawer owns it." },
     defaultIsOpen: { type: "boolean", notes: "Uncontrolled starting state." },
     onOpenChange: { type: "(isOpen: boolean) => void", notes: "One callback for both directions (§1). Narrowed from Base UI's signature so no third-party type reaches ours." },
@@ -55,19 +55,19 @@ Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissa
       default: "true",
       notes: "Escape and scrim-tap. It does NOT disable the drag: the handle is the drawer's defining affordance, and a drawer you can grab but not move is broken furniture. Use a Modal if the decision genuinely cannot be deferred.",
     },
-    "Panel.snapPoints": {
+    "Content.snapPoints": {
       type: "number[]",
       notes: "Resting heights as fractions of the viewport, ASCENDING — [0.5, 0.9]. Omit for one content-sized height. Rendered in `dvh` rather than `vh`, because on mobile `vh` is the viewport with the browser chrome hidden, so a 0.5 drawer is not half of what anyone can see. An empty array falls back rather than rendering a zero-height panel.",
     },
-    "Panel.snapPoint": {
+    "Content.snapPoint": {
       type: "number",
       notes: "Controlled detent, as an INDEX into snapPoints — not the fraction.",
     },
-    "Panel.onSnapPointChange": {
+    "Content.onSnapPointChange": {
       type: "(index: number) => void",
       notes: "One callback for every path — drag, tap and controlled update all go through it (§1).",
     },
-    container: {
+    "Content.container": {
       type: "HTMLElement | null",
       default: "document.body",
       notes: "Where the panel is portalled. Theme tokens are INHERITED custom properties, so a panel in the body leaves any brand scope on a wrapper and paints theme zero. See sheet.doc.ts for why it is a prop rather than automatic.",

@@ -83,11 +83,11 @@ describe("Card paints the designed surface", () => {
         <Card><Card.Header>Title</Card.Header></Card>
         <Popover defaultIsOpen>
           <Popover.Trigger>Open</Popover.Trigger>
-          <Popover.Panel><Popover.Title>Panel</Popover.Title></Popover.Panel>
+          <Popover.Content><Popover.Title>Panel</Popover.Title></Popover.Content>
         </Popover>
       </>,
     );
-    const panel = document.querySelector<HTMLElement>('[data-slot="popover-panel"]')!;
+    const panel = document.querySelector<HTMLElement>('[data-slot="popover-content"]')!;
     const c = getComputedStyle(card);
     const p = getComputedStyle(panel);
     expect(c.borderRadius).toBe(p.borderRadius);

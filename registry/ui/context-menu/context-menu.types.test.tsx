@@ -8,14 +8,14 @@ export function Valid() {
       <ContextMenu.Trigger tabIndex={0} aria-label="Asset">
         A right-clickable region
       </ContextMenu.Trigger>
-      <ContextMenu.Panel container={null}>
+      <ContextMenu.Content container={null}>
         {/* Menu's own parts, by construction — Base UI re-exports them. */}
         <Menu.Item onSelect={() => {}}>Duplicate</Menu.Item>
         <Menu.Separator />
         <Menu.Group label="Danger">
           <Menu.Item isDisabled>Delete</Menu.Item>
         </Menu.Group>
-      </ContextMenu.Panel>
+      </ContextMenu.Content>
     </ContextMenu>
   );
 }
@@ -28,10 +28,10 @@ export function Invalid() {
   {/* A context menu is anchored to the POINTER, so it has no side to prefer.
       Offering the prop would be offering a lie. */}
   /* @ts-expect-error the panel takes no side — it follows the cursor */
-  const b = <ContextMenu.Panel side="bottom" />;
+  const b = <ContextMenu.Content side="bottom" />;
 
   /* @ts-expect-error the panel takes no align either */
-  const c = <ContextMenu.Panel align="start" />;
+  const c = <ContextMenu.Content align="start" />;
 
   {/* isModal belongs to Menu; a context menu is never modal. */}
   /* @ts-expect-error there is no isModal on ContextMenu */

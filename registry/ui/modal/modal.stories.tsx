@@ -48,9 +48,9 @@ export const Playground: Story = {
   render: () => (
     <Modal onOpenChange={fn()}>
       <Modal.Trigger render={<Button>New task</Button>} />
-      <Modal.Surface>
+      <Modal.Content>
         <NewTask />
-      </Modal.Surface>
+      </Modal.Content>
     </Modal>
   ),
 };
@@ -65,9 +65,9 @@ export const Matrix: Story = {
   render: () => (
     <Modal onOpenChange={fn()}>
       <Modal.Trigger render={<Button>New task</Button>} />
-      <Modal.Surface>
+      <Modal.Content>
         <NewTask />
-      </Modal.Surface>
+      </Modal.Content>
     </Modal>
   ),
 };
@@ -77,17 +77,17 @@ export const Destructive: Story = {
   render: () => (
     <Modal isDismissable={false} onOpenChange={fn()}>
       <Modal.Trigger render={<Button variant="danger">Delete project</Button>} />
-      <Modal.Surface>
+      <Modal.Content>
         <Modal.Title>Delete this project?</Modal.Title>
         <Modal.Description>
           Every brief, export and template in it goes too. This cannot be undone.
         </Modal.Description>
-        <Banner variant="danger">Three teammates have this project open right now.</Banner>
+        <Banner intent="danger">Three teammates have this project open right now.</Banner>
         <Modal.Footer>
           <Modal.Close render={<Button variant="secondary" size="md">Cancel</Button>} />
           <Modal.Close render={<Button variant="danger" size="md">Delete project</Button>} />
         </Modal.Footer>
-      </Modal.Surface>
+      </Modal.Content>
     </Modal>
   ),
 };
@@ -106,7 +106,7 @@ export const OverCards: Story = {
         actions={
           <Modal onOpenChange={fn()}>
             <Modal.Trigger render={<Button variant="danger" size="sm">Remove</Button>} />
-            <Modal.Surface>
+            <Modal.Content>
               <Modal.Title>Remove Ada Lovelace?</Modal.Title>
               <Modal.Description>
                 She loses access to this brand profile. You can invite her again later.
@@ -115,7 +115,7 @@ export const OverCards: Story = {
                 <Modal.Close render={<Button variant="secondary" size="md">Cancel</Button>} />
                 <Modal.Close render={<Button variant="danger" size="md">Remove member</Button>} />
               </Modal.Footer>
-            </Modal.Surface>
+            </Modal.Content>
           </Modal>
         }
       >
@@ -130,7 +130,7 @@ export const Scrolling: Story = {
   render: () => (
     <Modal onOpenChange={fn()}>
       <Modal.Trigger render={<Button>Open</Button>} />
-      <Modal.Surface size="lg">
+      <Modal.Content size="lg">
         <Modal.Title>Export settings</Modal.Title>
         <div className="flex flex-col gap-md">
           {Array.from({ length: 12 }, (_, i) => (
@@ -143,7 +143,7 @@ export const Scrolling: Story = {
             Save
           </Button>
         </Modal.Footer>
-      </Modal.Surface>
+      </Modal.Content>
     </Modal>
   ),
 };
@@ -169,9 +169,9 @@ export const BrandThemed: Story = {
         <p className="pb-md text-caption text-ink-muted">{title}</p>
         <Modal onOpenChange={fn()}>
           <Modal.Trigger render={<Button>New task</Button>} />
-          <Modal.Surface>
+          <Modal.Content>
             <NewTask />
-          </Modal.Surface>
+          </Modal.Content>
         </Modal>
       </div>
     );

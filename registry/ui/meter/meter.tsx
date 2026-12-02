@@ -9,7 +9,10 @@ import type { OwnedSlot } from "@/lib/data-slot";
  * (`statusText`): the fill changes colour, and colour alone may not carry the
  * state (SC 1.4.1), so the sheet prints "84%, near limit" beside the bar.
  */
-export type MeterStatus = "warning" | "danger";
+/** The status colour (#96): one name, `intent`, in Banner, Badge, Toast, Avatar and Meter. */
+export type MeterIntent = "warning" | "danger";
+/** @deprecated Renamed `MeterIntent` (#96). */
+export type MeterStatus = MeterIntent;
 
 export type MeterShape = "linear" | "radial";
 
@@ -43,9 +46,17 @@ type ValueProps =
     };
 
 type StatusProps =
-  | { status?: undefined; statusText?: never }
+  | { intent?: undefined; status?: undefined; statusText?: never }
   | {
-      status: MeterStatus;
+      intent?: undefined;
+      /** @deprecated Renamed `intent` (#96). The alias goes in the next minor version. */
+      status: MeterIntent;
+      statusText: string;
+    }
+  | {
+      /** The status colour past a threshold. */
+      intent: MeterIntent;
+      status?: never;
       /** The words for the state ("near limit"), shown after the value and announced with it. */
       statusText: string;
     };
@@ -84,7 +95,7 @@ interface MeterBaseProps {
 
 type NativeProps = Omit<
   HTMLAttributes<HTMLDivElement>,
-  keyof MeterBaseProps | "value" | "role" | "children" | "emptyText" | "status" | "target" | "shape"
+  keyof MeterBaseProps | "value" | "role" | "children" | "emptyText" | "intent" | "status" | "target" | "shape"
 >;
 
 export type MeterProps = MeterBaseProps & ValueProps & StatusProps & ShapeProps & TargetProps & NativeProps & OwnedSlot;
@@ -108,7 +119,8 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(props
     value,
     emptyText,
     valueText,
-    status,
+    intent: intentProp,
+    status: legacyStatus,
     statusText,
     shape = "linear",
     target,
@@ -118,14 +130,15 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(props
     ...rest
   } = props;
 
+  const intent = intentProp ?? legacyStatus;
   const labelId = useId();
   const hasReading = value !== null && Number.isFinite(value) && !isLoading;
   const clamped = hasReading ? Math.min(max, Math.max(min, value)) : null;
   const ratio = clamped === null ? 0 : ratioOf(clamped, min, max);
   const reading = clamped === null ? null : (valueText ?? `${Math.round(ratio * 100)}%`);
   // Printed and announced as one string, so the two can never disagree.
-  const spoken = reading === null ? null : status ? `${reading}, ${statusText}` : reading;
-  const tone = status ?? "normal";
+  const spoken = reading === null ? null : intent ? `${reading}, ${statusText}` : reading;
+  const tone = intent ?? "normal";
 
   // Only a reading is a meter. With no value, aria-valuenow would have to be
   // invented, so the track is decoration and the words carry the state.
@@ -158,7 +171,7 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(props
         ref={ref}
         data-slot="meter"
         data-shape="radial"
-        data-status={status}
+        data-intent={intent}
         aria-busy={isLoading || undefined}
         className={cn("inline-flex flex-col items-center gap-sm", className)}
         {...rest}
@@ -191,7 +204,7 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(props
             </span>
           )}
         </div>
-        {status && reading !== null && (
+        {intent && reading !== null && (
           <span data-slot="meter-status" aria-hidden="true" className="text-label-sm font-body text-ink-muted">
             {statusText}
           </span>
@@ -210,7 +223,7 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(props
       ref={ref}
       data-slot="meter"
       data-shape="linear"
-      data-status={status}
+      data-intent={intent}
       aria-busy={isLoading || undefined}
       className={cn("flex w-full flex-col gap-sm", className)}
       {...rest}

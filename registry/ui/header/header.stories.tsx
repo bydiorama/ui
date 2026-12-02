@@ -49,13 +49,13 @@ const Desktop = ({ label = "Primary" }: { label?: string }) => (
       */}
       <Menu>
         <Menu.Trigger render={<Header.MenuButton label="Open brand sections" />} />
-        <Menu.Panel side="bottom" align="end">
+        <Menu.Content side="bottom" align="end">
           <Menu.Item render={<a href="#profile" />}>Brand profile</Menu.Item>
           <Menu.Item render={<a href="#guidelines" />}>Brand guidelines</Menu.Item>
           <Menu.Item render={<a href="#templates" />}>Brand templates</Menu.Item>
           <Menu.Separator />
           <Menu.Item render={<a href="#team" />}>Team</Menu.Item>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>
       <Avatar name="Mira Vance" size="sm" />
     </Header.End>
@@ -194,7 +194,7 @@ export const CollapsesToMenuButton: Story = {
           right-hand menu button. The rule is in both docs: the sheet opens
           from the edge its trigger sits on.
         */}
-        <Sheet.Panel label="Primary navigation" side="right">
+        <Sheet.Content label="Primary navigation" side="right">
           <Sidebar label="Primary" className="h-full w-full rounded-none">
             <Sidebar.Section label="Brand" isCollapsible>
               <Sidebar.Item href="#guidelines" isCurrent>Brand Guidelines</Sidebar.Item>
@@ -202,7 +202,7 @@ export const CollapsesToMenuButton: Story = {
             </Sidebar.Section>
             <Sidebar.Item href="#exports">Exports</Sidebar.Item>
           </Sidebar>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>
     </div>
   ),

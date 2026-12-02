@@ -33,7 +33,7 @@ import { useEffect, useRef } from "react";
 import { Accordion } from "@/ui/accordion/accordion.tsx";
 import { Table } from "@/ui/table/table.tsx";
 import { Tabs } from "@/ui/tabs/tabs.tsx";
-import { Radio, RadioGroup } from "@/ui/radio/radio.tsx";
+import { Radio } from "@/ui/radio/radio.tsx";
 import { Tooltip } from "@/ui/tooltip/tooltip.tsx";
 import { Button } from "@/ui/button/button.tsx";
 import { Toast, useToast } from "@/ui/toast/toast.tsx";
@@ -128,7 +128,7 @@ const CASES: Record<string, () => ReactElement> = {
    */
   "sheet-panel-md": () => (
     <Sheet defaultIsOpen>
-      <Sheet.Panel label="Filters" side="right" size="md">
+      <Sheet.Content label="Filters" side="right" size="md">
         <Sheet.Header className="justify-end">
           <Sheet.Close render={<Button variant="ghost" size="sm" isIconOnly aria-label="Close filters" icon={<Close />} />} />
         </Sheet.Header>
@@ -141,7 +141,7 @@ const CASES: Record<string, () => ReactElement> = {
           <Button>Show 24 results</Button>
           <Button variant="secondary">Clear all</Button>
         </Sheet.Footer>
-      </Sheet.Panel>
+      </Sheet.Content>
     </Sheet>
   ),
   "accordion-card-closed": () => (
@@ -199,18 +199,18 @@ const CASES: Record<string, () => ReactElement> = {
     </Tabs>
   ),
   "group-vertical": () => (
-    <RadioGroup label="Reviewer" defaultValue="brockmann">
+    <Radio.Group label="Reviewer" defaultValue="brockmann">
       <Radio value="brockmann">Josef Müller-Brockmann</Radio>
       <Radio value="tschichold">Jan Tschichold</Radio>
       <Radio value="crouwel">Wim Crouwel</Radio>
-    </RadioGroup>
+    </Radio.Group>
   ),
   // One option, and it is the SELECTED one — the dot only exists there, and it
   // is the child this case measures.
   "control-dot": () => (
-    <RadioGroup label="Reviewer" defaultValue="brockmann">
+    <Radio.Group label="Reviewer" defaultValue="brockmann">
       <Radio value="brockmann">Josef Müller-Brockmann</Radio>
-    </RadioGroup>
+    </Radio.Group>
   ),
   // The sheet's anatomy toast, in its fullest form. All three toast cases
   // measure this one composition at different depths: shell → content row →
@@ -407,7 +407,7 @@ function AddSheetToast() {
     if (added.current) return;
     added.current = true;
     manager.add({
-      type: "success",
+      intent: "success",
       title: "Brand kit exported",
       description: "Grid systems — Josef Müller-Brockmann, 1961",
       action: { label: "Undo", onClick: () => {} },

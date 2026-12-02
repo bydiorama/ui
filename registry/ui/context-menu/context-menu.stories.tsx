@@ -49,9 +49,9 @@ export const Playground: Story = {
   render: () => (
     <ContextMenu>
       <Region />
-      <ContextMenu.Panel>
+      <ContextMenu.Content>
         <Rows />
-      </ContextMenu.Panel>
+      </ContextMenu.Content>
     </ContextMenu>
   ),
   /*
@@ -88,14 +88,14 @@ export const Matrix: Story = {
     <div className="flex min-h-[420px] flex-col gap-xl">
       <ContextMenu>
         <Region>With separators</Region>
-        <ContextMenu.Panel>
+        <ContextMenu.Content>
           <Menu.Item onSelect={fn()}>Profile</Menu.Item>
           <Menu.Separator />
           <Menu.Item onSelect={fn()}>Brand panel</Menu.Item>
           <Menu.Separator />
           <Menu.Item onSelect={fn()}>Members</Menu.Item>
           <Menu.Item isDisabled>Admin settings</Menu.Item>
-        </ContextMenu.Panel>
+        </ContextMenu.Content>
       </ContextMenu>
     </div>
   ),
@@ -106,7 +106,7 @@ export const States: Story = {
     <div className="flex min-h-[420px] flex-col gap-xl">
       <ContextMenu>
         <Region>Groups and a disabled row</Region>
-        <ContextMenu.Panel>
+        <ContextMenu.Content>
           <Menu.Group label="This asset">
             <Menu.Item onSelect={fn()}>Duplicate</Menu.Item>
             <Menu.Item onSelect={fn()}>Rename</Menu.Item>
@@ -115,7 +115,7 @@ export const States: Story = {
           <Menu.Group label="Danger">
             <Menu.Item isDisabled>Delete (locked)</Menu.Item>
           </Menu.Group>
-        </ContextMenu.Panel>
+        </ContextMenu.Content>
       </ContextMenu>
     </div>
   ),
@@ -140,9 +140,9 @@ export const BrandThemed: Story = {
           <p className="pb-md text-caption text-ink-muted">{title}</p>
           <ContextMenu>
             <Region>{title}</Region>
-            <ContextMenu.Panel container={host}>
+            <ContextMenu.Content container={host}>
               <Rows />
-            </ContextMenu.Panel>
+            </ContextMenu.Content>
           </ContextMenu>
         </div>
       );

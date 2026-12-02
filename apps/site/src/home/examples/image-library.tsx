@@ -261,7 +261,7 @@ export default function ImageLibraryExample() {
                     >
                       <img src={p.src} alt={p.alt} width={IMG.width} height={IMG.height} loading="lazy" decoding="async" />
                       {count > 0 && (
-                        <Badge variant="unselected" className={cn("absolute end-sm top-sm border-transparent bg-surface text-ink-primary tabular-nums", glass)}>
+                        <Badge className={cn("absolute end-sm top-sm border-transparent bg-surface text-ink-primary tabular-nums", glass)}>
                           {noteCount(count)}
                         </Badge>
                       )}
@@ -326,7 +326,7 @@ export default function ImageLibraryExample() {
             <h4 className="text-label-sm text-ink-muted">Tags</h4>
             <div className="flex flex-wrap gap-1.5">
               {selected.tags.map((t) => (
-                <Badge key={t} variant="neutral" className="border-transparent px-2.5 text-ink-primary">{t}</Badge>
+                <Badge key={t} intent="neutral" className="border-transparent px-2.5 text-ink-primary">{t}</Badge>
               ))}
               <Button variant="secondary" size="sm" shape="full" className="px-2.5">Add tag</Button>
             </div>

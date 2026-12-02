@@ -83,7 +83,7 @@ export const Playground: Story = {
             manager.add({
               title: `Brand kit exported (${count.current})`,
               description: "Grid systems — Josef Müller-Brockmann, 1961",
-              type: "success",
+              intent: "success",
               action: { label: "Undo", onClick: fn() },
             });
           }}
@@ -106,11 +106,11 @@ export const Matrix: Story = {
   render: () => (
     <div className="flex flex-col gap-lg">
       <Stage label="Default toast" toasts={[{ title: "Draft saved", description: "New Alphabet — Wim Crouwel, 1967" }]} />
-      <Stage label="Info toast" toasts={[{ type: "info", title: "Editing in another window", description: "Univers — Adrian Frutiger, 1957" }]} />
-      <Stage label="Success toast" toasts={[{ type: "success", title: "Brand kit exported", description: "Grid systems — Josef Müller-Brockmann, 1961" }]} />
-      <Stage label="Warning toast" toasts={[{ type: "warning", title: "Storage almost full", description: "Munich pictograms — Otl Aicher, 1972" }]} />
-      <Stage label="Danger toast" toasts={[{ type: "danger", title: "Export failed", description: "Movable type — Johannes Gutenberg, 1440" }]} />
-      <Stage label="Loading toast" toasts={[{ type: "loading", title: "Exporting brand kit…", description: "Subway signage — Massimo Vignelli, 1972" }]} />
+      <Stage label="Info toast" toasts={[{ intent: "info", title: "Editing in another window", description: "Univers — Adrian Frutiger, 1957" }]} />
+      <Stage label="Success toast" toasts={[{ intent: "success", title: "Brand kit exported", description: "Grid systems — Josef Müller-Brockmann, 1961" }]} />
+      <Stage label="Warning toast" toasts={[{ intent: "warning", title: "Storage almost full", description: "Munich pictograms — Otl Aicher, 1972" }]} />
+      <Stage label="Danger toast" toasts={[{ intent: "danger", title: "Export failed", description: "Movable type — Johannes Gutenberg, 1440" }]} />
+      <Stage label="Loading toast" toasts={[{ intent: "loading", title: "Exporting brand kit…", description: "Subway signage — Massimo Vignelli, 1972" }]} />
     </div>
   ),
 };
@@ -126,7 +126,7 @@ export const States: Story = {
         label="Toast with action"
         toasts={[
           {
-            type: "success",
+            intent: "success",
             title: "Brand kit exported",
             description: "Grid systems — Josef Müller-Brockmann, 1961",
             action: { label: "Undo", onClick: fn() },
@@ -138,8 +138,8 @@ export const States: Story = {
         height="h-64"
         toasts={[
           { title: "Draft saved", description: "New Alphabet — Wim Crouwel, 1967" },
-          { type: "danger", title: "Export failed", description: "Movable type — Johannes Gutenberg, 1440" },
-          { type: "success", title: "Brand kit exported", description: "Grid systems — Josef Müller-Brockmann, 1961" },
+          { intent: "danger", title: "Export failed", description: "Movable type — Johannes Gutenberg, 1440" },
+          { intent: "success", title: "Brand kit exported", description: "Grid systems — Josef Müller-Brockmann, 1961" },
         ]}
       />
     </div>
@@ -169,7 +169,7 @@ export const BrandThemed: Story = {
           label={`Notifications — ${title}`}
           toasts={[
             {
-              type: "success",
+              intent: "success",
               title: "Brand kit exported",
               description: "Grid systems — Josef Müller-Brockmann, 1961",
               action: { label: "Undo", onClick: fn() },

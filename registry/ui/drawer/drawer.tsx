@@ -149,7 +149,7 @@ export type DrawerFocusTarget = RefObject<HTMLElement | null> | (() => HTMLEleme
 const toBaseFocus = (target: DrawerFocusTarget) =>
   typeof target === "function" ? () => target() ?? true : target;
 
-export interface DrawerPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "aria-label">, OwnedSlot {
+export interface DrawerContentProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "aria-label">, OwnedSlot {
   /**
    * Refused, not overridden — `label` sets it. See the identical note in
    * `sheet.tsx`: TypeScript lets any UNDECLARED hyphenated attribute through,
@@ -193,7 +193,7 @@ export interface DrawerPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   finalFocus?: DrawerFocusTarget;
 }
 
-function DrawerPanel({
+function DrawerContent({
   children,
   className,
   label,
@@ -206,7 +206,7 @@ function DrawerPanel({
   initialFocus,
   finalFocus,
   ...rest
-}: DrawerPanelProps) {
+}: DrawerContentProps) {
   const close = useContext(DrawerClose_);
   // An empty array is not "no detents" by accident — it is a caller passing a
   // computed list that came back empty, and falling back to the content-sized
@@ -302,7 +302,7 @@ function DrawerPanel({
           ...(finalFocus ? { finalFocus: toBaseFocus(finalFocus) } : {}),
         })}
         aria-label={label}
-        data-slot="drawer-panel"
+        data-slot="drawer-content"
         data-dragging={isDragging || undefined}
         data-snap-point={detents ? index : undefined}
         style={{
@@ -490,10 +490,15 @@ function DrawerCloseControl({ children, render, className }: DrawerCloseProps) {
 
 export const Drawer = Object.assign(DrawerRoot, {
   Trigger: DrawerTrigger,
-  Panel: DrawerPanel,
+  Content: DrawerContent,
+  /** @deprecated Renamed `Drawer.Content` (#97). The alias goes in the next minor version. */
+  Panel: DrawerContent,
   Header: DrawerHeader,
   Title: DrawerTitle,
   Body: DrawerBody,
   Footer: DrawerFooter,
   Close: DrawerCloseControl,
 });
+
+/** @deprecated Renamed `DrawerContentProps` (#97). */
+export type DrawerPanelProps = DrawerContentProps;

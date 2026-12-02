@@ -228,7 +228,7 @@ function Window({
           <div className="flex items-center justify-between gap-md">
             <div className="flex items-center gap-sm">
               <Badge className={fx("glass", "edge")}>Specimen</Badge>
-              <Badge variant="info" className={fx("glass", "edge")}>
+              <Badge intent="info" className={fx("glass", "edge")}>
                 {look} · {scheme}
               </Badge>
             </div>
@@ -274,10 +274,10 @@ function Window({
                     </p>
                   </Card.Body>
                   <Card.Footer>
-                    <Badge variant="success" size="sm" className={fx("glass")}>
+                    <Badge intent="success" size="sm" className={fx("glass")}>
                       Dithered
                     </Badge>
-                    <Badge variant="neutral" size="sm" className={fx("glass")}>
+                    <Badge intent="neutral" size="sm" className={fx("glass")}>
                       OKLab
                     </Badge>
                   </Card.Footer>

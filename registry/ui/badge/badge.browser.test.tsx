@@ -4,7 +4,11 @@ import { createRoot, type Root } from "react-dom/client";
 import { act } from "react";
 import type { ReactElement } from "react";
 
-import { Badge } from "./badge.tsx";
+import { Badge, type BadgeIntent } from "./badge.tsx";
+
+/** The props for one of Badge's seven looks: a choice or an intent (#96). */
+const look = (v: "selected" | "unselected" | BadgeIntent) =>
+  v === "selected" ? { isSelected: true } : v === "unselected" ? { isSelected: false } : { intent: v };
 
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
@@ -79,7 +83,7 @@ describe("Badge variants resolve to the designed roles", () => {
     // deeper on-subtle ink, which is what must actually paint.
     ["danger", "rgb(249, 226, 219)", "rgb(106, 44, 24)"],
   ] as const)("%s paints its fill and ink", (variant, bg, fg) => {
-    const { badge } = mount(<Badge variant={variant}>Label</Badge>);
+    const { badge } = mount(<Badge {...look(variant)}>Label</Badge>);
     const style = getComputedStyle(badge);
     expect(style.backgroundColor).toBe(bg);
     expect(style.color).toBe(fg);
@@ -92,7 +96,7 @@ describe("Badge variants resolve to the designed roles", () => {
     // before — its two sizes were pixel-identical while every test passed.
     const fills = new Set<string>();
     for (const variant of ["neutral", "info", "success", "warning", "danger"] as const) {
-      const { badge } = mount(<Badge variant={variant}>Label</Badge>);
+      const { badge } = mount(<Badge intent={variant}>Label</Badge>);
       fills.add(getComputedStyle(badge).backgroundColor);
       act(() => root?.unmount());
       container?.remove();
@@ -104,7 +108,7 @@ describe("Badge variants resolve to the designed roles", () => {
     // intent rather than a fourth one.
     const inks = new Set<string>();
     for (const variant of ["info", "success", "warning", "danger"] as const) {
-      const { badge } = mount(<Badge variant={variant}>Label</Badge>);
+      const { badge } = mount(<Badge intent={variant}>Label</Badge>);
       inks.add(getComputedStyle(badge).color);
       act(() => root?.unmount());
       container?.remove();
@@ -113,7 +117,7 @@ describe("Badge variants resolve to the designed roles", () => {
   });
 
   test("neutral carries an EDGE, and differs from unselected by its fill", () => {
-    const neutral = mount(<Badge variant="neutral">Consulting</Badge>);
+    const neutral = mount(<Badge intent="neutral">Consulting</Badge>);
     // The hairline is not decoration: it is the only channel that separates a
     // neutral chip from a dark table row. The fill manages 1.098:1 there
     // against status tints at 1.629, and raising the fill to match would drop
@@ -125,7 +129,7 @@ describe("Badge variants resolve to the designed roles", () => {
     act(() => root?.unmount());
     container?.remove();
 
-    const unselected = mount(<Badge variant="unselected">Consulting</Badge>);
+    const unselected = mount(<Badge>Consulting</Badge>);
     expect(getComputedStyle(unselected.badge).backgroundColor).not.toBe(neutralFill);
   });
 
@@ -133,13 +137,13 @@ describe("Badge variants resolve to the designed roles", () => {
     // The split the family reads by, and it is structural rather than tonal
     // so it survives both schemes: a variant that carries MEANING gets a tint
     // and no edge, a variant that is a label or a choice gets an edge.
-    const success = mount(<Badge variant="success">Ready</Badge>);
+    const success = mount(<Badge intent="success">Ready</Badge>);
     expect(getComputedStyle(success.badge).borderTopColor).toBe("rgba(0, 0, 0, 0)");
     act(() => root?.unmount());
     container?.remove();
 
     for (const variant of ["unselected", "neutral"] as const) {
-      const outlined = mount(<Badge variant={variant}>Consulting</Badge>);
+      const outlined = mount(<Badge {...look(variant)}>Consulting</Badge>);
       expect(
         getComputedStyle(outlined.badge).borderTopColor,
         `${variant} lost its edge`,

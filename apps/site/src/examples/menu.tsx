@@ -10,14 +10,14 @@ export function Example() {
         <Menu.Trigger
           render={<Button variant="outline">Project actions</Button>}
         ></Menu.Trigger>
-        <Menu.Panel>
+        <Menu.Content>
           <Menu.Item onSelect={() => setMessage("Project duplicated")}>
             Duplicate
           </Menu.Item>
           <Menu.Item onSelect={() => setMessage("Project archived")}>
             Archive
           </Menu.Item>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>
       <p className="text-caption text-ink-muted" role="status">
         {message}

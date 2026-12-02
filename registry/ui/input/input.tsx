@@ -1,4 +1,4 @@
-import { forwardRef, useId, type InputHTMLAttributes, type ReactElement } from "react";
+import { forwardRef, useId, type ChangeEvent, type InputHTMLAttributes, type ReactElement } from "react";
 
 import { cn } from "@/lib/cn";
 import { fieldLane } from "@/lib/field-lane";
@@ -108,6 +108,11 @@ const THEMED_INSET = {
 interface InputBaseProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "disabled" | "size" | "required"> {
   /**
+   * The text after every edit, the shape Select, Combobox and DatePicker use
+   * (#98). The native `onChange` still fires with the event; pass either.
+   */
+  onValueChange?: (value: string) => void;
+  /**
    * Required — every input has a label (CONVENTIONS §10). Use `isLabelHidden`
    * when the design shows none; a placeholder is not a label, because it
    * disappears the moment the user types.
@@ -177,6 +182,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     className,
     id,
     "aria-describedby": consumerDescribedBy,
+    onChange,
+    onValueChange,
     ...rest
   },
   ref,
@@ -293,6 +300,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         {icon}
         <input
           {...rest}
+          {...(onChange || onValueChange
+            ? {
+                onChange: (event: ChangeEvent<HTMLInputElement>) => {
+                  onChange?.(event);
+                  onValueChange?.(event.currentTarget.value);
+                },
+              }
+            : {})}
           ref={ref}
           id={inputId}
           data-slot="input"

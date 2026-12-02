@@ -11,7 +11,7 @@ export function Example() {
         <p>Colours, type and spacing for your next project.</p>
       </Card.Body>
       <Card.Footer>
-        <Badge variant="success">Ready for review</Badge>
+        <Badge intent="success">Ready for review</Badge>
       </Card.Footer>
     </Card>
   );

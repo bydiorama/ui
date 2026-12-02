@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 const trigger = () => document.querySelector<HTMLElement>('[data-slot="menu-trigger"]')!;
-const panel = () => document.querySelector<HTMLElement>('[data-slot="menu-panel"]');
+const panel = () => document.querySelector<HTMLElement>('[data-slot="menu-content"]');
 const items = () => Array.from(document.querySelectorAll<HTMLElement>('[data-slot="menu-item"]'));
 const item = (label: string) => items().find((i) => i.textContent?.trim() === label)!;
 
@@ -70,12 +70,12 @@ function Basic({ onSelect = vi.fn() }: { onSelect?: () => void }) {
   return (
     <Menu>
       <Menu.Trigger render={<Button>Open menu</Button>} />
-      <Menu.Panel>
+      <Menu.Content>
         <Menu.Item onSelect={onSelect}>Profile</Menu.Item>
         <Menu.Separator />
         <Menu.Item onSelect={onSelect}>Brand panel</Menu.Item>
         <Menu.Item isDisabled>Members</Menu.Item>
-      </Menu.Panel>
+      </Menu.Content>
     </Menu>
   );
 }
@@ -185,11 +185,11 @@ describe("Menu is the ARIA menu, from the behaviour layer", () => {
     mount(
       <Menu defaultIsOpen>
         <Menu.Trigger render={<Button>Open</Button>} />
-        <Menu.Panel>
+        <Menu.Content>
           <Menu.Group label="Brand profile">
             <Menu.Item>Overview</Menu.Item>
           </Menu.Group>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>,
     );
     const group = document.querySelector('[data-slot="menu-group"]')!;
@@ -210,16 +210,16 @@ describe("The menu surface is ONE surface", () => {
       <div>
         <Menu defaultIsOpen>
           <Menu.Trigger render={<Button>A</Button>} />
-          <Menu.Panel><Menu.Item>Duplicate</Menu.Item></Menu.Panel>
+          <Menu.Content><Menu.Item>Duplicate</Menu.Item></Menu.Content>
         </Menu>
         <ContextMenu defaultIsOpen>
           <ContextMenu.Trigger tabIndex={0}>region</ContextMenu.Trigger>
-          <ContextMenu.Panel><Menu.Item>Duplicate</Menu.Item></ContextMenu.Panel>
+          <ContextMenu.Content><Menu.Item>Duplicate</Menu.Item></ContextMenu.Content>
         </ContextMenu>
       </div>,
     );
-    const menuPanelEl = document.querySelector<HTMLElement>('[data-slot="menu-panel"]')!;
-    const ctxPanelEl = document.querySelector<HTMLElement>('[data-slot="context-menu-panel"]')!;
+    const menuPanelEl = document.querySelector<HTMLElement>('[data-slot="menu-content"]')!;
+    const ctxPanelEl = document.querySelector<HTMLElement>('[data-slot="context-menu-content"]')!;
     await settled(menuPanelEl);
     await settled(ctxPanelEl);
 
@@ -251,13 +251,13 @@ describe("The menu surface is ONE surface", () => {
         />
         <Menu>
           <Menu.Trigger render={<Button>Actions</Button>} />
-          <Menu.Panel>
+          <Menu.Content>
             <Menu.Item>Resend invite</Menu.Item>
             <Menu.Sub>
               <Menu.SubTrigger>Change role</Menu.SubTrigger>
-              <Menu.Panel side="right"><Menu.Item>Admin</Menu.Item></Menu.Panel>
+              <Menu.Content side="right"><Menu.Item>Admin</Menu.Item></Menu.Content>
             </Menu.Sub>
-          </Menu.Panel>
+          </Menu.Content>
         </Menu>
       </div>,
     );
@@ -295,13 +295,13 @@ describe("The menu surface is ONE surface", () => {
     mount(
       <Menu defaultIsOpen>
         <Menu.Trigger render={<Button>Open</Button>} />
-        <Menu.Panel className="min-w-80">
+        <Menu.Content className="min-w-80">
           <Menu.Item className="text-caption">Small</Menu.Item>
           <Menu.Sub>
             <Menu.SubTrigger className="text-caption">Nested</Menu.SubTrigger>
-            <Menu.Panel><Menu.Item>Inner</Menu.Item></Menu.Panel>
+            <Menu.Content><Menu.Item>Inner</Menu.Item></Menu.Content>
           </Menu.Sub>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>,
     );
     const row = item("Small");
@@ -336,9 +336,9 @@ describe("The menu surface is ONE surface", () => {
     mount(
       <Menu defaultIsOpen>
         <Menu.Trigger render={<Button>Open</Button>} />
-        <Menu.Panel>
+        <Menu.Content>
           <Menu.Item icon={<svg data-testid="glyph" viewBox="0 0 24 24" width="24" height="24" />}>Row</Menu.Item>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>,
     );
     const svg = document.querySelector<SVGElement>('[data-testid="glyph"]')!;
@@ -393,15 +393,15 @@ describe("A submenu opens beside its row", () => {
     return (
       <Menu defaultIsOpen>
         <Menu.Trigger render={<Button>Open</Button>} />
-        <Menu.Panel>
+        <Menu.Content>
           <Menu.Item>Profile</Menu.Item>
           <Menu.Sub>
             <Menu.SubTrigger>Admin settings</Menu.SubTrigger>
-            <Menu.Panel side="right" align="start">
+            <Menu.Content side="right" align="start">
               <Menu.Item>Roles</Menu.Item>
-            </Menu.Panel>
+            </Menu.Content>
           </Menu.Sub>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>
     );
   }
@@ -418,9 +418,9 @@ describe("A submenu opens beside its row", () => {
     const sub = document.querySelector<HTMLElement>('[data-slot="menu-sub-trigger"]')!;
     sub.focus();
     await userEvent.keyboard("{ArrowRight}");
-    await expect.poll(() => document.querySelectorAll('[data-slot="menu-panel"]').length).toBe(2);
+    await expect.poll(() => document.querySelectorAll('[data-slot="menu-content"]').length).toBe(2);
     await userEvent.keyboard("{ArrowLeft}");
-    await expect.poll(() => document.querySelectorAll('[data-slot="menu-panel"]').length).toBe(1);
+    await expect.poll(() => document.querySelectorAll('[data-slot="menu-content"]').length).toBe(1);
   });
 });
 
@@ -440,9 +440,9 @@ describe("A portalled panel needs the theme brought to it", () => {
       <div ref={setHost} style={brand as React.CSSProperties}>
         <Menu defaultIsOpen>
           <Menu.Trigger render={<Button>Open</Button>} />
-          <Menu.Panel {...(withContainer ? { container: host } : {})}>
+          <Menu.Content {...(withContainer ? { container: host } : {})}>
             <Menu.Item>Profile</Menu.Item>
-          </Menu.Panel>
+          </Menu.Content>
         </Menu>
       </div>
     );
@@ -475,10 +475,10 @@ describe("A Header nav item can BE the trigger", () => {
             <Menu.Trigger
               render={<Header.Item trailing={<span aria-hidden="true">▾</span>}>Create</Header.Item>}
             />
-            <Menu.Panel>
+            <Menu.Content>
               <Menu.Item>New project</Menu.Item>
               <Menu.Item>New brand</Menu.Item>
-            </Menu.Panel>
+            </Menu.Content>
           </Menu>
         </Header.Nav>
       </Header>,
@@ -509,7 +509,7 @@ describe("A Header nav item can BE the trigger", () => {
           <Header.Item href="/agent">Agent</Header.Item>
           <Menu>
             <Menu.Trigger render={<Header.Item>Create</Header.Item>} />
-            <Menu.Panel><Menu.Item>New project</Menu.Item></Menu.Panel>
+            <Menu.Content><Menu.Item>New project</Menu.Item></Menu.Content>
           </Menu>
         </Header.Nav>
       </Header>,
@@ -537,14 +537,14 @@ describe("A sheet opens from the edge its trigger sits on", () => {
             <Sheet.Trigger render={<Header.MenuButton label="Open primary navigation" />} />
           </Header.End>
         </Header>
-        <Sheet.Panel label="Primary navigation" side="right">
+        <Sheet.Content label="Primary navigation" side="right">
           <p>Nav</p>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>,
     );
     const button = document.querySelector<HTMLElement>('[data-slot="sheet-trigger"], [data-slot="header-menu-button"]')!;
     await userEvent.click(button);
-    const surface = document.querySelector<HTMLElement>('[data-slot="sheet-panel"]')!;
+    const surface = document.querySelector<HTMLElement>('[data-slot="sheet-content"]')!;
     await settled(surface);
 
     const buttonBox = button.getBoundingClientRect();

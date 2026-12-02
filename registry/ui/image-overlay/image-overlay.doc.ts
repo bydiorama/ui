@@ -56,7 +56,7 @@ ImageOverlay
 └─ children   what sits on the veil
 
 <ImageOverlay src="/cover.jpg" alt="Abstract gradient" ratio="square">
-  <Badge variant="success">Approved</Badge>
+  <Badge intent="success">Approved</Badge>
   <ImageOverlay.Title>Abstract background</ImageOverlay.Title>
   <ImageOverlay.Description>Photo Library</ImageOverlay.Description>
 </ImageOverlay>

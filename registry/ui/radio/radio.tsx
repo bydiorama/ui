@@ -59,7 +59,7 @@ const RadioGroupContext = createContext<RadioGroupShape | null>(null);
 function useRadioGroup(): RadioGroupShape {
   const shape = useContext(RadioGroupContext);
   if (!shape) {
-    throw new Error("<Radio> must be rendered inside a <RadioGroup>. See radio.doc.ts § composition.");
+    throw new Error("<Radio> must be rendered inside a <Radio.Group>. See radio.doc.ts § composition.");
   }
   return shape;
 }
@@ -289,7 +289,7 @@ export interface RadioProps
  * is present and focusable; it is only visually replaced, which is what keeps
  * arrow-key navigation, form participation and `:disabled` for free.
  */
-export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
+const RadioItem = forwardRef<HTMLInputElement, RadioProps>(function Radio(
   { value, children, description, isDisabled = false, onChange, className, ...rest },
   ref,
 ) {
@@ -433,3 +433,10 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
     </label>
   );
 });
+
+/**
+ * A group is a compound part, as `Avatar.Group` and `Thumbnail.Group` are (#97):
+ * `<Radio.Group label="…"><Radio value="a">A</Radio></Radio.Group>`.
+ * `RadioGroup` stays exported as the same component.
+ */
+export const Radio = Object.assign(RadioItem, { Group: RadioGroup });

@@ -9,8 +9,8 @@ export const menuDoc = {
 
   anatomy: [
     { part: "trigger", slot: "menu-trigger", notes: "A render slot. Pass a Button; it keeps its own type, ref and accessible name and gains only the ARIA wiring." },
-    { part: "panel", slot: "menu-panel", notes: "role=menu. radius-md over a 4px inset around radius-sm rows — 4 + 4 = 8, concentric (§6). Capped to --available-height/width, so it shrinks rather than running off a short window." },
-    { part: "item", slot: "menu-item", notes: "role=menuitem. p-md, radius-sm, body-md in primary ink at default — the `text-row` role Select's options use, matched BY ROLE so the size, weight and leading cannot drift apart, because two panels on one page should read as one panel. Under data-ui-density=\"compact\" it is a 32px row at 13/400 with an 8px inline inset, from the density-bound row tokens and the stepped `text-row` role (ADR 0026), with no className needed. Pass data-ui-density to Menu.Panel too when the menu opens from a compact subtree, because the panel portals out of it. Carries data-highlighted from the behaviour layer, which is what the arrow keys move." },
+    { part: "panel", slot: "menu-content", notes: "role=menu. radius-md over a 4px inset around radius-sm rows — 4 + 4 = 8, concentric (§6). Capped to --available-height/width, so it shrinks rather than running off a short window." },
+    { part: "item", slot: "menu-item", notes: "role=menuitem. p-md, radius-sm, body-md in primary ink at default — the `text-row` role Select's options use, matched BY ROLE so the size, weight and leading cannot drift apart, because two panels on one page should read as one panel. Under data-ui-density=\"compact\" it is a 32px row at 13/400 with an 8px inline inset, from the density-bound row tokens and the stepped `text-row` role (ADR 0026), with no className needed. Pass data-ui-density to Menu.Content too when the menu opens from a compact subtree, because the panel portals out of it. Carries data-highlighted from the behaviour layer, which is what the arrow keys move." },
     { part: "item label", slot: "menu-item-label", notes: "Truncates. The icon and trailing slots sit outside it, so a long label never pushes them out of the row." },
     { part: "separator", slot: "menu-separator", notes: "role=separator. SPACE, not a rule — 8px above and below, and nothing painted. Announced either way, which is the half that matters." },
     { part: "group", slot: "menu-group", notes: "role=group, named by its label so a screen reader announces the grouping the eye gets from the spacing." },
@@ -21,14 +21,14 @@ export const menuDoc = {
   composition: `
 Menu                       isOpen? / defaultIsOpen? / onOpenChange? / isModal?
 ├─ Menu.Trigger render={<Button/>}
-└─ Menu.Panel              side? / align? / sideOffset? / container?
+└─ Menu.Content              side? / align? / sideOffset? / container?
    ├─ Menu.Item            icon? / trailing? / isDisabled? / onSelect? / render?
    ├─ Menu.Separator
    ├─ Menu.Group label="…"
    │  └─ Menu.Item
    └─ Menu.Sub
       ├─ Menu.SubTrigger
-      └─ Menu.Panel
+      └─ Menu.Content
   `.trim(),
 
   props: {
@@ -36,9 +36,9 @@ Menu                       isOpen? / defaultIsOpen? / onOpenChange? / isModal?
     defaultIsOpen: { type: "boolean", notes: "Uncontrolled starting state — never `initialIsOpen` (§1)." },
     onOpenChange: { type: "(isOpen: boolean) => void", notes: "Fires for the trigger, Escape, an outside press and a chosen item." },
     isModal: { type: "boolean", notes: "Traps focus and blocks the page behind. A menu is not modal by default; a menu that must be answered is a Modal (§7a)." },
-    "Panel.side": { type: '"top" | "right" | "bottom" | "left"', default: '"bottom"', notes: "Preferred side. Base UI flips it when it would collide." },
-    "Panel.align": { type: '"start" | "center" | "end"', default: '"start"' },
-    "Panel.container": { type: "HTMLElement | null", notes: "Where to portal. Theme tokens are INHERITED custom properties, so a panel on document.body leaves a brand scope behind and paints theme zero." },
+    "Content.side": { type: '"top" | "right" | "bottom" | "left"', default: '"bottom"', notes: "Preferred side. Base UI flips it when it would collide." },
+    "Content.align": { type: '"start" | "center" | "end"', default: '"start"' },
+    "Content.container": { type: "HTMLElement | null", notes: "Where to portal. Theme tokens are INHERITED custom properties, so a panel on document.body leaves a brand scope behind and paints theme zero." },
     "Item.onSelect": { type: "() => void", notes: "Named for the verb (§1). NOT onClick: a menu row is chosen by keyboard as often as by pointer, and a handler named for one input is how the other gets forgotten." },
     "Item.icon": { type: "ReactElement", notes: "Leading glyph. The component sizes it to 16 (§7) — an unsized slot ships griddy's 24." },
     "Item.trailing": { type: "ReactElement", notes: "A shortcut hint, a check, a count." },

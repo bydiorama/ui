@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-02-field-value-and-invalid",
+  "date": "2026-12-02",
+  "item": "system",
+  "kind": "addition",
+  "summary": "One value shape and one invalid rule for fields (#98). Input and Textarea add `onValueChange(value: string)` beside the native `onChange`, the shape Select, Combobox and DatePicker use; their docs now list `value`, `defaultValue` and `onValueChange`. Select, Combobox, DatePicker and ColorPicker add `isInvalid`, which Input, Textarea and Radio.Group already had. The rule, in CONVENTIONS §4 and every field's doc: `errorText` marks a field invalid and is its message; `isInvalid` marks it invalid when the message is shown elsewhere; passing both is safe. On ImageUpload, `errorText` wins over `status`.",
+  "affects": [
+    "component:input",
+    "component:textarea",
+    "component:select",
+    "component:combobox",
+    "component:date-picker",
+    "component:color-picker",
+    "component:image-upload",
+    "prop:onValueChange",
+    "prop:isInvalid"
+  ],
+  "migration": {
+    "manual": "None. `onChange` on Input and Textarea is unchanged."
+  }
+}

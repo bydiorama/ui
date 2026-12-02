@@ -27,8 +27,8 @@ export const Matrix: Story = {
   render: () => (
     <div className="flex w-96 flex-col gap-xl rounded-md border border-edge-subtle bg-surface p-xl">
       <Meter label="Paper stock" value={68} />
-      <Meter label="Ink reserve" value={84} status="warning" statusText="near limit" />
-      <Meter label="Press hours" value={96} status="danger" statusText="over limit" />
+      <Meter label="Ink reserve" value={84} intent="warning" statusText="near limit" />
+      <Meter label="Press hours" value={96} intent="danger" statusText="over limit" />
       <div className="flex items-center gap-xl border-t border-edge-subtle pt-xl">
         <Meter label="Paper stock" value={68} shape="radial" />
         <Meter label="Sheets bound" value={62} target={75} targetText="Target 75%" className="flex-1" />
@@ -48,8 +48,8 @@ export const States: Story = {
       <Meter label="Sheets" value={412} max={600} valueText="412 of 600 sheets" />
       <Meter label="Early target" value={30} target={20} targetText="Target 20%" />
       <div className="flex gap-xl">
-        <Meter label="Ink" value={84} shape="radial" status="warning" statusText="near limit" />
-        <Meter label="Press" value={100} shape="radial" status="danger" statusText="over limit" />
+        <Meter label="Ink" value={84} shape="radial" intent="warning" statusText="near limit" />
+        <Meter label="Press" value={100} shape="radial" intent="danger" statusText="over limit" />
         <Meter label="Stock" value={null} emptyText="No reading" shape="radial" />
       </div>
     </div>
@@ -73,7 +73,7 @@ export const BrandThemed: Story = {
         <p className="pb-md text-caption text-ink-muted">{title}</p>
         <div className="flex flex-col gap-lg">
           <Meter label="Paper stock" value={68} />
-          <Meter label="Ink reserve" value={84} status="warning" statusText="near limit" />
+          <Meter label="Ink reserve" value={84} intent="warning" statusText="near limit" />
           <Meter label="Sheets bound" value={62} target={75} targetText="Target 75%" />
           <Meter label="Paper stock" value={68} shape="radial" />
         </div>

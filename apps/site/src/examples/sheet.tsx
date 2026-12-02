@@ -8,7 +8,7 @@ export function Example() {
       <Sheet.Trigger
         render={<Button variant="outline">Filter projects</Button>}
       ></Sheet.Trigger>
-      <Sheet.Panel label="Project filters">
+      <Sheet.Content label="Project filters">
         <Sheet.Body>
           <Sheet.Title>Project filters</Sheet.Title>
           <Checkbox defaultIsChecked>In progress</Checkbox>
@@ -17,7 +17,7 @@ export function Example() {
         <Sheet.Footer>
           <Sheet.Close render={<Button>Apply filters</Button>}></Sheet.Close>
         </Sheet.Footer>
-      </Sheet.Panel>
+      </Sheet.Content>
     </Sheet>
   );
 }

@@ -45,7 +45,7 @@ const statusLabel = item.status[0]!.toUpperCase() + item.status.slice(1);
             <li><a href="/components/">Components</a></li>
             <li><a href={`/components/#${item.category.toLowerCase()}`}>{item.category}</a></li>
           </ol>
-          <Badge variant={status} size="sm" shape="full">{statusLabel}</Badge>
+          <Badge intent={status} size="sm" shape="full">{statusLabel}</Badge>
         </nav>
         <h1>{item.title}</h1>
       </div>
@@ -73,7 +73,7 @@ const statusLabel = item.status[0]!.toUpperCase() + item.status.slice(1);
           {nearby.map(entry => (
             <a href={`/components/${entry.name}/`} aria-current={entry.name === item.name ? "page" : undefined}>
               {entry.title}
-              {entry.status === "experimental" && <Badge variant="neutral" size="sm" shape="full">Experimental</Badge>}
+              {entry.status === "experimental" && <Badge intent="neutral" size="sm" shape="full">Experimental</Badge>}
             </a>
           ))}
           <a href="/components/" class="detail-all">All {catalog.items.length} components<ArrowRight aria-hidden="true" /></a>
@@ -128,7 +128,7 @@ const statusLabel = item.status[0]!.toUpperCase() + item.status.slice(1);
           </header>
           <ul class="changes">{changes.map(change => <li>
             <time datetime={change.date}>{shortDate(change.date)}</time>
-            <Badge variant={change.kind === "addition" ? "success" : "neutral"} size="sm" shape="full">{changeLabels[change.kind] ?? change.kind}</Badge>
+            <Badge intent={change.kind === "addition" ? "success" : "neutral"} size="sm" shape="full">{changeLabels[change.kind] ?? change.kind}</Badge>
             <p>{change.summary}</p>
           </li>)}</ul>
         </section>}

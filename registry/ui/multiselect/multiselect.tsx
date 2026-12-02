@@ -199,7 +199,7 @@ export function Multiselect({
                   })}
                 >
                   <Badge
-                    variant="unselected"
+                   
                     iconEnd={
                       <BaseCombobox.ChipRemove
                         {...forBaseUI<ComponentPropsWithoutRef<typeof BaseCombobox.ChipRemove>>({

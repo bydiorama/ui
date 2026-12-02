@@ -500,7 +500,7 @@ const ChatSourcesCitation = forwardRef<HTMLButtonElement, ChatSourcesCitationPro
       }}
     >
       <Popover.Trigger render={trigger} />
-      <Popover.Panel
+      <Popover.Content
         side="bottom"
         align="start"
         // gap-xs below the marker, start-aligned (the sheet's 4px).
@@ -532,7 +532,7 @@ const ChatSourcesCitation = forwardRef<HTMLButtonElement, ChatSourcesCitationPro
             onPage={setPage}
           />
         ) : null}
-      </Popover.Panel>
+      </Popover.Content>
     </Popover>
   );
 });

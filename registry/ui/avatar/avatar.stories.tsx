@@ -98,14 +98,14 @@ export const Status: Story = {
     <div>
       {(["soft", "full"] as const).map((shape) => (
         <Row key={shape} label={shape}>
-          <Avatar name="Miroslava Vrbová" src={PHOTO} shape={shape} status="success" statusLabel="Online" />
-          <Avatar name="Peter Roth" shape={shape} status="neutral" statusLabel="Away" />
-          <Avatar name="Dana Ilic" shape={shape} status="danger" statusLabel="Do not disturb" />
+          <Avatar name="Miroslava Vrbová" src={PHOTO} shape={shape} intent="success" statusLabel="Online" />
+          <Avatar name="Peter Roth" shape={shape} intent="neutral" statusLabel="Away" />
+          <Avatar name="Dana Ilic" shape={shape} intent="danger" statusLabel="Do not disturb" />
         </Row>
       ))}
       <Row label="sizes">
         {(["lg", "md", "sm"] as const).map((size) => (
-          <Avatar key={size} name="Miroslava Vrbová" src={PHOTO} size={size} status="success" statusLabel="Online" />
+          <Avatar key={size} name="Miroslava Vrbová" src={PHOTO} size={size} intent="success" statusLabel="Online" />
         ))}
       </Row>
     </div>
@@ -175,7 +175,7 @@ export const OnOtherGrounds: Story = {
               {(["soft", "full"] as const).map((shape) => (
                 <div key={shape} className="flex items-center gap-md">
                   {/* Lone — no edge of its own, so no ground to be wrong about. */}
-                  <Avatar name="Miroslava Vrbová" src={PHOTO} shape={shape} status="success" statusLabel="Online" />
+                  <Avatar name="Miroslava Vrbová" src={PHOTO} shape={shape} intent="success" statusLabel="Online" />
                   {/* Stacked — the seam, and only where it does work. */}
                   <Avatar.Group max={3} overflowLabel="2 more people" shape={shape}>
                     <Avatar name="Mira Vance" src={PHOTO} shape={shape} />
@@ -222,9 +222,9 @@ export const BrandThemed: Story = {
           {/* The dots are inside the themed subtree on purpose: their fills are
               intent roles, and a brand seed re-tones them. */}
           <div className="flex items-center gap-md">
-            <Avatar name="Mira Vance" status="success" statusLabel="Online" />
-            <Avatar name="Peter Roth" status="neutral" statusLabel="Away" />
-            <Avatar name="Dana Ilic" status="danger" statusLabel="Do not disturb" />
+            <Avatar name="Mira Vance" intent="success" statusLabel="Online" />
+            <Avatar name="Peter Roth" intent="neutral" statusLabel="Away" />
+            <Avatar name="Dana Ilic" intent="danger" statusLabel="Do not disturb" />
           </div>
           <Avatar.Group max={2} overflowLabel="2 more people">
             <Avatar name="Mira Vance" src={PHOTO} />

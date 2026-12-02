@@ -35,7 +35,7 @@ export const imageUploadDoc = {
 ImageUpload
 ├─ label        string (required)
 ├─ status?      "empty" | "busy" | "attached" | "rejected"
-├─ errorText?   string — its PRESENCE is what makes the state "rejected"
+├─ errorText?   string — its PRESENCE makes the state "rejected", whatever status says
 ├─ errorDetail? string
 ├─ helperText?  string
 ├─ prompt?      string   browseLabel?  string   busyText? string
@@ -57,7 +57,7 @@ ImageUpload.Add    label (required)
   props: {
     label: { type: "string", required: true, notes: "Required like every field here. A drop target with no name announces as a region and a file input with no name announces as 'browse' — neither says what is being uploaded." },
     status: { type: '"empty" | "busy" | "attached" | "rejected"', default: '"empty"', notes: "One closed union rather than three booleans, which would describe eight states of which five are nonsense. Drag-over is NOT in it: whether a file is currently over the target is something the component knows and a caller does not." },
-    errorText: { type: "string", notes: "Its presence puts the field in `rejected`, exactly as on Input — so a caller cannot show a message and forget the state, or set the state and forget the message. Wired to the input through aria-describedby and aria-invalid." },
+    errorText: { type: "string", notes: "Its presence puts the field in `rejected`, exactly as on Input, and it wins over `status`: with errorText the state is rejected whatever status says, and status=\"rejected\" without it is rejected with no message (#98) — so a caller cannot show a message and forget the state, or set the state and forget the message. Wired to the input through aria-describedby and aria-invalid." },
     onSelect: { type: "(files: File[]) => void", notes: "Fires for a drop AND for a browse, so a caller writes one path. Always an array, even when isMultiple is false." },
     preview: { type: "ReactNode", notes: "The attached image. A slot rather than a src prop, so the caller decides between a bare <img>, an AspectRatio and an ImageOverlay with a caption." },
     actions: { type: "ReactNode", notes: "Replace / Remove / Choose another file. A slot, so they are real Buttons — the sheet draws them as bespoke pills whose edge measures 2.14:1." },

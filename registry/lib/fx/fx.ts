@@ -59,13 +59,13 @@ export type FxTarget =
 /**
  * The root slot a target's class lands on, where it is not the target's own
  * name. A compound component's `className` lands on the part it is passed to,
- * and for Popover and Menu that is the panel (`Popover.Panel`, `Menu.Panel`),
+ * and for Popover and Menu that is the panel (`Popover.Content`, `Menu.Content`),
  * whose slot names the part. `check:fx` and the browser tests read this
  * rather than guess; `text`, `ground` and `scope` have no slot.
  */
 export const TARGET_SLOT: Partial<Record<FxTarget, string>> = {
-  popover: "popover-panel",
-  menu: "menu-panel",
+  popover: "popover-content",
+  menu: "menu-content",
 };
 
 /** The slot an effect on `target` reaches: the map above, or the target's own name. */

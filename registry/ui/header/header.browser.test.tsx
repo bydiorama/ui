@@ -320,9 +320,9 @@ describe("The navigation collapses into a single menu button", () => {
             <Sheet.Trigger render={<Header.MenuButton label="Open primary navigation" />} />
           </Header.End>
         </Header>
-        <Sheet.Panel label="Primary navigation">
+        <Sheet.Content label="Primary navigation">
           <a href="#a">One</a>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>,
     );
     // COMPOSED through `render`, the trigger's own data-slot wins — a part
@@ -336,7 +336,7 @@ describe("The navigation collapses into a single menu button", () => {
     expect(b.getAttribute("aria-expanded")).toBe("false");
     await userEvent.click(b);
     expect(b.getAttribute("aria-expanded")).toBe("true");
-    expect(document.querySelector('[data-slot="sheet-panel"]')).not.toBeNull();
+    expect(document.querySelector('[data-slot="sheet-content"]')).not.toBeNull();
     // It keeps its own name through the render slot.
     expect(b.getAttribute("aria-label")).toBe("Open primary navigation");
   });

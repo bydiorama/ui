@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-02-overlay-content-part",
+  "date": "2026-12-02",
+  "item": "system",
+  "kind": "breaking",
+  "summary": "One name for an overlay's content part (#97): `.Content`, the name Tooltip already used. Popover, Menu, ContextMenu, Drawer and Sheet renamed `.Panel` to `.Content`, Modal renamed `.Surface` to `.Content`, and their prop types followed (`PopoverContentProps`…). The old part names and types stay as deprecated aliases for one minor version, so code compiles unchanged. THE BREAKING PART is the data-slots, which cannot have an alias: `popover-panel`, `menu-panel`, `context-menu-panel`, `drawer-panel`, `sheet-panel` and `modal-surface` are now `popover-content`, `menu-content`, `context-menu-content`, `drawer-content`, `sheet-content` and `modal-content`; the fx glass recipe targets the new names. `container` was already on the content part in all seven overlays; five docs (Popover, Drawer, Sheet, Modal, Tooltip) listed it and other content-part props as if they sat on the root, and now key them `Content.*`. Radio gains `Radio.Group`, a compound part as `Avatar.Group` is; `RadioGroup` is the same component. CONVENTIONS §1 records both rules.",
+  "affects": [
+    "component:popover",
+    "component:menu",
+    "component:context-menu",
+    "component:drawer",
+    "component:sheet",
+    "component:modal",
+    "component:tooltip",
+    "component:radio",
+    "slot:popover-content",
+    "slot:menu-content",
+    "slot:context-menu-content",
+    "slot:drawer-content",
+    "slot:sheet-content",
+    "slot:modal-content",
+    "part:Content",
+    "part:Radio.Group"
+  ],
+  "migration": {
+    "manual": "Rename `.Panel` and `Modal.Surface` to `.Content` (the old names keep compiling until the next minor version). Update CSS or tests that select `[data-slot=\"popover-panel\"]` and the other five old slot names to the `-content` names. `RadioGroup` can stay or become `Radio.Group`."
+  }
+}

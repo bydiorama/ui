@@ -14,7 +14,10 @@ import { motionMicro } from "@/lib/motion";
 import { Button } from "@/ui/button";
 
 import type { OwnedSlot } from "@/lib/data-slot";
-export type BannerVariant = "neutral" | "info" | "success" | "warning" | "danger";
+/** The status colour (#96): one name, `intent`, in Banner, Badge, Toast, Avatar and Meter. */
+export type BannerIntent = "neutral" | "info" | "success" | "warning" | "danger";
+/** @deprecated Renamed `BannerIntent` (#96). */
+export type BannerVariant = BannerIntent;
 
 /**
  * Intent roles, never palette steps. The sheet drew `--ui-blue-90` on
@@ -25,16 +28,16 @@ export type BannerVariant = "neutral" | "info" | "success" | "warning" | "danger
  * dark 4.67 / 9.04 / 9.09 / 7.93 / 6.48:1 (the 2026-11-03 warm-ink ramp, on
  * which the neutral ground is the sunken FILL). All clear AA.
  */
-const VARIANT = {
+const INTENT = {
   neutral: "bg-sunken text-ink-muted",
   info: "bg-info-subtle text-info",
   success: "bg-success-subtle text-success",
   warning: "bg-warning-subtle text-warning",
   danger: "bg-danger-subtle text-danger",
-} as const satisfies Record<BannerVariant, string>;
+} as const satisfies Record<BannerIntent, string>;
 
 interface BannerContextValue {
-  variant: BannerVariant;
+  intent: BannerIntent;
   hasIcon: boolean;
 }
 
@@ -43,7 +46,10 @@ const BannerContext = createContext<BannerContextValue | null>(null);
 interface BannerBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "title"> {
   /** The message. Kept a slot rather than a string so it can carry a link. */
   children: ReactNode;
-  variant?: BannerVariant;
+  /** The status colour. Defaults to neutral. */
+  intent?: BannerIntent;
+  /** @deprecated Renamed `intent` (#96). The alias goes in the next minor version. */
+  variant?: BannerIntent;
   /**
    * Slot: leading glyph, never wrapped (§3). Decorative — pass it `aria-hidden`
    * and do not rely on colour alone (WCAG 1.4.1).
@@ -104,7 +110,8 @@ export type BannerProps = BannerBaseProps & DismissProps & OwnedSlot;
 const BannerRoot = forwardRef<HTMLDivElement, BannerProps>(function Banner(
   {
     children,
-    variant = "neutral",
+    intent: intentProp,
+    variant: legacyVariant,
     icon,
     title,
     action,
@@ -116,6 +123,7 @@ const BannerRoot = forwardRef<HTMLDivElement, BannerProps>(function Banner(
   },
   ref,
 ) {
+  const intent = intentProp ?? legacyVariant ?? "neutral";
   const hasTitle = title !== undefined && title !== null && title !== false;
   const isRich = hasTitle || action !== undefined;
 
@@ -128,11 +136,11 @@ const BannerRoot = forwardRef<HTMLDivElement, BannerProps>(function Banner(
   );
 
   return (
-    <BannerContext.Provider value={{ variant, hasIcon: icon !== undefined }}>
+    <BannerContext.Provider value={{ intent, hasIcon: icon !== undefined }}>
       <div
         ref={ref}
         data-slot="banner"
-        data-variant={variant}
+        data-intent={intent}
         {...(isLive ? { role: "status", "aria-live": "polite" } : {})}
         className={cn(
           "w-full gap-sm rounded-md p-lg",
@@ -151,7 +159,7 @@ const BannerRoot = forwardRef<HTMLDivElement, BannerProps>(function Banner(
                 hasTitle ? "items-start" : "items-center",
               ]
             : "flex items-center",
-          VARIANT[variant],
+          INTENT[intent],
           className,
         )}
         {...rest}
@@ -227,7 +235,7 @@ const ACTION_OUTLINE = {
     "ring-warning text-warning not-data-disabled:hover:ring-warning not-data-disabled:hover:bg-warning/10 not-data-disabled:active:text-warning not-data-disabled:active:bg-warning/15",
   danger:
     "ring-ink-on-danger-subtle text-ink-on-danger-subtle not-data-disabled:hover:ring-ink-on-danger-subtle not-data-disabled:hover:bg-ink-on-danger-subtle/10 not-data-disabled:active:text-ink-on-danger-subtle not-data-disabled:active:bg-ink-on-danger-subtle/15",
-} as const satisfies Record<Exclude<BannerVariant, "info">, string>;
+} as const satisfies Record<Exclude<BannerIntent, "info">, string>;
 
 export type BannerActionProps = Omit<
   ComponentPropsWithoutRef<typeof Button>,
@@ -258,15 +266,15 @@ const BannerAction = forwardRef<HTMLElement, BannerActionProps>(function BannerA
   ref,
 ) {
   const banner = useContext(BannerContext);
-  const variant = banner?.variant ?? "neutral";
+  const intent = banner?.intent ?? "neutral";
   return (
     <Button
       ref={ref}
       data-slot="banner-action"
-      variant={variant === "info" ? "primary" : "outline"}
+      variant={intent === "info" ? "primary" : "outline"}
       size="md"
       className={cn(
-        variant !== "info" && ACTION_OUTLINE[variant],
+        intent !== "info" && ACTION_OUTLINE[intent],
         // Beside the message, centred on the block…
         "self-center",
         // …and in a narrow banner, UNDER it, in the text column: row 2, the

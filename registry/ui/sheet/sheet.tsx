@@ -118,14 +118,14 @@ interface SheetOverflow {
   bottom: boolean;
 }
 
-interface SheetPanelValue {
+interface SheetContentValue {
   /** The dialog's accessible name, reused to name the scroll region. */
   label: string;
   overflow: SheetOverflow;
   setOverflow: (next: SheetOverflow) => void;
 }
 
-const SheetPanel_ = createContext<SheetPanelValue | null>(null);
+const SheetContent_ = createContext<SheetContentValue | null>(null);
 
 export interface SheetProps extends OwnedSlot {
   children: ReactNode;
@@ -205,7 +205,7 @@ function SheetTrigger({ children, render, className }: SheetTriggerProps) {
   );
 }
 
-export interface SheetPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "aria-label">, OwnedSlot {
+export interface SheetContentProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "aria-label">, OwnedSlot {
   /**
    * Refused, not overridden. `label` sets aria-label, so a second one would be
    * silently discarded, and a dialog quietly announcing the wrong name is the
@@ -265,7 +265,7 @@ export interface SheetPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "t
   finalFocus?: SheetFocusTarget;
 }
 
-function SheetPanel({
+function SheetContent({
   children,
   className,
   label,
@@ -275,7 +275,7 @@ function SheetPanel({
   initialFocus,
   finalFocus,
   ...rest
-}: SheetPanelProps) {
+}: SheetContentProps) {
   const [overflow, setOverflowState] = useState<SheetOverflow>({ top: false, bottom: false });
 
   // Bail out when nothing changed. `Sheet.Body` measures on every scroll event,
@@ -286,7 +286,7 @@ function SheetPanel({
     setOverflowState((prev) => (prev.top === next.top && prev.bottom === next.bottom ? prev : next));
   }, []);
 
-  const value = useMemo<SheetPanelValue>(
+  const value = useMemo<SheetContentValue>(
     () => ({ label, overflow, setOverflow }),
     [label, overflow, setOverflow],
   );
@@ -311,7 +311,7 @@ function SheetPanel({
           ...(finalFocus ? { finalFocus: toBaseFocus(finalFocus) } : {}),
         })}
         aria-label={label}
-        data-slot="sheet-panel"
+        data-slot="sheet-content"
         data-side={side}
         data-size={size}
         data-overflow-top={overflow.top || undefined}
@@ -371,7 +371,7 @@ function SheetPanel({
           className,
         )}
       >
-        <SheetPanel_.Provider value={value}>{children}</SheetPanel_.Provider>
+        <SheetContent_.Provider value={value}>{children}</SheetContent_.Provider>
       </BaseDialog.Popup>
     </BaseDialog.Portal>
   );
@@ -473,7 +473,7 @@ export type SheetBodyProps = HTMLAttributes<HTMLDivElement> & OwnedSlot;
  * this part existed — a header scrolls away with the content it labels.
  */
 function SheetBody({ className, children, ...rest }: SheetBodyProps) {
-  const ctx = useContext(SheetPanel_);
+  const ctx = useContext(SheetContent_);
   const node = useRef<HTMLDivElement | null>(null);
   const setOverflow = ctx?.setOverflow;
 
@@ -590,10 +590,15 @@ function SheetClose({ children, render, className }: SheetCloseProps) {
 
 export const Sheet = Object.assign(SheetRoot, {
   Trigger: SheetTrigger,
-  Panel: SheetPanel,
+  Content: SheetContent,
+  /** @deprecated Renamed `Sheet.Content` (#97). The alias goes in the next minor version. */
+  Panel: SheetContent,
   Header: SheetHeader,
   Title: SheetTitle,
   Body: SheetBody,
   Footer: SheetFooter,
   Close: SheetClose,
 });
+
+/** @deprecated Renamed `SheetContentProps` (#97). */
+export type SheetPanelProps = SheetContentProps;

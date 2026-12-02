@@ -46,7 +46,7 @@ export function PropsReference({ title, props, visible = 6 }: { title: string; p
                 <tr className={isExtra ? "props-row props-extra" : "props-row"} data-collapsed={isHidden || undefined} data-open={isOpen || undefined}>
                   <th scope="row" className="props-name">{name}</th>
                   <td className="props-type" data-label="Type">
-                    {chips ? <span className="props-chips">{chips.map(chip => <Badge key={chip} variant="neutral" size="sm" shape="full">{chip}</Badge>)}</span> : <span>{prop.type ?? "—"}</span>}
+                    {chips ? <span className="props-chips">{chips.map(chip => <Badge key={chip} intent="neutral" size="sm" shape="full">{chip}</Badge>)}</span> : <span>{prop.type ?? "—"}</span>}
                   </td>
                   <td className="props-default" data-label="Default">{plainDefault(prop.default)}</td>
                   <td className="props-toggle">

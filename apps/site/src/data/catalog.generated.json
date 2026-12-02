@@ -1,5 +1,5 @@
 {
-  "sourceHash": "0e257d7f5b27ccf952dfe7e902f2d82f4cd27904dc255f6b681f7e61c2807800",
+  "sourceHash": "5d09a13f46e63b99eb4744b969cdeb7bc2b6e4e8188725aac6324a9915b47e9e",
   "categories": [
     "Actions",
     "Forms",
@@ -834,7 +834,7 @@
             "notes": "The '+N' tile. Deliberately the same tile as an avatar with no photo, and a child of the group like any other, so it gets its seam from the same rule."
           }
         ],
-        "composition": "Avatar\n├─ name          string (required) — alt text, and the source of the initials\n├─ src?          string — a photo; omit for initials\n├─ initials?     string — override the derived pair\n├─ status?       \"success\" | \"neutral\" | \"danger\"\n└─ statusLabel   string — REQUIRED whenever status is set\n\nAvatar.Group\n├─ children      Avatar elements, as direct siblings\n├─ max?          number — show this many, the rest become \"+N\"\n└─ overflowLabel string — REQUIRED whenever max is set",
+        "composition": "Avatar\n├─ name          string (required) — alt text, and the source of the initials\n├─ src?          string — a photo; omit for initials\n├─ initials?     string — override the derived pair\n├─ intent?       \"success\" | \"neutral\" | \"danger\"\n└─ statusLabel   string — REQUIRED whenever intent is set\n\nAvatar.Group\n├─ children      Avatar elements, as direct siblings\n├─ max?          number — show this many, the rest become \"+N\"\n└─ overflowLabel string — REQUIRED whenever max is set",
         "props": {
           "name": {
             "type": "string",
@@ -859,13 +859,13 @@
             "default": "\"soft\"",
             "notes": "Button's two words for the same two shapes (§2), and the two the sheet's own layers are named after. The soft radius per size is Button's soft radius per size, so a row of both is concentric. RENAMED from circle|rounded — see the ledger."
           },
-          "status": {
+          "intent": {
             "type": "\"success\" | \"neutral\" | \"danger\"",
-            "notes": "A dot on the corner. Intent vocabulary, as everywhere else. The fills are the intent ROLES rather than the sheet's values — see needsDesign for the two the sheet got wrong."
+            "notes": "A status dot on the corner. The same prop name in Banner, Badge, Toast and Meter. The old name `status` still works as a deprecated alias until the next minor version (#96). The fills are the intent ROLES rather than the sheet's values — see needsDesign for the two the sheet got wrong."
           },
           "statusLabel": {
             "type": "string",
-            "notes": "REQUIRED by the type whenever status is set, the same shape isIconOnly uses for aria-label. A dot is colour and position only, so on its own it tells a screen-reader user nothing — WCAG 1.4.1 exactly. Rendered sr-only next to the name so the two are announced together."
+            "notes": "REQUIRED by the type whenever intent is set, the same shape isIconOnly uses for aria-label. A dot is colour and position only, so on its own it tells a screen-reader user nothing — WCAG 1.4.1 exactly. Rendered sr-only next to the name so the two are announced together."
           },
           "max": {
             "type": "number",
@@ -890,7 +890,7 @@
         "do": [
           "Always pass the full name, even with a photo — it is the alt text.",
           "Drop an avatar on any ground you like — a card, a menu panel, a table row, a photograph. It carries no edge of its own, so there is nothing to reconcile.",
-          "Pass statusLabel with every status; the type will insist, and the reason is that a colour is not a message.",
+          "Pass statusLabel with every intent; the type will insist, and the reason is that a colour is not a message.",
           "Pass Avatar children to Avatar.Group as direct siblings, and give the group the same size and shape the children carry.",
           "Use initials for brand marks and mononyms rather than faking a two-word name."
         ],
@@ -951,7 +951,7 @@
           "The 1.5px seam measures 1.19:1 against the initials well it separates, so two overlapping initials-avatars are divided by a nearly invisible line. Against a photograph it reads; against another `bg-sunken` tile it barely does. Worth a role of its own rather than the ground colour.",
           "The seam is not RTL-tested. A box-shadow offset has no logical form, so the leading edge is handled with an `rtl:` variant rather than by the same mechanism `-space-x-*` uses. Nothing in this library renders RTL yet.",
           "No hover, focus or pressed state is drawn, and an avatar is frequently a button or a link (it opens a profile). Nothing here is interactive yet; a consumer wrapping one in a Button gets Button's states, which may or may not be what is wanted.",
-          "The intent family has no NEUTRAL solid. The neutral dot reuses --ui-text-muted, which is what Banner's neutral variant uses, but it is an ink role serving as a fill. If neutral status is going to recur, --ui-intent-neutral-fg is the role that is missing.",
+          "The intent family has no NEUTRAL solid. The neutral dot reuses --ui-text-muted, which is what Banner's neutral intent uses, but it is an ink role serving as a fill. If neutral status is going to recur, --ui-intent-neutral-fg is the role that is missing.",
           "No image-loading or image-error state is drawn; a slow photo shows an empty frame rather than the initials it could fall back to."
         ],
         "knownGaps": [
@@ -1225,12 +1225,12 @@
         "lead": "Gives a status a name, so colour does not have to explain it alone.",
         "name": "Badge",
         "status": "stable",
-        "summary": "A short status or selection label. Seven variants, two sizes, pill or rounded, with an optional trailing slot.",
+        "summary": "A short status or selection label: five intents for a status, selected or unselected for a choice, two sizes, pill or rounded, with an optional trailing slot.",
         "anatomy": [
           {
             "part": "root",
             "slot": "badge",
-            "notes": "A <span>. Carries data-variant and data-size."
+            "notes": "A <span>. Carries data-intent for a status or data-selected for a choice, and data-size."
           },
           {
             "part": "label",
@@ -1275,10 +1275,14 @@
         ],
         "composition": "Badge\n├─ children   ReactNode — the label\n└─ iconEnd?   ReactElement — arrow, check, or a real <button> for remove",
         "props": {
-          "variant": {
-            "type": "\"selected\" | \"unselected\" | \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
-            "default": "\"unselected\"",
-            "notes": "selected is the brand fill; unselected is outlined; neutral, info, success, warning and danger are tinted labels with no border, so a row of them reads as data rather than controls. NEUTRAL is for status data with no intent — an industry, a type, a plan tier — which is the commonest badge in an admin table and had no answer before: `unselected` is a choice state wearing an outline, and tinting a category green teaches nothing when the value never varies. Same two roles as Banner's own neutral (§2 — one vocabulary per concept)."
+          "intent": {
+            "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
+            "notes": "A STATUS: tinted labels with no border, so a row of them reads as data rather than controls. The same prop name in Banner, Toast, Avatar and Meter. Set intent or isSelected, never both; the type takes one or the other. The old `variant` still works as a deprecated alias until the next minor version (#96)."
+          },
+          "isSelected": {
+            "type": "boolean",
+            "default": "false",
+            "notes": "A CHOICE: true is the brand fill, false is outlined, and a badge with no intent is an unselected choice. Multiselect's chips and ChatQuestionnaire's answers use it. NEUTRAL (an intent) is for status data with no intent — an industry, a type, a plan tier — which is the commonest badge in an admin table and had no answer before: `unselected` is a choice state wearing an outline, and tinting a category green teaches nothing when the value never varies. Same two roles as Banner's own neutral (§2 — one vocabulary per concept)."
           },
           "size": {
             "type": "\"md\" | \"sm\"",
@@ -1298,7 +1302,7 @@
         "do": [
           "Keep the label to one or two words — a badge is a label, not a sentence.",
           "Pass a real <button aria-label=\"Remove X\"> into iconEnd for removable tags.",
-          "Use success/warning/danger for state, neutral for categorical data with no state, selected/unselected for choice; do not mix the meanings."
+          "Use intent success/warning/danger for state, intent neutral for categorical data with no state, isSelected for a choice; do not mix the meanings."
         ],
         "dont": [
           "Do not try to make the Badge itself interactive — onClick, onKeyDown and tabIndex are removed from the prop type, because a click handler on a <span> has no role, no focus and no keyboard path. Put the control in iconEnd, or wrap the badge in a real button.",
@@ -1790,7 +1794,7 @@
           {
             "part": "root",
             "slot": "banner",
-            "notes": "A <div>. Carries data-variant. radius-md, p-lg, gap-sm."
+            "notes": "A <div>. Carries data-intent. radius-md, p-lg, gap-sm."
           },
           {
             "part": "icon",
@@ -1823,17 +1827,17 @@
             "notes": "A real <button> with a required accessible name, in a 24px target around a 16px glyph."
           }
         ],
-        "composition": "Banner\n├─ children       ReactNode (required) — the message\n├─ variant?       neutral | info | success | warning | danger\n├─ icon?          ReactElement — leading glyph, never wrapped\n├─ title?         ReactNode — a label-md line above the message\n├─ action?        <Banner.Action onClick | render>Label</Banner.Action>\n├─ isLive?        announce on appearance\n└─ onDismiss? + dismissLabel?   — the two travel together at the type level",
+        "composition": "Banner\n├─ children       ReactNode (required) — the message\n├─ intent?        neutral | info | success | warning | danger\n├─ icon?          ReactElement — leading glyph, never wrapped\n├─ title?         ReactNode — a label-md line above the message\n├─ action?        <Banner.Action onClick | render>Label</Banner.Action>\n├─ isLive?        announce on appearance\n└─ onDismiss? + dismissLabel?   — the two travel together at the type level",
         "props": {
           "children": {
             "type": "ReactNode",
             "required": true,
             "notes": "A slot rather than a string so the message can carry a link."
           },
-          "variant": {
+          "intent": {
             "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
             "default": "\"neutral\"",
-            "notes": "Intent ROLES, never palette steps — the sheet drew --ui-blue-90 and --ui-red-40 directly, which do not re-skin with a brand."
+            "notes": "The status colour, the same prop name in Badge, Toast, Avatar and Meter. Intent ROLES, never palette steps — the sheet drew --ui-blue-90 and --ui-red-40 directly, which do not re-skin with a brand. The old name `variant` still works as a deprecated alias until the next minor version (#96)."
           },
           "icon": {
             "type": "ReactElement",
@@ -1868,7 +1872,7 @@
           "Put a Banner inside a Popover panel as a plain child — it is boxed, so it sits flush at the panel's padding rather than taking the unboxed inset."
         ],
         "dont": [
-          "Do not convey the meaning through variant colour alone — the message text must say it (WCAG 1.4.1).",
+          "Do not convey the meaning through the intent's colour alone — the message text must say it (WCAG 1.4.1).",
           "Do not use a Banner for something requiring acknowledgement; that is a Modal.",
           "Do not pass a bare glyph as children to make an icon-only banner — the message is the point.",
           "Do not set onDismiss without dismissLabel; it will not compile, which is the point.",
@@ -1938,8 +1942,8 @@
           ]
         },
         "knownGaps": [
-          "The sheet draws three variants — neutral, info and danger. success and warning are DERIVED from the existing intent roles for completeness and are not in the design; confirm with design.",
-          "The sheet gives the neutral variant a leading glyph and the danger variant a dismiss control, and neither the reverse; the component allows any combination.",
+          "The sheet draws three intents — neutral, info and danger. success and warning are DERIVED from the existing intent roles for completeness and are not in the design; confirm with design.",
+          "The sheet gives the neutral banner a leading glyph and the danger banner a dismiss control, and neither the reverse; the component allows any combination.",
           "Title and action are CLOSED (2026-11-02, #9): drawn on the #9 Proposals sheet in every intent, narrow and dark, with the action's treatment set by the owner's Audit #9 redesign. Neutral and success actions were not drawn by the owner and follow the same rule (an outline in the banner's ink).",
           "Banner.Action knows the narrow placement; a caller who puts some other element in the action slot gets the wide layout only (it does not carry the container-query classes)."
         ],
@@ -8797,7 +8801,7 @@
           },
           {
             "part": "preview",
-            "slot": "popover-panel",
+            "slot": "popover-content",
             "notes": "The Popover primitive's panel at 320px with gap-md — its own surface, edge, shadow and radius-lg, opened gap-xs (4px) below the marker, start-aligned. Tagged data-chat-sources-preview."
           },
           {
@@ -11307,6 +11311,11 @@
             "type": "string",
             "notes": "Announced through aria-describedby alongside any error."
           },
+          "isInvalid": {
+            "type": "boolean",
+            "default": "false",
+            "notes": "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)."
+          },
           "errorText": {
             "type": "string",
             "notes": "Its presence sets aria-invalid and the danger edge."
@@ -11774,7 +11783,7 @@
           {
             "part": "retry",
             "slot": "combobox-retry",
-            "notes": "\"Try again\" under a list error: a real option row with a leading RefreshCw, so the keyboard reaches it. Runs onRetry; commits nothing; keeps the list open."
+            "notes": "\"Try again\" under a list error: a real option row with a leading RefreshCw, so the keyboard reaches it. Runs onRetryAction; commits nothing; keeps the list open."
           },
           {
             "part": "action region",
@@ -11792,7 +11801,7 @@
             "notes": "caption, on the same text lane as the label. Error first, both in aria-describedby."
           }
         ],
-        "composition": "Combobox   label (required) / isLabelHidden?\n           items (required)   ComboboxItem[] | ComboboxItemGroup[]\n                              ComboboxItem      { value, label, href?, isDisabled? }\n                              ComboboxItemGroup { label, items: ComboboxItem[] }\n           value? / defaultValue? / onValueChange?          committed value, by item value\n           inputValue? / defaultInputValue? / onInputValueChange?   the text (async hook)\n           onSubmitText?                                    Enter with nothing highlighted\n           filter?   (item, query) => boolean | null        null = items already filtered\n           isLoading? / loadingMessage?\n           emptyMessage?   string | (query) => string\n           listError? / onRetry? / retryLabel?               the LIST failed, not the field\n           resultsMessage?   (count) => string\n           action?   <ComboboxAction icon? onAction={(query) => …}>\n                       string | (query) => ReactNode\n                     </ComboboxAction>\n           size? / shape? / surface? / icon? / hasTrigger?\n           placeholder? / isDisabled? / isRequired? / helperText? / errorText?\n           triggerLabel? / clearLabel? / linkRender? / container? / className?",
+        "composition": "Combobox   label (required) / isLabelHidden?\n           items (required)   ComboboxItem[] | ComboboxItemGroup[]\n                              ComboboxItem      { value, label, href?, isDisabled? }\n                              ComboboxItemGroup { label, items: ComboboxItem[] }\n           value? / defaultValue? / onValueChange?          committed value, by item value\n           inputValue? / defaultInputValue? / onInputValueChange?   the text (async hook)\n           onSubmitAction?                                    Enter with nothing highlighted\n           filter?   (item, query) => boolean | null        null = items already filtered\n           isLoading? / loadingMessage?\n           emptyMessage?   string | (query) => string\n           listError? / onRetryAction? / retryLabel?               the LIST failed, not the field\n           resultsMessage?   (count) => string\n           action?   <ComboboxAction icon? onAction={(query) => …}>\n                       string | (query) => ReactNode\n                     </ComboboxAction>\n           size? / shape? / surface? / icon? / hasTrigger?\n           placeholder? / isDisabled? / isRequired? / helperText? / errorText?\n           triggerLabel? / clearLabel? / linkRender? / container? / className?",
         "props": {
           "label": {
             "type": "string",
@@ -11820,9 +11829,9 @@
             "type": "(inputValue: string) => void",
             "notes": "Every change to the text. The async hook: debounce and abort in the caller (the component holds no timers and no fetch), pass results back as items, set filter={null}."
           },
-          "onSubmitText": {
+          "onSubmitAction": {
             "type": "(text: string) => void",
-            "notes": "Enter with nothing highlighted — the free text, as typed. The list closes; a surrounding form still submits natively. Named onSubmitText, not onSubmit, because a form's onSubmit receives an event and this receives a string."
+            "notes": "Enter with nothing highlighted — the free text, as typed. The list closes; a surrounding form still submits natively. Named onSubmitAction, not onSubmit, because a form's onSubmit receives an event and this receives a string."
           },
           "filter": {
             "type": "((item, query) => boolean) | null",
@@ -11843,9 +11852,9 @@
             "type": "string",
             "notes": "The LIST failed. A status row with AlertCircle; the field stays valid (no aria-invalid). Field validation is errorText."
           },
-          "onRetry": {
+          "onRetryAction": {
             "type": "() => void",
-            "notes": "Adds Try again as an option under listError."
+            "notes": "Adds Try again as an option under listError. The name ChatMessage and ChatProgress use for the same command; the old `onRetry` still works as a deprecated alias until the next minor version (#95)."
           },
           "resultsMessage": {
             "type": "(count) => string",
@@ -11880,6 +11889,11 @@
             "type": "ReactElement",
             "default": "<a />",
             "notes": "Your router's Link (§9: no framework imports). Receives href, the option role and the row classes."
+          },
+          "isInvalid": {
+            "type": "boolean",
+            "default": "false",
+            "notes": "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)."
           },
           "errorText": {
             "type": "string",
@@ -11928,7 +11942,7 @@
             },
             {
               "key": "Enter",
-              "does": "On an option: commit and close. On a link: follow it, commit nothing. On the action: run it with the query and close. On Try again: retry, keep the list open. With nothing highlighted: onSubmitText(text), close."
+              "does": "On an option: commit and close. On a link: follow it, commit nothing. On the action: run it with the query and close. On Try again: retry, keep the list open. With nothing highlighted: onSubmitAction(text), close."
             },
             {
               "key": "Escape",
@@ -12184,6 +12198,24 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-02-combobox-command-names",
+          "date": "2026-12-02",
+          "item": "combobox",
+          "kind": "addition",
+          "summary": "Combobox names its two commands the way ChatMessage, ChatProgress and ChatComposer do (#95): `onRetry` is `onRetryAction` and `onSubmitText` is `onSubmitAction`. The old names stay as deprecated aliases for one minor version. CONVENTIONS §1 now says what `on*Action` means: work the app starts from a control the component draws, async or not (none of the existing ones is async). `on{Verb}` is a change to the component's own UI the app mirrors, so Banner's `onDismiss` (hide a notice) and Thumbnail's `onRemove` (take an item out of a set) stay as two verbs for two jobs.",
+          "affects": [
+            "component:combobox",
+            "prop:onRetryAction",
+            "prop:onSubmitAction",
+            "prop:onRetry",
+            "prop:onSubmitText"
+          ],
+          "migration": {
+            "manual": "Rename `onRetry` to `onRetryAction` and `onSubmitText` to `onSubmitAction` before the next minor version."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-typed-docs-name-alternatives",
@@ -12473,8 +12505,8 @@
           },
           {
             "part": "panel",
-            "slot": "context-menu-panel",
-            "notes": "role=menu, from the SHARED menu surface — the same recipe Menu.Panel uses. Anchored to the POINTER, not to an element, so it takes no side or align."
+            "slot": "context-menu-content",
+            "notes": "role=menu, from the SHARED menu surface — the same recipe Menu.Content uses. Anchored to the POINTER, not to an element, so it takes no side or align."
           },
           {
             "part": "rows",
@@ -12482,7 +12514,7 @@
             "notes": "Menu's own parts, used inside this root. Not re-exported here: one surface, one set of parts."
           }
         ],
-        "composition": "ContextMenu                  isOpen? / defaultIsOpen? / onOpenChange?\n├─ ContextMenu.Trigger       render? — the region that responds to a right-click\n└─ ContextMenu.Panel         container?\n   ├─ Menu.Item              icon? / trailing? / isDisabled? / onSelect?\n   ├─ Menu.Separator\n   └─ Menu.Group label=\"…\"",
+        "composition": "ContextMenu                  isOpen? / defaultIsOpen? / onOpenChange?\n├─ ContextMenu.Trigger       render? — the region that responds to a right-click\n└─ ContextMenu.Content         container?\n   ├─ Menu.Item              icon? / trailing? / isDisabled? / onSelect?\n   ├─ Menu.Separator\n   └─ Menu.Group label=\"…\"",
         "props": {
           "isOpen": {
             "type": "boolean",
@@ -12500,7 +12532,7 @@
             "type": "ReactElement",
             "notes": "Slot: the region itself. Never wrapped (§3) — the hit area is the caller's own element."
           },
-          "Panel.container": {
+          "Content.container": {
             "type": "HTMLElement | null",
             "notes": "Where to portal. Theme tokens are INHERITED custom properties, so a panel on document.body leaves a brand scope behind and paints theme zero."
           }
@@ -13096,6 +13128,11 @@
           "helperText": {
             "type": "string",
             "notes": "Persistent guidance, announced through aria-describedby alongside any error."
+          },
+          "isInvalid": {
+            "type": "boolean",
+            "default": "false",
+            "notes": "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)."
           },
           "errorText": {
             "type": "string",
@@ -14400,7 +14437,7 @@
           },
           {
             "part": "panel",
-            "slot": "drawer-panel",
+            "slot": "drawer-content",
             "notes": "The drawer. Inset 4px on three sides, radius-lg on all four corners, bg-base with a 1px edge and shadow-md. Capped at 80% of the viewport."
           },
           {
@@ -14434,23 +14471,23 @@
             "notes": "p-lg, gap-sm, and a COLUMN — buttons stack full width, unlike Modal's row."
           }
         ],
-        "composition": "Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Drawer.Trigger          render={<Button>…</Button>}\n└─ Drawer.Panel            label (required) / handleLabel? / container? / initialFocus? / finalFocus?\n   ├─ (drag handle)        drawn by Panel, not composed\n   ├─ Drawer.Header?        the 48px chrome band — chromeControls, never a Title\n   │  └─ Drawer.Close       render={<button className={chromeControl()} …/>} — chromeControl from \"@/lib/chrome-control\"\n   ├─ Drawer.Body\n   │  ├─ Drawer.Title?      first child of the Body, not of the band\n   │  └─ <your content>    Inputs, a form, anything\n   └─ Drawer.Footer\n      ├─ <primary action>  <Button isFullWidth shape=\"full\">\n      └─ Drawer.Close      render={<Button variant=\"secondary\" isFullWidth shape=\"full\">Cancel</Button>}",
+        "composition": "Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Drawer.Trigger          render={<Button>…</Button>}\n└─ Drawer.Content            label (required) / handleLabel? / container? / initialFocus? / finalFocus?\n   ├─ (drag handle)        drawn by Panel, not composed\n   ├─ Drawer.Header?        the 48px chrome band — chromeControls, never a Title\n   │  └─ Drawer.Close       render={<button className={chromeControl()} …/>} — chromeControl from \"@/lib/chrome-control\"\n   ├─ Drawer.Body\n   │  ├─ Drawer.Title?      first child of the Body, not of the band\n   │  └─ <your content>    Inputs, a form, anything\n   └─ Drawer.Footer\n      ├─ <primary action>  <Button isFullWidth shape=\"full\">\n      └─ Drawer.Close      render={<Button variant=\"secondary\" isFullWidth shape=\"full\">Cancel</Button>}",
         "props": {
-          "label": {
+          "Content.label": {
             "type": "string",
             "required": true,
             "notes": "On Panel. A dialog with no accessible name is announced as 'dialog' and nothing else. Drawer.Title is visible content and is not wired to it automatically — use the same words in both."
           },
-          "handleLabel": {
+          "Content.handleLabel": {
             "type": "string",
             "default": "\"Close\"",
             "notes": "The handle is a real button as well as a drag target, so it needs a name. Rename it when 'Close' would be ambiguous on the screen."
           },
-          "Panel.initialFocus": {
+          "Content.initialFocus": {
             "type": "RefObject<HTMLElement | null> | (() => HTMLElement | null)",
             "notes": "Where focus lands when the drawer opens. The default is the first tabbable element inside it, which is the drag handle, and that handle is also a close button. Pass the ref of the control the drawer exists for. A function is called at open time; returning null, or a ref that is still empty, keeps the default rather than dropping focus. Restated as DrawerFocusTarget, the same shape as Sheet's SheetFocusTarget, and deliberately not Base UI's, whose `false` would leave focus behind the scrim."
           },
-          "Panel.finalFocus": {
+          "Content.finalFocus": {
             "type": "RefObject<HTMLElement | null> | (() => HTMLElement | null)",
             "notes": "Where focus goes when the drawer closes. The default is the trigger, or whatever was focused before it opened. Set it when that element will be gone. Same fallback rule as initialFocus."
           },
@@ -14471,19 +14508,19 @@
             "default": "true",
             "notes": "Escape and scrim-tap. It does NOT disable the drag: the handle is the drawer's defining affordance, and a drawer you can grab but not move is broken furniture. Use a Modal if the decision genuinely cannot be deferred."
           },
-          "Panel.snapPoints": {
+          "Content.snapPoints": {
             "type": "number[]",
             "notes": "Resting heights as fractions of the viewport, ASCENDING — [0.5, 0.9]. Omit for one content-sized height. Rendered in `dvh` rather than `vh`, because on mobile `vh` is the viewport with the browser chrome hidden, so a 0.5 drawer is not half of what anyone can see. An empty array falls back rather than rendering a zero-height panel."
           },
-          "Panel.snapPoint": {
+          "Content.snapPoint": {
             "type": "number",
             "notes": "Controlled detent, as an INDEX into snapPoints — not the fraction."
           },
-          "Panel.onSnapPointChange": {
+          "Content.onSnapPointChange": {
             "type": "(index: number) => void",
             "notes": "One callback for every path — drag, tap and controlled update all go through it (§1)."
           },
-          "container": {
+          "Content.container": {
             "type": "HTMLElement | null",
             "default": "document.body",
             "notes": "Where the panel is portalled. Theme tokens are INHERITED custom properties, so a panel in the body leaves any brand scope on a wrapper and paints theme zero. See sheet.doc.ts for why it is a prop rather than automatic."
@@ -16537,7 +16574,7 @@
             "notes": "A label row plus a Slider. One for zoom, one for rotation."
           }
         ],
-        "composition": "Modal\n└─ Modal.Surface\n   ├─ Modal.Title            \"Adjust image\"\n   ├─ ImageEdit\n   │  ├─ src / alt           required\n   │  ├─ shape?              \"rect\" | \"circle\"\n   │  ├─ zoom? / defaultZoom? / onZoomChange? / minZoom? / maxZoom?\n   │  │                      percent of the cover fit: 100 = just fills the crop (default 100, range 100–300)\n   │  ├─ hasRotation?        draws the second control\n   │  └─ rotation? / defaultRotation? / onRotationChange? / maxRotation?\n   └─ Modal.Footer\n      ├─ Button variant=\"outline\"   Cancel\n      └─ Button                     Apply",
+        "composition": "Modal\n└─ Modal.Content\n   ├─ Modal.Title            \"Adjust image\"\n   ├─ ImageEdit\n   │  ├─ src / alt           required\n   │  ├─ shape?              \"rect\" | \"circle\"\n   │  ├─ zoom? / defaultZoom? / onZoomChange? / minZoom? / maxZoom?\n   │  │                      percent of the cover fit: 100 = just fills the crop (default 100, range 100–300)\n   │  ├─ hasRotation?        draws the second control\n   │  └─ rotation? / defaultRotation? / onRotationChange? / maxRotation?\n   └─ Modal.Footer\n      ├─ Button variant=\"outline\"   Cancel\n      └─ Button                     Apply",
         "props": {
           "src": {
             "type": "string",
@@ -16976,7 +17013,7 @@
             "notes": "The second line. Same inset, quieter ink, still AA."
           }
         ],
-        "composition": "ImageOverlay\n├─ src        string (required)\n├─ alt        string (required) — \"\" for a decorative picture\n├─ ratio?     AspectRatio's six named ratios\n├─ variant?   \"scrim\" | \"full\"\n└─ children   what sits on the veil\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"Abstract gradient\" ratio=\"square\">\n  <Badge variant=\"success\">Approved</Badge>\n  <ImageOverlay.Title>Abstract background</ImageOverlay.Title>\n  <ImageOverlay.Description>Photo Library</ImageOverlay.Description>\n</ImageOverlay>\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"\" variant=\"full\">\n  <Button variant=\"secondary\">Download</Button>\n</ImageOverlay>",
+        "composition": "ImageOverlay\n├─ src        string (required)\n├─ alt        string (required) — \"\" for a decorative picture\n├─ ratio?     AspectRatio's six named ratios\n├─ variant?   \"scrim\" | \"full\"\n└─ children   what sits on the veil\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"Abstract gradient\" ratio=\"square\">\n  <Badge intent=\"success\">Approved</Badge>\n  <ImageOverlay.Title>Abstract background</ImageOverlay.Title>\n  <ImageOverlay.Description>Photo Library</ImageOverlay.Description>\n</ImageOverlay>\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"\" variant=\"full\">\n  <Button variant=\"secondary\">Download</Button>\n</ImageOverlay>",
         "props": {
           "src": {
             "type": "string",
@@ -17297,7 +17334,7 @@
             "notes": "ImageUpload.Add — the 92px add tile, a real button."
           }
         ],
-        "composition": "ImageUpload\n├─ label        string (required)\n├─ status?      \"empty\" | \"busy\" | \"attached\" | \"rejected\"\n├─ errorText?   string — its PRESENCE is what makes the state \"rejected\"\n├─ errorDetail? string\n├─ helperText?  string\n├─ prompt?      string   browseLabel?  string   busyText? string\n├─ accept?      string   isMultiple?   boolean  isDisabled? boolean\n├─ preview?     ReactNode — the attached image\n├─ actions?     ReactNode — real Buttons\n└─ onSelect?    (files: File[]) => void — fires for a drop AND for a browse\n\nImageUpload.File\n├─ name         string (required)\n├─ value?       number — omit once finished\n├─ detail?      string   icon? ReactNode\n└─ onCancel + cancelLabel — required together\n\nImageUpload.Grid   children: Thumbnail elements and an ImageUpload.Add\nImageUpload.Add    label (required)",
+        "composition": "ImageUpload\n├─ label        string (required)\n├─ status?      \"empty\" | \"busy\" | \"attached\" | \"rejected\"\n├─ errorText?   string — its PRESENCE makes the state \"rejected\", whatever status says\n├─ errorDetail? string\n├─ helperText?  string\n├─ prompt?      string   browseLabel?  string   busyText? string\n├─ accept?      string   isMultiple?   boolean  isDisabled? boolean\n├─ preview?     ReactNode — the attached image\n├─ actions?     ReactNode — real Buttons\n└─ onSelect?    (files: File[]) => void — fires for a drop AND for a browse\n\nImageUpload.File\n├─ name         string (required)\n├─ value?       number — omit once finished\n├─ detail?      string   icon? ReactNode\n└─ onCancel + cancelLabel — required together\n\nImageUpload.Grid   children: Thumbnail elements and an ImageUpload.Add\nImageUpload.Add    label (required)",
         "props": {
           "label": {
             "type": "string",
@@ -17311,7 +17348,7 @@
           },
           "errorText": {
             "type": "string",
-            "notes": "Its presence puts the field in `rejected`, exactly as on Input — so a caller cannot show a message and forget the state, or set the state and forget the message. Wired to the input through aria-describedby and aria-invalid."
+            "notes": "Its presence puts the field in `rejected`, exactly as on Input, and it wins over `status`: with errorText the state is rejected whatever status says, and status=\"rejected\" without it is rejected with no message (#98) — so a caller cannot show a message and forget the state, or set the state and forget the message. Wired to the input through aria-describedby and aria-invalid."
           },
           "onSelect": {
             "type": "(files: File[]) => void",
@@ -17858,7 +17895,7 @@
             "draw": "--ui-bg-field-disabled fill, value in --ui-text-disabled"
           }
         ],
-        "composition": "Input   size? lg|md|sm · shape? soft|full\n├─ label        string (required) — visually hidden via isLabelHidden\n├─ control\n│  ├─ icon?     ReactElement — griddy-icons only\n│  ├─ input     native <input>\n│  └─ iconEnd?  ReactElement — reveal toggle, unit, clear button,\n│                or a round submit: <Button isIconOnly shape=\"full\"> on a full field\n├─ errorText?   string — presence marks the field invalid\n└─ helperText?  string",
+        "composition": "Input   size? lg|md|sm · shape? soft|full\n├─ label        string (required) — visually hidden via isLabelHidden\n├─ control\n│  ├─ icon?     ReactElement — griddy-icons only\n│  ├─ input     native <input>\n│  └─ iconEnd?  ReactElement — reveal toggle, unit, clear button,\n│                or a round submit: <Button isIconOnly shape=\"full\"> on a full field\n├─ value? / defaultValue? / onValueChange?   (value: string) => void; the native onChange too\n├─ errorText?   string — presence marks the field invalid\n└─ helperText?  string",
         "props": {
           "label": {
             "type": "string",
@@ -17879,6 +17916,18 @@
             "type": "\"soft\" | \"full\"",
             "notes": "Omitted follows the brand controlShape (soft in theme zero); explicit soft/full wins. Theme-shaped fields carry data-shape=theme. soft is the form field (radius-md). full is the capsule a search field draws: rounded-full, with the inline padding one spacing step wider (16 / 12 / 12px at default density, a calc on the density token so it still moves with data-ui-density) because a capsule's ends curve in on the text. A round submit goes in iconEnd: on a full field the end padding collapses to the gap minus the edge whenever the last child is a <button>, so a circle sized lg field + md Button, md + sm, sm + sm sits CONCENTRIC, the same distance from the edge on every side (8 / 8 / 4px at default density; the gap comes from the height tokens, so it holds under every density). A soft field holding a Button at its end wraps it: the field's radius becomes the Button's plus the gap (16 / 12 / 8px in theme zero: 8 + 8, 4 + 8, 4 + 4) and the end gap matches the top one. The Button keeps its own radius; the field's corner is the derived one. A bare <button> (a password reveal glyph) keeps the field's 8px. A project that wants every field's corner alike steps the Button's radius down instead: the field's radius minus the gap, never under --ui-radius-sm. Asserted in the browser test."
           },
+          "value": {
+            "type": "string",
+            "notes": "Controlled text. The native attribute, forwarded to the control."
+          },
+          "defaultValue": {
+            "type": "string",
+            "notes": "Uncontrolled starting text. The native attribute."
+          },
+          "onValueChange": {
+            "type": "(value: string) => void",
+            "notes": "The text after every edit, the same shape as Select, Combobox and DatePicker (#98). The native onChange still fires with the event; pass either."
+          },
           "isDisabled": {
             "type": "boolean",
             "default": "false",
@@ -17892,7 +17941,7 @@
           "isInvalid": {
             "type": "boolean",
             "default": "false",
-            "notes": "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it."
+            "notes": "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)."
           },
           "helperText": {
             "type": "string",
@@ -19139,13 +19188,13 @@
           },
           {
             "part": "panel",
-            "slot": "menu-panel",
+            "slot": "menu-content",
             "notes": "role=menu. radius-md over a 4px inset around radius-sm rows — 4 + 4 = 8, concentric (§6). Capped to --available-height/width, so it shrinks rather than running off a short window."
           },
           {
             "part": "item",
             "slot": "menu-item",
-            "notes": "role=menuitem. p-md, radius-sm, body-md in primary ink at default — the `text-row` role Select's options use, matched BY ROLE so the size, weight and leading cannot drift apart, because two panels on one page should read as one panel. Under data-ui-density=\"compact\" it is a 32px row at 13/400 with an 8px inline inset, from the density-bound row tokens and the stepped `text-row` role (ADR 0026), with no className needed. Pass data-ui-density to Menu.Panel too when the menu opens from a compact subtree, because the panel portals out of it. Carries data-highlighted from the behaviour layer, which is what the arrow keys move."
+            "notes": "role=menuitem. p-md, radius-sm, body-md in primary ink at default — the `text-row` role Select's options use, matched BY ROLE so the size, weight and leading cannot drift apart, because two panels on one page should read as one panel. Under data-ui-density=\"compact\" it is a 32px row at 13/400 with an 8px inline inset, from the density-bound row tokens and the stepped `text-row` role (ADR 0026), with no className needed. Pass data-ui-density to Menu.Content too when the menu opens from a compact subtree, because the panel portals out of it. Carries data-highlighted from the behaviour layer, which is what the arrow keys move."
           },
           {
             "part": "item label",
@@ -19173,7 +19222,7 @@
             "notes": "A row that opens a nested panel beside itself, drawn from the same row recipe as menu-item. Chevron RIGHT — see needsDesign."
           }
         ],
-        "composition": "Menu                       isOpen? / defaultIsOpen? / onOpenChange? / isModal?\n├─ Menu.Trigger render={<Button/>}\n└─ Menu.Panel              side? / align? / sideOffset? / container?\n   ├─ Menu.Item            icon? / trailing? / isDisabled? / onSelect? / render?\n   ├─ Menu.Separator\n   ├─ Menu.Group label=\"…\"\n   │  └─ Menu.Item\n   └─ Menu.Sub\n      ├─ Menu.SubTrigger\n      └─ Menu.Panel",
+        "composition": "Menu                       isOpen? / defaultIsOpen? / onOpenChange? / isModal?\n├─ Menu.Trigger render={<Button/>}\n└─ Menu.Content              side? / align? / sideOffset? / container?\n   ├─ Menu.Item            icon? / trailing? / isDisabled? / onSelect? / render?\n   ├─ Menu.Separator\n   ├─ Menu.Group label=\"…\"\n   │  └─ Menu.Item\n   └─ Menu.Sub\n      ├─ Menu.SubTrigger\n      └─ Menu.Content",
         "props": {
           "isOpen": {
             "type": "boolean",
@@ -19191,16 +19240,16 @@
             "type": "boolean",
             "notes": "Traps focus and blocks the page behind. A menu is not modal by default; a menu that must be answered is a Modal (§7a)."
           },
-          "Panel.side": {
+          "Content.side": {
             "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
             "default": "\"bottom\"",
             "notes": "Preferred side. Base UI flips it when it would collide."
           },
-          "Panel.align": {
+          "Content.align": {
             "type": "\"start\" | \"center\" | \"end\"",
             "default": "\"start\""
           },
-          "Panel.container": {
+          "Content.container": {
             "type": "HTMLElement | null",
             "notes": "Where to portal. Theme tokens are INHERITED custom properties, so a panel on document.body leaves a brand scope behind and paints theme zero."
           },
@@ -19610,7 +19659,7 @@
           {
             "part": "root",
             "slot": "meter",
-            "notes": "className lands here (§5). Carries data-shape and data-status; aria-busy while loading."
+            "notes": "className lands here (§5). Carries data-shape and data-intent; aria-busy while loading."
           },
           {
             "part": "label",
@@ -19658,7 +19707,7 @@
             "notes": "value=null: the emptyText in place of the reading, above an empty track."
           }
         ],
-        "composition": "Meter\n├─ label            string (required)\n├─ value            number | null (required) — null requires emptyText\n├─ min? / max?      default 0 / 100\n├─ valueText?       default: rounded percentage of the range\n├─ status?          warning | danger — requires statusText\n├─ shape?           linear | radial\n├─ target?          number — linear only, requires targetText\n└─ isLoading? / isLabelHidden?",
+        "composition": "Meter\n├─ label            string (required)\n├─ value            number | null (required) — null requires emptyText\n├─ min? / max?      default 0 / 100\n├─ valueText?       default: rounded percentage of the range\n├─ intent?          warning | danger — requires statusText\n├─ shape?           linear | radial\n├─ target?          number — linear only, requires targetText\n└─ isLoading? / isLabelHidden?",
         "props": {
           "label": {
             "type": "string",
@@ -19674,9 +19723,9 @@
             "type": "string",
             "notes": "What the reading reads as, printed AND announced. Pass it for units ('412 of 600 sheets'); the default percentage uses no locale, so a server and a client cannot disagree about it."
           },
-          "status": {
+          "intent": {
             "type": "\"warning\" | \"danger\"",
-            "notes": "Recolours the fill with the intent ink and REQUIRES statusText ('near limit'), appended to the value. The type enforces it: a state carried by colour alone fails SC 1.4.1."
+            "notes": "Recolours the fill with the intent ink and REQUIRES statusText ('near limit'), appended to the value. The type enforces it: a state carried by colour alone fails SC 1.4.1. The same prop name in Banner, Badge, Toast and Avatar. The old name `status` still works as a deprecated alias until the next minor version (#96)."
           },
           "shape": {
             "type": "\"linear\" | \"radial\"",
@@ -19765,7 +19814,7 @@
           "The target rule is border-strong, where the sheet draws text-primary: an ink role used as a fill is the wrong-category signal (add-component §2), and border-strong is the line role already audited at 3:1 on the page and the card.",
           "Meter vs Progress Indicator Circular (TODO.md) is not settled; the sheet's Gaps row records it as a Conflict.",
           "On the stress brand the track is 1.12:1 on white, so the end of the range is near invisible; the printed reading has to stay (sheet, Measured).",
-          "No intent thresholds (low/high/optimum as on native <meter>): the consumer decides the status, so the words are always theirs."
+          "No intent thresholds (low/high/optimum as on native <meter>): the consumer decides the intent, so the words are always theirs."
         ],
         "motion": "None. A new value redraws; a gauge that animates on every update draws the eye to a change that may not matter.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-13-0/3XK9-0"
@@ -19972,7 +20021,7 @@
           },
           {
             "part": "surface",
-            "slot": "modal-surface",
+            "slot": "modal-content",
             "notes": "The dialog. Filled bg-surface, NOT Card's bg-elevated — the scrim already separates it from the page. Its corner, edge and lift are Card's: radius-lg (issue #40), a 1px border-subtle hairline and shadow-md. p-lg and gap-2xl. Centred, width-capped by size, and scrolls internally."
           },
           {
@@ -19996,13 +20045,13 @@
             "notes": "Any control that dismisses. Takes an element via `render`."
           }
         ],
-        "composition": "Modal                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Modal.Trigger          render={<Button>…</Button>}\n└─ Modal.Surface          size? / initialFocus? / finalFocus?\n   ├─ Modal.Title\n   ├─ Modal.Description?\n   ├─ <your content>      Inputs, a form, anything\n   └─ Modal.Footer\n      ├─ Modal.Close      render={<Button variant=\"secondary\">Cancel</Button>}\n      └─ <primary action>",
+        "composition": "Modal                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Modal.Trigger          render={<Button>…</Button>}\n└─ Modal.Content          size? / initialFocus? / finalFocus?\n   ├─ Modal.Title\n   ├─ Modal.Description?\n   ├─ <your content>      Inputs, a form, anything\n   └─ Modal.Footer\n      ├─ Modal.Close      render={<Button variant=\"secondary\">Cancel</Button>}\n      └─ <primary action>",
         "props": {
-          "Surface.initialFocus": {
+          "Content.initialFocus": {
             "type": "RefObject<HTMLElement | null> | (() => HTMLElement | null)",
             "notes": "Where focus lands when the dialog opens. The default is the first tabbable element inside it; a confirmation whose first control is destructive should pass Cancel's ref instead. A function is called at open time; returning null, or a ref that is still empty, keeps the default rather than dropping focus. Restated as ModalFocusTarget, the same shape as Sheet's SheetFocusTarget, and deliberately not Base UI's, whose `false` would leave focus behind the scrim."
           },
-          "Surface.finalFocus": {
+          "Content.finalFocus": {
             "type": "RefObject<HTMLElement | null> | (() => HTMLElement | null)",
             "notes": "Where focus goes when the dialog closes. The default is the trigger, or whatever was focused before it opened. Set it when that element will be gone, for example the row a delete confirmation removes, so focus lands somewhere real rather than on <body>. Same fallback rule as initialFocus."
           },
@@ -20023,12 +20072,12 @@
             "default": "true",
             "notes": "Escape and scrim-click dismiss. On by default — trapping someone in a dialog is a last resort. Turn it off only when losing their work would be worse than the friction."
           },
-          "size": {
+          "Content.size": {
             "type": "\"md\" | \"lg\"",
             "default": "\"md\"",
             "notes": "A width cap, not a height: the dialog grows with its content and scrolls internally past the viewport. 416px (the drawn width) and 640px. These were max-w-md/max-w-xl, which resolve against this system's SPACING scale rather than Tailwind's container scale — 12px and 24px caps that min-w-80 overrode, so both sizes rendered identically until it was measured."
           },
-          "container": {
+          "Content.container": {
             "type": "HTMLElement | null",
             "default": "document.body",
             "notes": "Where the dialog is portalled. Theme tokens are INHERITED custom properties, so a surface in the body leaves any brand scope on a wrapper and paints theme zero. Pass the themed element to bring it back; see sheet.doc.ts for why it is a prop rather than automatic."
@@ -20049,7 +20098,7 @@
           "Do not nest modals. If a modal needs a second decision, it needs a second step.",
           "Do not import Base UI types into your own props — `check:boundaries` fails the build (ADR 0002).",
           "Do not pass isModal; a Modal is always modal, and a non-modal dialog with a scrim is a Popover wearing a costume.",
-          "Do not restyle the surface or title away from Card's at the call site. The browser test compares Modal's computed radius, border, shadow and title to a rendered Card's, so the two move together; a local override (the portal shipped one on modal-surface and modal-title before #23) is a fork of both. ADR 0016's table listed Modal under shadow-sm; it now takes md with Card, recorded as an amendment there."
+          "Do not restyle the surface or title away from Card's at the call site. The browser test compares Modal's computed radius, border, shadow and title to a rendered Card's, so the two move together; a local override (the portal shipped one on modal-content and modal-title before #23) is a fork of both. ADR 0016's table listed Modal under shadow-sm; it now takes md with Card, recorded as an amendment there."
         ],
         "a11y": {
           "role": "dialog, modal (from Base UI). The page behind is inert while open.",
@@ -22190,7 +22239,7 @@
           },
           {
             "part": "panel",
-            "slot": "popover-panel",
+            "slot": "popover-content",
             "notes": "The portalled surface. radius-lg, bg-elevated, a border-subtle hairline and shadow-md — Card's surface (issue #40). Not concentric with a radius-md boxed child at p-lg; accepted by the 2026-10-29 owner review."
           },
           {
@@ -22210,7 +22259,7 @@
           },
           {
             "part": "list panel",
-            "slot": "popover-panel[data-variant=list]",
+            "slot": "popover-content[data-variant=list]",
             "notes": "variant=\"list\" (#55): Menu's surface, not Card's. 280px wide (w-70, capped by --available-width), radius-md over radius-sm rows at a 4px inset (concentric exactly), bg-surface, a border-subtle hairline, shadow-md, and no padding of its own, so the hairlines between Search, List and Footer run edge to edge."
           },
           {
@@ -22234,9 +22283,9 @@
             "notes": "p-xs under a top hairline. Holds rows (\"Create tag\") or a button pair."
           }
         ],
-        "composition": "Popover                      isOpen? / defaultIsOpen? / onOpenChange? / isModal?\n├─ Popover.Trigger           render={<Button>…</Button>}\n└─ Popover.Panel             side? align? sideOffset? alignOffset?\n   ├─ Popover.Title          inset — bare text\n   ├─ Popover.Description    inset — bare text\n   ├─ Banner                 flush — the sheet's info well IS the Banner component\n   ├─ <any boxed child>      flush — an Input, a card\n   └─ Popover.Close          render={<Button>…</Button>}\n\nPopover.Panel variant=\"list\"  (#55)\n├─ Popover.Search            label (required, visually hidden)\n├─ Popover.List              maxRows?\n│  └─ Popover.Row            icon? trailing? isHighlighted? isDisabled? render?\n└─ Popover.Footer\n   └─ Popover.Row            e.g. \"Create tag\"",
+        "composition": "Popover                      isOpen? / defaultIsOpen? / onOpenChange? / isModal?\n├─ Popover.Trigger           render={<Button>…</Button>}\n└─ Popover.Content             side? align? sideOffset? alignOffset?\n   ├─ Popover.Title          inset — bare text\n   ├─ Popover.Description    inset — bare text\n   ├─ Banner                 flush — the sheet's info well IS the Banner component\n   ├─ <any boxed child>      flush — an Input, a card\n   └─ Popover.Close          render={<Button>…</Button>}\n\nPopover.Content variant=\"list\"  (#55)\n├─ Popover.Search            label (required, visually hidden)\n├─ Popover.List              maxRows?\n│  └─ Popover.Row            icon? trailing? isHighlighted? isDisabled? render?\n└─ Popover.Footer\n   └─ Popover.Row            e.g. \"Create tag\"",
         "props": {
-          "container": {
+          "Content.container": {
             "type": "HTMLElement | null",
             "default": "document.body",
             "notes": "Where the panel is portalled. Theme tokens are INHERITED custom properties, so a panel in the body leaves any brand scope on a wrapper and paints theme zero. Pass the themed element to bring it back; see sheet.doc.ts for why it is a prop rather than automatic."
@@ -22257,7 +22306,7 @@
             "type": "boolean",
             "notes": "Traps focus and blocks the page behind. A hint is not modal; a short form usually is."
           },
-          "variant": {
+          "Content.variant": {
             "type": "\"content\" | \"list\"",
             "default": "\"content\"",
             "notes": "On Panel. content is a small window at p-lg on Card's surface. list is a picker on Menu's surface: Search, List and Footer, with dense 32px rows (#55). Both are dialogs. In a list panel the rows' keyboard model, the filtering and the selection are the caller's (or Combobox's, #17)."
@@ -22275,16 +22324,16 @@
             "required": true,
             "notes": "The input's accessible name, visually hidden. A placeholder is not a label (§10)."
           },
-          "side": {
+          "Content.side": {
             "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
             "default": "\"bottom\"",
             "notes": "Preferred side. Flips automatically on collision."
           },
-          "align": {
+          "Content.align": {
             "type": "\"start\" | \"center\" | \"end\"",
             "default": "\"center\""
           },
-          "sideOffset": {
+          "Content.sideOffset": {
             "type": "number",
             "default": "8",
             "notes": "Distance from the trigger, matching --ui-space-sm."
@@ -23458,7 +23507,7 @@
             "draw": "--ui-bg-sunken fill, --ui-border-subtle edge, dot and label in --ui-text-disabled"
           }
         ],
-        "composition": "RadioGroup\n├─ label            string (required) — the legend, and the group's name\n├─ isLabelHidden?   keeps it for assistive tech, takes it off the screen\n├─ name?            generated if omitted — see props.name\n├─ value?           controlled, by option value\n├─ defaultValue?    uncontrolled\n├─ onValueChange?   (value: string) => void\n├─ orientation?     \"vertical\" (default) | \"horizontal\"\n├─ isDisabled?      disables every option\n├─ isInvalid?       errorText implies it\n├─ errorText?       string\n├─ helperText?      string\n└─ children         <Radio> items\n   Radio\n   ├─ value         string (required)\n   ├─ children      ReactNode (required) — the label AND the accessible name\n   ├─ description?  string\n   └─ isDisabled?   this option only",
+        "composition": "Radio.Group        (RadioGroup is the same component)\n├─ label            string (required) — the legend, and the group's name\n├─ isLabelHidden?   keeps it for assistive tech, takes it off the screen\n├─ name?            generated if omitted — see props.name\n├─ value?           controlled, by option value\n├─ defaultValue?    uncontrolled\n├─ onValueChange?   (value: string) => void\n├─ orientation?     \"vertical\" (default) | \"horizontal\"\n├─ isDisabled?      disables every option\n├─ isInvalid?       errorText implies it\n├─ errorText?       string\n├─ helperText?      string\n└─ children         <Radio> items\n   Radio\n   ├─ value         string (required)\n   ├─ children      ReactNode (required) — the label AND the accessible name\n   ├─ description?  string\n   └─ isDisabled?   this option only",
         "props": {
           "label": {
             "type": "string",
@@ -23502,7 +23551,7 @@
           "Say what the option COSTS in the description if it is not obvious from the label."
         ],
         "dont": [
-          "Do not render a <Radio> outside a <RadioGroup> — it throws, because a radio with no group has no name, no selection and nothing to announce.",
+          "Do not render a <Radio> outside a <Radio.Group> — it throws, because a radio with no group has no name, no selection and nothing to announce.",
           "Do not use a radio group for a yes/no. That is one Checkbox, and it is half the target area and none of the ambiguity.",
           "Do not give two groups on one page the same explicit `name`. The platform will treat them as one set and the arrow keys will jump between them.",
           "Do not build a 'none' option to let the reader undo a choice. A radio group cannot be unset by design; if the choice is optional, say so in the legend and add an explicit option that means it."
@@ -23577,7 +23626,7 @@
           ]
         },
         "forwarding": {
-          "ref": "RadioGroup's ref goes to the <fieldset> — it is not itself a form control. Radio's goes to its <input>, per §5, so it can be focused, read for a value and handed to a form library.",
+          "ref": "Radio.Group's ref goes to the <fieldset> — it is not itself a form control. Radio's goes to its <input>, per §5, so it can be focused, read for a value and handed to a form library.",
           "className": "Lands on the outermost node of each: the fieldset and the option's <label>. Reach anything inside through data-slot.",
           "rest": "Native fieldset props go to the fieldset; native input props (name excepted — the group owns it) go to the input."
         },
@@ -24393,6 +24442,11 @@
             "default": "\"lg\"",
             "notes": "48 / 40 / 32px with a 14 / 14 / 12px value — Input's sizes and Input's type steps, because it is Input's surface. md was 12px in the map and rendered 14 anyway, until #16 put the step in the map alone and moved the whole field family's md to body-md."
           },
+          "isInvalid": {
+            "type": "boolean",
+            "default": "false",
+            "notes": "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)."
+          },
           "errorText": {
             "type": "string",
             "notes": "Its presence sets aria-invalid and the danger edge, so the two cannot drift apart."
@@ -24921,7 +24975,7 @@
           },
           {
             "part": "panel",
-            "slot": "sheet-panel",
+            "slot": "sheet-content",
             "notes": "The drawer. Full height, 80% of the viewport floored at 256 and capped by `size`, bg-base with --ui-shadow-md, the value the sheet draws. No padding of its own — every inset belongs to a region inside. Carries data-side, data-size and data-overflow-top/bottom, and is the `group/sheet` the hairlines key off."
           },
           {
@@ -24950,28 +25004,28 @@
             "notes": "Any control that dismisses. Takes an element via `render`. Never rendered for you."
           }
         ],
-        "composition": "Sheet                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Sheet.Trigger          render={<Button isIconOnly aria-label=\"Open menu\" icon={<Menu />} />}\n└─ Sheet.Panel            label (required) / side? / size? / container? / initialFocus? / finalFocus?\n   ├─ Sheet.Header        the 48px chrome band — chromeControls, never a Title\n   │  └─ Sheet.Close      render={<button type=\"button\" aria-label=\"Close\" className={chromeControl()}><Close /></button>} — chromeControl from \"@/lib/chrome-control\"\n   ├─ Sheet.Body          the only region that scrolls\n   │  └─ Sheet.Title      first child of the Body, not of the band\n   └─ Sheet.Footer        actions, stacked full width\n\nOr, for the navigation composition, no regions at all:\n\nSheet\n├─ Sheet.Trigger\n└─ Sheet.Panel            label (required) — size defaults to sm, the rail's width\n   └─ Sidebar             className=\"h-full w-full rounded-none\"\n      └─ Sheet.Close      inside Sidebar.Group, which IS the 48px band",
+        "composition": "Sheet                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Sheet.Trigger          render={<Button isIconOnly aria-label=\"Open menu\" icon={<Menu />} />}\n└─ Sheet.Content            label (required) / side? / size? / container? / initialFocus? / finalFocus?\n   ├─ Sheet.Header        the 48px chrome band — chromeControls, never a Title\n   │  └─ Sheet.Close      render={<button type=\"button\" aria-label=\"Close\" className={chromeControl()}><Close /></button>} — chromeControl from \"@/lib/chrome-control\"\n   ├─ Sheet.Body          the only region that scrolls\n   │  └─ Sheet.Title      first child of the Body, not of the band\n   └─ Sheet.Footer        actions, stacked full width\n\nOr, for the navigation composition, no regions at all:\n\nSheet\n├─ Sheet.Trigger\n└─ Sheet.Content            label (required) — size defaults to sm, the rail's width\n   └─ Sidebar             className=\"h-full w-full rounded-none\"\n      └─ Sheet.Close      inside Sidebar.Group, which IS the 48px band",
         "props": {
-          "label": {
+          "Content.label": {
             "type": "string",
             "required": true,
             "notes": "On Panel. Required — a dialog with no accessible name is announced as 'dialog' and nothing else. It stays required when there is a Sheet.Title, as on Drawer, and the two must say the same thing: aria-labelledby beats aria-label when both are present."
           },
-          "size": {
+          "Content.size": {
             "type": "\"sm\" | \"md\" | \"lg\"",
             "default": "\"sm\"",
             "notes": "On Panel. The width CAP, not a width: the panel is 80% of the viewport, floored at 256 and capped here. sm is --ui-nav-width (272), md is --ui-dialog-width-md (416) and lg is --ui-dialog-width-lg (640) — three width tokens that already existed, so a Sheet and a Modal holding the same form are the same width. It defaults to sm because that IS the geometry Sheet shipped before the axis existed; reach for md whenever the panel is not holding the navigation rail."
           },
-          "side": {
+          "Content.side": {
             "type": "\"left\" | \"right\" | \"top\"",
             "default": "\"left\"",
             "notes": "Which edge it slides from. Only the two INNER corners are rounded — a fully rounded panel leaves four slivers of scrim in the screen corners, which reads as a modal rather than a drawer. `top` (#33, a site's collapsed menu) is FULL SCREEN: flush on all four edges, no rounding, no width cap (`size` does not apply), sliding down from above. It is not a bottom sheet turned over — that is Drawer, whose contract is the gesture; `top` has no gesture and is dismissed by Close or Escape like the other sides."
           },
-          "initialFocus": {
+          "Content.initialFocus": {
             "type": "RefObject<HTMLElement | null> | (() => HTMLElement | null)",
             "notes": "On Panel. Where focus lands when the panel opens. The default is the first tabbable element inside it, which in the record-panel composition is Previous, not Close, because the band carries Previous/Next first. Pass Close's ref to land there. A function is called at open time; returning null, or a ref that is still empty, keeps the default instead of dropping focus. Restated in our own type (SheetFocusTarget) rather than Base UI's, which also takes booleans and an interaction type: `false` would leave focus behind the scrim, and that is not a choice this component offers."
           },
-          "finalFocus": {
+          "Content.finalFocus": {
             "type": "RefObject<HTMLElement | null> | (() => HTMLElement | null)",
             "notes": "On Panel. Where focus goes when the panel closes. The default is the trigger, or whatever was focused before the panel opened. Set it when that element will be gone, for example a row deleted from inside the panel, so focus lands somewhere real rather than on <body>. Same fallback rule as initialFocus."
           },
@@ -24992,7 +25046,7 @@
             "default": "true",
             "notes": "Escape and scrim-tap dismiss. On by default: a drawer is a navigation surface, and tapping outside to leave is the gesture every phone user already has. Turning it off cancels those two reasons only — an explicit Sheet.Close still works, or the panel could not be closed at all."
           },
-          "container": {
+          "Content.container": {
             "type": "HTMLElement | null",
             "default": "document.body",
             "notes": "Where the panel is portalled. Theme tokens are INHERITED custom properties, so a panel in the body leaves any brand scope on a wrapper and paints theme zero — pass the themed element and it inherits again. A prop rather than something resolved automatically, because the container becomes the panel's containing block: an ancestor with a transform or overflow:hidden would clip a full-height fixed drawer, and only the caller knows whether theirs is safe."
@@ -31103,7 +31157,7 @@
             "notes": "Persistent guidance; stays visible alongside an error. Folds in and out like the error."
           }
         ],
-        "composition": "Textarea\n├─ label        string (required) — visually hidden via isLabelHidden\n├─ control\n│  └─ textarea  native <textarea> — rows, maxLength, placeholder go here\n├─ errorText?   string — presence marks the field invalid\n└─ helperText?  string",
+        "composition": "Textarea\n├─ label        string (required) — visually hidden via isLabelHidden\n├─ control\n│  └─ textarea  native <textarea> — rows, maxLength, placeholder go here\n├─ value? / defaultValue? / onValueChange?   (value: string) => void; the native onChange too\n├─ errorText?   string — presence marks the field invalid\n└─ helperText?  string",
         "props": {
           "label": {
             "type": "string",
@@ -31120,6 +31174,18 @@
             "default": "\"lg\"",
             "notes": "Input's scale, minus the part that cannot carry over. Inset and type step exactly as Input's do (px-md py-sm / p-sm / px-sm py-xs, 14 / 14 / 12px), and the browser test asserts each step against a real Input at that size. The HEIGHT does not carry over: Input's is a constant, this one is rows line boxes, so the same rows gives 127 / 127 / 104px — lg and md are one box with a different inline inset, since md's value moved from caption to body-md with the rest of the field family (#16). A size changes the line, never the count."
           },
+          "value": {
+            "type": "string",
+            "notes": "Controlled text. The native attribute, forwarded to the control."
+          },
+          "defaultValue": {
+            "type": "string",
+            "notes": "Uncontrolled starting text. The native attribute."
+          },
+          "onValueChange": {
+            "type": "(value: string) => void",
+            "notes": "The text after every edit, the same shape as Select, Combobox and DatePicker (#98). The native onChange still fires with the event; pass either."
+          },
           "isDisabled": {
             "type": "boolean",
             "default": "false",
@@ -31133,7 +31199,7 @@
           "isInvalid": {
             "type": "boolean",
             "default": "false",
-            "notes": "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it."
+            "notes": "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)."
           },
           "isResizable": {
             "type": "boolean",
@@ -32204,7 +32270,7 @@
             "notes": "Banner's dismiss recipe: 24px hit area (SC 2.5.8) around a 16px Close glyph at full ink strength; hover tints the ground with currentColor at 10%. Named by the Viewport's required `dismissLabel`."
           }
         ],
-        "composition": "Toast.Provider               limit? timeout?          — once, around the app\n├─ <App/>                    anywhere below: useToast().add({ title, description, type, action, priority, timeout })\n└─ Toast.Viewport            label! dismissLabel! container?\n   └─ (renders the stack — per-toast anatomy is not public API)",
+        "composition": "Toast.Provider               limit? timeout?          — once, around the app\n├─ <App/>                    anywhere below: useToast().add({ title, description, intent, action, priority, timeout })\n└─ Toast.Viewport            label! dismissLabel! container?\n   └─ (renders the stack — per-toast anatomy is not public API)",
         "props": {
           "label": {
             "type": "string",
@@ -32233,9 +32299,9 @@
             "type": "{ add(options: ToastOptions): string; close(id?: string): void; update(id: string, options): void; promise(promise, { loading, success, error }): Promise }",
             "notes": "Returns the manager object itself, not a function: call useToast().add({ … }). add / close / update / promise, restated so no Base UI type reaches a consumer signature (ADR 0012). promise() runs one toast through loading → success/danger. add() with an existing id updates in place and resets the clock."
           },
-          "type": {
+          "intent": {
             "type": "\"info\" | \"success\" | \"warning\" | \"danger\" | \"loading\"",
-            "notes": "A field of the options object passed to add() or update(), not a component prop. Omit for the plain, glyph-less toast. The glyph is the ONLY thing intent changes — the surface never tints, so a stack of mixed types does not read as a traffic light. `danger` is this library's name (shared with Banner/Button); Base UI's promise() stamps `error`, which renders identically."
+            "notes": "A field of the options object passed to add() or update(), not a component prop; the same name as Banner's, Badge's, Avatar's and Meter's status colour. The old name `type` still works as a deprecated alias until the next minor version (#96). Omit for the plain, glyph-less toast. The glyph is the ONLY thing intent changes — the surface never tints, so a stack of mixed intents does not read as a traffic light. `danger` is this library's name (shared with Banner/Button); Base UI's promise() stamps `error`, which renders identically."
           },
           "action": {
             "type": "{ label: string; onClick: () => void }",
@@ -32668,15 +32734,15 @@
             "type": "boolean",
             "notes": "Stops the tooltip opening and leaves the trigger completely alone — still enabled, still focusable. For a control whose label is visible at some breakpoints and not others."
           },
-          "side": {
+          "Content.side": {
             "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
             "notes": "A preference, not a promise: the behaviour layer flips it when the chip would leave the viewport. Default is top, because a tooltip below a control in a form covers the next field. Our own vocabulary rather than Base UI's, so no third-party type reaches a public signature (check:boundaries)."
           },
-          "sideOffset": {
+          "Content.sideOffset": {
             "type": "number",
             "notes": "8 by default — space-sm, the same number Popover uses, alongside 8 of collision padding. Near enough to read as attached, far enough never to cover the thing it describes."
           },
-          "container": {
+          "Content.container": {
             "type": "HTMLElement | null",
             "notes": "Where to portal the chip. Theme tokens are inherited custom properties, so a chip portalled to document.body leaves a brand scope on a wrapper and paints theme zero. Pass the themed element to bring it back."
           }

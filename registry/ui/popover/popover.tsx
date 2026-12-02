@@ -120,10 +120,10 @@ function PopoverTrigger({ children, render, className }: PopoverTriggerProps) {
  */
 const PanelContext = createContext<{ searchRef: RefObject<HTMLInputElement | null> | null }>({ searchRef: null });
 
-export type PopoverPanelVariant = "content" | "list";
+export type PopoverContentVariant = "content" | "list";
 
 /** The panel surface per variant; everything else about the popup is shared. */
-const PANEL_SURFACE: Record<PopoverPanelVariant, string> = {
+const PANEL_SURFACE: Record<PopoverContentVariant, string> = {
   // radius-lg (16), Card's corner (issue #40). A radius-md (8) boxed child at
   // p-lg (16) is no longer concentric (§6 would ask for 24); the 2026-10-29
   // owner review accepted that — cards, popovers and dialogs draw at 16
@@ -138,7 +138,7 @@ const PANEL_SURFACE: Record<PopoverPanelVariant, string> = {
   list: "w-70 rounded-md overflow-hidden bg-surface",
 };
 
-export interface PopoverPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">, OwnedSlot {
+export interface PopoverContentProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">, OwnedSlot {
   /**
    * `content` (default) is a small window: a title, a description, a field or
    * a banner, at p-lg on Card's surface. `list` is a picker: an optional
@@ -146,7 +146,7 @@ export interface PopoverPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 
    * Popover.Footer, on Menu's surface, 280px wide (#55). Either way it is a
    * dialog. The rows' keyboard model is the caller's.
    */
-  variant?: PopoverPanelVariant;
+  variant?: PopoverContentVariant;
   /** Preferred side. Flips automatically when it would collide. */
   side?: PopoverSide;
   align?: PopoverAlign;
@@ -164,7 +164,7 @@ export interface PopoverPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   container?: HTMLElement | null;
 }
 
-function PopoverPanel({
+function PopoverContent({
   children,
   className,
   side = "bottom",
@@ -174,7 +174,7 @@ function PopoverPanel({
   container,
   variant = "content",
   ...rest
-}: PopoverPanelProps) {
+}: PopoverContentProps) {
   const searchRef = useRef<HTMLInputElement | null>(null);
   return (
     <BasePopover.Portal {...(container ? { container } : {})}>
@@ -201,7 +201,7 @@ function PopoverPanel({
           // preview passes false, so focus stays on the marker) wins.
           initialFocus={() => searchRef.current ?? true}
           {...forBaseUI<ComponentPropsWithoutRef<typeof BasePopover.Popup>>(rest)}
-          data-slot="popover-panel"
+          data-slot="popover-content"
           data-variant={variant}
           className={cn(
             "flex flex-col",
@@ -469,7 +469,9 @@ function PopoverFooter({ className, ...rest }: PopoverFooterProps) {
 
 export const Popover = Object.assign(PopoverRoot, {
   Trigger: PopoverTrigger,
-  Panel: PopoverPanel,
+  Content: PopoverContent,
+  /** @deprecated Renamed `Popover.Content` (#97). The alias goes in the next minor version. */
+  Panel: PopoverContent,
   Title: PopoverTitle,
   Description: PopoverDescription,
   Close: PopoverClose,
@@ -478,3 +480,8 @@ export const Popover = Object.assign(PopoverRoot, {
   Row: PopoverRow,
   Footer: PopoverFooter,
 });
+
+/** @deprecated Renamed `PopoverContentProps` (#97). */
+export type PopoverPanelProps = PopoverContentProps;
+/** @deprecated Renamed `PopoverContentVariant` (#97). */
+export type PopoverPanelVariant = PopoverContentVariant;

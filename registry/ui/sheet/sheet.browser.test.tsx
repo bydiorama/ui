@@ -18,7 +18,7 @@ function mount(ui: ReactElement) {
   return container;
 }
 
-const panel = () => document.querySelector<HTMLElement>('[data-slot="sheet-panel"]');
+const panel = () => document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
 const scrim = () => document.querySelector<HTMLElement>('[data-slot="sheet-scrim"]');
 const trigger = () => document.querySelector<HTMLElement>('[data-slot="sheet-trigger"]')!;
 
@@ -63,11 +63,11 @@ function Basic(props: { isDismissable?: boolean; side?: "left" | "right"; onOpen
   return (
     <Sheet {...rest}>
       <Sheet.Trigger>Open menu</Sheet.Trigger>
-      <Sheet.Panel label="Primary navigation" {...(side ? { side } : {})}>
+      <Sheet.Content label="Primary navigation" {...(side ? { side } : {})}>
         <a href="#one">One</a>
         <a href="#two">Two</a>
         <Sheet.Close>Done</Sheet.Close>
-      </Sheet.Panel>
+      </Sheet.Content>
     </Sheet>
   );
 }
@@ -160,7 +160,7 @@ describe("Sheet is a dialog, and Base UI provides the behaviour", () => {
   });
 });
 
-describe("Sheet.Panel chooses where focus lands, in its own terms (#28)", () => {
+describe("Sheet.Content chooses where focus lands, in its own terms (#28)", () => {
   // The record-panel band: Previous and Next come BEFORE Close, so the
   // default — the first tabbable element — lands on Previous.
   function Record({ useFunctions = false }: { useFunctions?: boolean }) {
@@ -170,7 +170,7 @@ describe("Sheet.Panel chooses where focus lands, in its own terms (#28)", () => 
       <Sheet>
         <Sheet.Trigger>Open record</Sheet.Trigger>
         <button ref={afterRef} type="button">Next record in table</button>
-        <Sheet.Panel
+        <Sheet.Content
           label="Record"
           initialFocus={useFunctions ? () => closeRef.current : closeRef}
           finalFocus={useFunctions ? () => afterRef.current : afterRef}
@@ -178,7 +178,7 @@ describe("Sheet.Panel chooses where focus lands, in its own terms (#28)", () => 
           <button type="button">Previous</button>
           <button type="button">Next</button>
           <Sheet.Close render={<button ref={closeRef} type="button">Close</button>} />
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>
     );
   }
@@ -212,10 +212,10 @@ describe("Sheet.Panel chooses where focus lands, in its own terms (#28)", () => 
     mount(
       <Sheet>
         <Sheet.Trigger>Open record</Sheet.Trigger>
-        <Sheet.Panel label="Record">
+        <Sheet.Content label="Record">
           <button type="button">Previous</button>
           <Sheet.Close>Close</Sheet.Close>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>,
     );
     await userEvent.click(trigger());
@@ -229,9 +229,9 @@ describe("Sheet.Panel chooses where focus lands, in its own terms (#28)", () => 
     mount(
       <Sheet>
         <Sheet.Trigger>Open record</Sheet.Trigger>
-        <Sheet.Panel label="Record" initialFocus={() => null} finalFocus={() => null}>
+        <Sheet.Content label="Record" initialFocus={() => null} finalFocus={() => null}>
           <button type="button">Previous</button>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>,
     );
     await userEvent.click(trigger());
@@ -361,11 +361,11 @@ describe("Sheet composes with Sidebar", () => {
     mount(
       <Sheet>
         <Sheet.Trigger>Open</Sheet.Trigger>
-        <Sheet.Panel label="Primary navigation">
+        <Sheet.Content label="Primary navigation">
           <Sidebar label="Primary" className="h-full w-full rounded-none">
             <Sidebar.Item href="#a">One</Sidebar.Item>
           </Sidebar>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>,
     );
     await userEvent.click(trigger());
@@ -391,9 +391,9 @@ describe("Sheet re-skins under a brand scope, when given somewhere to live", () 
       <div ref={setScope} style={BRAND as React.CSSProperties} id="scope">
         <Sheet>
           <Sheet.Trigger>Open</Sheet.Trigger>
-          <Sheet.Panel label="Scoped navigation" {...(withContainer ? { container: scope } : {})}>
+          <Sheet.Content label="Scoped navigation" {...(withContainer ? { container: scope } : {})}>
             <a href="#a">One</a>
-          </Sheet.Panel>
+          </Sheet.Content>
         </Sheet>
       </div>
     );
@@ -430,7 +430,7 @@ function Composed(props: { size?: "sm" | "md" | "lg"; rows?: number; withTitle?:
   return (
     <Sheet>
       <Sheet.Trigger>Open</Sheet.Trigger>
-      <Sheet.Panel label="Filters" side="right" {...(size ? { size } : {})}>
+      <Sheet.Content label="Filters" side="right" {...(size ? { size } : {})}>
         <Sheet.Header>
           <button type="button" className="size-8 shrink-0">Back</button>
           <Sheet.Close>Close</Sheet.Close>
@@ -445,7 +445,7 @@ function Composed(props: { size?: "sm" | "md" | "lg"; rows?: number; withTitle?:
           <button type="button" className="h-8">Show results</button>
           <button type="button" className="h-8">Clear all</button>
         </Sheet.Footer>
-      </Sheet.Panel>
+      </Sheet.Content>
     </Sheet>
   );
 }

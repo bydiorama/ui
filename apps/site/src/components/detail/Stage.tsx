@@ -49,9 +49,9 @@ function LookTrigger() {
         <TextSwap>{label}</TextSwap>
         <ChevronDown aria-hidden="true" />
       </Popover.Trigger>
-      <Popover.Panel side="bottom" align="end" aria-label="Look" className="look-panel">
+      <Popover.Content side="bottom" align="end" aria-label="Look" className="look-panel">
         <LookControls name="look-stage" />
-      </Popover.Panel>
+      </Popover.Content>
     </Popover>
   );
 }

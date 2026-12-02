@@ -20,7 +20,7 @@ export const toastDoc = {
 
   composition: `
 Toast.Provider               limit? timeout?          — once, around the app
-├─ <App/>                    anywhere below: useToast().add({ title, description, type, action, priority, timeout })
+├─ <App/>                    anywhere below: useToast().add({ title, description, intent, action, priority, timeout })
 └─ Toast.Viewport            label! dismissLabel! container?
    └─ (renders the stack — per-toast anatomy is not public API)
   `.trim(),
@@ -42,9 +42,9 @@ Toast.Provider               limit? timeout?          — once, around the app
       type: "{ add(options: ToastOptions): string; close(id?: string): void; update(id: string, options): void; promise(promise, { loading, success, error }): Promise }",
       notes: "Returns the manager object itself, not a function: call useToast().add({ … }). add / close / update / promise, restated so no Base UI type reaches a consumer signature (ADR 0012). promise() runs one toast through loading → success/danger. add() with an existing id updates in place and resets the clock.",
     },
-    type: {
+    intent: {
       type: '"info" | "success" | "warning" | "danger" | "loading"',
-      notes: "A field of the options object passed to add() or update(), not a component prop. Omit for the plain, glyph-less toast. The glyph is the ONLY thing intent changes — the surface never tints, so a stack of mixed types does not read as a traffic light. `danger` is this library's name (shared with Banner/Button); Base UI's promise() stamps `error`, which renders identically.",
+      notes: "A field of the options object passed to add() or update(), not a component prop; the same name as Banner's, Badge's, Avatar's and Meter's status colour. The old name `type` still works as a deprecated alias until the next minor version (#96). Omit for the plain, glyph-less toast. The glyph is the ONLY thing intent changes — the surface never tints, so a stack of mixed intents does not read as a traffic light. `danger` is this library's name (shared with Banner/Button); Base UI's promise() stamps `error`, which renders identically.",
     },
     action: {
       type: "{ label: string; onClick: () => void }",

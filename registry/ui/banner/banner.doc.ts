@@ -8,7 +8,7 @@ export const bannerDoc = {
     "An inline message attached to the surface it belongs to — not a toast, not a dialog. Five intents, an optional leading glyph, title, action (Banner.Action, which takes the banner's role) and dismiss control. Composes inside a Popover panel as a boxed child.",
 
   anatomy: [
-    { part: "root", slot: "banner", notes: "A <div>. Carries data-variant. radius-md, p-lg, gap-sm." },
+    { part: "root", slot: "banner", notes: "A <div>. Carries data-intent. radius-md, p-lg, gap-sm." },
     { part: "icon", slot: null, notes: "Leading glyph slot. Decorative — pass it aria-hidden." },
     { part: "text", slot: "banner-text", notes: "Present only with a title or an action: the column holding title and message, gap-xs." },
     { part: "title", slot: "banner-title", notes: "title, as a <p> at label-md in the intent ink — not a heading: a banner is an annotation, not a section of the document outline." },
@@ -20,7 +20,7 @@ export const bannerDoc = {
   composition: `
 Banner
 ├─ children       ReactNode (required) — the message
-├─ variant?       neutral | info | success | warning | danger
+├─ intent?        neutral | info | success | warning | danger
 ├─ icon?          ReactElement — leading glyph, never wrapped
 ├─ title?         ReactNode — a label-md line above the message
 ├─ action?        <Banner.Action onClick | render>Label</Banner.Action>
@@ -30,10 +30,10 @@ Banner
 
   props: {
     children: { type: "ReactNode", required: true, notes: "A slot rather than a string so the message can carry a link." },
-    variant: {
+    intent: {
       type: '"neutral" | "info" | "success" | "warning" | "danger"',
       default: '"neutral"',
-      notes: "Intent ROLES, never palette steps — the sheet drew --ui-blue-90 and --ui-red-40 directly, which do not re-skin with a brand.",
+      notes: "The status colour, the same prop name in Badge, Toast, Avatar and Meter. Intent ROLES, never palette steps — the sheet drew --ui-blue-90 and --ui-red-40 directly, which do not re-skin with a brand. The old name `variant` still works as a deprecated alias until the next minor version (#96).",
     },
     icon: { type: "ReactElement", notes: "Leading glyph. Decorative: the message carries the meaning, so never rely on the glyph or the colour alone (WCAG 1.4.1). The component sizes the slot at 16px, the size the sheet draws at every control size. Without that the glyph arrives at whatever the icon library defaults to — griddy hard-codes width/height=\"24\" as attributes — which rendered every icon 50% oversize." },
     title: {
@@ -61,7 +61,7 @@ Banner
   ],
 
   dont: [
-    "Do not convey the meaning through variant colour alone — the message text must say it (WCAG 1.4.1).",
+    "Do not convey the meaning through the intent's colour alone — the message text must say it (WCAG 1.4.1).",
     "Do not use a Banner for something requiring acknowledgement; that is a Modal.",
     "Do not pass a bare glyph as children to make an icon-only banner — the message is the point.",
     "Do not set onDismiss without dismissLabel; it will not compile, which is the point.",
@@ -93,8 +93,8 @@ Banner
   },
 
   knownGaps: [
-    "The sheet draws three variants — neutral, info and danger. success and warning are DERIVED from the existing intent roles for completeness and are not in the design; confirm with design.",
-    "The sheet gives the neutral variant a leading glyph and the danger variant a dismiss control, and neither the reverse; the component allows any combination.",
+    "The sheet draws three intents — neutral, info and danger. success and warning are DERIVED from the existing intent roles for completeness and are not in the design; confirm with design.",
+    "The sheet gives the neutral banner a leading glyph and the danger banner a dismiss control, and neither the reverse; the component allows any combination.",
     "Title and action are CLOSED (2026-11-02, #9): drawn on the #9 Proposals sheet in every intent, narrow and dark, with the action's treatment set by the owner's Audit #9 redesign. Neutral and success actions were not drawn by the owner and follow the same rule (an outline in the banner's ink).",
     "Banner.Action knows the narrow placement; a caller who puts some other element in the action slot gets the wide layout only (it does not carry the container-query classes).",
   ],

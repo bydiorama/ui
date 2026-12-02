@@ -40,11 +40,11 @@ async function settled(element: Element) {
 }
 
 const THREE = (
-  <RadioGroup label="Reviewer" defaultValue="tschichold">
+  <Radio.Group label="Reviewer" defaultValue="tschichold">
     <Radio value="brockmann">Josef Müller-Brockmann</Radio>
     <Radio value="tschichold">Jan Tschichold</Radio>
     <Radio value="crouwel">Wim Crouwel</Radio>
-  </RadioGroup>
+  </Radio.Group>
 );
 
 afterEach(() => {
@@ -52,6 +52,11 @@ afterEach(() => {
   container?.remove();
   root = null;
   container = null;
+});
+
+
+test("RadioGroup is the same component as Radio.Group (#97)", () => {
+  expect(RadioGroup).toBe(Radio.Group);
 });
 
 describe("the platform does the work", () => {
@@ -79,12 +84,12 @@ describe("the platform does the work", () => {
   test("two groups on one page get DIFFERENT generated names", () => {
     const el = render(
       <>
-        <RadioGroup label="One">
+        <Radio.Group label="One">
           <Radio value="a">A</Radio>
-        </RadioGroup>
-        <RadioGroup label="Two">
+        </Radio.Group>
+        <Radio.Group label="Two">
           <Radio value="a">A</Radio>
-        </RadioGroup>
+        </Radio.Group>
       </>,
     );
     const [first, second] = [...el.querySelectorAll<HTMLInputElement>('[data-slot="input"]')];
@@ -108,11 +113,11 @@ describe("the platform does the work", () => {
   test("arrow keys move AND select, without a key handler of our own", async () => {
     const onValueChange = vi.fn();
     const el = render(
-      <RadioGroup label="Reviewer" defaultValue="tschichold" onValueChange={onValueChange}>
+      <Radio.Group label="Reviewer" defaultValue="tschichold" onValueChange={onValueChange}>
         <Radio value="brockmann">Josef Müller-Brockmann</Radio>
         <Radio value="tschichold">Jan Tschichold</Radio>
         <Radio value="crouwel">Wim Crouwel</Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
     const inputs = [...el.querySelectorAll<HTMLInputElement>('[data-slot="input"]')];
 
@@ -127,10 +132,10 @@ describe("the platform does the work", () => {
   test("the label is part of the control — clicking the words selects", async () => {
     const onValueChange = vi.fn();
     const el = render(
-      <RadioGroup label="Reviewer" onValueChange={onValueChange}>
+      <Radio.Group label="Reviewer" onValueChange={onValueChange}>
         <Radio value="brockmann">Josef Müller-Brockmann</Radio>
         <Radio value="crouwel">Wim Crouwel</Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
     const text = el.querySelectorAll<HTMLElement>('[data-slot="label"]')[1]!;
 
@@ -146,7 +151,7 @@ describe("the platform does the work", () => {
         const el = document.createElement("div");
         createRoot(el).render(<Radio value="a">Orphan</Radio>);
       }),
-    ).toThrow(/RadioGroup/);
+    ).toThrow(/Radio\.Group/);
     error.mockRestore();
   });
 });
@@ -155,10 +160,10 @@ describe("selection", () => {
   test("controlled: the caller's value wins and the component does not move on its own", async () => {
     const onValueChange = vi.fn();
     const { inputs } = mount(
-      <RadioGroup label="Reviewer" value="brockmann" onValueChange={onValueChange}>
+      <Radio.Group label="Reviewer" value="brockmann" onValueChange={onValueChange}>
         <Radio value="brockmann">Josef Müller-Brockmann</Radio>
         <Radio value="crouwel">Wim Crouwel</Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
 
     await userEvent.click(inputs[1]!.closest("label")!);
@@ -210,12 +215,12 @@ describe("geometry, as the sheet lays it out", () => {
     container?.remove();
 
     const described = mount(
-      <RadioGroup label="Delivery" defaultValue="grid">
+      <Radio.Group label="Delivery" defaultValue="grid">
         <Radio value="grid" description="Typeset to the twelve-column module.">
           Grid systems
         </Radio>
         <Radio value="alphabet">New Alphabet</Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
     // If the `has-*` pair failed to compile this reads 8px and nothing else
     // in the suite would notice — the whole reason it is asserted.
@@ -230,21 +235,21 @@ describe("geometry, as the sheet lays it out", () => {
     container?.remove();
 
     const described = mount(
-      <RadioGroup label="Delivery" defaultValue="grid">
+      <Radio.Group label="Delivery" defaultValue="grid">
         <Radio value="grid" description="Typeset to the twelve-column module.">
           Grid systems
         </Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
     expect(getComputedStyle(described.labels[0]!).alignItems).toBe("flex-start");
   });
 
   test("horizontal lays the options in a row at 24px", () => {
     const { options } = mount(
-      <RadioGroup label="Status" orientation="horizontal" defaultValue="active">
+      <Radio.Group label="Status" orientation="horizontal" defaultValue="active">
         <Radio value="active">Active</Radio>
         <Radio value="pending">Pending</Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
 
     expect(getComputedStyle(options).flexDirection).toBe("row");
@@ -258,9 +263,9 @@ describe("Radio and Checkbox are one family, so assert the RELATIONSHIP", () => 
     // the accent fill against the resting one and fail for the wrong reason.
     const el = render(
       <>
-        <RadioGroup label="Reviewer">
+        <Radio.Group label="Reviewer">
           <Radio value="a">Radio</Radio>
-        </RadioGroup>
+        </Radio.Group>
         <Checkbox>Checkbox</Checkbox>
       </>,
     );
@@ -282,9 +287,9 @@ describe("Radio and Checkbox are one family, so assert the RELATIONSHIP", () => 
   test("only the SHAPE differs", () => {
     const el = render(
       <>
-        <RadioGroup label="Reviewer">
+        <Radio.Group label="Reviewer">
           <Radio value="a">Radio</Radio>
-        </RadioGroup>
+        </Radio.Group>
         <Checkbox>Checkbox</Checkbox>
       </>,
     );
@@ -321,10 +326,10 @@ describe("states are drawn, and they DIFFER", () => {
 
   test("a disabled group disables every input, through the fieldset", () => {
     const { fieldset, inputs, labels } = mount(
-      <RadioGroup label="Reviewer" defaultValue="a" isDisabled>
+      <Radio.Group label="Reviewer" defaultValue="a" isDisabled>
         <Radio value="a">Selected</Radio>
         <Radio value="b">Unselected</Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
 
     expect(fieldset.disabled).toBe(true);
@@ -337,12 +342,12 @@ describe("states are drawn, and they DIFFER", () => {
 
   test("one disabled option leaves the rest operable", () => {
     const { inputs } = mount(
-      <RadioGroup label="Reviewer" defaultValue="a">
+      <Radio.Group label="Reviewer" defaultValue="a">
         <Radio value="a">Available</Radio>
         <Radio value="b" isDisabled>
           Unavailable
         </Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
 
     expect(inputs[0]!.disabled).toBe(false);
@@ -351,9 +356,9 @@ describe("states are drawn, and they DIFFER", () => {
 
   test("a disabled SELECTED option keeps its dot — the choice still has to be readable", () => {
     const { el } = mount(
-      <RadioGroup label="Reviewer" defaultValue="a" isDisabled>
+      <Radio.Group label="Reviewer" defaultValue="a" isDisabled>
         <Radio value="a">Selected</Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
 
     expect(el.querySelector('[data-slot="dot"]')).not.toBeNull();
@@ -361,10 +366,10 @@ describe("states are drawn, and they DIFFER", () => {
 
   test("invalid moves the resting edge and wires the message to every input", () => {
     const { el, inputs, controls } = mount(
-      <RadioGroup label="Licence" errorText="Choose a licence.">
+      <Radio.Group label="Licence" errorText="Choose a licence.">
         <Radio value="ofl">Open Font Licence</Radio>
         <Radio value="proprietary">Proprietary</Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
     const error = el.querySelector<HTMLElement>('[data-slot="radio-group-error"]')!;
 
@@ -380,9 +385,9 @@ describe("states are drawn, and they DIFFER", () => {
     container?.remove();
 
     const valid = mount(
-      <RadioGroup label="Licence">
+      <Radio.Group label="Licence">
         <Radio value="ofl">Open Font Licence</Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
     expect(getComputedStyle(controls[0]!).borderTopColor).not.toBe(
       getComputedStyle(valid.controls[0]!).borderTopColor,
@@ -401,11 +406,11 @@ describe("forwarding (CONVENTIONS §5)", () => {
       groupNode = group.current;
       optionNode = option.current;
       return (
-        <RadioGroup label="Reviewer" ref={group}>
+        <Radio.Group label="Reviewer" ref={group}>
           <Radio value="a" ref={option}>
             A
           </Radio>
-        </RadioGroup>
+        </Radio.Group>
       );
     }
 
@@ -424,11 +429,11 @@ describe("forwarding (CONVENTIONS §5)", () => {
 
   test("className lands on the outermost node of each part", () => {
     const { fieldset, labels } = mount(
-      <RadioGroup label="Reviewer" className="w-full">
+      <Radio.Group label="Reviewer" className="w-full">
         <Radio value="a" className="opacity-70">
           A
         </Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
 
     expect(fieldset.classList.contains("w-full")).toBe(true);
@@ -437,11 +442,11 @@ describe("forwarding (CONVENTIONS §5)", () => {
 
   test("native input props reach the input, and the group owns `name`", () => {
     const { inputs } = mount(
-      <RadioGroup label="Reviewer" name="reviewer">
+      <Radio.Group label="Reviewer" name="reviewer">
         <Radio value="a" required>
           A
         </Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     );
 
     expect(inputs[0]!.required).toBe(true);
@@ -530,7 +535,7 @@ async function until(name: string, state: string | null) {
 
 function Group({ errorText, helperText, isLabelHidden }: { errorText?: string; helperText?: string; isLabelHidden?: boolean }) {
   return (
-    <RadioGroup
+    <Radio.Group
       label="Licence"
       {...(isLabelHidden ? { isLabelHidden } : {})}
       {...(errorText ? { errorText } : {})}
@@ -538,7 +543,7 @@ function Group({ errorText, helperText, isLabelHidden }: { errorText?: string; h
     >
       <Radio value="ofl">Open Font Licence</Radio>
       <Radio value="proprietary">Proprietary</Radio>
-    </RadioGroup>
+    </Radio.Group>
   );
 }
 

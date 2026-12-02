@@ -8,7 +8,7 @@ export const meterDoc = {
     "One value against a range — a gauge, not a task. A labelled 8px bar (or an 80px ring) with role=meter, an optional target rule, and warning/danger states that must carry their own words. Use Progress for something that finishes; use Meter for something that is measured.",
 
   anatomy: [
-    { part: "root", slot: "meter", notes: "className lands here (§5). Carries data-shape and data-status; aria-busy while loading." },
+    { part: "root", slot: "meter", notes: "className lands here (§5). Carries data-shape and data-intent; aria-busy while loading." },
     { part: "label", slot: "meter-label", notes: "label-sm, muted. Names the meter via aria-labelledby. sr-only with isLabelHidden, and always on the radial shape." },
     { part: "value", slot: "meter-value", notes: "label-sm 600, primary, tabular-nums. The printed reading, status words included. aria-hidden: aria-valuetext announces the same string." },
     { part: "bar", slot: "meter-bar", notes: "role=meter with aria-valuenow/-min/-max/-valuetext. 8px tall, or 16px when a target rule crosses it." },
@@ -26,7 +26,7 @@ Meter
 ├─ value            number | null (required) — null requires emptyText
 ├─ min? / max?      default 0 / 100
 ├─ valueText?       default: rounded percentage of the range
-├─ status?          warning | danger — requires statusText
+├─ intent?          warning | danger — requires statusText
 ├─ shape?           linear | radial
 ├─ target?          number — linear only, requires targetText
 └─ isLoading? / isLabelHidden?
@@ -36,7 +36,7 @@ Meter
     label: { type: "string", required: true, notes: "Required — a meter with no name announces only a number." },
     value: { type: "number | null", required: true, notes: "Clamped into min…max, and the clamped value is what aria-valuenow reports. null means no reading yet and requires emptyText, because an empty bar with no words reads as zero." },
     valueText: { type: "string", notes: "What the reading reads as, printed AND announced. Pass it for units ('412 of 600 sheets'); the default percentage uses no locale, so a server and a client cannot disagree about it." },
-    status: { type: '"warning" | "danger"', notes: "Recolours the fill with the intent ink and REQUIRES statusText ('near limit'), appended to the value. The type enforces it: a state carried by colour alone fails SC 1.4.1." },
+    intent: { type: '"warning" | "danger"', notes: "Recolours the fill with the intent ink and REQUIRES statusText ('near limit'), appended to the value. The type enforces it: a state carried by colour alone fails SC 1.4.1. The same prop name in Banner, Badge, Toast and Avatar. The old name `status` still works as a deprecated alias until the next minor version (#96)." },
     shape: { type: '"linear" | "radial"', default: '"linear"', notes: "radial is the sheet's 80px ring beside a stat. It takes no target — none is drawn on it — and the type refuses one rather than ignoring it." },
     target: { type: "number", notes: "A goal on the same scale, drawn as a solid rule (never a dashed one, ADR 0023 §6). Requires targetText." },
     isLoading: { type: "boolean", default: "false", notes: "Empty track, no reading, aria-busy. The height is reserved, so a row of meters never jumps." },
@@ -84,7 +84,7 @@ Meter
     "The target rule is border-strong, where the sheet draws text-primary: an ink role used as a fill is the wrong-category signal (add-component §2), and border-strong is the line role already audited at 3:1 on the page and the card.",
     "Meter vs Progress Indicator Circular (TODO.md) is not settled; the sheet's Gaps row records it as a Conflict.",
     "On the stress brand the track is 1.12:1 on white, so the end of the range is near invisible; the printed reading has to stay (sheet, Measured).",
-    "No intent thresholds (low/high/optimum as on native <meter>): the consumer decides the status, so the words are always theirs.",
+    "No intent thresholds (low/high/optimum as on native <meter>): the consumer decides the intent, so the words are always theirs.",
   ],
 
   motion: "None. A new value redraws; a gauge that animates on every update draws the eye to a change that may not matter.",

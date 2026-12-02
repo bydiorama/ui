@@ -24,7 +24,7 @@ export const comboboxDoc = {
     { part: "option label", slot: "combobox-option-label", notes: "Carries the selected row's weight, so the row itself renders exactly its type role (ADR 0020 §3)." },
     { part: "indicator", slot: "combobox-indicator", notes: "A fixed 16px trailing lane on EVERY row — the tick, the link arrow, or nothing — so labels align." },
     { part: "link option", slot: "combobox-link-option", notes: "The same row as an <a role=\"option\"> (or linkRender), ArrowUpRight in text-muted in the lane. Enter or a press follows the href and commits nothing; never drawn selected. tabIndex -1: a link is otherwise a tab stop, and Tab would walk into the panel." },
-    { part: "retry", slot: "combobox-retry", notes: "\"Try again\" under a list error: a real option row with a leading RefreshCw, so the keyboard reaches it. Runs onRetry; commits nothing; keeps the list open." },
+    { part: "retry", slot: "combobox-retry", notes: "\"Try again\" under a list error: a real option row with a leading RefreshCw, so the keyboard reaches it. Runs onRetryAction; commits nothing; keeps the list open." },
     { part: "action region", slot: "combobox-action-region", notes: "Pinned below the rows (sticky to the bottom of the scrolling list, on the panel's fill), 8px of space above, no rule. While the list scrolls, a Fade (bottom, md, ground surface) sits just above it; hidden at the scroll end and when the list fits." },
     { part: "action", slot: "combobox-action", notes: "ComboboxAction: the option recipe with a leading icon slot. role=option, last in arrow order, Enter runs it with the query and closes. Never a value." },
     { part: "error / helper", slot: "combobox-error / combobox-helper", notes: "caption, on the same text lane as the label. Error first, both in aria-describedby." },
@@ -37,11 +37,11 @@ Combobox   label (required) / isLabelHidden?
                               ComboboxItemGroup { label, items: ComboboxItem[] }
            value? / defaultValue? / onValueChange?          committed value, by item value
            inputValue? / defaultInputValue? / onInputValueChange?   the text (async hook)
-           onSubmitText?                                    Enter with nothing highlighted
+           onSubmitAction?                                    Enter with nothing highlighted
            filter?   (item, query) => boolean | null        null = items already filtered
            isLoading? / loadingMessage?
            emptyMessage?   string | (query) => string
-           listError? / onRetry? / retryLabel?               the LIST failed, not the field
+           listError? / onRetryAction? / retryLabel?               the LIST failed, not the field
            resultsMessage?   (count) => string
            action?   <ComboboxAction icon? onAction={(query) => …}>
                        string | (query) => ReactNode
@@ -58,12 +58,12 @@ Combobox   label (required) / isLabelHidden?
     onValueChange: { type: "(value: string | null) => void", notes: "Fires on a commit (Enter or a press on an option), and with null when the text is cleared (clear control, Escape twice, or deleting every character). Never for a link, the action or Try again." },
     inputValue: { type: "string", notes: "Controlled text. A blur never rewrites it — Base UI resyncs the text to the committed label when the list closes, and that resync is refused here because it would throw away free text." },
     onInputValueChange: { type: "(inputValue: string) => void", notes: "Every change to the text. The async hook: debounce and abort in the caller (the component holds no timers and no fetch), pass results back as items, set filter={null}." },
-    onSubmitText: { type: "(text: string) => void", notes: "Enter with nothing highlighted — the free text, as typed. The list closes; a surrounding form still submits natively. Named onSubmitText, not onSubmit, because a form's onSubmit receives an event and this receives a string." },
+    onSubmitAction: { type: "(text: string) => void", notes: "Enter with nothing highlighted — the free text, as typed. The list closes; a surrounding form still submits natively. Named onSubmitAction, not onSubmit, because a form's onSubmit receives an event and this receives a string." },
     filter: { type: "((item, query) => boolean) | null", default: "case- and accent-insensitive contains on the label", notes: "Only TYPING narrows the list: reopening after a commit shows everything with the committed row highlighted, not a list of one." },
     isLoading: { type: "boolean", default: "false", notes: "aria-busy on the listbox. With no rows to show, a loading status row stands in. Stale rows stay while a refresh is in flight." },
     emptyMessage: { type: "string | ((query) => string)", default: '"No results"', notes: "A status row, then the action — an empty result is never a dead end." },
     listError: { type: "string", notes: "The LIST failed. A status row with AlertCircle; the field stays valid (no aria-invalid). Field validation is errorText." },
-    onRetry: { type: "() => void", notes: "Adds Try again as an option under listError." },
+    onRetryAction: { type: "() => void", notes: "Adds Try again as an option under listError. The name ChatMessage and ChatProgress use for the same command; the old `onRetry` still works as a deprecated alias until the next minor version (#95)." },
     resultsMessage: { type: "(count) => string", default: '"N results"', notes: "Announced politely as results change. A function so the plural is the caller's, in the caller's language (§9)." },
     action: { type: "ReactElement (ComboboxAction)", notes: "Slot (§3): the row pinned below the list, in every state, last in arrow order. ComboboxAction's children may be a function of the query; onAction receives the query." },
     size: { type: '"lg" | "md" | "sm"', default: '"lg"', notes: "Input's ladder: 48 / 40 / 32, value body-md / body-md / caption. The panel's rows do not change with it (Select's rule — see needsDesign)." },
@@ -71,6 +71,7 @@ Combobox   label (required) / isLabelHidden?
     surface: { type: '"page" | "chrome"', default: '"page"', notes: "Input's ground pair (ADR 0017): enabled and disabled fills chosen together." },
     hasTrigger: { type: "boolean", default: "true", notes: "The chevron. A search field may omit it; the list still opens on typing and ArrowDown." },
     linkRender: { type: "ReactElement", default: "<a />", notes: "Your router's Link (§9: no framework imports). Receives href, the option role and the row classes." },
+    isInvalid: { type: "boolean", default: "false", notes: "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)." },
     errorText: { type: "string", notes: "Field invalid: danger edge, aria-invalid, the message first in aria-describedby." },
     container: { type: "HTMLElement | null", default: "the field's own root", notes: "Where the panel portals. The default keeps it inside any brand scope; pass one only to escape a clipping ancestor." },
   },
@@ -102,7 +103,7 @@ Combobox   label (required) / isLabelHidden?
       { key: "Typing", does: "Opens the list and filters it (or fires onInputValueChange for async). Nothing is highlighted until the user moves — free text is never silently replaced by the first match." },
       { key: "ArrowDown / ArrowUp", does: "Open the list if closed (ArrowDown highlights the first row). Move through rows in order across groups, skipping disabled rows and group labels, ending on the action. No wrap. From nothing highlighted, ArrowUp lands on the last row." },
       { key: "Home / End", does: "While open: the first row / the action. While closed: move the caret, as in any text field." },
-      { key: "Enter", does: "On an option: commit and close. On a link: follow it, commit nothing. On the action: run it with the query and close. On Try again: retry, keep the list open. With nothing highlighted: onSubmitText(text), close." },
+      { key: "Enter", does: "On an option: commit and close. On a link: follow it, commit nothing. On the action: run it with the query and close. On Try again: retry, keep the list open. With nothing highlighted: onSubmitAction(text), close." },
       { key: "Escape", does: "First press closes and keeps the text. Second press (list closed) clears the text and the committed value — the clear control's keyboard path." },
       { key: "Tab", does: "Closes without committing the highlight; the free text stays. The clear control, chevron and link rows are out of the tab order, so Tab leaves the field." },
     ],

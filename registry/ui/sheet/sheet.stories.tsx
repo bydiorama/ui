@@ -61,9 +61,9 @@ export const Playground: Story = {
   render: () => (
     <Sheet>
       <Sheet.Trigger render={<Button isIconOnly aria-label="Open menu" icon={<Menu />} />} />
-      <Sheet.Panel label="Primary navigation">
+      <Sheet.Content label="Primary navigation">
         <Nav />
-      </Sheet.Panel>
+      </Sheet.Content>
     </Sheet>
   ),
 };
@@ -73,15 +73,15 @@ export const Matrix: Story = {
     <div className="flex gap-lg">
       <Sheet>
         <Sheet.Trigger render={<Button variant="secondary">From the left</Button>} />
-        <Sheet.Panel label="Primary navigation">
+        <Sheet.Content label="Primary navigation">
           <Nav />
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>
       <Sheet>
         <Sheet.Trigger render={<Button variant="secondary">From the right</Button>} />
-        <Sheet.Panel label="Account" side="right">
+        <Sheet.Content label="Account" side="right">
           <Nav />
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>
     </div>
   ),
@@ -97,13 +97,13 @@ export const Sizes: Story = {
     <div className="flex gap-lg">
       <Sheet>
         <Sheet.Trigger render={<Button variant="secondary">sm · 272 · navigation</Button>} />
-        <Sheet.Panel label="Primary navigation">
+        <Sheet.Content label="Primary navigation">
           <Nav />
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>
       <Sheet>
         <Sheet.Trigger render={<Button variant="secondary">md · 416 · filters</Button>} />
-        <Sheet.Panel label="Filters" side="right" size="md">
+        <Sheet.Content label="Filters" side="right" size="md">
           <Sheet.Header className="justify-end">
             <Sheet.Close render={<Button variant="ghost" size="sm" isIconOnly aria-label="Close filters" icon={<Close />} />} />
           </Sheet.Header>
@@ -117,11 +117,11 @@ export const Sizes: Story = {
             <Button>Show 24 results</Button>
             <Button variant="secondary">Clear all</Button>
           </Sheet.Footer>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>
       <Sheet>
         <Sheet.Trigger render={<Button variant="secondary">lg · 640 · a record</Button>} />
-        <Sheet.Panel label="Josef Müller-Brockmann" side="right" size="lg">
+        <Sheet.Content label="Josef Müller-Brockmann" side="right" size="lg">
           <Sheet.Header>
             <Button variant="ghost" size="sm" isIconOnly aria-label="Back" icon={<ArrowLeft />} />
             <Sheet.Close render={<Button variant="ghost" size="sm" isIconOnly aria-label="Close" icon={<Close />} />} />
@@ -138,7 +138,7 @@ export const Sizes: Story = {
             <Button>Save changes</Button>
             <Button variant="secondary">Discard</Button>
           </Sheet.Footer>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>
     </div>
   ),
@@ -153,7 +153,7 @@ export const Scrolled: Story = {
   render: () => (
     <Sheet>
       <Sheet.Trigger render={<Button variant="secondary">Open a long panel</Button>} />
-      <Sheet.Panel label="Filters" side="right" size="md">
+      <Sheet.Content label="Filters" side="right" size="md">
         <Sheet.Header className="justify-end">
           <Sheet.Close render={<Button variant="ghost" size="sm" isIconOnly aria-label="Close filters" icon={<Close />} />} />
         </Sheet.Header>
@@ -167,7 +167,7 @@ export const Scrolled: Story = {
           <Button>Show 24 results</Button>
           <Button variant="secondary">Clear all</Button>
         </Sheet.Footer>
-      </Sheet.Panel>
+      </Sheet.Content>
     </Sheet>
   ),
 };
@@ -177,20 +177,20 @@ export const States: Story = {
     <div className="flex gap-lg">
       <Sheet>
         <Sheet.Trigger render={<Button variant="secondary">Dismissable</Button>} />
-        <Sheet.Panel label="Dismissable navigation">
+        <Sheet.Content label="Dismissable navigation">
           <Nav />
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>
       <Sheet isDismissable={false}>
         <Sheet.Trigger render={<Button variant="secondary">Escape does nothing</Button>} />
-        <Sheet.Panel label="Undismissable navigation">
+        <Sheet.Content label="Undismissable navigation">
           <Sidebar label="Undismissable" className="h-full w-full rounded-none">
             <Sidebar.Group>
               <Sheet.Close render={<Button variant="secondary" size="sm">Done</Button>} />
             </Sidebar.Group>
             <Sidebar.Item href="#a">Only the button closes this</Sidebar.Item>
           </Sidebar>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>
     </div>
   ),
@@ -210,7 +210,7 @@ export const FocusTargets: Story = {
       <div className="flex gap-lg">
         <Sheet>
           <Sheet.Trigger render={<Button variant="secondary">Open record</Button>} />
-          <Sheet.Panel label="Josef Müller-Brockmann" side="right" size="lg" initialFocus={closeRef} finalFocus={afterRef}>
+          <Sheet.Content label="Josef Müller-Brockmann" side="right" size="lg" initialFocus={closeRef} finalFocus={afterRef}>
             <Sheet.Header>
               <div className="flex gap-xs">
                 <Button variant="ghost" size="sm" isIconOnly aria-label="Previous record" icon={<ArrowLeft />} />
@@ -222,7 +222,7 @@ export const FocusTargets: Story = {
               <Sheet.Title>Josef Müller-Brockmann</Sheet.Title>
               <Input label="Discipline" defaultValue="Grid systems" />
             </Sheet.Body>
-          </Sheet.Panel>
+          </Sheet.Content>
         </Sheet>
         <Button ref={afterRef} variant="secondary">Focus returns here</Button>
       </div>
@@ -262,9 +262,9 @@ export const BrandThemed: Story = {
           <p className="pb-md text-caption text-ink-muted">{title}</p>
           <Sheet>
             <Sheet.Trigger render={<Button variant="secondary">Open</Button>} />
-            <Sheet.Panel label={`Navigation — ${title}`} container={scope}>
+            <Sheet.Content label={`Navigation — ${title}`} container={scope}>
               <Nav />
-            </Sheet.Panel>
+            </Sheet.Content>
           </Sheet>
         </div>
       );

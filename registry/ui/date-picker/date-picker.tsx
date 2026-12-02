@@ -62,6 +62,12 @@ export interface DatePickerProps extends OwnedSlot {
   isDisabled?: boolean;
   /** Persistent guidance. Stays visible alongside an error. */
   helperText?: string;
+  /**
+   * Marks the field invalid. `errorText` implies this, so it is only needed
+   * for a field whose error is reported somewhere else (a form-level summary).
+   * Passing both is safe: the field is invalid if either says so (#98).
+   */
+  isInvalid?: boolean;
   /** The error message. Its presence marks the field invalid. */
   errorText?: string;
   /**
@@ -118,6 +124,7 @@ export function DatePicker({
   placeholder = "Pick a date",
   isDisabled = false,
   helperText,
+  isInvalid = false,
   errorText,
   formatValue,
   month,
@@ -133,7 +140,7 @@ export function DatePicker({
   const helperId = useId();
   const errorId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const invalid = Boolean(errorText);
+  const invalid = isInvalid || Boolean(errorText);
 
   const [selected, setSelected] = useControllableState<Date | null>({
     ...(value !== undefined ? { value } : {}),

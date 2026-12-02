@@ -31,8 +31,8 @@ export const Matrix: Story = {
   render: () => (
     <div className="flex flex-col gap-lg">
       <Banner icon={<InfoCircle size={18} aria-hidden="true" />}>{MESSAGE}</Banner>
-      <Banner variant="info">{MESSAGE}</Banner>
-      <Banner variant="danger" onDismiss={fn()} dismissLabel="Dismiss export notice">
+      <Banner intent="info">{MESSAGE}</Banner>
+      <Banner intent="danger" onDismiss={fn()} dismissLabel="Dismiss export notice">
         {MESSAGE}
       </Banner>
     </div>
@@ -47,14 +47,14 @@ export const States: Story = {
   render: () => (
     <div className="flex flex-col gap-lg">
       {(["neutral", "info", "success", "warning", "danger"] as const).map((variant) => (
-        <Banner key={variant} variant={variant} icon={<InfoCircle size={18} aria-hidden="true" />}>
+        <Banner key={variant} intent={variant} icon={<InfoCircle size={18} aria-hidden="true" />}>
           {`${variant} — ${MESSAGE}`}
         </Banner>
       ))}
-      <Banner variant="neutral" onDismiss={fn()} dismissLabel="Dismiss export notice">
+      <Banner intent="neutral" onDismiss={fn()} dismissLabel="Dismiss export notice">
         Dismissible. The label names what is being dismissed, since it is read out of context.
       </Banner>
-      <Banner variant="warning">
+      <Banner intent="warning">
         A message long enough to wrap onto a second line, so the leading glyph and the dismiss
         control stay put while the text reflows underneath them without pushing anything around.
       </Banner>
@@ -83,7 +83,7 @@ export const BrandThemed: Story = {
         <p className="pb-md text-caption text-ink-muted">{title}</p>
         <div className="flex flex-col gap-md">
           {(["neutral", "info", "danger"] as const).map((variant) => (
-            <Banner key={variant} variant={variant}>
+            <Banner key={variant} intent={variant}>
               {MESSAGE}
             </Banner>
           ))}
@@ -116,7 +116,7 @@ export const TitleAndAction: Story = {
         Exports now use the template set in the brand profile Wim Crouwel updated this morning.
       </Banner>
       <Banner
-        variant="info"
+        intent="info"
         icon={<InfoCircle aria-hidden="true" />}
         title="New shared grid"
         action={<Banner.Action onClick={fn()}>Open grid</Banner.Action>}
@@ -124,7 +124,7 @@ export const TitleAndAction: Story = {
         Josef Müller-Brockmann shared “Grid systems” with the Zürich studio.
       </Banner>
       <Banner
-        variant="success"
+        intent="success"
         icon={<CheckCircle aria-hidden="true" />}
         title="Published"
         action={<Banner.Action onClick={fn()}>View in archive</Banner.Action>}
@@ -132,7 +132,7 @@ export const TitleAndAction: Story = {
         Grid systems is in the archive and visible to every studio.
       </Banner>
       <Banner
-        variant="warning"
+        intent="warning"
         icon={<AlertTriangle aria-hidden="true" />}
         title="Layouts off-grid"
         action={<Banner.Action onClick={fn()}>Review layouts</Banner.Action>}
@@ -140,7 +140,7 @@ export const TitleAndAction: Story = {
         Two layouts drift from the 8pt baseline. Publishing will keep them as they are.
       </Banner>
       <Banner
-        variant="danger"
+        intent="danger"
         icon={<AlertCircle aria-hidden="true" />}
         title="Export failed"
         action={<Banner.Action onClick={fn()}>Renew licence</Banner.Action>}
@@ -163,7 +163,7 @@ export const Narrow: Story = {
   render: () => (
     <div className="w-90">
       <Banner
-        variant="warning"
+        intent="warning"
         icon={<AlertTriangle aria-hidden="true" />}
         title="Layouts off-grid"
         action={<Banner.Action onClick={fn()}>Review layouts</Banner.Action>}

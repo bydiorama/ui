@@ -106,18 +106,18 @@ describe("Modal paints on whole pixels", () => {
       act(() => {
         root!.render(
           <Modal defaultIsOpen>
-            <Modal.Surface>
+            <Modal.Content>
               <Modal.Title>Discard changes?</Modal.Title>
               <div data-testid="spacer" />
               <Modal.Footer>
                 <Modal.Close render={<Button variant="outline" size="md">Cancel</Button>} />
                 <Button size="md">Discard</Button>
               </Modal.Footer>
-            </Modal.Surface>
+            </Modal.Content>
           </Modal>,
         );
       });
-      const surface = document.querySelector<HTMLElement>('[data-slot="modal-surface"]')!;
+      const surface = document.querySelector<HTMLElement>('[data-slot="modal-content"]')!;
       await settled(surface);
       const cancel = surface.querySelector<HTMLElement>('[data-variant="outline"]')!;
       const grow = ((((offset - subpixel(cancel.getBoundingClientRect().top)) % 1) + 1) % 1) * 2;

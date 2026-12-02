@@ -3,7 +3,10 @@ import { forwardRef, type HTMLAttributes, type ReactElement, type ReactNode } fr
 import { cn } from "@/lib/cn";
 
 import type { SlotSeam } from "@/lib/data-slot";
-export type BadgeVariant = "selected" | "unselected" | "neutral" | "info" | "success" | "warning" | "danger";
+/** The status colour (#96): one name, `intent`, in Banner, Badge, Toast, Avatar and Meter. */
+export type BadgeIntent = "neutral" | "info" | "success" | "warning" | "danger";
+/** @deprecated `intent` for a status, `isSelected` for a choice (#96). */
+export type BadgeVariant = "selected" | "unselected" | BadgeIntent;
 export type BadgeSize = "md" | "sm";
 /**
  * One vocabulary with Button (§2): `full` is `rounded-full`, `soft` is the
@@ -41,7 +44,7 @@ const SIZE = {
  * separates them from the page, which is what makes a row of them read as
  * data rather than as controls.
  */
-const VARIANT = {
+const LOOK = {
   selected: "bg-accent border-accent text-ink-on-accent",
   unselected: "bg-base border-edge-subtle text-ink-muted",
   /**
@@ -92,7 +95,7 @@ const VARIANT = {
   // all existed as roles, and only two of the three had ever been drawn.
   warning: "bg-warning-subtle border-transparent text-warning",
   danger: "bg-danger-subtle border-transparent text-ink-on-danger-subtle",
-} as const satisfies Record<BadgeVariant, string>;
+} as const satisfies Record<"selected" | "unselected" | BadgeIntent, string>;
 
 /**
  * Interaction props are removed from the type, not merely discouraged in the
@@ -118,14 +121,32 @@ type FakeInteractionProps =
  * Typed rather than obtained through spread order, which every other
  * component's `data-slot` is closed against (`@/lib/data-slot`).
  */
-export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, FakeInteractionProps>, SlotSeam {
-  variant?: BadgeVariant;
+/**
+ * A badge is a STATUS (`intent`, tinted) or a CHOICE (`isSelected`, the
+ * accent fill or an outline), never both, so the type takes one or the other
+ * (#96). With neither it is an unselected choice, as `variant="unselected"`
+ * was the default.
+ */
+type BadgeLook =
+  // `| undefined` so `intent={isLive ? "success" : undefined}` type-checks.
+  | { intent: BadgeIntent | undefined; isSelected?: never; variant?: never }
+  | { intent?: undefined; isSelected?: boolean; variant?: never }
+  | {
+      intent?: undefined;
+      isSelected?: never;
+      /** @deprecated `intent` for a status, `isSelected` for a choice (#96). The alias goes in the next minor version. */
+      variant: BadgeVariant;
+    };
+
+interface BadgeBaseProps extends Omit<HTMLAttributes<HTMLSpanElement>, FakeInteractionProps>, SlotSeam {
   size?: BadgeSize;
   shape?: BadgeShape;
   /** Slot: trailing mark — an external-link arrow, a check, a remove glyph. */
   iconEnd?: ReactElement;
   children: ReactNode;
 }
+
+export type BadgeProps = BadgeBaseProps & BadgeLook;
 
 /**
  * A label, not a control.
@@ -140,7 +161,9 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, FakeIn
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   {
     "data-slot": dataSlot = "badge",
-    variant = "unselected",
+    intent,
+    isSelected,
+    variant,
     size = "sm",
     shape = "full",
     iconEnd,
@@ -150,18 +173,20 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   },
   ref,
 ) {
+  const look = intent ?? variant ?? (isSelected ? "selected" : "unselected");
+  const isIntent = look !== "selected" && look !== "unselected";
   return (
     <span
       ref={ref}
       data-slot={dataSlot}
-      data-variant={variant}
+      {...(isIntent ? { "data-intent": look } : { "data-selected": look === "selected" })}
       data-size={size}
       className={cn(
         "inline-flex w-fit shrink-0 items-center border-hairline",
         "font-body whitespace-nowrap",
         shape === "full" ? "rounded-full" : "rounded-sm",
         SIZE[size],
-        VARIANT[variant],
+        LOOK[look],
         className,
       )}
       {...rest}

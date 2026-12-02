@@ -26,6 +26,7 @@ Textarea
 ├─ label        string (required) — visually hidden via isLabelHidden
 ├─ control
 │  └─ textarea  native <textarea> — rows, maxLength, placeholder go here
+├─ value? / defaultValue? / onValueChange?   (value: string) => void; the native onChange too
 ├─ errorText?   string — presence marks the field invalid
 └─ helperText?  string
   `.trim(),
@@ -44,9 +45,12 @@ Textarea
       notes:
         "Input's scale, minus the part that cannot carry over. Inset and type step exactly as Input's do (px-md py-sm / p-sm / px-sm py-xs, 14 / 14 / 12px), and the browser test asserts each step against a real Input at that size. The HEIGHT does not carry over: Input's is a constant, this one is rows line boxes, so the same rows gives 127 / 127 / 104px — lg and md are one box with a different inline inset, since md's value moved from caption to body-md with the rest of the field family (#16). A size changes the line, never the count.",
     },
+    value: { type: "string", notes: "Controlled text. The native attribute, forwarded to the control." },
+    defaultValue: { type: "string", notes: "Uncontrolled starting text. The native attribute." },
+    onValueChange: { type: "(value: string) => void", notes: "The text after every edit, the same shape as Select, Combobox and DatePicker (#98). The native onChange still fires with the event; pass either." },
     isDisabled: { type: "boolean", default: "false", notes: "Native disabled: blocked, out of the tab order, and the resize grip is withdrawn with it." },
     isRequired: { type: "boolean", default: "false", notes: "Sets the native required attribute and appends an aria-hidden asterisk to the visible label." },
-    isInvalid: { type: "boolean", default: "false", notes: "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it." },
+    isInvalid: { type: "boolean", default: "false", notes: "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)." },
     isResizable: {
       type: "boolean",
       default: "true",

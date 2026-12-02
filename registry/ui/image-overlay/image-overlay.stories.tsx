@@ -61,7 +61,7 @@ export const Playground: Story = {
     variant: "scrim",
     children: (
       <>
-        <Badge variant="success">Approved</Badge>
+        <Badge intent="success">Approved</Badge>
         <ImageOverlay.Title>Abstract background</ImageOverlay.Title>
         <ImageOverlay.Description>Photo Library</ImageOverlay.Description>
       </>
@@ -85,7 +85,7 @@ export const Matrix: Story = {
         <p className="text-body-sm font-body text-ink-muted">Scrim</p>
         <div className="w-64">
           <ImageOverlay src={DARK_IMAGE} alt="Abstract gradient">
-            <Badge variant="success">Approved</Badge>
+            <Badge intent="success">Approved</Badge>
             <ImageOverlay.Title>Abstract background</ImageOverlay.Title>
             <ImageOverlay.Description>Photo Library</ImageOverlay.Description>
           </ImageOverlay>

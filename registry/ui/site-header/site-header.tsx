@@ -292,7 +292,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
         </Header.End>
       </Header>
 
-      <Sheet.Panel side="top" label={navLabel}>
+      <Sheet.Content side="top" label={navLabel}>
         <div data-slot="site-header-menu-panel" className="flex min-h-full flex-col">
           {/* The bar again, so "Close" sits exactly where "Menu" was. */}
           <div className="flex h-12 shrink-0 items-center justify-between px-lg text-ink-primary">
@@ -347,7 +347,7 @@ export const SiteHeader = forwardRef<HTMLElement, SiteHeaderProps>(function Site
             </div>
           )}
         </div>
-      </Sheet.Panel>
+      </Sheet.Content>
     </Sheet>
   );
 });

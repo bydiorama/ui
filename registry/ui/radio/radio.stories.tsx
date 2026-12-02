@@ -49,20 +49,20 @@ export const Playground: Story = {};
 export const Matrix: Story = {
   render: () => (
     <div className="flex gap-2xl">
-      <RadioGroup label="Reviewer" defaultValue="brockmann" onValueChange={fn()} className="w-90">
+      <Radio.Group label="Reviewer" defaultValue="brockmann" onValueChange={fn()} className="w-90">
         <Radio value="brockmann">Josef Müller-Brockmann</Radio>
         <Radio value="tschichold">Jan Tschichold</Radio>
         <Radio value="crouwel">Wim Crouwel</Radio>
-      </RadioGroup>
+      </Radio.Group>
 
-      <RadioGroup label="Delivery" defaultValue="grid" onValueChange={fn()} className="flex-1">
+      <Radio.Group label="Delivery" defaultValue="grid" onValueChange={fn()} className="flex-1">
         <Radio value="grid" description="Typeset to the twelve-column module. Reflows on any breakpoint.">
           Grid systems, 1961
         </Radio>
         <Radio value="alphabet" description="Fixed to the cathode-ray grid. One weight, no diagonals.">
           New Alphabet, 1967
         </Radio>
-      </RadioGroup>
+      </Radio.Group>
     </div>
   ),
 };
@@ -75,39 +75,39 @@ export const Matrix: Story = {
 export const States: Story = {
   render: () => (
     <div className="flex flex-col gap-2xl">
-      <RadioGroup label="Unselected and selected" defaultValue="b" onValueChange={fn()}>
+      <Radio.Group label="Unselected and selected" defaultValue="b" onValueChange={fn()}>
         <Radio value="a">Unselected</Radio>
         <Radio value="b">Selected</Radio>
-      </RadioGroup>
+      </Radio.Group>
 
-      <RadioGroup label="Disabled group" defaultValue="b" isDisabled onValueChange={fn()}>
+      <Radio.Group label="Disabled group" defaultValue="b" isDisabled onValueChange={fn()}>
         <Radio value="a">Disabled, unselected</Radio>
         <Radio value="b">Disabled, selected</Radio>
-      </RadioGroup>
+      </Radio.Group>
 
-      <RadioGroup label="One option disabled" defaultValue="a" onValueChange={fn()}>
+      <Radio.Group label="One option disabled" defaultValue="a" onValueChange={fn()}>
         <Radio value="a">Available</Radio>
         <Radio value="b" isDisabled>
           Unavailable in this brand
         </Radio>
-      </RadioGroup>
+      </Radio.Group>
 
-      <RadioGroup
+      <Radio.Group
         label="Licence"
         errorText="Choose a licence before the font can be bundled."
         onValueChange={fn()}
       >
         <Radio value="ofl">Open Font Licence</Radio>
         <Radio value="proprietary">Proprietary</Radio>
-      </RadioGroup>
+      </Radio.Group>
 
-      <RadioGroup label="Status" orientation="horizontal" defaultValue="active" onValueChange={fn()}>
+      <Radio.Group label="Status" orientation="horizontal" defaultValue="active" onValueChange={fn()}>
         <Radio value="active">Active</Radio>
         <Radio value="pending">Pending</Radio>
         <Radio value="archived">Archived</Radio>
-      </RadioGroup>
+      </Radio.Group>
 
-      <RadioGroup label="Wrapping labels" defaultValue="long" onValueChange={fn()} className="max-w-96">
+      <Radio.Group label="Wrapping labels" defaultValue="long" onValueChange={fn()} className="max-w-96">
         <Radio value="long">
           A label long enough to wrap onto a second line, so the circle centres against the
           paragraph rather than sitting on its first line — the gap this component records
@@ -118,7 +118,7 @@ export const States: Story = {
         >
           A label long enough to wrap onto a second line, with a description under it
         </Radio>
-      </RadioGroup>
+      </Radio.Group>
     </div>
   ),
 };
@@ -129,7 +129,7 @@ export const Controlled: Story = {
     const [value, setValue] = useState("tschichold");
     return (
       <div className="flex flex-col gap-md">
-        <RadioGroup
+        <Radio.Group
           label="Reviewer"
           value={value}
           onValueChange={setValue}
@@ -138,7 +138,7 @@ export const Controlled: Story = {
           <Radio value="brockmann">Josef Müller-Brockmann</Radio>
           <Radio value="tschichold">Jan Tschichold</Radio>
           <Radio value="crouwel">Wim Crouwel</Radio>
-        </RadioGroup>
+        </Radio.Group>
         <p className="text-caption text-ink-muted">Chosen: {value}</p>
       </div>
     );
@@ -164,13 +164,13 @@ export const BrandThemed: Story = {
     const Panel = ({ style, title }: { style: React.CSSProperties; title: string }) => (
       <div style={style} className="flex-1 rounded-lg bg-base p-xl">
         <p className="pb-md text-caption text-ink-muted">{title}</p>
-        <RadioGroup label="Reviewer" defaultValue="brockmann" onValueChange={fn()}>
+        <Radio.Group label="Reviewer" defaultValue="brockmann" onValueChange={fn()}>
           <Radio value="brockmann">Josef Müller-Brockmann</Radio>
           <Radio value="tschichold">Jan Tschichold</Radio>
           <Radio value="crouwel" isDisabled>
             Wim Crouwel
           </Radio>
-        </RadioGroup>
+        </Radio.Group>
       </div>
     );
     return (

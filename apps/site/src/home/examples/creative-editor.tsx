@@ -598,7 +598,7 @@ export default function CreativeEditorExample() {
                 </span>
                 <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-ink-muted" />
               </Menu.Trigger>
-              <Menu.Panel align="start" className={fxs.panel}>
+              <Menu.Content align="start" className={fxs.panel}>
                 {LAYERS.map((entry) =>
                   entry.id === "background" ? (
                     <Menu.Item key={entry.id} isDisabled trailing={<Lock aria-hidden="true" />}>
@@ -610,7 +610,7 @@ export default function CreativeEditorExample() {
                     </Menu.Item>
                   ),
                 )}
-              </Menu.Panel>
+              </Menu.Content>
             </Menu>
           </div>
 
@@ -679,7 +679,7 @@ export default function CreativeEditorExample() {
               Reset to brand template
             </Button>
             {changes > 0 && (
-              <Badge variant="warning" size="sm" className="ms-auto">
+              <Badge intent="warning" size="sm" className="ms-auto">
                 {changes} changed
               </Badge>
             )}

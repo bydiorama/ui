@@ -23,7 +23,10 @@ const forBaseUI = <T,>(props: object) => props as T;
  * rejected toast, so the renderer treats the two as one type. `loading` is
  * what `promise()` stamps while pending.
  */
-export type ToastType = "info" | "success" | "warning" | "danger" | "loading";
+/** The status colour (#96): one name, `intent`, in Banner, Badge, Toast, Avatar and Meter. */
+export type ToastIntent = "info" | "success" | "warning" | "danger" | "loading";
+/** @deprecated Renamed `ToastIntent` (#96). */
+export type ToastType = ToastIntent;
 
 export interface ToastAction {
   label: string;
@@ -41,8 +44,10 @@ export interface ToastOptions {
   title?: ReactNode;
   /** Carries the announcement when there is no title. */
   description?: ReactNode;
-  /** Omit for the plain, glyph-less toast. */
-  type?: ToastType;
+  /** The status colour and glyph. Omit for the plain, glyph-less toast. */
+  intent?: ToastIntent;
+  /** @deprecated Renamed `intent` (#96). The alias goes in the next minor version. */
+  type?: ToastIntent;
   /** ms before auto-dismiss; 0 never auto-dismisses. Defaults to the provider's. */
   timeout?: number;
   /**
@@ -122,9 +127,12 @@ function toBaseOptions(
   close: (toastId: string) => void,
   id?: string,
 ) {
-  const { action, ...rest } = options;
+  // Base UI keys the glyph on `type`; ours is `intent` (#96), `type` its alias.
+  const { action, intent, type, ...rest } = options;
+  const baseType = intent ?? type;
   return {
     ...rest,
+    ...(baseType ? { type: baseType } : {}),
     ...(id !== undefined ? { id } : {}),
     ...(action && id !== undefined
       ? {
@@ -141,7 +149,10 @@ function toBaseOptions(
 }
 
 function toPromiseMessage(message: ToastPromiseMessage) {
-  return typeof message === "string" ? message : { ...message };
+  if (typeof message === "string") return message;
+  const { intent, type, ...rest } = message;
+  const baseType = intent ?? type;
+  return { ...rest, ...(baseType ? { type: baseType } : {}) };
 }
 
 /**
@@ -247,7 +258,7 @@ const TOAST_GLYPHS = {
       className="size-4 shrink-0 rounded-full border-thick border-current/30 border-r-current text-ink-muted in-data-[state=shown]:motion-safe:animate-spin"
     />
   ),
-} as const satisfies Record<ToastType, ReactNode>;
+} as const satisfies Record<ToastIntent, ReactNode>;
 
 function ToastList({ dismissLabel }: { dismissLabel: string }) {
   const { toasts } = BaseToast.useToastManager();
@@ -264,7 +275,7 @@ function ToastRoot({
   dismissLabel: string;
 }) {
   // `promise()` stamps `error`; this library's name for that intent is danger.
-  const type = (toast.type === "error" ? "danger" : toast.type) as ToastType | undefined;
+  const type = (toast.type === "error" ? "danger" : toast.type) as ToastIntent | undefined;
 
   return (
     <BaseToast.Root

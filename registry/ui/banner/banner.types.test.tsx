@@ -6,14 +6,14 @@ export function Valid() {
   return (
     <>
       <Banner>Exports use the template set in Brand profile.</Banner>
-      <Banner variant="info">Exports use the template set in Brand profile.</Banner>
-      <Banner variant="danger" onDismiss={() => {}} dismissLabel="Dismiss export notice">
+      <Banner intent="info">Exports use the template set in Brand profile.</Banner>
+      <Banner intent="danger" onDismiss={() => {}} dismissLabel="Dismiss export notice">
         Exports use the template set in Brand profile.
       </Banner>
-      <Banner variant="success" icon={<svg aria-hidden="true" />} isLive>
+      <Banner intent="success" icon={<svg aria-hidden="true" />} isLive>
         Saved.
       </Banner>
-      <Banner variant="warning" className="mt-lg">
+      <Banner intent="warning" className="mt-lg">
         A message with <a href="/settings">a link</a> in it.
       </Banner>
     </>
@@ -25,10 +25,10 @@ export function Invalid() {
     /* A banner with no message is a coloured rectangle. */
   }
   /* @ts-expect-error children is required */
-  const noMessage = <Banner variant="info" />;
+  const noMessage = <Banner intent="info" />;
 
   /* @ts-expect-error unknown variant */
-  const badVariant = <Banner variant="error">Something failed</Banner>;
+  const badVariant = <Banner intent="error">Something failed</Banner>;
 
   {
     /* The dismiss button would have no accessible name — the two props travel

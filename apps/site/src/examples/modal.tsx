@@ -7,7 +7,7 @@ export function Example() {
       <Modal.Trigger
         render={<Button variant="outline">Review changes</Button>}
       ></Modal.Trigger>
-      <Modal.Surface>
+      <Modal.Content>
         <Modal.Title>Ready for review?</Modal.Title>
         <Modal.Description>
           Your draft is saved. You can keep editing or return to the project.
@@ -15,7 +15,7 @@ export function Example() {
         <Modal.Footer>
           <Modal.Close render={<Button>Keep editing</Button>}></Modal.Close>
         </Modal.Footer>
-      </Modal.Surface>
+      </Modal.Content>
     </Modal>
   );
 }

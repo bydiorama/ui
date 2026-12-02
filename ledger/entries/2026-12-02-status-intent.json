@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-02-status-intent",
+  "date": "2026-12-02",
+  "item": "system",
+  "kind": "breaking",
+  "summary": "One name for a status colour (#96): `intent`, in Banner (was `variant`), Badge (was `variant`), Toast's `add()` options (was `type`), Avatar (was `status`) and Meter (was `status`). It matches the `--ui-intent-*` tokens, and `variant` is left for appearance. Badge splits its seven `variant` values: the five status tones are `intent`, and selected/unselected is `isSelected`; the type takes one or the other, never both. Multiselect's chips and ChatQuestionnaire's answer use `isSelected`. Avatar keeps `statusLabel` and Meter `statusText`, the words that go with the colour. The old props and types (`BannerVariant`, `BadgeVariant`, `ToastType`, `AvatarStatus`, `MeterStatus`) stay as deprecated aliases for one minor version. THE BREAKING PART is the data attributes: Banner's and Badge's `data-variant` and Avatar's and Meter's `data-status` are now `data-intent`, and a choice badge carries `data-selected`.",
+  "affects": [
+    "component:banner",
+    "component:badge",
+    "component:toast",
+    "component:avatar",
+    "component:meter",
+    "component:multiselect",
+    "component:chat-questionnaire",
+    "prop:intent",
+    "prop:isSelected",
+    "prop:variant",
+    "prop:status",
+    "prop:type",
+    "attr:data-intent",
+    "attr:data-selected"
+  ],
+  "migration": {
+    "manual": "Rename `variant` to `intent` on Banner, Badge's status `variant` to `intent` and its selected/unselected to `isSelected` (true/false), Toast's `type` to `intent`, and Avatar's and Meter's `status` to `intent` (the old names keep compiling until the next minor version). Update CSS or tests that select `[data-variant]` on a banner or badge, or `[data-status]` on an avatar or meter, to `[data-intent]` (and `[data-selected]` for a choice badge)."
+  }
+}

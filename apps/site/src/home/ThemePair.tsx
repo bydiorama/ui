@@ -20,7 +20,7 @@ function PublishCard({ brand, name }: { brand: string; name: string }) {
     <Card className={effects === "on" ? `theme-pair-card ${fx("glass")}` : "theme-pair-card"}>
       <div className="theme-pair-head">
         <span>Publish theme</span>
-        <Badge variant="selected" size="sm">{isPublished ? "Live" : "Draft"}</Badge>
+        <Badge isSelected size="sm">{isPublished ? "Live" : "Draft"}</Badge>
       </div>
       <Input label="Reviewer" isLabelHidden size="lg" value={value} onChange={event => setValue(event.target.value)} />
       <Switch labelPlacement="start" isChecked={isNotifying} onCheckedChange={setIsNotifying} className="theme-pair-switch">Notify reviewers</Switch>

@@ -72,7 +72,7 @@ export const States: Story = {
       </Card>
       <Card>
         <Card.Header headingLevel={2}>Heading level 2</Card.Header>
-        <Banner variant="danger">Three teammates have this open right now.</Banner>
+        <Banner intent="danger">Three teammates have this open right now.</Banner>
         <Card.Footer>
           <Button variant="secondary" size="md" onClick={fn()}>Cancel</Button>
           <Button variant="danger" size="md" onClick={fn()}>Delete</Button>

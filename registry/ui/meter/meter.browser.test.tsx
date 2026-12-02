@@ -46,7 +46,7 @@ afterEach(unmount);
 
 describe("Meter announces itself as a meter", () => {
   test("role=meter with value, range and a valuetext equal to what is printed", () => {
-    const { q, container: c } = mount(<Meter label="Ink reserve" value={84} status="warning" statusText="near limit" />);
+    const { q, container: c } = mount(<Meter label="Ink reserve" value={84} intent="warning" statusText="near limit" />);
     const bar = q("meter-bar")!;
     expect(bar.getAttribute("role")).toBe("meter");
     expect(bar.getAttribute("aria-valuenow")).toBe("84");
@@ -103,7 +103,7 @@ describe("Meter paints the designed bar", () => {
     const fills = (["normal", "warning", "danger"] as const).map((s) => {
       const ui = s === "normal"
         ? <Meter label="x" value={60} />
-        : <Meter label="x" value={60} status={s} statusText="words" />;
+        : <Meter label="x" value={60} intent={s} statusText="words" />;
       const { q } = mount(ui);
       const color = getComputedStyle(q("meter-fill")!).backgroundColor;
       unmount();
@@ -169,7 +169,7 @@ describe("Meter, radial", () => {
   });
 
   test("a status prints its words under the ring", () => {
-    const { q } = mount(<Meter label="x" value={84} shape="radial" status="warning" statusText="near limit" />);
+    const { q } = mount(<Meter label="x" value={84} shape="radial" intent="warning" statusText="near limit" />);
     expect(q("meter-status")!.textContent).toBe("near limit");
     expect(q("meter-ring")!.getAttribute("aria-valuetext")).toBe("84%, near limit");
   });

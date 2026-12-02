@@ -20,7 +20,7 @@ function mount(ui: ReactElement) {
   return container;
 }
 
-const surface = () => document.querySelector<HTMLElement>('[data-slot="modal-surface"]');
+const surface = () => document.querySelector<HTMLElement>('[data-slot="modal-content"]');
 const scrim = () => document.querySelector<HTMLElement>('[data-slot="modal-scrim"]');
 const trigger = () => document.querySelector<HTMLElement>('[data-slot="modal-trigger"]')!;
 
@@ -65,14 +65,14 @@ function Basic(props: { isDismissable?: boolean; onOpenChange?: (v: boolean) => 
   return (
     <Modal {...props}>
       <Modal.Trigger>New task</Modal.Trigger>
-      <Modal.Surface>
+      <Modal.Content>
         <Modal.Title>New task</Modal.Title>
         <Modal.Description>Give it a name and an owner.</Modal.Description>
         <Modal.Footer>
           <Modal.Close>Cancel</Modal.Close>
           <button type="button">Create task</button>
         </Modal.Footer>
-      </Modal.Surface>
+      </Modal.Content>
     </Modal>
   );
 }
@@ -326,10 +326,10 @@ describe("Modal wears Card's surface (#23)", () => {
           <Card.Header>Members</Card.Header>
         </Card>
         <Modal defaultIsOpen>
-          <Modal.Surface>
+          <Modal.Content>
             <Modal.Title>Remove member?</Modal.Title>
             <Modal.Description>They lose access to this brand profile.</Modal.Description>
-          </Modal.Surface>
+          </Modal.Content>
         </Modal>
       </>
     );
@@ -444,14 +444,14 @@ describe("Modal's motion and sizes are real, not declared", () => {
     mount(
       <>
         <Modal defaultIsOpen>
-          <Modal.Surface size="md"><Modal.Title>Small</Modal.Title></Modal.Surface>
+          <Modal.Content size="md"><Modal.Title>Small</Modal.Title></Modal.Content>
         </Modal>
         <Modal defaultIsOpen>
-          <Modal.Surface size="lg"><Modal.Title>Large</Modal.Title></Modal.Surface>
+          <Modal.Content size="lg"><Modal.Title>Large</Modal.Title></Modal.Content>
         </Modal>
       </>,
     );
-    const [md, lg] = Array.from(document.querySelectorAll<HTMLElement>('[data-slot="modal-surface"]'));
+    const [md, lg] = Array.from(document.querySelectorAll<HTMLElement>('[data-slot="modal-content"]'));
     // `max-w-md` and `max-w-xl` LOOK like Tailwind's container scale but
     // resolved against this system's spacing scale — 12px and 24px caps that
     // min-w-80 overrode, so both sizes rendered at exactly 320px. Nothing
@@ -467,7 +467,7 @@ describe("Modal's motion and sizes are real, not declared", () => {
 });
 
 
-describe("Modal.Surface chooses where focus lands, in its own terms (#28)", () => {
+describe("Modal.Content chooses where focus lands, in its own terms (#28)", () => {
   // Two controls ahead of the target, so the default (the first tabbable
   // element) and the requested one cannot coincide.
   function Fixture({ useFunctions = false }: { useFunctions?: boolean }) {
@@ -477,14 +477,14 @@ describe("Modal.Surface chooses where focus lands, in its own terms (#28)", () =
       <Modal>
         <Modal.Trigger>Open</Modal.Trigger>
         <button ref={afterRef} type="button">After close</button>
-        <Modal.Surface
+        <Modal.Content
           initialFocus={useFunctions ? () => targetRef.current : targetRef}
           finalFocus={useFunctions ? () => afterRef.current : afterRef}
         >
           <button type="button">First</button>
           <button type="button">Second</button>
           <button ref={targetRef} type="button">Target</button>
-        </Modal.Surface>
+        </Modal.Content>
       </Modal>
     );
   }
@@ -517,10 +517,10 @@ describe("Modal.Surface chooses where focus lands, in its own terms (#28)", () =
       mount(
         <Modal>
           <Modal.Trigger>Open</Modal.Trigger>
-          <Modal.Surface {...props}>
+          <Modal.Content {...props}>
             <button type="button">First</button>
             <button type="button">Target</button>
-          </Modal.Surface>
+          </Modal.Content>
         </Modal>,
       );
       await userEvent.click(trigger());

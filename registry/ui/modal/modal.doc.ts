@@ -10,7 +10,7 @@ export const modalDoc = {
   anatomy: [
     { part: "trigger", slot: "modal-trigger", notes: "The control that opens it. Pass your own element via `render` — never wrapped." },
     { part: "scrim", slot: "modal-scrim", notes: "The backdrop. Uses --ui-scrim, a scheme-only role: a warm 16% veil in light, a heavier black in dark." },
-    { part: "surface", slot: "modal-surface", notes: "The dialog. Filled bg-surface, NOT Card's bg-elevated — the scrim already separates it from the page. Its corner, edge and lift are Card's: radius-lg (issue #40), a 1px border-subtle hairline and shadow-md. p-lg and gap-2xl. Centred, width-capped by size, and scrolls internally." },
+    { part: "surface", slot: "modal-content", notes: "The dialog. Filled bg-surface, NOT Card's bg-elevated — the scrim already separates it from the page. Its corner, edge and lift are Card's: radius-lg (issue #40), a 1px border-subtle hairline and shadow-md. p-lg and gap-2xl. Centred, width-capped by size, and scrolls internally." },
     { part: "title", slot: "modal-title", notes: "A FIXED 16px: body-lg at title-sm's 600 (a declared type-role exception) and body-lg's own 1.55 leading, never the fluid title-sm, which resolves to ~12px on a phone — smaller than the fields the dialog holds (#51). On a desktop it matches Card.Header's title in size, weight and tracking; its line is 24.8px against Card's 21.6px. Inset by Card's unboxed px-sm, plus py-xs when it is the surface's own child, so the bare heading clears the corner arc on both axes. Becomes the dialog's accessible name automatically." },
     { part: "description", slot: "modal-description", notes: "body-md in secondary ink, inset px-sm with the title so the two share a left edge (CONVENTIONS §6). Wired to aria-describedby automatically." },
     { part: "footer", slot: "modal-footer", notes: "The action row, `justify-between` per the sheet." },
@@ -20,7 +20,7 @@ export const modalDoc = {
   composition: `
 Modal                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?
 ├─ Modal.Trigger          render={<Button>…</Button>}
-└─ Modal.Surface          size? / initialFocus? / finalFocus?
+└─ Modal.Content          size? / initialFocus? / finalFocus?
    ├─ Modal.Title
    ├─ Modal.Description?
    ├─ <your content>      Inputs, a form, anything
@@ -30,8 +30,8 @@ Modal                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissab
   `.trim(),
 
   props: {
-    "Surface.initialFocus": { type: "RefObject<HTMLElement | null> | (() => HTMLElement | null)", notes: "Where focus lands when the dialog opens. The default is the first tabbable element inside it; a confirmation whose first control is destructive should pass Cancel's ref instead. A function is called at open time; returning null, or a ref that is still empty, keeps the default rather than dropping focus. Restated as ModalFocusTarget, the same shape as Sheet's SheetFocusTarget, and deliberately not Base UI's, whose `false` would leave focus behind the scrim." },
-    "Surface.finalFocus": { type: "RefObject<HTMLElement | null> | (() => HTMLElement | null)", notes: "Where focus goes when the dialog closes. The default is the trigger, or whatever was focused before it opened. Set it when that element will be gone, for example the row a delete confirmation removes, so focus lands somewhere real rather than on <body>. Same fallback rule as initialFocus." },
+    "Content.initialFocus": { type: "RefObject<HTMLElement | null> | (() => HTMLElement | null)", notes: "Where focus lands when the dialog opens. The default is the first tabbable element inside it; a confirmation whose first control is destructive should pass Cancel's ref instead. A function is called at open time; returning null, or a ref that is still empty, keeps the default rather than dropping focus. Restated as ModalFocusTarget, the same shape as Sheet's SheetFocusTarget, and deliberately not Base UI's, whose `false` would leave focus behind the scrim." },
+    "Content.finalFocus": { type: "RefObject<HTMLElement | null> | (() => HTMLElement | null)", notes: "Where focus goes when the dialog closes. The default is the trigger, or whatever was focused before it opened. Set it when that element will be gone, for example the row a delete confirmation removes, so focus lands somewhere real rather than on <body>. Same fallback rule as initialFocus." },
     isOpen: { type: "boolean", notes: "Controlled. Omit and the modal owns it." },
     defaultIsOpen: { type: "boolean", notes: "Uncontrolled starting state." },
     onOpenChange: { type: "(isOpen: boolean) => void", notes: "One callback for both directions (§1). Narrowed from Base UI's signature so no third-party type reaches ours." },
@@ -40,8 +40,8 @@ Modal                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissab
       default: "true",
       notes: "Escape and scrim-click dismiss. On by default — trapping someone in a dialog is a last resort. Turn it off only when losing their work would be worse than the friction.",
     },
-    size: { type: '"md" | "lg"', default: '"md"', notes: "A width cap, not a height: the dialog grows with its content and scrolls internally past the viewport. 416px (the drawn width) and 640px. These were max-w-md/max-w-xl, which resolve against this system's SPACING scale rather than Tailwind's container scale — 12px and 24px caps that min-w-80 overrode, so both sizes rendered identically until it was measured." },
-    container: {
+    "Content.size": { type: '"md" | "lg"', default: '"md"', notes: "A width cap, not a height: the dialog grows with its content and scrolls internally past the viewport. 416px (the drawn width) and 640px. These were max-w-md/max-w-xl, which resolve against this system's SPACING scale rather than Tailwind's container scale — 12px and 24px caps that min-w-80 overrode, so both sizes rendered identically until it was measured." },
+    "Content.container": {
       type: "HTMLElement | null",
       default: "document.body",
       notes: "Where the dialog is portalled. Theme tokens are INHERITED custom properties, so a surface in the body leaves any brand scope on a wrapper and paints theme zero. Pass the themed element to bring it back; see sheet.doc.ts for why it is a prop rather than automatic.",
@@ -61,7 +61,7 @@ Modal                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissab
     "Do not nest modals. If a modal needs a second decision, it needs a second step.",
     "Do not import Base UI types into your own props — `check:boundaries` fails the build (ADR 0002).",
     "Do not pass isModal; a Modal is always modal, and a non-modal dialog with a scrim is a Popover wearing a costume.",
-    "Do not restyle the surface or title away from Card's at the call site. The browser test compares Modal's computed radius, border, shadow and title to a rendered Card's, so the two move together; a local override (the portal shipped one on modal-surface and modal-title before #23) is a fork of both. ADR 0016's table listed Modal under shadow-sm; it now takes md with Card, recorded as an amendment there.",
+    "Do not restyle the surface or title away from Card's at the call site. The browser test compares Modal's computed radius, border, shadow and title to a rendered Card's, so the two move together; a local override (the portal shipped one on modal-content and modal-title before #23) is a fork of both. ADR 0016's table listed Modal under shadow-sm; it now takes md with Card, recorded as an amendment there.",
   ],
 
   a11y: {

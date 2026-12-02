@@ -227,7 +227,7 @@ describe("every icon slot is sized by the component, not by the icon library", (
       useEffect(() => {
         if (fired.current) return;
         fired.current = true;
-        manager.add({ type: "success", title: "Brand kit exported" });
+        manager.add({ intent: "success", title: "Brand kit exported" });
       }, [manager]);
       return null;
     }

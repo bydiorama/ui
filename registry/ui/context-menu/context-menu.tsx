@@ -75,7 +75,7 @@ function ContextMenuTrigger({ children, render, className, ...rest }: ContextMen
   );
 }
 
-export interface ContextMenuPanelProps extends HTMLAttributes<HTMLDivElement>, OwnedSlot {
+export interface ContextMenuContentProps extends HTMLAttributes<HTMLDivElement>, OwnedSlot {
   /**
    * Where to portal the panel. Defaults to `document.body`.
    *
@@ -85,7 +85,7 @@ export interface ContextMenuPanelProps extends HTMLAttributes<HTMLDivElement>, O
   container?: HTMLElement | null;
 }
 
-function ContextMenuPanel({ children, className, container, ...rest }: ContextMenuPanelProps) {
+function ContextMenuContent({ children, className, container, ...rest }: ContextMenuContentProps) {
   return (
     <BaseContextMenu.Portal
       {...forBaseUI<ComponentPropsWithoutRef<typeof BaseContextMenu.Portal>>(container ? { container } : {})}
@@ -102,7 +102,7 @@ function ContextMenuPanel({ children, className, container, ...rest }: ContextMe
       >
         <BaseContextMenu.Popup
           {...forBaseUI<ComponentPropsWithoutRef<typeof BaseContextMenu.Popup>>(rest)}
-          data-slot="context-menu-panel"
+          data-slot="context-menu-content"
           className={menuPanel(className)}
         >
           {children}
@@ -114,5 +114,10 @@ function ContextMenuPanel({ children, className, container, ...rest }: ContextMe
 
 export const ContextMenu = Object.assign(ContextMenuRoot, {
   Trigger: ContextMenuTrigger,
-  Panel: ContextMenuPanel,
+  Content: ContextMenuContent,
+  /** @deprecated Renamed `ContextMenu.Content` (#97). The alias goes in the next minor version. */
+  Panel: ContextMenuContent,
 });
+
+/** @deprecated Renamed `ContextMenuContentProps` (#97). */
+export type ContextMenuPanelProps = ContextMenuContentProps;

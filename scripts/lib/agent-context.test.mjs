@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { colourRoleLines, designView, firstSentences, foundations, iconSvg, isCodeOnly, readTheme, sizeRecords, sizeRows, tokenGroups, tokenReference, typeValue, unknownStateTokens } from "./agent-context.mjs";
+import { card, colourRoleLines, designView, firstSentences, foundations, iconSvg, isCodeOnly, readTheme, sizeRecords, sizeRows, tokenGroups, tokenReference, typeValue, unknownStateTokens } from "./agent-context.mjs";
 import { ROOT } from "./manifest.mjs";
 
 const theme = css => readTheme(`@theme inline {}\n:root {\n${css}\n}`);
@@ -89,6 +89,31 @@ test("the field's corner is derived around the button's, except where both are r
   assert.match(soft, /24 in 32px, the field's corner the button's plus the gap: 16, 12, 8px\. Beside/);
   const pill = foundations(theme(`${heights} --ui-control-radius-sm: 999px; --ui-control-radius-md: 999px;`));
   assert.match(pill, /24 in 32px\. Beside/);
+});
+
+test("a card keeps a prop the composition names without its values or its default", () => {
+  const item = {
+    name: "probe", title: "Probe", lead: "A probe.",
+    docs: {
+      composition: "Probe\n├─ variant?\n├─ size? lg|md|sm\n├─ tone? = \"plain\": \"plain\" | \"card\"\n├─ mode=\"plain\" | mode=\"card\" for a boxed list\n└─ isOpen?",
+      props: {
+        variant: { type: '"plain" | "card"', default: '"plain"' },
+        size: { type: '"lg" | "md" | "sm"', default: '"lg"' },
+        tone: { type: '"plain" | "card"', default: '"plain"' },
+        mode: { type: '"plain" | "card"', default: '"card"' },
+        isOpen: { type: "boolean", default: "false" },
+        label: { type: "string", required: true },
+      },
+    },
+  };
+  const text = card(item, { install: "npx probe" });
+  const other = text.split("## Other props")[1].split("##")[0];
+  assert.match(other, /- variant = "plain": "plain" \| "card"/, "named bare: its values and default come back");
+  assert.match(other, /- size = "lg": "lg" \| "md" \| "sm"/, "named with values only: the default comes back");
+  assert.doesNotMatch(other, /tone/, "named with values and default: the tree says it all");
+  assert.match(other, /- mode = "card"/, "mode=\"card\" is a usage, not a default");
+  assert.doesNotMatch(other, /isOpen/, "a false default goes without saying");
+  assert.match(other, /- label: string \(required\)/);
 });
 
 test("first sentences keep whole sentences and never cut a word", () => {

@@ -123,6 +123,10 @@ export const DESIGN_TOKENS = [
   "--ui-intent-danger-fg", "--ui-intent-danger-bg", "--ui-nav-bg", "--ui-nav-hover-bg",
   "--ui-data-cat-1-solid", "--ui-data-cat-2-solid", "--ui-bg-inverse", "--ui-text-inverse",
   "--ui-bg-accent-legible", "--ui-border-control", "--ui-bg-selected", "--ui-border-strong",
+  // Input names it for the placeholder and a design file had no token for it,
+  // so a run drew the placeholder in --ui-text-muted (bydiorama/ui-evals,
+  // results/2026-12-02-step-6.md, run 3).
+  "--ui-text-placeholder",
   // The display face too: a seed's typography.fontDisplay reached no design
   // tool without it, and a file's own display token kept whatever it held
   // (bydiorama/ui-evals, results/2026-12-02-step-6.md).

@@ -79,8 +79,8 @@ Three things stood in the way:
    - `ui_theme({ preset, seed, format })` resolves a preset with any seed
      fields changed and, from then on, the session's answers use that
      theme's values, in memory. `summary` gives the key values and what the
-     contrast audit moved; `tokens` gives the Paper baseline's tokens (72 since the
-     display face joined them, 2026-12-02) as
+     contrast audit moved; `tokens` gives the Paper baseline's tokens (73 since the
+     display face and the placeholder ink joined them, 2026-12-02) as
      a design tool's own token write takes them (`set_tokens`); `seed` gives
      the seed to save and the `theme --seed` command that makes it the
      project's theme. The stylesheet itself (30 KB) is not returned: the

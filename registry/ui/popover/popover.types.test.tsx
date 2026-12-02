@@ -8,25 +8,25 @@ export function Valid() {
     <>
       <Popover>
         <Popover.Trigger render={<Button>Open popover</Button>} />
-        <Popover.Panel>
+        <Popover.Content>
           <Popover.Title>Popover contents</Popover.Title>
           <Popover.Description>Exports use the template set in Brand profile.</Popover.Description>
-        </Popover.Panel>
+        </Popover.Content>
       </Popover>
 
       <Popover defaultIsOpen isModal onOpenChange={(isOpen) => isOpen}>
         <Popover.Trigger>Inline trigger</Popover.Trigger>
-        <Popover.Panel side="top" align="start" sideOffset={12} alignOffset={-4} className="w-96">
+        <Popover.Content side="top" align="start" sideOffset={12} alignOffset={-4} className="w-96">
           <Popover.Title>Placed</Popover.Title>
           <Popover.Close render={<Button variant="ghost">Dismiss</Button>} />
-        </Popover.Panel>
+        </Popover.Content>
       </Popover>
 
       <Popover isOpen onOpenChange={() => {}}>
         <Popover.Trigger>Controlled</Popover.Trigger>
-        <Popover.Panel aria-label="Untitled panel">
+        <Popover.Content aria-label="Untitled panel">
           <div>Boxed content sits flush</div>
-        </Popover.Panel>
+        </Popover.Content>
       </Popover>
     </>
   );
@@ -65,13 +65,13 @@ export function Invalid() {
       <Popover>
         <Popover.Trigger>x</Popover.Trigger>
         {/* @ts-expect-error "middle" is not a side */}
-        <Popover.Panel side="middle" />
+        <Popover.Content side="middle" />
       </Popover>
 
       <Popover>
         <Popover.Trigger>x</Popover.Trigger>
         {/* @ts-expect-error "justify" is not an alignment */}
-        <Popover.Panel align="justify" />
+        <Popover.Content align="justify" />
       </Popover>
     </>
   );

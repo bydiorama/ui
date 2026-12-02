@@ -31,7 +31,7 @@ const Row = ({ asset }: { asset: (typeof ASSETS)[number] }) => (
       <span className="truncate text-body-lg font-body">
         {asset.label}
       </span>
-      <Badge variant={asset.visibility === "Public" ? "success" : "unselected"}>
+      <Badge intent={asset.visibility === "Public" ? "success" : undefined}>
         {asset.visibility}
       </Badge>
     </span>
@@ -100,11 +100,11 @@ export const States: Story = {
             <span className="truncate text-body-lg font-body">
               A brand guideline with a very long name indeed
             </span>
-            <Badge variant="unselected">Team only</Badge>
+            <Badge>Team only</Badge>
           </CardSorting.Item>
           <CardSorting.Item id="short" label="Short">
             <span className="truncate text-body-lg font-body">Short</span>
-            <Badge variant="success">Public</Badge>
+            <Badge intent="success">Public</Badge>
           </CardSorting.Item>
         </CardSorting>
       </div>

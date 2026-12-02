@@ -64,17 +64,17 @@ Tooltip.Provider          — once, at the app root. Renders nothing.
       notes:
         "Stops the tooltip opening and leaves the trigger completely alone — still enabled, still focusable. For a control whose label is visible at some breakpoints and not others.",
     },
-    side: {
+    "Content.side": {
       type: '"top" | "right" | "bottom" | "left"',
       notes:
         "A preference, not a promise: the behaviour layer flips it when the chip would leave the viewport. Default is top, because a tooltip below a control in a form covers the next field. Our own vocabulary rather than Base UI's, so no third-party type reaches a public signature (check:boundaries).",
     },
-    sideOffset: {
+    "Content.sideOffset": {
       type: "number",
       notes:
         "8 by default — space-sm, the same number Popover uses, alongside 8 of collision padding. Near enough to read as attached, far enough never to cover the thing it describes.",
     },
-    container: {
+    "Content.container": {
       type: "HTMLElement | null",
       notes:
         "Where to portal the chip. Theme tokens are inherited custom properties, so a chip portalled to document.body leaves a brand scope on a wrapper and paints theme zero. Pass the themed element to bring it back.",

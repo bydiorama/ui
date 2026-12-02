@@ -131,13 +131,13 @@ const CASES: Array<{ name: string; slot: string; ui: ReactElement }> = [
   },
   {
     name: "Popover",
-    slot: "popover-panel",
+    slot: "popover-content",
     ui: (
       <Popover>
         <Popover.Trigger render={<Button>Open</Button>} />
-        <Popover.Panel>
+        <Popover.Content>
           <div style={{ height: 1200 }}>Tall contents</div>
-        </Popover.Panel>
+        </Popover.Content>
       </Popover>
     ),
   },

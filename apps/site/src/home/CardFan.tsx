@@ -80,10 +80,10 @@ export function CardFan() {
       </FanCard>
       <FanCard index={3} title="Badge">
         <div className="fan-badges">
-          <Badge variant="success" shape="full">Active</Badge>
-          <Badge variant="warning" shape="full">Pending</Badge>
-          <Badge variant="danger" shape="full">Blocked</Badge>
-          <Badge variant="selected" shape="full">Selected</Badge>
+          <Badge intent="success" shape="full">Active</Badge>
+          <Badge intent="warning" shape="full">Pending</Badge>
+          <Badge intent="danger" shape="full">Blocked</Badge>
+          <Badge isSelected shape="full">Selected</Badge>
         </div>
       </FanCard>
       <FanCard index={4} title="Look" tone="glass">

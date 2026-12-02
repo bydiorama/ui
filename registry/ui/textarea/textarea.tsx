@@ -1,4 +1,4 @@
-import { forwardRef, useId, type TextareaHTMLAttributes } from "react";
+import { forwardRef, useId, type ChangeEvent, type TextareaHTMLAttributes } from "react";
 
 import { cn } from "@/lib/cn";
 import { fieldLane } from "@/lib/field-lane";
@@ -73,6 +73,11 @@ interface TextareaBaseProps
     "cols" | "disabled" | "required"
   > {
   /**
+   * The text after every edit, the shape Select, Combobox and DatePicker use
+   * (#98). The native `onChange` still fires with the event; pass either.
+   */
+  onValueChange?: (value: string) => void;
+  /**
    * Required — every field has a label (CONVENTIONS §10). Use `isLabelHidden`
    * when the design shows none; a placeholder is not a label, because it
    * disappears the moment the user types.
@@ -131,6 +136,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     className,
     id,
     "aria-describedby": consumerDescribedBy,
+    onChange,
+    onValueChange,
     ...rest
   },
   ref,
@@ -242,6 +249,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       >
         <textarea
           {...rest}
+          {...(onChange || onValueChange
+            ? {
+                onChange: (event: ChangeEvent<HTMLTextAreaElement>) => {
+                  onChange?.(event);
+                  onValueChange?.(event.currentTarget.value);
+                },
+              }
+            : {})}
           ref={ref}
           id={textareaId}
           rows={rows}

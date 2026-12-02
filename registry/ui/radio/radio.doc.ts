@@ -1,4 +1,4 @@
-/** Typed documentation for RadioGroup and Radio (CONVENTIONS §11). */
+/** Typed documentation for Radio.Group and Radio (CONVENTIONS §11). */
 
 export const radioDoc = {
   lead: "One choice from a set that stays visible.",
@@ -66,7 +66,7 @@ export const radioDoc = {
   ],
 
   composition: `
-RadioGroup
+Radio.Group        (RadioGroup is the same component)
 ├─ label            string (required) — the legend, and the group's name
 ├─ isLabelHidden?   keeps it for assistive tech, takes it off the screen
 ├─ name?            generated if omitted — see props.name
@@ -138,7 +138,7 @@ RadioGroup
   ],
 
   dont: [
-    "Do not render a <Radio> outside a <RadioGroup> — it throws, because a radio with no group has no name, no selection and nothing to announce.",
+    "Do not render a <Radio> outside a <Radio.Group> — it throws, because a radio with no group has no name, no selection and nothing to announce.",
     "Do not use a radio group for a yes/no. That is one Checkbox, and it is half the target area and none of the ambiguity.",
     "Do not give two groups on one page the same explicit `name`. The platform will treat them as one set and the arrow keys will jump between them.",
     "Do not build a 'none' option to let the reader undo a choice. A radio group cannot be unset by design; if the choice is optional, say so in the legend and add an explicit option that means it.",
@@ -207,7 +207,7 @@ RadioGroup
   },
 
   forwarding: {
-    ref: "RadioGroup's ref goes to the <fieldset> — it is not itself a form control. Radio's goes to its <input>, per §5, so it can be focused, read for a value and handed to a form library.",
+    ref: "Radio.Group's ref goes to the <fieldset> — it is not itself a form control. Radio's goes to its <input>, per §5, so it can be focused, read for a value and handed to a form library.",
     className:
       "Lands on the outermost node of each: the fieldset and the option's <label>. Reach anything inside through data-slot.",
     rest: "Native fieldset props go to the fieldset; native input props (name excepted — the group owns it) go to the input.",

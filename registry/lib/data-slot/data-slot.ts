@@ -4,8 +4,8 @@
  * Every part carries a stable `data-slot` (CONVENTIONS §6) — the name effects,
  * tests and a consumer's own CSS reach it by — and the component always sets
  * it AFTER the forwarded native props, because contract attributes win
- * (CONVENTIONS §5, ADR 0014). So `<Popover.Panel data-slot="tag-picker">`
- * compiled, rendered, and silently came out as `popover-panel`: the caller's
+ * (CONVENTIONS §5, ADR 0014). So `<Popover.Content data-slot="tag-picker">`
+ * compiled, rendered, and silently came out as `popover-content`: the caller's
  * value was dropped with no error anywhere.
  *
  * Letting the caller win is not the fix — the slot is how every effect and

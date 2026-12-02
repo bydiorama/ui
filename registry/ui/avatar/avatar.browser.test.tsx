@@ -142,7 +142,7 @@ describe("the seam is painted where it does work, and nowhere else", () => {
     return mount(
       <div style={style}>
         <Avatar.Group max={2} overflowLabel="1 more person">
-          <Avatar name="Mira Vance" status="success" statusLabel="Online" />
+          <Avatar name="Mira Vance" intent="success" statusLabel="Online" />
           <Avatar name="Peter Roth" />
           <Avatar name="Dana Ilic" />
         </Avatar.Group>
@@ -196,7 +196,7 @@ describe("the seam is painted where it does work, and nowhere else", () => {
 
   test("the status dot keeps an opaque ring — a cut-out there would show the photo", () => {
     const { container: c } = mount(
-      <Avatar name="Mira Vance" src="/photo.jpg" status="success" statusLabel="Online" />,
+      <Avatar name="Mira Vance" src="/photo.jpg" intent="success" statusLabel="Online" />,
     );
     const dot = c.querySelector<HTMLElement>('[data-slot="avatar-status"]')!;
     const style = getComputedStyle(dot);
@@ -215,12 +215,12 @@ describe("Avatar status dot", () => {
   test("no status means no dot at all", () => {
     const { container: c } = mount(<Avatar name="X Y" />);
     expect(c.querySelector('[data-slot="avatar-status"]')).toBeNull();
-    expect(c.querySelector('[data-slot="avatar"]')!.getAttribute("data-status")).toBeNull();
+    expect(c.querySelector('[data-slot="avatar"]')!.getAttribute("data-intent")).toBeNull();
   });
 
   test("the dot is hidden from assistive tech and the LABEL carries the state", () => {
     const { container: c } = mount(
-      <Avatar name="Mira Vance" status="success" statusLabel="Online" />,
+      <Avatar name="Mira Vance" intent="success" statusLabel="Online" />,
     );
     expect(dot().getAttribute("aria-hidden")).toBe("true");
     // WCAG 1.4.1: colour is not the only channel. The sentence is in the DOM
@@ -234,14 +234,14 @@ describe("Avatar status dot", () => {
     ["neutral", "rgb(105, 99, 93)"],
     ["danger", "rgb(169, 68, 31)"],
   ] as const)("%s resolves to its ROLE, not to the sheet's value", (status, fill) => {
-    mount(<Avatar name="X Y" status={status} statusLabel="s" />);
+    mount(<Avatar name="X Y" intent={status} statusLabel="s" />);
     expect(getComputedStyle(dot()).backgroundColor).toBe(fill);
   });
 
   test("the three fills differ from one another", () => {
     const fills = new Set<string>();
     for (const status of ["success", "neutral", "danger"] as const) {
-      mount(<Avatar name="X Y" status={status} statusLabel="s" />);
+      mount(<Avatar name="X Y" intent={status} statusLabel="s" />);
       fills.add(getComputedStyle(dot()).backgroundColor);
       unmount();
     }
@@ -251,7 +251,7 @@ describe("Avatar status dot", () => {
   });
 
   test("the dot sits ON the avatar and is not clipped by the frame", () => {
-    const { avatar, frame } = mount(<Avatar name="X Y" status="success" statusLabel="Online" />);
+    const { avatar, frame } = mount(<Avatar name="X Y" intent="success" statusLabel="Online" />);
     const box = avatar.getBoundingClientRect();
     const mark = dot().getBoundingClientRect();
 
@@ -269,7 +269,7 @@ describe("Avatar status dot", () => {
 
   test("the dot scales with the avatar but never below 4px", () => {
     const sizes = (["lg", "md", "sm"] as const).map((size) => {
-      mount(<Avatar name="X Y" size={size} status="success" statusLabel="Online" />);
+      mount(<Avatar name="X Y" size={size} intent="success" statusLabel="Online" />);
       const w = parseFloat(getComputedStyle(dot()).width);
       unmount();
       return w;

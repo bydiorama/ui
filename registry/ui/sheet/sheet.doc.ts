@@ -10,7 +10,7 @@ export const sheetDoc = {
   anatomy: [
     { part: "trigger", slot: "sheet-trigger", notes: "The control that opens it — a hamburger, usually. Pass your own element via `render`; never wrapped." },
     { part: "scrim", slot: "sheet-scrim", notes: "The backdrop. --ui-scrim, a scheme-only role: a warm 16% veil in light, a heavier black in dark. The design drew this as a raw #98918A29, which is the same value. It is the ONLY thing separating the panel from the page — 1.16:1 in light, 1.61:1 in dark." },
-    { part: "panel", slot: "sheet-panel", notes: "The drawer. Full height, 80% of the viewport floored at 256 and capped by `size`, bg-base with --ui-shadow-md, the value the sheet draws. No padding of its own — every inset belongs to a region inside. Carries data-side, data-size and data-overflow-top/bottom, and is the `group/sheet` the hairlines key off." },
+    { part: "panel", slot: "sheet-content", notes: "The drawer. Full height, 80% of the viewport floored at 256 and capped by `size`, bg-base with --ui-shadow-md, the value the sheet draws. No padding of its own — every inset belongs to a region inside. Carries data-side, data-size and data-overflow-top/bottom, and is the `group/sheet` the hairlines key off." },
     { part: "header", slot: "sheet-header", notes: "The 48px chrome band. p-sm uniform, justify-between — the same 48px as Header's bar, so the band and the bar it covers sit at one height, and 8 plus a 32px chrome control's own 8 puts the glyph on the body's 16px lane. Pinned. Optional, and absent from the navigation composition where Sidebar.Group is already that band." },
     { part: "title", slot: "sheet-title", notes: "body-lg / bold / one line, clipped — Drawer.Title's values exactly, from the same drawing. It sits at the TOP OF THE BODY, not in the band: at the band's 8px inset a text node would miss the body's 16px lane by exactly 8. Renders Base UI's Dialog.Title, so it wins the accessible name." },
     { part: "body", slot: "sheet-body", notes: "The content region, inset space-lg, and the only part that scrolls — it takes the slack the header and footer leave. A named tab stop with a visible ring WHILE it scrolls and not otherwise (SC 2.1.1); carries data-scrollable." },
@@ -21,7 +21,7 @@ export const sheetDoc = {
   composition: `
 Sheet                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?
 ├─ Sheet.Trigger          render={<Button isIconOnly aria-label="Open menu" icon={<Menu />} />}
-└─ Sheet.Panel            label (required) / side? / size? / container? / initialFocus? / finalFocus?
+└─ Sheet.Content            label (required) / side? / size? / container? / initialFocus? / finalFocus?
    ├─ Sheet.Header        the 48px chrome band — chromeControls, never a Title
    │  └─ Sheet.Close      render={<button type="button" aria-label="Close" className={chromeControl()}><Close /></button>} — chromeControl from "@/lib/chrome-control"
    ├─ Sheet.Body          the only region that scrolls
@@ -32,32 +32,32 @@ Or, for the navigation composition, no regions at all:
 
 Sheet
 ├─ Sheet.Trigger
-└─ Sheet.Panel            label (required) — size defaults to sm, the rail's width
+└─ Sheet.Content            label (required) — size defaults to sm, the rail's width
    └─ Sidebar             className="h-full w-full rounded-none"
       └─ Sheet.Close      inside Sidebar.Group, which IS the 48px band
   `.trim(),
 
   props: {
-    label: {
+    "Content.label": {
       type: "string",
       required: true,
       notes: "On Panel. Required — a dialog with no accessible name is announced as 'dialog' and nothing else. It stays required when there is a Sheet.Title, as on Drawer, and the two must say the same thing: aria-labelledby beats aria-label when both are present.",
     },
-    size: {
+    "Content.size": {
       type: '"sm" | "md" | "lg"',
       default: '"sm"',
       notes: "On Panel. The width CAP, not a width: the panel is 80% of the viewport, floored at 256 and capped here. sm is --ui-nav-width (272), md is --ui-dialog-width-md (416) and lg is --ui-dialog-width-lg (640) — three width tokens that already existed, so a Sheet and a Modal holding the same form are the same width. It defaults to sm because that IS the geometry Sheet shipped before the axis existed; reach for md whenever the panel is not holding the navigation rail.",
     },
-    side: {
+    "Content.side": {
       type: '"left" | "right" | "top"',
       default: '"left"',
       notes: "Which edge it slides from. Only the two INNER corners are rounded — a fully rounded panel leaves four slivers of scrim in the screen corners, which reads as a modal rather than a drawer. `top` (#33, a site's collapsed menu) is FULL SCREEN: flush on all four edges, no rounding, no width cap (`size` does not apply), sliding down from above. It is not a bottom sheet turned over — that is Drawer, whose contract is the gesture; `top` has no gesture and is dismissed by Close or Escape like the other sides.",
     },
-    initialFocus: {
+    "Content.initialFocus": {
       type: "RefObject<HTMLElement | null> | (() => HTMLElement | null)",
       notes: "On Panel. Where focus lands when the panel opens. The default is the first tabbable element inside it, which in the record-panel composition is Previous, not Close, because the band carries Previous/Next first. Pass Close's ref to land there. A function is called at open time; returning null, or a ref that is still empty, keeps the default instead of dropping focus. Restated in our own type (SheetFocusTarget) rather than Base UI's, which also takes booleans and an interaction type: `false` would leave focus behind the scrim, and that is not a choice this component offers.",
     },
-    finalFocus: {
+    "Content.finalFocus": {
       type: "RefObject<HTMLElement | null> | (() => HTMLElement | null)",
       notes: "On Panel. Where focus goes when the panel closes. The default is the trigger, or whatever was focused before the panel opened. Set it when that element will be gone, for example a row deleted from inside the panel, so focus lands somewhere real rather than on <body>. Same fallback rule as initialFocus.",
     },
@@ -69,7 +69,7 @@ Sheet
       default: "true",
       notes: "Escape and scrim-tap dismiss. On by default: a drawer is a navigation surface, and tapping outside to leave is the gesture every phone user already has. Turning it off cancels those two reasons only — an explicit Sheet.Close still works, or the panel could not be closed at all.",
     },
-    container: {
+    "Content.container": {
       type: "HTMLElement | null",
       default: "document.body",
       notes: "Where the panel is portalled. Theme tokens are INHERITED custom properties, so a panel in the body leaves any brand scope on a wrapper and paints theme zero — pass the themed element and it inherits again. A prop rather than something resolved automatically, because the container becomes the panel's containing block: an ancestor with a transform or overflow:hidden would clip a full-height fixed drawer, and only the caller knows whether theirs is safe.",

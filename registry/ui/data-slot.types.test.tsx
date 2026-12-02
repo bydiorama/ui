@@ -4,15 +4,15 @@
  *
  * Every part sets `data-slot` AFTER the props it forwards — contract
  * attributes win (ADR 0014) — so a caller's `data-slot` was overwritten with
- * no error: `<Popover.Panel data-slot="tag-picker">` rendered
- * `popover-panel`. TypeScript does not check a hyphenated JSX attribute that
+ * no error: `<Popover.Content data-slot="tag-picker">` rendered
+ * `popover-content`. TypeScript does not check a hyphenated JSX attribute that
  * a props type leaves undeclared, so the fix is a DECLARATION: every exported
  * component's props intersect `OwnedSlot` (`"data-slot"?: never`) from
  * `@/lib/data-slot`, and passing one is a type error.
  *
  * This file holds EVERY exported component to that, not a sample: it imports
  * each implementation module and walks its exports — compound parts included
- * (`Popover.Panel`) — at the type level. A component whose props do not
+ * (`Popover.Content`) — at the type level. A component whose props do not
  * declare the slot as `never` fails `NoneLeak` and the error names it. The
  * explicit seams (ADR 0014 §5) are an exact list, so a new one is a reviewed
  * decision rather than a side effect. `data-slot.test.ts` fails if a module
@@ -234,19 +234,19 @@ export type Seams = IsTrue<
 >;
 
 // The walk must actually find the parts, or "nothing leaks" is vacuous.
-export type FindsCompoundParts = IsTrue<Same<Extract<Paths<"owned">, "popover.Popover.Panel">, "popover.Popover.Panel">>;
+export type FindsCompoundParts = IsTrue<Same<Extract<Paths<"owned">, "popover.Popover.Content">, "popover.Popover.Content">>;
 
 /** The reported case, and the shapes a caller is pointed at instead. */
 export function Usage(): JSX.Element[] {
   return [
-    // @ts-expect-error data-slot is component-owned — it would render "popover-panel" anyway
-    <Popover.Panel key="a" data-slot="tag-picker">x</Popover.Panel>,
+    // @ts-expect-error data-slot is component-owned — it would render "popover-content" anyway
+    <Popover.Content key="a" data-slot="tag-picker">x</Popover.Content>,
     // @ts-expect-error the same on a single-element component
     <Checkbox key="b" data-slot="row-select">Select</Checkbox>,
     // @ts-expect-error and on a compound part that forwards native props
     <Card.Body key="c" data-slot="summary" />,
     // Your own attributes are what to target a part with — they pass through.
-    <Popover.Panel key="d" data-testid="tag-picker" data-tag-picker="">x</Popover.Panel>,
+    <Popover.Content key="d" data-testid="tag-picker" data-tag-picker="">x</Popover.Content>,
     <Checkbox key="e" data-testid="row-select">Select</Checkbox>,
     // A seam takes the part name of the component composing it.
     <Button key="f" data-slot="card-sorting-handle">Move</Button>,

@@ -150,25 +150,25 @@ const FIXTURES: Record<Exclude<FxTarget, "field" | "ground" | "scope">, {
     render: (className) => (
       <Popover defaultIsOpen>
         <Popover.Trigger>Details</Popover.Trigger>
-        <Popover.Panel className={className}>
+        <Popover.Content className={className}>
           <Popover.Title>Spring identity review</Popover.Title>
           <Popover.Description>Due Friday · 4 reviewers</Popover.Description>
-        </Popover.Panel>
+        </Popover.Content>
       </Popover>
     ),
-    part: () => newest('[data-slot="popover-panel"]'),
+    part: () => newest('[data-slot="popover-content"]'),
   },
   menu: {
     render: (className) => (
       <Menu defaultIsOpen>
         <Menu.Trigger render={<Button>More</Button>} />
-        <Menu.Panel className={className}>
+        <Menu.Content className={className}>
           <Menu.Item>Duplicate</Menu.Item>
           <Menu.Item>Archive</Menu.Item>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>
     ),
-    part: () => newest('[data-slot="menu-panel"]'),
+    part: () => newest('[data-slot="menu-content"]'),
   },
 };
 

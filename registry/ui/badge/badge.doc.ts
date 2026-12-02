@@ -4,10 +4,10 @@ export const badgeDoc = {
   lead: "Gives a status a name, so colour does not have to explain it alone.",
   name: "Badge",
   status: "stable",
-  summary: "A short status or selection label. Seven variants, two sizes, pill or rounded, with an optional trailing slot.",
+  summary: "A short status or selection label: five intents for a status, selected or unselected for a choice, two sizes, pill or rounded, with an optional trailing slot.",
 
   anatomy: [
-    { part: "root", slot: "badge", notes: "A <span>. Carries data-variant and data-size." },
+    { part: "root", slot: "badge", notes: "A <span>. Carries data-intent for a status or data-selected for a choice, and data-size." },
     { part: "label", slot: null, notes: "children." },
     { part: "iconEnd", slot: null, notes: "Trailing mark. Pass a real <button> here when it should be actionable." },
   ],
@@ -29,11 +29,16 @@ Badge
   `.trim(),
 
   props: {
-    variant: {
-      type: '"selected" | "unselected" | "neutral" | "info" | "success" | "warning" | "danger"',
-      default: '"unselected"',
+    intent: {
+      type: '"neutral" | "info" | "success" | "warning" | "danger"',
       notes:
-        "selected is the brand fill; unselected is outlined; neutral, info, success, warning and danger are tinted labels with no border, so a row of them reads as data rather than controls. NEUTRAL is for status data with no intent — an industry, a type, a plan tier — which is the commonest badge in an admin table and had no answer before: `unselected` is a choice state wearing an outline, and tinting a category green teaches nothing when the value never varies. Same two roles as Banner's own neutral (§2 — one vocabulary per concept).",
+        "A STATUS: tinted labels with no border, so a row of them reads as data rather than controls. The same prop name in Banner, Toast, Avatar and Meter. Set intent or isSelected, never both; the type takes one or the other. The old `variant` still works as a deprecated alias until the next minor version (#96).",
+    },
+    isSelected: {
+      type: "boolean",
+      default: "false",
+      notes:
+        "A CHOICE: true is the brand fill, false is outlined, and a badge with no intent is an unselected choice. Multiselect's chips and ChatQuestionnaire's answers use it. NEUTRAL (an intent) is for status data with no intent — an industry, a type, a plan tier — which is the commonest badge in an admin table and had no answer before: `unselected` is a choice state wearing an outline, and tinting a category green teaches nothing when the value never varies. Same two roles as Banner's own neutral (§2 — one vocabulary per concept).",
     },
     size: {
       type: '"md" | "sm"',
@@ -48,7 +53,7 @@ Badge
   do: [
     "Keep the label to one or two words — a badge is a label, not a sentence.",
     "Pass a real <button aria-label=\"Remove X\"> into iconEnd for removable tags.",
-    "Use success/warning/danger for state, neutral for categorical data with no state, selected/unselected for choice; do not mix the meanings.",
+    "Use intent success/warning/danger for state, intent neutral for categorical data with no state, isSelected for a choice; do not mix the meanings.",
   ],
 
   dont: [

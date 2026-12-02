@@ -267,14 +267,14 @@ describe("Keyboard contract", () => {
   });
 
   test("Enter with nothing highlighted submits the free text and closes", async () => {
-    const onSubmitText = vi.fn();
+    const onSubmitAction = vi.fn();
     const onValueChange = vi.fn();
-    mount(<Archive onSubmitText={onSubmitText} onValueChange={onValueChange} />);
+    mount(<Archive onSubmitAction={onSubmitAction} onValueChange={onValueChange} />);
     await userEvent.click(input());
     await userEvent.keyboard("Bauhaus");
     await vi.waitFor(() => expect(panel()).not.toBeNull());
     await userEvent.keyboard("{Enter}");
-    expect(onSubmitText).toHaveBeenCalledWith("Bauhaus");
+    expect(onSubmitAction).toHaveBeenCalledWith("Bauhaus");
     expect(onValueChange).not.toHaveBeenCalled();
     await vi.waitFor(() => expect(panel()).toBeNull());
     expect(input().value).toBe("Bauhaus");
@@ -478,8 +478,8 @@ describe("Async states", () => {
   });
 
   test("error: the list fails, Try again is a highlightable option", async () => {
-    const onRetry = vi.fn();
-    mount(<Archive listError="Results couldn’t load" onRetry={onRetry} defaultInputValue="Tesla" />);
+    const onRetryAction = vi.fn();
+    mount(<Archive listError="Results couldn’t load" onRetryAction={onRetryAction} defaultInputValue="Tesla" />);
     await open();
     expect(status()?.getAttribute("data-status")).toBe("error");
     expect(statusText()).toBe("Results couldn’t load");
@@ -487,7 +487,7 @@ describe("Async states", () => {
     // Opened with ArrowDown, so the first stop — Try again — is highlighted.
     expect(highlightedText()).toBe("Try again");
     await userEvent.keyboard("{Enter}");
-    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(onRetryAction).toHaveBeenCalledTimes(1);
     // Retrying is not a choice: the list stays open.
     expect(panel()).not.toBeNull();
   });

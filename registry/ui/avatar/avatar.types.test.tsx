@@ -9,8 +9,8 @@ export function Valid() {
       <Avatar name="Miroslava Vrbová" src="/photo.jpg" />
       <Avatar name="Miroslava Vrbová" initials="MV" shape="soft" size="lg" />
       <Avatar name="Diorama" size="sm" shape="full" />
-      <Avatar name="Mira Vance" status="success" statusLabel="Online" />
-      <Avatar name="Mira Vance" src="/photo.jpg" status="danger" statusLabel="Do not disturb" />
+      <Avatar name="Mira Vance" intent="success" statusLabel="Online" />
+      <Avatar name="Mira Vance" src="/photo.jpg" intent="danger" statusLabel="Do not disturb" />
 
       <Avatar.Group>
         <Avatar name="Mira Vance" />
@@ -53,14 +53,14 @@ export function Invalid() {
       {/* A dot with no label is colour as the only channel — WCAG 1.4.1. The
           type refuses it rather than a reviewer catching it. */}
       {/* @ts-expect-error status requires statusLabel */}
-      <Avatar name="Mira Vance" status="success" />
+      <Avatar name="Mira Vance" intent="success" />
 
       {/* And a label with no dot is a sentence about nothing. */}
       {/* @ts-expect-error statusLabel requires status */}
       <Avatar name="Mira Vance" statusLabel="Online" />
 
       {/* @ts-expect-error unknown status */}
-      <Avatar name="Mira Vance" status="away" statusLabel="Away" />
+      <Avatar name="Mira Vance" intent="away" statusLabel="Away" />
 
       {/* Same rule one level up: "+4" needs its sentence. */}
       {/* @ts-expect-error max requires overflowLabel */}

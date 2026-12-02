@@ -7,7 +7,7 @@ export function Valid() {
     <>
       <Menu defaultIsOpen onOpenChange={(isOpen: boolean) => void isOpen} isModal>
         <Menu.Trigger render={<Button>Open</Button>} />
-        <Menu.Panel side="top" align="end" sideOffset={12} container={null}>
+        <Menu.Content side="top" align="end" sideOffset={12} container={null}>
           <Menu.Item onSelect={() => {}}>Profile</Menu.Item>
           <Menu.Item icon={<svg />} trailing={<span>⌘K</span>} isDisabled>
             Members
@@ -18,18 +18,18 @@ export function Valid() {
           </Menu.Group>
           <Menu.Sub>
             <Menu.SubTrigger>More</Menu.SubTrigger>
-            <Menu.Panel side="right">
+            <Menu.Content side="right">
               <Menu.Item>Nested</Menu.Item>
-            </Menu.Panel>
+            </Menu.Content>
           </Menu.Sub>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>
       {/* Controlled open state is a real value, not an omission. */}
       <Menu isOpen={false}>
         <Menu.Trigger render={<Button>Open</Button>} />
-        <Menu.Panel>
+        <Menu.Content>
           <Menu.Item>Only</Menu.Item>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>
     </>
   );
@@ -58,10 +58,10 @@ export function Invalid() {
 
   {/* Our own placement vocabulary, deliberately closed (ADR 0002/0012). */}
   /* @ts-expect-error side is a closed union */
-  const e = <Menu.Panel side="above" />;
+  const e = <Menu.Content side="above" />;
 
   /* @ts-expect-error align is a closed union */
-  const f = <Menu.Panel align="middle" />;
+  const f = <Menu.Content align="middle" />;
 
   {/* A group that is only spacing is a group a screen reader cannot see. */}
   /* @ts-expect-error label must be a string */

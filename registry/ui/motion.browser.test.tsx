@@ -424,16 +424,16 @@ describe("`reduced` keeps change in place and removes travel", () => {
   const sheet = () => (
     <Sheet>
       <Sheet.Trigger>Open menu</Sheet.Trigger>
-      <Sheet.Panel label="Primary navigation">
+      <Sheet.Content label="Primary navigation">
         <p>Links</p>
         <Sheet.Close>Done</Sheet.Close>
-      </Sheet.Panel>
+      </Sheet.Content>
     </Sheet>
   );
 
   test("Sheet slides at full", async () => {
     mount(sheet());
-    const starts = startsOf(await entering(() => userEvent.click(slot("sheet-trigger")), "sheet-panel"));
+    const starts = startsOf(await entering(() => userEvent.click(slot("sheet-trigger")), "sheet-content"));
     expect(starts.get("translate")).toBeDefined();
     expect(starts.get("translate")).not.toMatch(IDENTITY.translate);
   });
@@ -441,7 +441,7 @@ describe("`reduced` keeps change in place and removes travel", () => {
   test("Sheet fades in place at reduced: its slide starts where it ends", async () => {
     setPageLevel("reduced");
     mount(sheet());
-    const starts = startsOf(await entering(() => userEvent.click(slot("sheet-trigger")), "sheet-panel"));
+    const starts = startsOf(await entering(() => userEvent.click(slot("sheet-trigger")), "sheet-content"));
     expect(starts.get("translate") ?? "none").toMatch(IDENTITY.translate);
     expect(starts.get("opacity")).toBe("0");
   });
@@ -453,20 +453,20 @@ describe("`reduced` keeps change in place and removes travel", () => {
   const drawer = () => (
     <Drawer>
       <Drawer.Trigger>Open</Drawer.Trigger>
-      <Drawer.Panel label="Complete profile">
+      <Drawer.Content label="Complete profile">
         <Drawer.Body>
           <Drawer.Title>Complete profile</Drawer.Title>
         </Drawer.Body>
         <Drawer.Footer>
           <Drawer.Close>Done</Drawer.Close>
         </Drawer.Footer>
-      </Drawer.Panel>
+      </Drawer.Content>
     </Drawer>
   );
 
   test("Drawer slides up opaque at full, exactly as before the levels", async () => {
     mount(drawer());
-    const starts = startsOf(await entering(() => userEvent.click(slot("drawer-trigger")), "drawer-panel"));
+    const starts = startsOf(await entering(() => userEvent.click(slot("drawer-trigger")), "drawer-content"));
     expect(starts.get("translate")).not.toMatch(IDENTITY.translate);
     expect(starts.get("opacity") ?? "1").toBe("1");
   });
@@ -474,7 +474,7 @@ describe("`reduced` keeps change in place and removes travel", () => {
   test("Drawer fades in place at reduced", async () => {
     setPageLevel("reduced");
     mount(drawer());
-    const starts = startsOf(await entering(() => userEvent.click(slot("drawer-trigger")), "drawer-panel"));
+    const starts = startsOf(await entering(() => userEvent.click(slot("drawer-trigger")), "drawer-content"));
     expect(starts.get("translate") ?? "none").toMatch(IDENTITY.translate);
     expect(starts.get("opacity")).toBe("0");
   });
@@ -482,22 +482,22 @@ describe("`reduced` keeps change in place and removes travel", () => {
   const popover = () => (
     <Popover>
       <Popover.Trigger>Details</Popover.Trigger>
-      <Popover.Panel>
+      <Popover.Content>
         <p>Body</p>
-      </Popover.Panel>
+      </Popover.Content>
     </Popover>
   );
 
   test("Popover grows from --ui-enter-scale at full, and starts full size at reduced", async () => {
     mount(popover());
-    const full = startsOf(await entering(() => userEvent.click(slot("popover-trigger")), "popover-panel"));
+    const full = startsOf(await entering(() => userEvent.click(slot("popover-trigger")), "popover-content"));
     expect(full.get("scale")).toMatch(/^0\.98/);
     act(() => root?.unmount());
     container?.remove();
 
     setPageLevel("reduced");
     mount(popover());
-    const reduced = startsOf(await entering(() => userEvent.click(slot("popover-trigger")), "popover-panel"));
+    const reduced = startsOf(await entering(() => userEvent.click(slot("popover-trigger")), "popover-content"));
     expect(reduced.get("scale") ?? "none").toMatch(IDENTITY.scale);
     expect(reduced.get("opacity")).toBe("0");
   });

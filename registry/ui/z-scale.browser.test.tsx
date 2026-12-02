@@ -107,20 +107,20 @@ describe("each consumer's z-index IS its token", () => {
     mount(
       <Menu>
         <Menu.Trigger render={<Button>Open menu</Button>} />
-        <Menu.Panel>
+        <Menu.Content>
           <Menu.Item onSelect={vi.fn()}>Profile</Menu.Item>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>,
     );
     await userEvent.click(document.querySelector<HTMLElement>('[data-slot="menu-trigger"]')!);
     // The panel mounts a render after the click resolves; on a loaded runner
     // the query below can land first and read null.
     await vi.waitFor(() =>
-      expect(document.querySelector('[data-slot="menu-panel"]')).not.toBeNull(),
+      expect(document.querySelector('[data-slot="menu-content"]')).not.toBeNull(),
     );
     // The z rides on Base UI's Positioner — the panel's parent; the popup
     // itself has no z of its own.
-    const positioner = document.querySelector<HTMLElement>('[data-slot="menu-panel"]')!
+    const positioner = document.querySelector<HTMLElement>('[data-slot="menu-content"]')!
       .parentElement!;
     expect(getComputedStyle(positioner).zIndex).toBe(zToken("dropdown"));
     // The relationship the sticky correction exists for: a panel opened from
@@ -182,15 +182,15 @@ describe("each consumer's z-index IS its token", () => {
   test("Modal's scrim and panel both layer at --ui-z-modal", async () => {
     mount(
       <Modal isOpen onOpenChange={vi.fn()}>
-        <Modal.Surface>
+        <Modal.Content>
           <Modal.Title>New task</Modal.Title>
-        </Modal.Surface>
+        </Modal.Content>
       </Modal>,
     );
     await vi.waitFor(() =>
-      expect(document.querySelector('[data-slot="modal-surface"]')).not.toBeNull(),
+      expect(document.querySelector('[data-slot="modal-content"]')).not.toBeNull(),
     );
-    for (const slot of ["modal-scrim", "modal-surface"]) {
+    for (const slot of ["modal-scrim", "modal-content"]) {
       const el = document.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
       expect(getComputedStyle(el).zIndex, slot).toBe(zToken("modal"));
     }
@@ -199,15 +199,15 @@ describe("each consumer's z-index IS its token", () => {
   test("Sheet's scrim and panel both layer at --ui-z-overlay", async () => {
     mount(
       <Sheet isOpen onOpenChange={vi.fn()}>
-        <Sheet.Panel label="Filters">
+        <Sheet.Content label="Filters">
           <Sheet.Title>Filters</Sheet.Title>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>,
     );
     await vi.waitFor(() =>
-      expect(document.querySelector('[data-slot="sheet-panel"]')).not.toBeNull(),
+      expect(document.querySelector('[data-slot="sheet-content"]')).not.toBeNull(),
     );
-    for (const slot of ["sheet-scrim", "sheet-panel"]) {
+    for (const slot of ["sheet-scrim", "sheet-content"]) {
       const el = document.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
       expect(getComputedStyle(el).zIndex, slot).toBe(zToken("overlay"));
     }
@@ -216,15 +216,15 @@ describe("each consumer's z-index IS its token", () => {
   test("Drawer takes the same role as Sheet — one layer, two geometries", async () => {
     mount(
       <Drawer isOpen onOpenChange={vi.fn()}>
-        <Drawer.Panel label="Details">
+        <Drawer.Content label="Details">
           <Drawer.Title>Details</Drawer.Title>
-        </Drawer.Panel>
+        </Drawer.Content>
       </Drawer>,
     );
     await vi.waitFor(() =>
-      expect(document.querySelector('[data-slot="drawer-panel"]')).not.toBeNull(),
+      expect(document.querySelector('[data-slot="drawer-content"]')).not.toBeNull(),
     );
-    for (const slot of ["drawer-scrim", "drawer-panel"]) {
+    for (const slot of ["drawer-scrim", "drawer-content"]) {
       const el = document.querySelector<HTMLElement>(`[data-slot="${slot}"]`)!;
       expect(getComputedStyle(el).zIndex, slot).toBe(zToken("overlay"));
     }
@@ -234,16 +234,16 @@ describe("each consumer's z-index IS its token", () => {
     mount(
       <Popover>
         <Popover.Trigger render={<Button>Details</Button>} />
-        <Popover.Panel>
+        <Popover.Content>
           <Popover.Title>Details</Popover.Title>
-        </Popover.Panel>
+        </Popover.Content>
       </Popover>,
     );
     await userEvent.click(document.querySelector<HTMLElement>("button")!);
     await vi.waitFor(() =>
-      expect(document.querySelector('[data-slot="popover-panel"]')).not.toBeNull(),
+      expect(document.querySelector('[data-slot="popover-content"]')).not.toBeNull(),
     );
-    const positioner = document.querySelector<HTMLElement>('[data-slot="popover-panel"]')!
+    const positioner = document.querySelector<HTMLElement>('[data-slot="popover-content"]')!
       .parentElement!;
     expect(getComputedStyle(positioner).zIndex).toBe(zToken("dropdown"));
   });
@@ -322,24 +322,24 @@ describe("paint order", () => {
           </Header.Nav>
         </Header>
         <Sheet isOpen onOpenChange={vi.fn()}>
-          <Sheet.Panel label="Filters">
+          <Sheet.Content label="Filters">
             <Sheet.Title>Filters</Sheet.Title>
             <Menu>
               <Menu.Trigger render={<Button>Sort</Button>} />
-              <Menu.Panel>
+              <Menu.Content>
                 <Menu.Item onSelect={vi.fn()}>Newest</Menu.Item>
-              </Menu.Panel>
+              </Menu.Content>
             </Menu>
-          </Sheet.Panel>
+          </Sheet.Content>
         </Sheet>
       </>,
     );
     await vi.waitFor(() =>
-      expect(document.querySelector('[data-slot="sheet-panel"]')).not.toBeNull(),
+      expect(document.querySelector('[data-slot="sheet-content"]')).not.toBeNull(),
     );
 
     const bar = document.querySelector<HTMLElement>('[data-slot="header"]')!;
-    const panel = document.querySelector<HTMLElement>('[data-slot="sheet-panel"]')!;
+    const panel = document.querySelector<HTMLElement>('[data-slot="sheet-content"]')!;
 
     expect(panel.contains(await topmostInOverlap(bar, panel))).toBe(true);
 
@@ -348,9 +348,9 @@ describe("paint order", () => {
     // the scale's doing and nothing else's.
     await userEvent.click(document.querySelector<HTMLElement>('[data-slot="menu-trigger"]')!);
     await vi.waitFor(() =>
-      expect(document.querySelector('[data-slot="menu-panel"]')).not.toBeNull(),
+      expect(document.querySelector('[data-slot="menu-content"]')).not.toBeNull(),
     );
-    const menu = document.querySelector<HTMLElement>('[data-slot="menu-panel"]')!;
+    const menu = document.querySelector<HTMLElement>('[data-slot="menu-content"]')!;
     expect(panel.contains(menu), "the menu portals OUT of the sheet").toBe(false);
     expect(menu.contains(await topmostInOverlap(menu, panel))).toBe(true);
   });
@@ -363,20 +363,20 @@ describe("paint order", () => {
     const items: SelectItem[] = [{ value: "design", label: "Design" }];
     mount(
       <Modal isOpen onOpenChange={vi.fn()}>
-        <Modal.Surface>
+        <Modal.Content>
           <Modal.Title>New task</Modal.Title>
           <Select label="Services" items={items} />
-        </Modal.Surface>
+        </Modal.Content>
       </Modal>,
     );
     await vi.waitFor(() =>
-      expect(document.querySelector('[data-slot="modal-surface"]')).not.toBeNull(),
+      expect(document.querySelector('[data-slot="modal-content"]')).not.toBeNull(),
     );
     await userEvent.click(document.querySelector<HTMLElement>('[data-slot="select-trigger"]')!);
     await vi.waitFor(() =>
       expect(document.querySelector('[data-slot="select-panel"]')).not.toBeNull(),
     );
-    const surface = document.querySelector<HTMLElement>('[data-slot="modal-surface"]')!;
+    const surface = document.querySelector<HTMLElement>('[data-slot="modal-content"]')!;
     const list = document.querySelector<HTMLElement>('[data-slot="select-panel"]')!;
     expect(surface.contains(list), "the select portals OUT of the dialog").toBe(false);
     expect(list.contains(await topmostInOverlap(list, surface))).toBe(true);

@@ -51,7 +51,7 @@ import { Textarea } from "@/ui/textarea/textarea.tsx";
 import { Sidebar } from "@/ui/sidebar/sidebar.tsx";
 import { Checkbox } from "@/ui/checkbox/checkbox.tsx";
 import { NavRail } from "@/ui/nav-rail/nav-rail.tsx";
-import { Radio, RadioGroup } from "@/ui/radio/radio.tsx";
+import { Radio } from "@/ui/radio/radio.tsx";
 import { Switch } from "@/ui/switch/switch.tsx";
 import { resolveThemePair, toCss, THEME_ZERO } from "@bydiorama/tokens";
 
@@ -263,48 +263,48 @@ describe("modes are scoped, and nest", () => {
       "Modal",
       <Modal key="modal">
         <Modal.Trigger render={<Button>Open</Button>} />
-        <Modal.Surface data-ui-density="compact">
+        <Modal.Content data-ui-density="compact">
           <Modal.Title>Compact</Modal.Title>
           <Button size="lg" data-testid="in-panel">Save</Button>
-        </Modal.Surface>
+        </Modal.Content>
       </Modal>,
     ],
     [
       "Sheet",
       <Sheet key="sheet">
         <Sheet.Trigger>Open</Sheet.Trigger>
-        <Sheet.Panel label="Compact" data-ui-density="compact">
+        <Sheet.Content label="Compact" data-ui-density="compact">
           <Button size="lg" data-testid="in-panel">Save</Button>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>,
     ],
     [
       "Drawer",
       <Drawer key="drawer">
         <Drawer.Trigger>Open</Drawer.Trigger>
-        <Drawer.Panel label="Compact" data-ui-density="compact">
+        <Drawer.Content label="Compact" data-ui-density="compact">
           <Drawer.Body>
             <Button size="lg" data-testid="in-panel">Save</Button>
           </Drawer.Body>
-        </Drawer.Panel>
+        </Drawer.Content>
       </Drawer>,
     ],
     [
       "Popover",
       <Popover key="popover">
         <Popover.Trigger>Open</Popover.Trigger>
-        <Popover.Panel data-ui-density="compact">
+        <Popover.Content data-ui-density="compact">
           <Button size="lg" data-testid="in-panel">Save</Button>
-        </Popover.Panel>
+        </Popover.Content>
       </Popover>,
     ],
     [
       "Menu",
       <Menu key="menu">
         <Menu.Trigger render={<Button>Open</Button>} />
-        <Menu.Panel data-ui-density="compact">
+        <Menu.Content data-ui-density="compact">
           <Button size="lg" data-testid="in-panel">Save</Button>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>,
     ],
   ];
@@ -363,9 +363,9 @@ describe("compact choice rows keep a 24px target (SC 2.5.8)", () => {
     ["checkbox", <Checkbox key="c" isLabelHidden>Select Brief A</Checkbox>],
     [
       "radio",
-      <RadioGroup key="r" label="Brief" isLabelHidden>
+      <Radio.Group key="r" label="Brief" isLabelHidden>
         <Radio value="a">Brief A</Radio>
-      </RadioGroup>,
+      </Radio.Group>,
     ],
     ["switch", <Switch key="s">Agent</Switch>],
   ] as const;
@@ -470,12 +470,12 @@ describe("rows follow density (ADR 0026)", () => {
     return (
       <Menu defaultIsOpen>
         <Menu.Trigger render={<Button>Open</Button>} />
-        <Menu.Panel {...(density ? { "data-ui-density": density } : {})}>
+        <Menu.Content {...(density ? { "data-ui-density": density } : {})}>
           <Menu.Group label="Item">
             <Menu.Item>Rename</Menu.Item>
             <Menu.Item>Duplicate</Menu.Item>
           </Menu.Group>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>
     );
   }

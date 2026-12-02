@@ -321,7 +321,7 @@ function TaskRow({ task, statusLabels }: { task: ChatTask; statusLabels: ChatTas
         ) : null}
       </span>
       {task.status === "needsYou" ? (
-        <Badge variant="warning" size="sm">
+        <Badge intent="warning" size="sm">
           {task.needsYouLabel}
         </Badge>
       ) : null}
@@ -331,7 +331,7 @@ function TaskRow({ task, statusLabels }: { task: ChatTask; statusLabels: ChatTas
         </span>
       ) : null}
       {task.isNew ? (
-        <Badge variant="info" size="sm">
+        <Badge intent="info" size="sm">
           {task.newLabel}
         </Badge>
       ) : null}

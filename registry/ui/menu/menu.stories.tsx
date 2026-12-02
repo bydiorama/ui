@@ -24,13 +24,13 @@ export const Playground: Story = {
   render: () => (
     <Menu>
       <Trigger />
-      <Menu.Panel>
+      <Menu.Content>
         <Menu.Item onSelect={fn()}>Profile</Menu.Item>
         <Menu.Item onSelect={fn()}>Brand panel</Menu.Item>
         <Menu.Separator />
         <Menu.Item icon={<Users />} onSelect={fn()}>Members</Menu.Item>
         <Menu.Item icon={<Settings />} onSelect={fn()}>Admin settings</Menu.Item>
-      </Menu.Panel>
+      </Menu.Content>
     </Menu>
   ),
 };
@@ -49,7 +49,7 @@ export const Matrix: Story = {
     <div className="flex min-h-[420px] items-start gap-2xl">
       <Menu>
         <Trigger />
-        <Menu.Panel>
+        <Menu.Content>
           <Menu.Item onSelect={fn()}>Profile</Menu.Item>
           <Menu.Separator />
           <Menu.Item onSelect={fn()}>Brand panel</Menu.Item>
@@ -57,18 +57,18 @@ export const Matrix: Story = {
           <Menu.Item onSelect={fn()}>Members</Menu.Item>
           <Menu.Sub>
             <Menu.SubTrigger>Admin settings</Menu.SubTrigger>
-            <Menu.Panel side="right" align="start">
+            <Menu.Content side="right" align="start">
               <Menu.Item onSelect={fn()}>Roles</Menu.Item>
               <Menu.Item onSelect={fn()}>Billing</Menu.Item>
-            </Menu.Panel>
+            </Menu.Content>
           </Menu.Sub>
           <Menu.Sub>
             <Menu.SubTrigger>Team settings</Menu.SubTrigger>
-            <Menu.Panel side="right" align="start">
+            <Menu.Content side="right" align="start">
               <Menu.Item onSelect={fn()}>Invitations</Menu.Item>
-            </Menu.Panel>
+            </Menu.Content>
           </Menu.Sub>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>
     </div>
   ),
@@ -80,12 +80,12 @@ export const Open: Story = {
     <div className="min-h-[380px]">
       <Menu defaultIsOpen>
         <Trigger />
-        <Menu.Panel>
+        <Menu.Content>
           <Menu.Item onSelect={fn()}>Profile</Menu.Item>
           <Menu.Separator />
           <Menu.Item onSelect={fn()}>Brand panel</Menu.Item>
           <Menu.Item isDisabled>Members</Menu.Item>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>
     </div>
   ),
@@ -101,14 +101,14 @@ export const Compact: Story = {
     <div className="min-h-[300px]" data-ui-density="compact">
       <Menu defaultIsOpen>
         <Trigger />
-        <Menu.Panel data-ui-density="compact">
+        <Menu.Content data-ui-density="compact">
           <Menu.Group label="Comment">
             <Menu.Item onSelect={fn()}>Resolve</Menu.Item>
             <Menu.Item onSelect={fn()}>Assign to me</Menu.Item>
           </Menu.Group>
           <Menu.Separator />
           <Menu.Item isDisabled>Delete</Menu.Item>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>
     </div>
   ),
@@ -119,7 +119,7 @@ export const WithGroupsAndStates: Story = {
     <div className="min-h-[420px]">
       <Menu>
         <Trigger />
-        <Menu.Panel>
+        <Menu.Content>
           <Menu.Group label="Brand profile">
             <Menu.Item onSelect={fn()}>Overview</Menu.Item>
             <Menu.Item onSelect={fn()}>Logos</Menu.Item>
@@ -132,7 +132,7 @@ export const WithGroupsAndStates: Story = {
             </Menu.Item>
             <Menu.Item isDisabled>Transfer ownership</Menu.Item>
           </Menu.Group>
-        </Menu.Panel>
+        </Menu.Content>
       </Menu>
     </div>
   ),
@@ -146,13 +146,13 @@ export const Controlled: Story = {
       <div className="flex min-h-[320px] flex-col gap-md">
         <Menu isOpen={isOpen} onOpenChange={setIsOpen}>
           <Trigger />
-          <Menu.Panel>
+          <Menu.Content>
             {["Profile", "Brand panel", "Members"].map((label) => (
               <Menu.Item key={label} onSelect={() => setChosen(label)}>
                 {label}
               </Menu.Item>
             ))}
-          </Menu.Panel>
+          </Menu.Content>
         </Menu>
         <p className="text-caption text-ink-muted">{`Open: ${isOpen} — chose: ${chosen}`}</p>
       </div>
@@ -184,12 +184,12 @@ export const BrandThemed: Story = {
           <p className="pb-md text-caption text-ink-muted">{title}</p>
           <Menu defaultIsOpen>
             <Trigger />
-            <Menu.Panel container={host}>
+            <Menu.Content container={host}>
               <Menu.Item onSelect={fn()}>Profile</Menu.Item>
               <Menu.Separator />
               <Menu.Item onSelect={fn()}>Brand panel</Menu.Item>
               <Menu.Item isDisabled>Members</Menu.Item>
-            </Menu.Panel>
+            </Menu.Content>
           </Menu>
         </div>
       );

@@ -139,7 +139,7 @@ function ModalTrigger({ children, render, className }: ModalTriggerProps) {
   );
 }
 
-export interface ModalSurfaceProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">, OwnedSlot {
+export interface ModalContentProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">, OwnedSlot {
   size?: ModalSize;
   /**
    * Where to portal the dialog. Defaults to `document.body`.
@@ -164,7 +164,7 @@ export interface ModalSurfaceProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   finalFocus?: ModalFocusTarget;
 }
 
-function ModalSurface({
+function ModalContent({
   children,
   className,
   size = "md",
@@ -172,7 +172,7 @@ function ModalSurface({
   initialFocus,
   finalFocus,
   ...rest
-}: ModalSurfaceProps) {
+}: ModalContentProps) {
   return (
     <BaseDialog.Portal {...(container ? { container } : {})}>
       {/*
@@ -196,7 +196,7 @@ function ModalSurface({
           ...(initialFocus ? { initialFocus: toBaseFocus(initialFocus) } : {}),
           ...(finalFocus ? { finalFocus: toBaseFocus(finalFocus) } : {}),
         })}
-        data-slot="modal-surface"
+        data-slot="modal-content"
         data-size={size}
         className={cn(
           // --ui-z-modal, above overlay because a confirmation is raised FROM
@@ -291,7 +291,7 @@ function ModalTitle({ className, ...rest }: ModalTitleProps) {
         // bare heading sits off the 16px corner arc vertically as px-sm keeps
         // it off horizontally (#51). A title inside a consumer's own header
         // row is that row's business.
-        "[[data-slot=modal-surface]>&]:py-xs",
+        "[[data-slot=modal-content]>&]:py-xs",
         className,
       )}
     />
@@ -356,9 +356,14 @@ function ModalClose({ children, render, className }: ModalCloseProps) {
 
 export const Modal = Object.assign(ModalRoot, {
   Trigger: ModalTrigger,
-  Surface: ModalSurface,
+  Content: ModalContent,
+  /** @deprecated Renamed `Modal.Content` (#97). The alias goes in the next minor version. */
+  Surface: ModalContent,
   Title: ModalTitle,
   Description: ModalDescription,
   Footer: ModalFooter,
   Close: ModalClose,
 });
+
+/** @deprecated Renamed `ModalContentProps` (#97). */
+export type ModalSurfaceProps = ModalContentProps;

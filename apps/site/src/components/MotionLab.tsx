@@ -3,7 +3,7 @@ import { subscribeMotionLevel } from "@/lib/motion";
 import { TextSwap } from "@/ui/text-swap";
 import { Accordion } from "@/ui/accordion";
 import { Button } from "@/ui/button";
-import { RadioGroup, Radio } from "@/ui/radio";
+import { Radio } from "@/ui/radio";
 import { Sheet } from "@/ui/sheet";
 import { Skeleton } from "@/ui/skeleton";
 import { Switch } from "@/ui/switch";
@@ -48,7 +48,7 @@ export function MotionLab() {
   return (
     <div className="motion-lab" ref={setRoot}>
       <div className="motion-lab-controls">
-        <RadioGroup
+        <Radio.Group
           label="Motion on this site"
           orientation="horizontal"
           value={appearance.motion}
@@ -56,7 +56,7 @@ export function MotionLab() {
           helperText="Saved in this browser and applied to every page."
         >
           {appearanceOptions.motion.map(option => <Radio key={option.value} value={option.value}>{option.label}</Radio>)}
-        </RadioGroup>
+        </Radio.Group>
         <Switch isChecked={isSlow} onCheckedChange={setIsSlow}>Slow down</Switch>
       </div>
 
@@ -69,10 +69,10 @@ export function MotionLab() {
           <div className="motion-lab-screen" ref={setScreen}>
             <Sheet>
               <Sheet.Trigger render={<Button variant="secondary">Open panel</Button>}></Sheet.Trigger>
-              <Sheet.Panel label="Filters" side="right" size="sm" container={screen}>
+              <Sheet.Content label="Filters" side="right" size="sm" container={screen}>
                 <Sheet.Body><p>The panel moves by its own width times the travel token.</p></Sheet.Body>
                 <Sheet.Footer><Sheet.Close render={<Button>Done</Button>}></Sheet.Close></Sheet.Footer>
-              </Sheet.Panel>
+              </Sheet.Content>
             </Sheet>
           </div>
         </section>

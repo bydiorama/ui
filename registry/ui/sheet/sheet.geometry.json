@@ -23,7 +23,7 @@
         ]
       },
       "slots": {
-        "container": "sheet-panel",
+        "container": "sheet-content",
         "child": "sheet-header|sheet-body|sheet-footer"
       },
       "laws": [

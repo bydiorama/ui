@@ -53,7 +53,7 @@ describe("The dismiss control is a real button with a real name", () => {
   test("fires, is keyboard operable, and clears the 24px target floor", async () => {
     const onDismiss = vi.fn();
     const { container: c } = mount(
-      <Banner variant="danger" onDismiss={onDismiss} dismissLabel="Dismiss export notice">
+      <Banner intent="danger" onDismiss={onDismiss} dismissLabel="Dismiss export notice">
         Message
       </Banner>,
     );
@@ -95,7 +95,7 @@ describe("Every variant resolves to an intent ROLE, not a palette step", () => {
     ["warning", "rgb(248, 231, 217)", "rgb(143, 84, 38)"],
     ["danger", "rgb(249, 226, 219)", "rgb(169, 68, 31)"],
   ] as const)("%s paints its fill and ink", (variant, bg, fg) => {
-    const { banner } = mount(<Banner variant={variant}>Message</Banner>);
+    const { banner } = mount(<Banner intent={variant}>Message</Banner>);
     const style = getComputedStyle(banner);
     expect(style.backgroundColor).toBe(bg);
     expect(style.color).toBe(fg);
@@ -146,7 +146,7 @@ function role(token: string) {
 describe("Banner title", () => {
   test("is a <p> in the intent ink, NOT a heading, above the message", () => {
     const { banner } = mount(
-      <Banner variant="warning" title="Layouts off-grid">Two layouts drift from the 8pt baseline.</Banner>,
+      <Banner intent="warning" title="Layouts off-grid">Two layouts drift from the 8pt baseline.</Banner>,
     );
     const title = banner.querySelector<HTMLElement>('[data-slot="banner-title"]')!;
     const message = banner.querySelector<HTMLElement>('[data-slot="banner-message"]')!;
@@ -166,7 +166,7 @@ describe("Banner title", () => {
 describe("Banner.Action takes the banner's role", () => {
   function actionIn(variant: "neutral" | "info" | "success" | "warning" | "danger") {
     const { banner } = mount(
-      <Banner variant={variant} title="Title" action={<Banner.Action onClick={vi.fn()}>Act</Banner.Action>}>
+      <Banner intent={variant} title="Title" action={<Banner.Action onClick={vi.fn()}>Act</Banner.Action>}>
         Message
       </Banner>,
     );
@@ -217,7 +217,7 @@ describe("Banner layout with an action", () => {
     act(() =>
       r.render(
         <Banner
-          variant="warning"
+          intent="warning"
           icon={<svg aria-hidden="true" />}
           title="Layouts off-grid"
           action={<Banner.Action onClick={vi.fn()}>Review layouts</Banner.Action>}

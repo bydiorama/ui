@@ -72,6 +72,12 @@ export interface SelectProps extends OwnedSlot {
   isDisabled?: boolean;
   /** Persistent guidance. Stays visible alongside an error. */
   helperText?: string;
+  /**
+   * Marks the field invalid. `errorText` implies this, so it is only needed
+   * for a field whose error is reported somewhere else (a form-level summary).
+   * Passing both is safe: the field is invalid if either says so (#98).
+   */
+  isInvalid?: boolean;
   /** The error message. Its presence marks the field invalid. */
   errorText?: string;
   /** Where to portal the panel. See the fuller note in `sheet.tsx`. */
@@ -101,6 +107,7 @@ export function Select({
   size = "lg",
   isDisabled = false,
   helperText,
+  isInvalid = false,
   errorText,
   container,
   className,
@@ -109,7 +116,7 @@ export function Select({
   const helperId = useId();
   const errorId = useId();
   const optionId = useId();
-  const invalid = Boolean(errorText);
+  const invalid = isInvalid || Boolean(errorText);
 
   /**
    * The density the TRIGGER sits in, carried onto the popup (ADR 0026).

@@ -37,6 +37,7 @@ Input   size? lg|md|sm · shape? soft|full
 │  ├─ input     native <input>
 │  └─ iconEnd?  ReactElement — reveal toggle, unit, clear button,
 │                or a round submit: <Button isIconOnly shape="full"> on a full field
+├─ value? / defaultValue? / onValueChange?   (value: string) => void; the native onChange too
 ├─ errorText?   string — presence marks the field invalid
 └─ helperText?  string
   `.trim(),
@@ -56,9 +57,12 @@ Input   size? lg|md|sm · shape? soft|full
       notes:
         "Omitted follows the brand controlShape (soft in theme zero); explicit soft/full wins. Theme-shaped fields carry data-shape=theme. soft is the form field (radius-md). full is the capsule a search field draws: rounded-full, with the inline padding one spacing step wider (16 / 12 / 12px at default density, a calc on the density token so it still moves with data-ui-density) because a capsule's ends curve in on the text. A round submit goes in iconEnd: on a full field the end padding collapses to the gap minus the edge whenever the last child is a <button>, so a circle sized lg field + md Button, md + sm, sm + sm sits CONCENTRIC, the same distance from the edge on every side (8 / 8 / 4px at default density; the gap comes from the height tokens, so it holds under every density). A soft field holding a Button at its end wraps it: the field's radius becomes the Button's plus the gap (16 / 12 / 8px in theme zero: 8 + 8, 4 + 8, 4 + 4) and the end gap matches the top one. The Button keeps its own radius; the field's corner is the derived one. A bare <button> (a password reveal glyph) keeps the field's 8px. A project that wants every field's corner alike steps the Button's radius down instead: the field's radius minus the gap, never under --ui-radius-sm. Asserted in the browser test.",
     },
+    value: { type: "string", notes: "Controlled text. The native attribute, forwarded to the control." },
+    defaultValue: { type: "string", notes: "Uncontrolled starting text. The native attribute." },
+    onValueChange: { type: "(value: string) => void", notes: "The text after every edit, the same shape as Select, Combobox and DatePicker (#98). The native onChange still fires with the event; pass either." },
     isDisabled: { type: "boolean", default: "false", notes: "Native disabled: blocked and out of the tab order." },
     isRequired: { type: "boolean", default: "false", notes: "Sets the native required attribute and appends an aria-hidden asterisk to the visible label." },
-    isInvalid: { type: "boolean", default: "false", notes: "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it." },
+    isInvalid: { type: "boolean", default: "false", notes: "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)." },
     helperText: { type: "string", notes: "Announced via aria-describedby. Kept alongside an error rather than replaced." },
     errorText: { type: "string", notes: "Presence sets aria-invalid and the danger border. Announced first when both messages exist." },
     icon: { type: "ReactElement", notes: "Slot. Leading adornment. The component sizes the slot at 16px, the size the sheet draws at every control size. Without that the glyph arrives at whatever the icon library defaults to — griddy hard-codes width/height=\"24\" as attributes — which rendered every icon 50% oversize." },

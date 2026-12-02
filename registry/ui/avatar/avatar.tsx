@@ -15,7 +15,10 @@ export type AvatarSize = "lg" | "md" | "sm";
  */
 export type AvatarShape = "soft" | "full";
 /** Presence, drawn as a dot on the corner. Intent vocabulary, as everywhere. */
-export type AvatarStatus = "success" | "neutral" | "danger";
+/** The status colour (#96): one name, `intent`, in Banner, Badge, Toast, Avatar and Meter. */
+export type AvatarIntent = "success" | "neutral" | "danger";
+/** @deprecated Renamed `AvatarIntent` (#96). */
+export type AvatarStatus = AvatarIntent;
 
 /**
  * The design draws one size (32px). `md` is that size verbatim; `lg` and `sm`
@@ -120,7 +123,7 @@ const DOT_FILL = {
   success: "bg-success",
   neutral: "bg-ink-muted",
   danger: "bg-danger",
-} as const satisfies Record<AvatarStatus, string>;
+} as const satisfies Record<AvatarIntent, string>;
 
 interface AvatarBaseProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
   size?: AvatarSize;
@@ -150,8 +153,14 @@ interface AvatarInitialsProps extends AvatarBaseProps {
  * `aria-label`, rather than being a line in the docs that reviewers enforce.
  */
 type AvatarStatusProps =
-  | { status?: undefined; statusLabel?: undefined }
-  | { status: AvatarStatus; statusLabel: string };
+  | { intent?: undefined; status?: undefined; statusLabel?: undefined }
+  | { intent: AvatarIntent; status?: never; statusLabel: string }
+  | {
+      intent?: undefined;
+      /** @deprecated Renamed `intent` (#96). The alias goes in the next minor version. */
+      status: AvatarIntent;
+      statusLabel: string;
+    };
 
 export type AvatarProps = (AvatarImageProps | AvatarInitialsProps) & AvatarStatusProps & OwnedSlot;
 
@@ -169,11 +178,13 @@ const AvatarRoot = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(prop
     size = "md",
     shape = "soft",
     name,
-    status,
+    intent: intentProp,
+    status: legacyStatus,
     statusLabel,
     className,
     ...rest
   } = props;
+  const intent = intentProp ?? legacyStatus;
   const src = "src" in props ? props.src : undefined;
   const initials = "initials" in props && props.initials ? props.initials : initialsFrom(name);
   const radius = shape === "full" ? "rounded-full" : SOFT_RADIUS[size];
@@ -189,7 +200,7 @@ const AvatarRoot = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(prop
       data-slot="avatar"
       data-size={size}
       data-shape={shape}
-      data-status={status}
+      data-intent={intent}
       // The radius is on the ROOT as well as the frame, and it is load-bearing
       // rather than decorative: the root does not clip, so it changes nothing
       // visually — but `Avatar.Group` draws the seam as a box-shadow on this
@@ -231,7 +242,7 @@ const AvatarRoot = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(prop
         )}
       </span>
 
-      {status && (
+      {intent && (
         <>
           <span
             aria-hidden="true"
@@ -242,7 +253,7 @@ const AvatarRoot = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(prop
               "absolute rounded-full",
               DOT_RING,
               DOT_SIZE[size],
-              DOT_FILL[status],
+              DOT_FILL[intent],
             )}
           />
           {/* The state in words, next to the name it belongs to. */}

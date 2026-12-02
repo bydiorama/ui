@@ -9,7 +9,7 @@ import {
   type ThemeSeed,
 } from "@bydiorama/tokens";
 
-import { Badge } from "./badge.tsx";
+import { Badge, type BadgeIntent } from "./badge.tsx";
 
 const meta = {
   title: "UI/Badge",
@@ -22,6 +22,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const VARIANTS = ["selected", "unselected", "neutral", "info", "success", "danger", "warning"] as const;
+
+/** The props for one of Badge's seven looks: a choice or an intent (#96). */
+const look = (v: "selected" | "unselected" | BadgeIntent) =>
+  v === "selected" ? { isSelected: true } : v === "unselected" ? { isSelected: false } : { intent: v };
 const LABELS = {
   selected: "Selected",
   unselected: "Unselected",
@@ -56,7 +60,7 @@ export const Matrix: Story = {
       ).map(([label, size, shape]) => (
         <Row key={label} label={label}>
           {VARIANTS.map((variant) => (
-            <Badge key={variant} variant={variant} size={size} shape={shape}>
+            <Badge key={variant} {...look(variant)} size={size} shape={shape}>
               {LABELS[variant]}
             </Badge>
           ))}
@@ -75,17 +79,17 @@ export const WithTrailingSlot: Story = {
   render: () => (
     <div>
       <Row label="decorative mark">
-        <Badge variant="selected" iconEnd={<ArrowUpRight />}>Selected</Badge>
-        <Badge variant="unselected" iconEnd={<ArrowUpRight />}>Unselected</Badge>
+        <Badge isSelected iconEnd={<ArrowUpRight />}>Selected</Badge>
+        <Badge iconEnd={<ArrowUpRight />}>Unselected</Badge>
       </Row>
       <Row label="md">
-        <Badge variant="selected" size="md" iconEnd={<ArrowUpRight />}>Selected</Badge>
-        <Badge variant="unselected" size="md" iconEnd={<ArrowUpRight />}>Unselected</Badge>
+        <Badge isSelected size="md" iconEnd={<ArrowUpRight />}>Selected</Badge>
+        <Badge size="md" iconEnd={<ArrowUpRight />}>Unselected</Badge>
       </Row>
       <Row label="actionable (real button)">
-        <Badge variant="selected" shape="soft" iconEnd={<Check />}>Active tag</Badge>
+        <Badge isSelected shape="soft" iconEnd={<Check />}>Active tag</Badge>
         <Badge
-          variant="unselected"
+         
           shape="soft"
           iconEnd={
             <button
@@ -140,10 +144,10 @@ export const InATableRow: Story = {
               }`}
             >
               <span className="w-24 shrink-0 font-medium">{row.name}</span>
-              <Badge variant="neutral">{row.industry}</Badge>
-              <Badge variant="neutral">{row.type}</Badge>
+              <Badge intent="neutral">{row.industry}</Badge>
+              <Badge intent="neutral">{row.type}</Badge>
               <span className="flex-1" />
-              <Badge variant={STATE[row.state]}>{row.state}</Badge>
+              <Badge intent={STATE[row.state]}>{row.state}</Badge>
             </div>
           ))}
         </div>
@@ -180,7 +184,7 @@ export const BrandThemed: Story = {
         <p className="pb-md text-caption text-ink-muted">{title}</p>
         <div className="flex flex-wrap items-center gap-md">
           {VARIANTS.map((v) => (
-            <Badge key={v} variant={v}>{LABELS[v]}</Badge>
+            <Badge key={v} {...look(v)}>{LABELS[v]}</Badge>
           ))}
         </div>
       </div>

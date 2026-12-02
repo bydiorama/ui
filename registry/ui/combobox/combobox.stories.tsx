@@ -73,7 +73,7 @@ type Story = StoryObj<typeof Combobox>;
 export const Playground: Story = {
   render: () => (
     <div className="w-96">
-      <Combobox {...FIELD} onValueChange={fn()} onSubmitText={fn()} action={searchEverything()} />
+      <Combobox {...FIELD} onValueChange={fn()} onSubmitAction={fn()} action={searchEverything()} />
     </div>
   ),
 };
@@ -173,7 +173,7 @@ export const ListError: Story = {
         filter={null}
         defaultInputValue="Tesla"
         listError="Results couldn’t load"
-        onRetry={fn()}
+        onRetryAction={fn()}
         action={searchEverything()}
       />
     </div>
@@ -254,7 +254,7 @@ export const Controlled: Story = {
           onValueChange={setValue}
           inputValue={text}
           onInputValueChange={setText}
-          onSubmitText={setSubmitted}
+          onSubmitAction={setSubmitted}
         />
         <p className="text-caption text-ink-muted">{`value: ${value ?? "null"} · text: “${text}” · submitted: ${submitted ?? "—"}`}</p>
       </div>

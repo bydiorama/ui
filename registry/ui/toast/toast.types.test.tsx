@@ -8,7 +8,7 @@ export function Valid() {
   manager.add({ description: "Carries the announcement alone" });
   manager.add({
     id: "save-status",
-    type: "success",
+    intent: "success",
     title: "Brand kit exported",
     description: "Grid systems — Josef Müller-Brockmann, 1961",
     timeout: 0,
@@ -17,6 +17,8 @@ export function Valid() {
     onClose: () => {},
     onRemove: () => {},
   });
+  // The old name still compiles for one minor version (#96).
+  manager.add({ type: "success", title: "Brand kit exported" });
   manager.close();
   manager.close("save-status");
   manager.update("save-status", { title: "Saved again" });

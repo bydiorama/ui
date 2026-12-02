@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 const region = () => document.querySelector<HTMLElement>('[data-slot="context-menu-trigger"]')!;
-const panel = () => document.querySelector<HTMLElement>('[data-slot="context-menu-panel"]');
+const panel = () => document.querySelector<HTMLElement>('[data-slot="context-menu-content"]');
 const items = () => Array.from(document.querySelectorAll<HTMLElement>('[data-slot="menu-item"]'));
 
 function Basic({ onSelect = vi.fn() }: { onSelect?: () => void }) {
@@ -34,11 +34,11 @@ function Basic({ onSelect = vi.fn() }: { onSelect?: () => void }) {
       <ContextMenu.Trigger tabIndex={0} aria-label="Brand asset" className="h-24 w-48">
         Right-click here
       </ContextMenu.Trigger>
-      <ContextMenu.Panel>
+      <ContextMenu.Content>
         <Menu.Item onSelect={onSelect}>Duplicate</Menu.Item>
         <Menu.Separator />
         <Menu.Item onSelect={onSelect}>Rename</Menu.Item>
-      </ContextMenu.Panel>
+      </ContextMenu.Content>
     </ContextMenu>
   );
 }

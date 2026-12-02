@@ -176,7 +176,12 @@ export interface ComboboxProps extends OwnedSlot {
    * `filter={null}` so they are shown as given.
    */
   onInputValueChange?: (inputValue: string) => void;
-  /** Enter with nothing highlighted: the free text, as typed. */
+  /**
+   * Enter with nothing highlighted: the free text, as typed. A command the
+   * field's own Enter issues, so `on*Action` (CONVENTIONS §1, #95).
+   */
+  onSubmitAction?: (text: string) => void;
+  /** @deprecated Renamed `onSubmitAction` (#95). The alias goes in the next minor version. */
   onSubmitText?: (text: string) => void;
   /**
    * How typing narrows `items`. Defaults to a case- and accent-insensitive
@@ -194,7 +199,9 @@ export interface ComboboxProps extends OwnedSlot {
    * field stays valid. Field validation is `errorText`.
    */
   listError?: string;
-  /** Renders a "Try again" option under `listError`. */
+  /** Renders a "Try again" option under `listError`; the name ChatMessage and ChatProgress use (#95). */
+  onRetryAction?: () => void;
+  /** @deprecated Renamed `onRetryAction` (#95). The alias goes in the next minor version. */
   onRetry?: () => void;
   retryLabel?: string;
   /** The polite count announced as results change. */
@@ -228,6 +235,12 @@ export interface ComboboxProps extends OwnedSlot {
   isRequired?: boolean;
   /** Persistent guidance. Stays visible alongside an error. */
   helperText?: string;
+  /**
+   * Marks the field invalid. `errorText` implies this, so it is only needed
+   * for a field whose error is reported somewhere else (a form-level summary).
+   * Passing both is safe: the field is invalid if either says so (#98).
+   */
+  isInvalid?: boolean;
   /** The field's error. Its presence marks the field invalid. */
   errorText?: string;
   /**
@@ -261,12 +274,14 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     inputValue: inputValueProp,
     defaultInputValue,
     onInputValueChange,
+    onSubmitAction: onSubmitActionProp,
     onSubmitText,
     filter = containsFilter,
     isLoading = false,
     loadingMessage = "Searching…",
     emptyMessage = "No results",
     listError,
+    onRetryAction: onRetryActionProp,
     onRetry,
     retryLabel = "Try again",
     resultsMessage = (count) => (count === 1 ? "1 result" : `${count} results`),
@@ -283,6 +298,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     isDisabled = false,
     isRequired = false,
     helperText,
+    isInvalid = false,
     errorText,
     container,
     className,
@@ -292,7 +308,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const inputId = useId();
   const helperId = `${inputId}-helper`;
   const errorId = `${inputId}-error`;
-  const invalid = Boolean(errorText);
+  const invalid = isInvalid || Boolean(errorText);
   const describedBy =
     [errorText ? errorId : null, helperText ? helperId : null].filter(Boolean).join(" ") || undefined;
 
@@ -338,9 +354,11 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     () => (filter && query.trim() !== "" ? flat.filter((item) => filter(item, query)) : flat),
     [filter, flat, query],
   );
+  const onSubmitAction = onSubmitActionProp ?? onSubmitText;
+  const onRetryAction = onRetryActionProp ?? onRetry;
   const hasError = Boolean(listError);
   const shownOptions = hasError ? [] : visible;
-  const showRetry = hasError && Boolean(onRetry);
+  const showRetry = hasError && Boolean(onRetryAction);
 
   /*
    * The ORDER of every row Base UI navigates, as one string. When it changes
@@ -455,7 +473,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       }
     }
 
-    if (event.key === "Enter" && pos === -1) onSubmitText?.(text);
+    if (event.key === "Enter" && pos === -1) onSubmitAction?.(text);
   };
 
   /* ---------------- status ---------------- */
@@ -779,7 +797,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                           className: OPTION,
                           onClick: (event: MouseEvent & PreventableEvent) => {
                             event.preventBaseUIHandler?.();
-                            onRetry?.();
+                            onRetryAction?.();
                           },
                           onMouseUp: (event: MouseEvent & PreventableEvent) => event.preventBaseUIHandler?.(),
                         })}

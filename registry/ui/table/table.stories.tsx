@@ -38,11 +38,11 @@ const DESIGNERS: Designer[] = [
 const STATUS_VARIANT = {
   Active: "success",
   Pending: "warning",
-  Archived: "unselected",
+  Archived: undefined,
 } as const;
 
 const status = (designer: Designer) => (
-  <Badge variant={STATUS_VARIANT[designer.status]}>{designer.status}</Badge>
+  <Badge intent={STATUS_VARIANT[designer.status]}>{designer.status}</Badge>
 );
 
 const actions = (designer: Designer) => (

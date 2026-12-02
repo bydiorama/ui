@@ -14,6 +14,8 @@ export function Valid() {
     <>
       <Combobox label="Archive" items={ITEMS} />
       <Combobox label="Archive" items={GROUPS} isLabelHidden />
+      {/* The old names still compile for one minor version (#95). */}
+      <Combobox label="Archive" items={ITEMS} onSubmitText={(text) => text.length} onRetry={() => {}} />
       <Combobox label="Archive" items={ITEMS} value={null} onValueChange={(v) => v?.toUpperCase()} />
       <Combobox label="Archive" items={ITEMS} defaultValue="a" size="sm" shape="full" surface="chrome" />
       <Combobox
@@ -22,12 +24,12 @@ export function Valid() {
         filter={null}
         inputValue="Jo"
         onInputValueChange={(q) => q.trim()}
-        onSubmitText={(text) => text.length}
+        onSubmitAction={(text) => text.length}
         isLoading
         loadingMessage="Searching…"
         emptyMessage={(q) => `Nothing for ${q}`}
         listError="Results couldn’t load"
-        onRetry={() => {}}
+        onRetryAction={() => {}}
         resultsMessage={(n) => `${n} found`}
         icon={<Search />}
         hasTrigger={false}

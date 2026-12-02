@@ -27,8 +27,8 @@ Avatar
 ├─ name          string (required) — alt text, and the source of the initials
 ├─ src?          string — a photo; omit for initials
 ├─ initials?     string — override the derived pair
-├─ status?       "success" | "neutral" | "danger"
-└─ statusLabel   string — REQUIRED whenever status is set
+├─ intent?       "success" | "neutral" | "danger"
+└─ statusLabel   string — REQUIRED whenever intent is set
 
 Avatar.Group
 ├─ children      Avatar elements, as direct siblings
@@ -52,15 +52,15 @@ Avatar.Group
       notes:
         "Button's two words for the same two shapes (§2), and the two the sheet's own layers are named after. The soft radius per size is Button's soft radius per size, so a row of both is concentric. RENAMED from circle|rounded — see the ledger.",
     },
-    status: {
+    intent: {
       type: '"success" | "neutral" | "danger"',
       notes:
-        "A dot on the corner. Intent vocabulary, as everywhere else. The fills are the intent ROLES rather than the sheet's values — see needsDesign for the two the sheet got wrong.",
+        "A status dot on the corner. The same prop name in Banner, Badge, Toast and Meter. The old name `status` still works as a deprecated alias until the next minor version (#96). The fills are the intent ROLES rather than the sheet's values — see needsDesign for the two the sheet got wrong.",
     },
     statusLabel: {
       type: "string",
       notes:
-        "REQUIRED by the type whenever status is set, the same shape isIconOnly uses for aria-label. A dot is colour and position only, so on its own it tells a screen-reader user nothing — WCAG 1.4.1 exactly. Rendered sr-only next to the name so the two are announced together.",
+        "REQUIRED by the type whenever intent is set, the same shape isIconOnly uses for aria-label. A dot is colour and position only, so on its own it tells a screen-reader user nothing — WCAG 1.4.1 exactly. Rendered sr-only next to the name so the two are announced together.",
     },
     max: { type: "number", notes: "Avatar.Group only. How many to show before the rest become a '+N' tile. Counts DIRECT children, so a component that returns three avatars counts as one — pass them as siblings." },
     overflowLabel: { type: "string", notes: "Avatar.Group only, REQUIRED whenever max is set. '+4' is a glyph and a number; a screen reader needs the sentence. A prop rather than a derived string — there is no i18n runtime here (§9) and pluralisation is not guessable." },
@@ -83,7 +83,7 @@ Avatar.Group
   do: [
     "Always pass the full name, even with a photo — it is the alt text.",
     "Drop an avatar on any ground you like — a card, a menu panel, a table row, a photograph. It carries no edge of its own, so there is nothing to reconcile.",
-    "Pass statusLabel with every status; the type will insist, and the reason is that a colour is not a message.",
+    "Pass statusLabel with every intent; the type will insist, and the reason is that a colour is not a message.",
     "Pass Avatar children to Avatar.Group as direct siblings, and give the group the same size and shape the children carry.",
     "Use initials for brand marks and mononyms rather than faking a two-word name.",
   ],
@@ -131,7 +131,7 @@ Avatar.Group
     "The 1.5px seam measures 1.19:1 against the initials well it separates, so two overlapping initials-avatars are divided by a nearly invisible line. Against a photograph it reads; against another `bg-sunken` tile it barely does. Worth a role of its own rather than the ground colour.",
     "The seam is not RTL-tested. A box-shadow offset has no logical form, so the leading edge is handled with an `rtl:` variant rather than by the same mechanism `-space-x-*` uses. Nothing in this library renders RTL yet.",
     "No hover, focus or pressed state is drawn, and an avatar is frequently a button or a link (it opens a profile). Nothing here is interactive yet; a consumer wrapping one in a Button gets Button's states, which may or may not be what is wanted.",
-    "The intent family has no NEUTRAL solid. The neutral dot reuses --ui-text-muted, which is what Banner's neutral variant uses, but it is an ink role serving as a fill. If neutral status is going to recur, --ui-intent-neutral-fg is the role that is missing.",
+    "The intent family has no NEUTRAL solid. The neutral dot reuses --ui-text-muted, which is what Banner's neutral intent uses, but it is an ink role serving as a fill. If neutral status is going to recur, --ui-intent-neutral-fg is the role that is missing.",
     "No image-loading or image-error state is drawn; a slow photo shows an empty frame rather than the initials it could fall back to.",
   ],
 

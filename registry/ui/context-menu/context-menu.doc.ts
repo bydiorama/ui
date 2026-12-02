@@ -9,14 +9,14 @@ export const contextMenuDoc = {
 
   anatomy: [
     { part: "trigger", slot: "context-menu-trigger", notes: "The region a right-click opens the menu over. Renders a div rather than wrapping in one, so the area the user aims at is the element the caller already has." },
-    { part: "panel", slot: "context-menu-panel", notes: "role=menu, from the SHARED menu surface — the same recipe Menu.Panel uses. Anchored to the POINTER, not to an element, so it takes no side or align." },
+    { part: "panel", slot: "context-menu-content", notes: "role=menu, from the SHARED menu surface — the same recipe Menu.Content uses. Anchored to the POINTER, not to an element, so it takes no side or align." },
     { part: "rows", slot: "menu-item, menu-separator, menu-group", notes: "Menu's own parts, used inside this root. Not re-exported here: one surface, one set of parts." },
   ],
 
   composition: `
 ContextMenu                  isOpen? / defaultIsOpen? / onOpenChange?
 ├─ ContextMenu.Trigger       render? — the region that responds to a right-click
-└─ ContextMenu.Panel         container?
+└─ ContextMenu.Content         container?
    ├─ Menu.Item              icon? / trailing? / isDisabled? / onSelect?
    ├─ Menu.Separator
    └─ Menu.Group label="…"
@@ -27,7 +27,7 @@ ContextMenu                  isOpen? / defaultIsOpen? / onOpenChange?
     defaultIsOpen: { type: "boolean", notes: "Uncontrolled starting state — never `initialIsOpen` (§1)." },
     onOpenChange: { type: "(isOpen: boolean) => void", notes: "Fires for the right-click, the context-menu key, Escape, an outside press and a chosen item." },
     "Trigger.render": { type: "ReactElement", notes: "Slot: the region itself. Never wrapped (§3) — the hit area is the caller's own element." },
-    "Panel.container": { type: "HTMLElement | null", notes: "Where to portal. Theme tokens are INHERITED custom properties, so a panel on document.body leaves a brand scope behind and paints theme zero." },
+    "Content.container": { type: "HTMLElement | null", notes: "Where to portal. Theme tokens are INHERITED custom properties, so a panel on document.body leaves a brand scope behind and paints theme zero." },
   },
 
   do: [

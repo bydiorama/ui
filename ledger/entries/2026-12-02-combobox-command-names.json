@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-02-combobox-command-names",
+  "date": "2026-12-02",
+  "item": "combobox",
+  "kind": "addition",
+  "summary": "Combobox names its two commands the way ChatMessage, ChatProgress and ChatComposer do (#95): `onRetry` is `onRetryAction` and `onSubmitText` is `onSubmitAction`. The old names stay as deprecated aliases for one minor version. CONVENTIONS §1 now says what `on*Action` means: work the app starts from a control the component draws, async or not (none of the existing ones is async). `on{Verb}` is a change to the component's own UI the app mirrors, so Banner's `onDismiss` (hide a notice) and Thumbnail's `onRemove` (take an item out of a set) stay as two verbs for two jobs.",
+  "affects": [
+    "component:combobox",
+    "prop:onRetryAction",
+    "prop:onSubmitAction",
+    "prop:onRetry",
+    "prop:onSubmitText"
+  ],
+  "migration": {
+    "manual": "Rename `onRetry` to `onRetryAction` and `onSubmitText` to `onSubmitAction` before the next minor version."
+  }
+}

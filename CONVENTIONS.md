@@ -15,13 +15,21 @@ file is short and the type definitions are long.
 | Kind | Rule | Example |
 |---|---|---|
 | Boolean props | `is*` / `has*` | `isDisabled`, `isBusy`, `hasDivider` |
-| Callbacks | `on{Verb}` | `onSelect`, `onDismiss` |
+| Callbacks | `on{Verb}`: a change to the component's own UI that the app mirrors | `onSelect`, `onValueChange`; `onDismiss` hides a notice, `onRemove` takes an item out of a set |
 | Open/close state | always `onOpenChange(isOpen: boolean)` | never `onClose` + `onOpen` |
 | Uncontrolled defaults | `default*` | `defaultIsOpen` (never `initialIsOpen`) |
-| Async actions | `on*Action` | `onSubmitAction` |
+| Commands | `on*Action`: work the app starts from a control the component draws, async or not. One name per command in every component | `onRetryAction`, `onSubmitAction`, `onStopAction` |
+| Status colour | `intent`, in every component that takes one | `<Banner intent="danger">`, `<Badge intent="success">`, `add({ intent })`; `variant` is appearance (Button's `primary`, `ghost`) and never a status |
+| A choice's look | `isSelected` | `<Badge isSelected>` |
+| Overlay content | the part is `.Content`, and `container` goes on it | `Popover.Content`, `Modal.Content`, `Tooltip.Content` |
+| Groups | a compound part | `Radio.Group`, `Avatar.Group`, `Thumbnail.Group` |
 | Enum values | camelCase strings | `variant="primaryQuiet"` |
 
 No library prefix on component names — it is `Button`, not `UiButton`.
+
+A rename keeps the old name as a `@deprecated` alias for one minor version, so
+a consumer's code keeps compiling and the ledger entry carries the migration
+(#95–#98). A `data-slot` cannot have an alias: renaming one is breaking.
 
 ## 2. Variants
 
@@ -47,7 +55,11 @@ No library prefix on component names — it is `Button`, not `UiButton`.
 
 ## 4. State
 
-- Inputs are controlled: `value` + `onChange`.
+- A field's value is `value`, `defaultValue` and `onValueChange(value)`.
+  Input and Textarea also forward the native `onChange` with its event (#98).
+- A field is invalid when `errorText` is set (it is also the message) or when
+  `isInvalid` is set (for a message shown elsewhere, such as a form summary).
+  Passing both is safe. On ImageUpload, `errorText` wins over `status`.
 - Every controllable component also works uncontrolled via `default*`, through
   the shared `useControllableState` hook — never a bespoke implementation.
 - `isDisabled` and `isBusy` are **different**: disabled is non-interactive and
@@ -459,7 +471,7 @@ never a feature of one (ADR 0022).
   stylesheet reaches the part it paints through `data-slot`, so every
   component an effect lists needs a `data-slot` on its **root** — which is
   where `className` lands (§5). For a compound component that is the part
-  the class is passed to (`Popover.Panel` → `popover-panel`); `TARGET_SLOT`
+  the class is passed to (`Popover.Content` → `popover-content`); `TARGET_SLOT`
   in `fx.ts` records each such case.
 - **The component decides how an effect looks on it, not the caller.** Glass
   is one class whose thickness follows the component's role — frame, surface,

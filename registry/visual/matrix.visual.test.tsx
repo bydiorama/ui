@@ -52,7 +52,7 @@ import { ContextMenu } from "@/ui/context-menu/context-menu.tsx";
 import { ColorPicker } from "@/ui/color-picker/color-picker.tsx";
 import { DatePicker } from "@/ui/date-picker/date-picker.tsx";
 import { Checkbox } from "@/ui/checkbox/checkbox.tsx";
-import { Radio, RadioGroup } from "@/ui/radio/radio.tsx";
+import { Radio } from "@/ui/radio/radio.tsx";
 import { Tooltip } from "@/ui/tooltip/tooltip.tsx";
 import { Toast, useToast } from "@/ui/toast/toast.tsx";
 import { Drawer } from "@/ui/drawer/drawer.tsx";
@@ -290,7 +290,7 @@ const VISUAL_COLUMNS: TableColumn<VisualDesigner>[] = [
     header: "Status",
     width: 120,
     cell: (row) => (
-      <Badge variant={row.status === "Active" ? "success" : "unselected"}>{row.status}</Badge>
+      <Badge intent={row.status === "Active" ? "success" : undefined}>{row.status}</Badge>
     ),
   },
   { key: "year", header: "Year", width: 72, isNumeric: true, cell: (row) => row.year },
@@ -310,9 +310,9 @@ function VisualToasts() {
     if (added.current) return;
     added.current = true;
     manager.add({ title: "Draft saved", description: "New Alphabet — Wim Crouwel, 1967" });
-    manager.add({ type: "danger", title: "Export failed", description: "Movable type — Johannes Gutenberg, 1440" });
+    manager.add({ intent: "danger", title: "Export failed", description: "Movable type — Johannes Gutenberg, 1440" });
     manager.add({
-      type: "success",
+      intent: "success",
       title: "Brand kit exported",
       description: "Grid systems — Josef Müller-Brockmann, 1961",
       action: { label: "Undo", onClick: () => {} },
@@ -552,7 +552,7 @@ const CASES: Array<{
                 way — a variant the visual gate never renders is a variant the
                 visual gate cannot defend. */}
             {(["selected", "unselected", "neutral", "info", "success", "warning", "danger"] as const).map((variant) => (
-              <Badge key={variant} variant={variant} size={size}>
+              <Badge key={variant} {...(variant === "selected" ? { isSelected: true } : variant === "unselected" ? { isSelected: false } : { intent: variant })} size={size}>
                 {variant}
               </Badge>
             ))}
@@ -566,7 +566,7 @@ const CASES: Array<{
     ui: (
       <div className="flex flex-col gap-md">
         {(["neutral", "info", "success", "warning", "danger"] as const).map((variant) => (
-          <Banner key={variant} variant={variant}>
+          <Banner key={variant} intent={variant}>
             Exports use the template set in Brand profile.
           </Banner>
         ))}
@@ -577,7 +577,7 @@ const CASES: Array<{
         {(["neutral", "info", "success", "warning", "danger"] as const).map((variant) => (
           <Banner
             key={`${variant}-rich`}
-            variant={variant}
+            intent={variant}
             title="Layouts off-grid"
             action={<Banner.Action>Review layouts</Banner.Action>}
           >
@@ -637,25 +637,25 @@ const CASES: Array<{
     name: "radio",
     ui: (
       <div className="flex flex-col gap-2xl">
-        <RadioGroup label="Reviewer" defaultValue="tschichold">
+        <Radio.Group label="Reviewer" defaultValue="tschichold">
           <Radio value="brockmann">Josef Müller-Brockmann</Radio>
           <Radio value="tschichold">Jan Tschichold</Radio>
           <Radio value="crouwel" isDisabled>
             Wim Crouwel
           </Radio>
-        </RadioGroup>
-        <RadioGroup label="Delivery" defaultValue="grid">
+        </Radio.Group>
+        <Radio.Group label="Delivery" defaultValue="grid">
           <Radio value="grid" description="Typeset to the twelve-column module.">
             Grid systems, 1961
           </Radio>
           <Radio value="alphabet" description="Fixed to the cathode-ray grid.">
             New Alphabet, 1967
           </Radio>
-        </RadioGroup>
-        <RadioGroup label="Licence" errorText="Choose a licence before bundling.">
+        </Radio.Group>
+        <Radio.Group label="Licence" errorText="Choose a licence before bundling.">
           <Radio value="ofl">Open Font Licence</Radio>
           <Radio value="proprietary">Proprietary</Radio>
-        </RadioGroup>
+        </Radio.Group>
       </div>
     ),
   },
@@ -893,14 +893,14 @@ const CASES: Array<{
     ui: (
       <div className="flex w-96 flex-col gap-lg rounded-md bg-surface p-lg">
         <Meter label="Paper stock" value={68} />
-        <Meter label="Ink reserve" value={84} status="warning" statusText="near limit" />
-        <Meter label="Press hours" value={96} status="danger" statusText="over limit" />
+        <Meter label="Ink reserve" value={84} intent="warning" statusText="near limit" />
+        <Meter label="Press hours" value={96} intent="danger" statusText="over limit" />
         <Meter label="Sheets bound" value={62} target={75} targetText="Target 75%" />
         <Meter label="Paper stock" value={null} emptyText="No reading yet" />
         <Meter label="Paper stock" value={0} isLoading />
         <div className="flex gap-lg">
           <Meter label="Paper stock" value={68} shape="radial" />
-          <Meter label="Ink" value={84} shape="radial" status="warning" statusText="near limit" />
+          <Meter label="Ink" value={84} shape="radial" intent="warning" statusText="near limit" />
         </div>
       </div>
     ),
@@ -1212,7 +1212,7 @@ const CASES: Array<{
               <span className="truncate text-body-lg font-body font-bold leading-normal tracking-tight">
                 {label}
               </span>
-              <Badge variant={visibility === "Public" ? "success" : "unselected"}>{visibility}</Badge>
+              <Badge intent={visibility === "Public" ? "success" : undefined}>{visibility}</Badge>
             </span>
             <Switch defaultIsChecked={visibility !== "Public"} isLabelHidden>{`Publish ${label}`}</Switch>
           </CardSorting.Item>
@@ -1366,14 +1366,14 @@ const CASES: Array<{
         </div>
         <div className="flex items-center gap-md">
           {(["success", "neutral", "danger"] as const).map((status) => (
-            <Avatar key={status} name="Mira Vance" status={status} statusLabel={status} />
+            <Avatar key={status} name="Mira Vance" intent={status} statusLabel={status} />
           ))}
           {(["success", "neutral", "danger"] as const).map((status) => (
             <Avatar
               key={status}
               name="Mira Vance"
               shape="full"
-              status={status}
+              intent={status}
               statusLabel={status}
             />
           ))}
@@ -1427,7 +1427,7 @@ const CASES: Array<{
         {[MEDIA, WHITE_MEDIA].map((src, i) => (
           <div key={`scrim-${i}`} className="w-40">
             <ImageOverlay src={src} alt="">
-              <Badge variant="success">Approved</Badge>
+              <Badge intent="success">Approved</Badge>
               <ImageOverlay.Title>Abstract background</ImageOverlay.Title>
               <ImageOverlay.Description>Photo Library</ImageOverlay.Description>
             </ImageOverlay>
@@ -1500,7 +1500,7 @@ const CASES: Array<{
       <div className="flex min-h-80 items-start">
         <Menu defaultIsOpen>
           <Menu.Trigger render={<Button variant="secondary">Open menu</Button>} />
-          <Menu.Panel container={portalContainer}>
+          <Menu.Content container={portalContainer}>
             <Menu.Item>Profile</Menu.Item>
             <Menu.Separator />
             <Menu.Item>Brand panel</Menu.Item>
@@ -1510,11 +1510,11 @@ const CASES: Array<{
             </Menu.Group>
             <Menu.Sub>
               <Menu.SubTrigger>Team settings</Menu.SubTrigger>
-              <Menu.Panel container={portalContainer} side="right">
+              <Menu.Content container={portalContainer} side="right">
                 <Menu.Item>Invitations</Menu.Item>
-              </Menu.Panel>
+              </Menu.Content>
             </Menu.Sub>
-          </Menu.Panel>
+          </Menu.Content>
         </Menu>
       </div>
     ),
@@ -1527,12 +1527,12 @@ const CASES: Array<{
           <ContextMenu.Trigger tabIndex={0} aria-label="Brand asset" className="sr-only">
             region
           </ContextMenu.Trigger>
-          <ContextMenu.Panel container={portalContainer}>
+          <ContextMenu.Content container={portalContainer}>
             <Menu.Item>Duplicate</Menu.Item>
             <Menu.Item>Rename</Menu.Item>
             <Menu.Separator />
             <Menu.Item isDisabled>Delete</Menu.Item>
-          </ContextMenu.Panel>
+          </ContextMenu.Content>
         </ContextMenu>
       </div>
     ),
@@ -1543,14 +1543,14 @@ const CASES: Array<{
       <div className="flex min-h-72 items-center justify-center">
         <Popover defaultIsOpen>
           <Popover.Trigger render={<Button>Open popover</Button>} />
-          <Popover.Panel container={portalContainer}>
+          <Popover.Content container={portalContainer}>
             <Popover.Title>Publish this project?</Popover.Title>
             <Popover.Description>Your public link will update immediately.</Popover.Description>
             <div className="flex justify-end gap-md">
               <Button variant="secondary" size="md">Cancel</Button>
               <Button size="md">Publish</Button>
             </div>
-          </Popover.Panel>
+          </Popover.Content>
         </Popover>
       </div>
     ),
@@ -1578,7 +1578,7 @@ const CASES: Array<{
     isOverlay: true,
     ui: (portalContainer) => (
       <Modal defaultIsOpen>
-        <Modal.Surface container={portalContainer}>
+        <Modal.Content container={portalContainer}>
           <Modal.Title>Create a task</Modal.Title>
           <Modal.Description>Add a task to the current brand project.</Modal.Description>
           <Input label="Task name" defaultValue="Prepare brand guidelines" />
@@ -1586,7 +1586,7 @@ const CASES: Array<{
             <Button variant="secondary" size="md">Cancel</Button>
             <Button size="md">Create task</Button>
           </Modal.Footer>
-        </Modal.Surface>
+        </Modal.Content>
       </Modal>
     ),
   },
@@ -1595,13 +1595,13 @@ const CASES: Array<{
     isOverlay: true,
     ui: (portalContainer) => (
       <Sheet defaultIsOpen>
-        <Sheet.Panel label="Primary navigation" container={portalContainer}>
+        <Sheet.Content label="Primary navigation" container={portalContainer}>
           <Sidebar label="Primary" className="h-full w-full rounded-none">
             <Sidebar.Item href="/agent">Agent</Sidebar.Item>
             <Sidebar.Item href="/library" isCurrent>Library</Sidebar.Item>
             <Sidebar.Item href="/work">Work</Sidebar.Item>
           </Sidebar>
-        </Sheet.Panel>
+        </Sheet.Content>
       </Sheet>
     ),
   },
@@ -2212,7 +2212,7 @@ const CASES: Array<{
     isOverlay: true,
     ui: (portalContainer) => (
       <Drawer defaultIsOpen>
-        <Drawer.Panel label="Complete profile" container={portalContainer}>
+        <Drawer.Content label="Complete profile" container={portalContainer}>
           <Drawer.Body>
             <Drawer.Title>Complete your profile</Drawer.Title>
             <Input label="Studio name" defaultValue="Diorama Studio" />
@@ -2220,7 +2220,7 @@ const CASES: Array<{
           <Drawer.Footer>
             <Button shape="full" isFullWidth>Save profile</Button>
           </Drawer.Footer>
-        </Drawer.Panel>
+        </Drawer.Content>
       </Drawer>
     ),
   },

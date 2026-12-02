@@ -46,6 +46,7 @@ Select   label (required) / isLabelHidden?
     onValueChange: { type: "(value: string | null) => void", notes: "One callback (§1). Reports the value, never the label — returning the label would make every consumer map it back." },
     placeholder: { type: "string", default: '"Select…"', notes: "What the box shows while empty. NOT the accessible name." },
     size: { type: '"lg" | "md" | "sm"', default: '"lg"', notes: "48 / 40 / 32px with a 14 / 14 / 12px value — Input's sizes and Input's type steps, because it is Input's surface. md was 12px in the map and rendered 14 anyway, until #16 put the step in the map alone and moved the whole field family's md to body-md." },
+    isInvalid: { type: "boolean", default: "false", notes: "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)." },
     errorText: { type: "string", notes: "Its presence sets aria-invalid and the danger edge, so the two cannot drift apart." },
     helperText: { type: "string", notes: "Persistent guidance. Announced alongside an error rather than replaced by it." },
     container: { type: "HTMLElement | null", default: "document.body", notes: "Where the panel is portalled. Theme tokens are INHERITED custom properties, so a panel in the body leaves any brand scope. See sheet.doc.ts." },

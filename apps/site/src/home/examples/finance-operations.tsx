@@ -14,7 +14,7 @@ import {
 
 import { cn } from "@/lib/cn";
 import { sweep } from "@/lib/fx";
-import { Badge, type BadgeVariant } from "@/ui/badge";
+import { Badge, type BadgeIntent } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { Card } from "@/ui/card";
 import { Input } from "@/ui/input";
@@ -113,11 +113,11 @@ const INVOICES: Invoice[] = [
   },
 ];
 
-const STATUS: Record<Status, { label: string; variant: BadgeVariant }> = {
-  overdue: { label: "Overdue", variant: "danger" },
-  dueSoon: { label: "Due soon", variant: "warning" },
-  open: { label: "Open", variant: "neutral" },
-  paid: { label: "Paid", variant: "success" },
+const STATUS: Record<Status, { label: string; intent: BadgeIntent }> = {
+  overdue: { label: "Overdue", intent: "danger" },
+  dueSoon: { label: "Due soon", intent: "warning" },
+  open: { label: "Open", intent: "neutral" },
+  paid: { label: "Paid", intent: "success" },
 };
 
 type Filter = "all" | "open" | "overdue" | "paid" | "draft";
@@ -236,7 +236,7 @@ export default function FinanceOperationsExample() {
       key: "status",
       header: "Status",
       width: 96,
-      cell: (inv) => <Badge variant={STATUS[inv.status].variant}>{STATUS[inv.status].label}</Badge>,
+      cell: (inv) => <Badge intent={STATUS[inv.status].intent}>{STATUS[inv.status].label}</Badge>,
     },
   ];
 
@@ -362,7 +362,7 @@ export default function FinanceOperationsExample() {
           <div className="flex flex-col gap-xs">
             <div className="flex items-center justify-between gap-sm">
               <span className="text-label-sm font-regular tabular-nums text-ink-muted">Invoice {selected.id}</span>
-              <Badge variant={STATUS[selected.status].variant}>{selected.timing}</Badge>
+              <Badge intent={STATUS[selected.status].intent}>{selected.timing}</Badge>
             </div>
             <p className="truncate text-body-lg font-bold">{selected.client}</p>
             <p className="text-figure tabular-nums">€ {selected.amount}</p>

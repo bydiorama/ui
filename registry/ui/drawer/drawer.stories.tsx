@@ -67,9 +67,9 @@ export const Playground: Story = {
   render: () => (
     <Drawer>
       <Drawer.Trigger render={<Button>Complete profile</Button>} />
-      <Drawer.Panel label="Complete profile">
+      <Drawer.Content label="Complete profile">
         <CompleteProfile />
-      </Drawer.Panel>
+      </Drawer.Content>
     </Drawer>
   ),
 };
@@ -78,9 +78,9 @@ export const Matrix: Story = {
   render: () => (
     <Drawer>
       <Drawer.Trigger render={<Button>Complete profile</Button>} />
-      <Drawer.Panel label="Complete profile">
+      <Drawer.Content label="Complete profile">
         <CompleteProfile />
-      </Drawer.Panel>
+      </Drawer.Content>
     </Drawer>
   ),
 };
@@ -90,7 +90,7 @@ export const States: Story = {
     <div className="flex gap-lg">
       <Drawer>
         <Drawer.Trigger render={<Button variant="secondary">Short content</Button>} />
-        <Drawer.Panel label="Delete export">
+        <Drawer.Content label="Delete export">
           <Drawer.Body>
             <Drawer.Title>Delete this export?</Drawer.Title>
           </Drawer.Body>
@@ -98,12 +98,12 @@ export const States: Story = {
             <Button variant="danger" size="md" shape="full" isFullWidth>Delete</Button>
             <Drawer.Close render={<Button variant="secondary" size="md" shape="full" isFullWidth>Cancel</Button>} />
           </Drawer.Footer>
-        </Drawer.Panel>
+        </Drawer.Content>
       </Drawer>
 
       <Drawer>
         <Drawer.Trigger render={<Button variant="secondary">Overflowing content</Button>} />
-        <Drawer.Panel label="Every field">
+        <Drawer.Content label="Every field">
           <Drawer.Body>
             <Drawer.Title>A body long enough to hit the cap and scroll</Drawer.Title>
             {Array.from({ length: 12 }, (_, i) => (
@@ -113,12 +113,12 @@ export const States: Story = {
           <Drawer.Footer>
             <Button size="md" shape="full" isFullWidth>Save</Button>
           </Drawer.Footer>
-        </Drawer.Panel>
+        </Drawer.Content>
       </Drawer>
 
       <Drawer isDismissable={false}>
         <Drawer.Trigger render={<Button variant="secondary">Escape does nothing</Button>} />
-        <Drawer.Panel label="Undismissable" handleLabel="Close without saving">
+        <Drawer.Content label="Undismissable" handleLabel="Close without saving">
           <Drawer.Body>
             <Drawer.Title>Escape and the scrim are off</Drawer.Title>
           </Drawer.Body>
@@ -126,7 +126,7 @@ export const States: Story = {
             {/* The handle still drags — that is deliberate, and documented. */}
             <Drawer.Close render={<Button size="md" shape="full" isFullWidth>Done</Button>} />
           </Drawer.Footer>
-        </Drawer.Panel>
+        </Drawer.Content>
       </Drawer>
     </div>
   ),
@@ -158,9 +158,9 @@ export const BrandThemed: Story = {
           <p className="pb-md text-caption text-ink-muted">{title}</p>
           <Drawer>
             <Drawer.Trigger render={<Button variant="secondary">Open</Button>} />
-            <Drawer.Panel label={`Complete profile — ${title}`} container={scope}>
+            <Drawer.Content label={`Complete profile — ${title}`} container={scope}>
               <CompleteProfile />
-            </Drawer.Panel>
+            </Drawer.Content>
           </Drawer>
         </div>
       );
@@ -182,7 +182,7 @@ export const BrandThemed: Story = {
 export const Detents: Story = {
   render: () => (
     <Drawer defaultIsOpen>
-      <Drawer.Panel label="Complete profile" snapPoints={[0.5, 0.9]}>
+      <Drawer.Content label="Complete profile" snapPoints={[0.5, 0.9]}>
         <div className="flex flex-col gap-lg p-lg">
           <Drawer.Title>Complete profile</Drawer.Title>
           <Input label="Full name" placeholder="Steve Ditko" />
@@ -190,7 +190,7 @@ export const Detents: Story = {
           <Input label="Occupation" placeholder="Illustrator" />
           <Input label="Location" placeholder="New York" />
         </div>
-      </Drawer.Panel>
+      </Drawer.Content>
     </Drawer>
   ),
 };
@@ -209,7 +209,7 @@ export const WithChromeBand: Story = {
   render: () => (
     <Drawer>
       <Drawer.Trigger render={<Button variant="secondary">Complete profile</Button>} />
-      <Drawer.Panel label="Complete profile">
+      <Drawer.Content label="Complete profile">
         <Drawer.Header>
           {/* Chevrons, not arrows: the sheet draws the SMALL pair, measured —
               its glyph is 5x9 in a 16 box (0.31 x 0.56), which is
@@ -221,7 +221,7 @@ export const WithChromeBand: Story = {
           <Drawer.Close render={<button type="button" aria-label="Close" className={chromeControl()}><Close /></button>} />
         </Drawer.Header>
         <CompleteProfile />
-      </Drawer.Panel>
+      </Drawer.Content>
     </Drawer>
   ),
 };

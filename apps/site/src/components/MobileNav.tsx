@@ -15,7 +15,7 @@ export function MobileNav({ links }: { links: Link[] }) {
   return (
     <Sheet>
       <Sheet.Trigger render={<Button variant="secondary" size="lg" shape="full" isIconOnly aria-label="Menu" className="mobile-nav-trigger" icon={<Menu aria-hidden="true" />} />} />
-      <Sheet.Panel label="Site navigation" side="right" size="sm">
+      <Sheet.Content label="Site navigation" side="right" size="sm">
         <Sidebar label="Site navigation" isLabelHidden className="mobile-nav-rail h-full w-full rounded-none">
           <Sidebar.Group>
             <a href="/" className="mobile-nav-home">Diorama UI</a>
@@ -25,7 +25,7 @@ export function MobileNav({ links }: { links: Link[] }) {
             <Sidebar.Item key={link.href} href={link.href} isCurrent={link.isCurrent ?? false} {...(link.isExternal ? { trailing: <ArrowUpRight aria-hidden="true" /> } : {})}>{link.label}</Sidebar.Item>
           ))}
         </Sidebar>
-      </Sheet.Panel>
+      </Sheet.Content>
     </Sheet>
   );
 }

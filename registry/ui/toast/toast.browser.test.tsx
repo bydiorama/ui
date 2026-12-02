@@ -107,7 +107,7 @@ function add(options: ToastOptions): string {
 }
 
 const SUCCESS: ToastOptions = {
-  type: "success",
+  intent: "success",
   title: "Brand kit exported",
   description: "Grid systems — Josef Müller-Brockmann, 1961",
 };
@@ -167,7 +167,7 @@ describe("anatomy — the sheet's values, computed", () => {
 
   test("loading renders the guarded spinner in muted ink", async () => {
     mount(<Harness />);
-    add({ type: "loading", title: "Exporting brand kit…" });
+    add({ intent: "loading", title: "Exporting brand kit…" });
     await settled(toasts()[0]!);
     const spinner = slot("toast-spinner")!;
     expect(spinner.closest('[data-slot="icon-swap-glyph"]')!.getAttribute("data-state")).toBe("shown");
@@ -240,10 +240,10 @@ describe("the type glyph swaps in place (IconSwap)", () => {
 
   test("a HIDDEN spinner does not keep turning", async () => {
     mount(<Harness />);
-    const id = add({ type: "loading", title: "Exporting brand kit…" });
+    const id = add({ intent: "loading", title: "Exporting brand kit…" });
     await settled(toasts()[0]!);
     expect(slot("toast-spinner")!.getAnimations().length).toBeGreaterThan(0);
-    act(() => manager.update(id, { type: "success", title: "Brand kit exported" }));
+    act(() => manager.update(id, { intent: "success", title: "Brand kit exported" }));
     await expect.poll(() => toasts()[0]?.getAttribute("data-type")).toBe("success");
     // At opacity 0 a turning spinner is work nobody sees, and it never ends.
     expect(slot("toast-spinner")!.getAnimations()).toHaveLength(0);
@@ -251,12 +251,12 @@ describe("the type glyph swaps in place (IconSwap)", () => {
 
   test("at full the arriving glyph fades and grows in", async () => {
     mount(<Harness />);
-    const id = add({ type: "loading", title: "Exporting brand kit…" });
+    const id = add({ intent: "loading", title: "Exporting brand kit…" });
     await settled(toasts()[0]!);
     const success = toasts()[0]!.querySelectorAll<HTMLElement>('[data-slot="icon-swap-glyph"]')[1]!;
     expect(success.getAttribute("data-state")).toBe("hidden");
     const started = await transitionsStartedBy(success, () => {
-      act(() => manager.update(id, { type: "success", title: "Brand kit exported" }));
+      act(() => manager.update(id, { intent: "success", title: "Brand kit exported" }));
     });
     expect(success.getAttribute("data-state")).toBe("shown");
     expect(started).toEqual(expect.arrayContaining(["opacity", "scale"]));
@@ -277,7 +277,7 @@ describe("the type glyph swaps in place (IconSwap)", () => {
     document.documentElement.setAttribute("data-ui-motion", "reduced");
     try {
       mount(<Harness />);
-      add({ type: "loading", title: "Exporting brand kit…" });
+      add({ intent: "loading", title: "Exporting brand kit…" });
       await settled(toasts()[0]!);
       expect(slot("toast-spinner")!.getAnimations()).toHaveLength(0);
     } finally {
@@ -360,7 +360,7 @@ describe("the stack", () => {
       description:
         "A deliberately longer description that wraps onto several lines, so this toast's natural height differs from its neighbours' and the expanded stack has something to prove.",
     },
-    { type: "danger", title: "Export failed", description: "Movable type — Johannes Gutenberg, 1440" },
+    { intent: "danger", title: "Export failed", description: "Movable type — Johannes Gutenberg, 1440" },
     SUCCESS,
   ];
 

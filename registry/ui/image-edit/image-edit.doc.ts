@@ -29,7 +29,7 @@ export const imageEditDoc = {
 
   composition: `
 Modal
-└─ Modal.Surface
+└─ Modal.Content
    ├─ Modal.Title            "Adjust image"
    ├─ ImageEdit
    │  ├─ src / alt           required

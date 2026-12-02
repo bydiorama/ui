@@ -115,7 +115,7 @@ function Block(props: { children?: ReactNode; sources?: ChatSource[]; isStreamin
 /** A focusable element BEFORE the markers, so Tab arrives from somewhere real. */
 const Before = () => <button type="button" data-slot="probe-before">before</button>;
 
-const preview = () => document.querySelector<HTMLElement>('[data-slot="popover-panel"]');
+const preview = () => document.querySelector<HTMLElement>('[data-slot="popover-content"]');
 
 // ---------------------------------------------------------------- the block
 

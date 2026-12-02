@@ -17,14 +17,14 @@ export function Example() {
           {message}
         </p>
       </ContextMenu.Trigger>
-      <ContextMenu.Panel>
+      <ContextMenu.Content>
         <Menu.Item onSelect={() => setMessage("Project duplicated")}>
           Duplicate
         </Menu.Item>
         <Menu.Item onSelect={() => setMessage("Project archived")}>
           Archive
         </Menu.Item>
-      </ContextMenu.Panel>
+      </ContextMenu.Content>
     </ContextMenu>
   );
 }

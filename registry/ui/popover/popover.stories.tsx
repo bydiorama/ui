@@ -48,9 +48,9 @@ export const Playground: Story = {
   render: () => (
     <Popover onOpenChange={fn()}>
       <Popover.Trigger render={<Button>Open popover</Button>} />
-      <Popover.Panel>
+      <Popover.Content>
         <SheetContent />
-      </Popover.Panel>
+      </Popover.Content>
     </Popover>
   ),
 };
@@ -65,9 +65,9 @@ export const Matrix: Story = {
     <div className="flex min-h-96 items-center justify-center">
       <Popover onOpenChange={fn()}>
         <Popover.Trigger render={<Button>Open popover</Button>} />
-        <Popover.Panel>
+        <Popover.Content>
           <SheetContent />
-        </Popover.Panel>
+        </Popover.Content>
       </Popover>
     </div>
   ),
@@ -79,10 +79,10 @@ export const Placement: Story = {
       {(["top", "right", "bottom", "left"] as const).map((side) => (
         <Popover key={side} onOpenChange={fn()}>
           <Popover.Trigger render={<Button variant="secondary">{side}</Button>} />
-          <Popover.Panel side={side}>
+          <Popover.Content side={side}>
             <Popover.Title>{`Placed ${side}`}</Popover.Title>
             <Popover.Description>Flips automatically when it would collide.</Popover.Description>
-          </Popover.Panel>
+          </Popover.Content>
         </Popover>
       ))}
     </div>
@@ -94,7 +94,7 @@ export const WithActions: Story = {
   render: () => (
     <Popover isModal onOpenChange={fn()}>
       <Popover.Trigger render={<Button>Delete section</Button>} />
-      <Popover.Panel>
+      <Popover.Content>
         <Popover.Title>Delete this section?</Popover.Title>
         <Popover.Description>This cannot be undone.</Popover.Description>
         {/*
@@ -106,7 +106,7 @@ export const WithActions: Story = {
           <Popover.Close render={<Button variant="secondary" size="md">Cancel</Button>} />
           <Popover.Close render={<Button variant="danger" size="md">Delete</Button>} />
         </div>
-      </Popover.Panel>
+      </Popover.Content>
     </Popover>
   ),
 };
@@ -125,7 +125,7 @@ const TagPicker = ({ label = "Tags" }: { label?: string }) => {
   return (
     <Popover onOpenChange={fn()}>
       <Popover.Trigger render={<Button variant="secondary">{label}</Button>} />
-      <Popover.Panel variant="list" aria-label={label}>
+      <Popover.Content variant="list" aria-label={label}>
         <Popover.Search label="Filter tags" value={query} onChange={(e) => setQuery(e.target.value)} />
         <Popover.List maxRows={4} aria-label="Tags">
           {shown.map((tag) => {
@@ -145,7 +145,7 @@ const TagPicker = ({ label = "Tags" }: { label?: string }) => {
         <Popover.Footer>
           <Popover.Row icon={<Plus aria-hidden="true" className="text-ink-muted" />}>{`Create tag “${query}”`}</Popover.Row>
         </Popover.Footer>
-      </Popover.Panel>
+      </Popover.Content>
     </Popover>
   );
 };
@@ -174,9 +174,9 @@ export const BrandThemed: Story = {
         <div className="flex items-center gap-md">
           <Popover onOpenChange={fn()}>
             <Popover.Trigger render={<Button>Open popover</Button>} />
-            <Popover.Panel>
+            <Popover.Content>
               <SheetContent />
-            </Popover.Panel>
+            </Popover.Content>
           </Popover>
           <TagPicker label={`Tags — ${title}`} />
         </div>

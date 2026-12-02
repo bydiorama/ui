@@ -82,7 +82,7 @@ function MenuTrigger({ children, render, className }: MenuTriggerProps) {
   );
 }
 
-export interface MenuPanelProps extends HTMLAttributes<HTMLDivElement>, OwnedSlot {
+export interface MenuContentProps extends HTMLAttributes<HTMLDivElement>, OwnedSlot {
   side?: MenuSide;
   align?: MenuAlign;
   sideOffset?: number;
@@ -97,7 +97,7 @@ export interface MenuPanelProps extends HTMLAttributes<HTMLDivElement>, OwnedSlo
   container?: HTMLElement | null;
 }
 
-function MenuPanel({
+function MenuContent({
   children,
   className,
   side = "bottom",
@@ -106,7 +106,7 @@ function MenuPanel({
   alignOffset = 0,
   container,
   ...rest
-}: MenuPanelProps) {
+}: MenuContentProps) {
   return (
     <BaseMenu.Portal {...forBaseUI<ComponentPropsWithoutRef<typeof BaseMenu.Portal>>(container ? { container } : {})}>
       <BaseMenu.Positioner
@@ -122,7 +122,7 @@ function MenuPanel({
       >
         <BaseMenu.Popup
           {...forBaseUI<ComponentPropsWithoutRef<typeof BaseMenu.Popup>>(rest)}
-          data-slot="menu-panel"
+          data-slot="menu-content"
           className={menuPanel(className)}
         >
           {children}
@@ -257,10 +257,15 @@ function MenuSubTrigger({ children, icon, isDisabled = false, className }: MenuS
 
 export const Menu = Object.assign(MenuRoot, {
   Trigger: MenuTrigger,
-  Panel: MenuPanel,
+  Content: MenuContent,
+  /** @deprecated Renamed `Menu.Content` (#97). The alias goes in the next minor version. */
+  Panel: MenuContent,
   Item: MenuItemPart,
   Separator: MenuSeparatorPart,
   Group: MenuGroupPart,
   Sub: MenuSub,
   SubTrigger: MenuSubTrigger,
 });
+
+/** @deprecated Renamed `MenuContentProps` (#97). */
+export type MenuPanelProps = MenuContentProps;

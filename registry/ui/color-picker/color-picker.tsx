@@ -243,6 +243,12 @@ export interface ColorPickerProps extends OwnedSlot {
   placeholder?: string;
   isDisabled?: boolean;
   helperText?: string;
+  /**
+   * Marks the field invalid. `errorText` implies this, so it is only needed
+   * for a field whose error is reported somewhere else (a form-level summary).
+   * Passing both is safe: the field is invalid if either says so (#98).
+   */
+  isInvalid?: boolean;
   /** The error message. Its presence marks the field invalid. */
   errorText?: string;
   /** Where to portal the panel — see the note on DatePicker's `container`. */
@@ -280,6 +286,7 @@ export function ColorPicker({
   placeholder = "Pick a colour",
   isDisabled = false,
   helperText,
+  isInvalid = false,
   errorText,
   container,
   className,
@@ -290,7 +297,7 @@ export function ColorPicker({
   const swatchesId = useId();
   const swatchName = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const invalid = Boolean(errorText);
+  const invalid = isInvalid || Boolean(errorText);
 
   const [selected, setSelected] = useControllableState<string | null>({
     ...(value !== undefined ? { value } : {}),

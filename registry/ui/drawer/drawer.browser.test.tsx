@@ -17,7 +17,7 @@ function mount(ui: ReactElement) {
   return container;
 }
 
-const panel = () => document.querySelector<HTMLElement>('[data-slot="drawer-panel"]');
+const panel = () => document.querySelector<HTMLElement>('[data-slot="drawer-content"]');
 const scrim = () => document.querySelector<HTMLElement>('[data-slot="drawer-scrim"]');
 const handle = () => document.querySelector<HTMLElement>('[data-slot="drawer-handle"]')!;
 const trigger = () => document.querySelector<HTMLElement>('[data-slot="drawer-trigger"]')!;
@@ -70,7 +70,7 @@ function Basic(props: { isDismissable?: boolean; onOpenChange?: (v: boolean) => 
   return (
     <Drawer {...props}>
       <Drawer.Trigger>Open</Drawer.Trigger>
-      <Drawer.Panel label="Complete profile">
+      <Drawer.Content label="Complete profile">
         <Drawer.Body>
           <Drawer.Title>Complete profile</Drawer.Title>
           <a href="#one">One</a>
@@ -78,7 +78,7 @@ function Basic(props: { isDismissable?: boolean; onOpenChange?: (v: boolean) => 
         <Drawer.Footer>
           <Drawer.Close>Done</Drawer.Close>
         </Drawer.Footer>
-      </Drawer.Panel>
+      </Drawer.Content>
     </Drawer>
   );
 }
@@ -326,9 +326,9 @@ describe("Drawer re-skins under a brand scope, when given somewhere to live", ()
       <div ref={setScope} style={BRAND as React.CSSProperties} id="scope">
         <Drawer>
           <Drawer.Trigger>Open</Drawer.Trigger>
-          <Drawer.Panel label="Scoped" {...(withContainer ? { container: scope } : {})}>
+          <Drawer.Content label="Scoped" {...(withContainer ? { container: scope } : {})}>
             <Drawer.Body>Content</Drawer.Body>
-          </Drawer.Panel>
+          </Drawer.Content>
         </Drawer>
       </div>
     );
@@ -358,13 +358,13 @@ describe("Detents: a drawer can rest at more than one height", () => {
     onOpenChange?: (open: boolean) => void;
   }) => (
     <Drawer defaultIsOpen {...(props.onOpenChange ? { onOpenChange: props.onOpenChange } : {})}>
-      <Drawer.Panel
+      <Drawer.Content
         label="Complete profile"
         snapPoints={props.snapPoints ?? [0.5, 0.9]}
         {...(props.defaultSnapPoint !== undefined ? { defaultSnapPoint: props.defaultSnapPoint } : {})}
       >
         <p>Body</p>
-      </Drawer.Panel>
+      </Drawer.Content>
     </Drawer>
   );
 
@@ -436,7 +436,7 @@ describe("Detents: a drawer can rest at more than one height", () => {
     const onOpenChange = vi.fn();
     mount(
       <Drawer defaultIsOpen onOpenChange={onOpenChange}>
-        <Drawer.Panel label="Complete profile"><p>Body</p></Drawer.Panel>
+        <Drawer.Content label="Complete profile"><p>Body</p></Drawer.Content>
       </Drawer>,
     );
     expect(panel()!.getAttribute("data-snap-point")).toBeNull();
@@ -557,13 +557,13 @@ describe("Drawer.Header is the sheet's chrome band", () => {
   test("48px, with a TRUE uniform 8px inset around a 32px control", async () => {
     mount(
       <Drawer defaultIsOpen>
-        <Drawer.Panel label="Complete profile">
+        <Drawer.Content label="Complete profile">
           <Drawer.Header>
             <button type="button" aria-label="Back" className="size-8 shrink-0" />
             <Drawer.Close render={<button type="button" aria-label="Close" className="size-8 shrink-0" />} />
           </Drawer.Header>
           <Drawer.Body>Content</Drawer.Body>
-        </Drawer.Panel>
+        </Drawer.Content>
       </Drawer>,
     );
     const band = document.querySelector<HTMLElement>('[data-slot="drawer-header"]')!;
@@ -588,12 +588,12 @@ describe("Drawer.Header is the sheet's chrome band", () => {
   test("it ADDS to the handle rather than replacing it", async () => {
     mount(
       <Drawer defaultIsOpen>
-        <Drawer.Panel label="Complete profile">
+        <Drawer.Content label="Complete profile">
           <Drawer.Header>
             <Drawer.Close render={<button type="button" aria-label="Close" className="size-8 shrink-0" />} />
           </Drawer.Header>
           <Drawer.Body>Content</Drawer.Body>
-        </Drawer.Panel>
+        </Drawer.Content>
       </Drawer>,
     );
     // The handle is the drag affordance AND the single-pointer alternative SC
@@ -610,7 +610,7 @@ describe("Drawer.Header is the sheet's chrome band", () => {
 });
 
 
-describe("Drawer.Panel chooses where focus lands, in its own terms (#28)", () => {
+describe("Drawer.Content chooses where focus lands, in its own terms (#28)", () => {
   // Two controls ahead of the target, so the default (the first tabbable
   // element) and the requested one cannot coincide.
   function Fixture({ useFunctions = false }: { useFunctions?: boolean }) {
@@ -620,14 +620,14 @@ describe("Drawer.Panel chooses where focus lands, in its own terms (#28)", () =>
       <Drawer>
         <Drawer.Trigger>Open</Drawer.Trigger>
         <button ref={afterRef} type="button">After close</button>
-        <Drawer.Panel
+        <Drawer.Content
           label="Fixture" initialFocus={useFunctions ? () => targetRef.current : targetRef}
           finalFocus={useFunctions ? () => afterRef.current : afterRef}
         >
           <button type="button">First</button>
           <button type="button">Second</button>
           <button ref={targetRef} type="button">Target</button>
-        </Drawer.Panel>
+        </Drawer.Content>
       </Drawer>
     );
   }
@@ -660,10 +660,10 @@ describe("Drawer.Panel chooses where focus lands, in its own terms (#28)", () =>
       mount(
         <Drawer>
           <Drawer.Trigger>Open</Drawer.Trigger>
-          <Drawer.Panel label="Fixture" {...props}>
+          <Drawer.Content label="Fixture" {...props}>
             <button type="button">First</button>
             <button type="button">Target</button>
-          </Drawer.Panel>
+          </Drawer.Content>
         </Drawer>,
       );
       await userEvent.click(trigger());

@@ -151,7 +151,7 @@ export const ChatQuestionnaire = forwardRef<HTMLDivElement, ChatQuestionnairePro
           <p data-slot="chat-questionnaire-question" className="font-body text-body-sm text-ink-muted">
             {question}
           </p>
-          <Badge variant="selected" data-slot="chat-questionnaire-answer">
+          <Badge isSelected data-slot="chat-questionnaire-answer">
             {answer}
           </Badge>
         </div>

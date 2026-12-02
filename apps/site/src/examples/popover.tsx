@@ -8,13 +8,13 @@ export function Example() {
       <Popover.Trigger
         render={<Button variant="outline">Project settings</Button>}
       ></Popover.Trigger>
-      <Popover.Panel>
+      <Popover.Content>
         <Popover.Title>Notifications</Popover.Title>
         <Popover.Description>
           Choose what reaches your inbox.
         </Popover.Description>
         <Switch defaultIsChecked>Email updates</Switch>
-      </Popover.Panel>
+      </Popover.Content>
     </Popover>
   );
 }

@@ -6,9 +6,12 @@ export function Valid() {
   return (
     <>
       <Badge>Unselected</Badge>
-      <Badge variant="selected" size="md">Selected</Badge>
-      <Badge variant="success" shape="soft">Ready</Badge>
-      <Badge variant="danger">Failed</Badge>
+      <Badge isSelected size="md">Selected</Badge>
+      <Badge intent="success" shape="soft">Ready</Badge>
+      <Badge intent="danger">Failed</Badge>
+      {/* The old name still compiles for one minor version (#96). */}
+      <Badge variant="selected">Selected</Badge>
+      <Badge intent={Math.random() > 0.5 ? "success" : undefined}>Maybe</Badge>
       <Badge iconEnd={<svg aria-hidden="true" />}>Selected</Badge>
       <Badge
         iconEnd={
@@ -40,13 +43,17 @@ export function Invalid() {
     <>
       {/* A badge with no label is a coloured pill with no meaning. */}
       {/* @ts-expect-error children is required */}
-      <Badge variant="selected" />
+      <Badge isSelected />
 
       {/* `warning` used to sit here as the unknown variant, and the directive
           reporting as UNUSED is what said the sheet had grown a third status
           tint. `caution` is a synonym the system deliberately does not have. */}
-      {/* @ts-expect-error unknown variant */}
-      <Badge variant="caution">Careful</Badge>
+      {/* @ts-expect-error unknown intent */}
+      <Badge intent="caution">Careful</Badge>
+
+      {/* A badge is a status or a choice, never both (#96). */}
+      {/* @ts-expect-error intent and isSelected together */}
+      <Badge intent="success" isSelected>Ready</Badge>
 
       {/* @ts-expect-error unknown size */}
       <Badge size="lg">Selected</Badge>

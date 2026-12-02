@@ -269,9 +269,9 @@ export default function AiWorkspaceExample() {
             <p className="truncate text-label-md">{selected.title}</p>
             {isCsv ? (
               isMerged ? (
-                <Badge variant="success">Merged</Badge>
+                <Badge intent="success">Merged</Badge>
               ) : (
-                <Badge variant="warning">Needs review</Badge>
+                <Badge intent="warning">Needs review</Badge>
               )
             ) : null}
           </div>

@@ -469,9 +469,9 @@ describe("ChatTasks — row states", () => {
     const needs = row(c, "needsYou").querySelector<HTMLElement>('[data-slot="badge"]')!;
     const fresh = row(c, "pending").querySelector<HTMLElement>('[data-slot="badge"]')!;
 
-    expect(needs.dataset.variant).toBe("warning");
+    expect(needs.dataset.intent).toBe("warning");
     expect(needs.textContent).toBe("Needs you");
-    expect(fresh.dataset.variant).toBe("info");
+    expect(fresh.dataset.intent).toBe("info");
     expect(fresh.textContent).toBe("New");
     expect(row(c, "pending").hasAttribute("data-new")).toBe(true);
     expect(getComputedStyle(needs).backgroundColor).not.toBe(getComputedStyle(fresh).backgroundColor);

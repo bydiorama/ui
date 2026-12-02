@@ -169,7 +169,7 @@
      Both are PORTALLED, so an fx("opaque") region in the app tree does not
      contain them. Put fx("opaque") on the panel itself, or portal it into
      the region with `container`. */
-  .fx-glass:is([data-slot="popover-panel"], [data-slot="menu-panel"]) {
+  .fx-glass:is([data-slot="popover-content"], [data-slot="menu-content"]) {
     background-color: var(--ui-bg-glass-overlay, var(--ui-bg-surface));
     -webkit-backdrop-filter: blur(var(--ui-fx-glass-blur-overlay)) saturate(var(--ui-fx-glass-saturate));
     backdrop-filter: blur(var(--ui-fx-glass-blur-overlay)) saturate(var(--ui-fx-glass-saturate));

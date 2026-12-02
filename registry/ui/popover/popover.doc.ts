@@ -9,11 +9,11 @@ export const popoverDoc = {
 
   anatomy: [
     { part: "trigger", slot: "popover-trigger", notes: "The control that opens it. Pass your own element via `render` — it is never wrapped." },
-    { part: "panel", slot: "popover-panel", notes: "The portalled surface. radius-lg, bg-elevated, a border-subtle hairline and shadow-md — Card's surface (issue #40). Not concentric with a radius-md boxed child at p-lg; accepted by the 2026-10-29 owner review." },
+    { part: "panel", slot: "popover-content", notes: "The portalled surface. radius-lg, bg-elevated, a border-subtle hairline and shadow-md — Card's surface (issue #40). Not concentric with a radius-md boxed child at p-lg; accepted by the 2026-10-29 owner review." },
     { part: "title", slot: "popover-title", notes: "Names the panel for assistive tech via aria-labelledby, automatically." },
     { part: "description", slot: "popover-description", notes: "body-md at the relaxed leading in secondary ink at `medium` weight, per the actions sheet. The sheet drew 600 there, but its only description sits in a destructive confirmation and that emphasis does not generalise. Carries the unboxed inset plus py-xs." },
     { part: "close", slot: "popover-close", notes: "Optional dismiss control. Takes an element via `render`." },
-    { part: "list panel", slot: "popover-panel[data-variant=list]", notes: "variant=\"list\" (#55): Menu's surface, not Card's. 280px wide (w-70, capped by --available-width), radius-md over radius-sm rows at a 4px inset (concentric exactly), bg-surface, a border-subtle hairline, shadow-md, and no padding of its own, so the hairlines between Search, List and Footer run edge to edge." },
+    { part: "list panel", slot: "popover-content[data-variant=list]", notes: "variant=\"list\" (#55): Menu's surface, not Card's. 280px wide (w-70, capped by --available-width), radius-md over radius-sm rows at a 4px inset (concentric exactly), bg-surface, a border-subtle hairline, shadow-md, and no padding of its own, so the hairlines between Search, List and Footer run edge to edge." },
     { part: "search", slot: "popover-search", notes: "A bare input on a 36px row, px-md, under a bottom hairline; no field box, because the panel is the box. The glyph sits on the rows' 12px lane, and the typed text lines up with a footer row's label. It takes the panel's initial focus. The bottom hairline takes the focus colour, so the bare input may carry outline-none (§6)." },
     { part: "list", slot: "popover-list", notes: "p-xs around rows that stack flush. It scrolls, not the panel, so the search and the footer stay put. maxRows caps it: 4 rows is 4 × 32 + 8." },
     { part: "row", slot: "popover-row", notes: "Menu's item recipe, DENSE: px-sm py-xs on a 32px floor, body-md. The label lands on a 12px lane (the list's 4 plus the row's 8). A real <button> by default, or the element passed to `render`. isHighlighted paints Menu's highlight for the caller's keyboard model." },
@@ -23,14 +23,14 @@ export const popoverDoc = {
   composition: `
 Popover                      isOpen? / defaultIsOpen? / onOpenChange? / isModal?
 ├─ Popover.Trigger           render={<Button>…</Button>}
-└─ Popover.Panel             side? align? sideOffset? alignOffset?
+└─ Popover.Content             side? align? sideOffset? alignOffset?
    ├─ Popover.Title          inset — bare text
    ├─ Popover.Description    inset — bare text
    ├─ Banner                 flush — the sheet's info well IS the Banner component
    ├─ <any boxed child>      flush — an Input, a card
    └─ Popover.Close          render={<Button>…</Button>}
 
-Popover.Panel variant="list"  (#55)
+Popover.Content variant="list"  (#55)
 ├─ Popover.Search            label (required, visually hidden)
 ├─ Popover.List              maxRows?
 │  └─ Popover.Row            icon? trailing? isHighlighted? isDisabled? render?
@@ -39,7 +39,7 @@ Popover.Panel variant="list"  (#55)
   `.trim(),
 
   props: {
-    container: {
+    "Content.container": {
       type: "HTMLElement | null",
       default: "document.body",
       notes: "Where the panel is portalled. Theme tokens are INHERITED custom properties, so a panel in the body leaves any brand scope on a wrapper and paints theme zero. Pass the themed element to bring it back; see sheet.doc.ts for why it is a prop rather than automatic.",
@@ -51,13 +51,13 @@ Popover.Panel variant="list"  (#55)
       notes: "One callback for both directions (§1) — never onOpen + onClose. Narrowed from Base UI's (open, eventDetails) so no third-party type reaches the signature.",
     },
     isModal: { type: "boolean", notes: "Traps focus and blocks the page behind. A hint is not modal; a short form usually is." },
-    variant: { type: '"content" | "list"', default: '"content"', notes: "On Panel. content is a small window at p-lg on Card's surface. list is a picker on Menu's surface: Search, List and Footer, with dense 32px rows (#55). Both are dialogs. In a list panel the rows' keyboard model, the filtering and the selection are the caller's (or Combobox's, #17)." },
+    "Content.variant": { type: '"content" | "list"', default: '"content"', notes: "On Panel. content is a small window at p-lg on Card's surface. list is a picker on Menu's surface: Search, List and Footer, with dense 32px rows (#55). Both are dialogs. In a list panel the rows' keyboard model, the filtering and the selection are the caller's (or Combobox's, #17)." },
     "List.maxRows": { type: "number", notes: "Caps the list at this many 32px rows plus its 8px of inset, then it scrolls. Omit it and the list grows until the panel reaches the space Base UI measured." },
     "Row.isHighlighted": { type: "boolean", notes: "The row the caller's keyboard model points at. Paints Menu's highlight (bg-hover). Pointer hover and keyboard focus paint it too." },
     "Search.label": { type: "string", required: true, notes: "The input's accessible name, visually hidden. A placeholder is not a label (§10)." },
-    side: { type: '"top" | "right" | "bottom" | "left"', default: '"bottom"', notes: "Preferred side. Flips automatically on collision." },
-    align: { type: '"start" | "center" | "end"', default: '"center"' },
-    sideOffset: { type: "number", default: "8", notes: "Distance from the trigger, matching --ui-space-sm." },
+    "Content.side": { type: '"top" | "right" | "bottom" | "left"', default: '"bottom"', notes: "Preferred side. Flips automatically on collision." },
+    "Content.align": { type: '"start" | "center" | "end"', default: '"center"' },
+    "Content.sideOffset": { type: "number", default: "8", notes: "Distance from the trigger, matching --ui-space-sm." },
     render: { type: "ReactElement", notes: "On Trigger and Close. The element is passed through, not wrapped (§3), so it keeps its tag, classes, ref and accessible name and gains only the ARIA wiring." },
   },
 

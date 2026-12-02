@@ -54,6 +54,7 @@ ColorPicker   label (required)
     placeholder: { type: "string", default: '"Pick a colour"', notes: "What the empty field shows. Not the accessible name." },
     isDisabled: { type: "boolean", default: "false", notes: "The native attribute; never pointer-events: none." },
     helperText: { type: "string", notes: "Announced through aria-describedby alongside any error." },
+    isInvalid: { type: "boolean", default: "false", notes: "Only needed when the error is reported elsewhere (a form-level summary); errorText implies it. Passing both is safe: the field is invalid if either says so, the rule every field shares (#98)." },
     errorText: { type: "string", notes: "Its presence sets aria-invalid and the danger edge." },
     container: { type: "HTMLElement | null", notes: "Where to portal the panel. A panel on document.body leaves a brand scope behind; pass the themed element." },
   },

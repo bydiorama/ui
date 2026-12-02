@@ -20,7 +20,7 @@ function mount(ui: ReactElement) {
 }
 
 /** The panel is portalled, so it is never inside the mount container. */
-const panel = () => document.querySelector<HTMLElement>('[data-slot="popover-panel"]');
+const panel = () => document.querySelector<HTMLElement>('[data-slot="popover-content"]');
 const trigger = () => document.querySelector<HTMLElement>('[data-slot="popover-trigger"]')!;
 
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
@@ -51,10 +51,10 @@ function Basic(props: { onOpenChange?: (isOpen: boolean) => void } = {}) {
   return (
     <Popover {...props}>
       <Popover.Trigger>Open popover</Popover.Trigger>
-      <Popover.Panel>
+      <Popover.Content>
         <Popover.Title>Popover contents</Popover.Title>
         <Popover.Description>Exports use the template set in Brand profile.</Popover.Description>
-      </Popover.Panel>
+      </Popover.Content>
     </Popover>
   );
 }
@@ -122,9 +122,9 @@ describe("The trigger slot is never wrapped (CONVENTIONS §3)", () => {
             </button>
           }
         />
-        <Popover.Panel>
+        <Popover.Content>
           <Popover.Title>Details</Popover.Title>
-        </Popover.Panel>
+        </Popover.Content>
       </Popover>,
     );
 
@@ -275,7 +275,7 @@ describe("variant=\"list\" is Menu's surface with dense rows (#55)", () => {
     return (
       <Popover>
         <Popover.Trigger>Tags</Popover.Trigger>
-        <Popover.Panel variant="list" aria-label="Tags">
+        <Popover.Content variant="list" aria-label="Tags">
           {withSearch && <Popover.Search label="Filter tags" />}
           <Popover.List {...(maxRows !== undefined ? { maxRows } : {})} aria-label="Tags">
             {["Brand audit", "Brand guidelines", "Brand refresh 2027", "Embrace", "Exports", "Templates"].map((t) => (
@@ -285,7 +285,7 @@ describe("variant=\"list\" is Menu's surface with dense rows (#55)", () => {
           <Popover.Footer>
             <Popover.Row icon={<svg data-testid="plus" />}>Create tag</Popover.Row>
           </Popover.Footer>
-        </Popover.Panel>
+        </Popover.Content>
       </Popover>
     );
   }
@@ -377,12 +377,12 @@ describe("variant=\"list\" is Menu's surface with dense rows (#55)", () => {
       return (
         <Popover defaultIsOpen>
           <Popover.Trigger>Tags</Popover.Trigger>
-          <Popover.Panel variant="list" aria-label="Tags">
+          <Popover.Content variant="list" aria-label="Tags">
             <Popover.List>
               <Popover.Row isHighlighted>On</Popover.Row>
               <Popover.Row>Off</Popover.Row>
             </Popover.List>
-          </Popover.Panel>
+          </Popover.Content>
         </Popover>
       );
     }

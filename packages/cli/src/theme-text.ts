@@ -142,15 +142,21 @@ export function colourRoleLines(roles: readonly ColourRoleLike[]): string[] {
  * How a button sits with a field. The heights do not line up (24/32/44
  * against 32/40/48), and the first MCP eval run drew a 40px button to match a
  * 40px field. Input's iconEnd is concentric for one Button size under the
- * field (input.doc.ts, `shape`).
+ * field (input.doc.ts, `shape`). The field's corner is derived around the
+ * button's: an Inkling 2 Mini run drew both at 8px, and the inner corner
+ * read as rounder than the outer one (bydiorama/ui-evals,
+ * results/2026-12-02-step-6.md). A pill brand's corners are round already.
  */
 function fieldPairing(theme: ThemeText): string[] {
   const height = (kind: string, step: string) => theme.values.has(`--ui-${kind}-${step}-height`) ? px(resolveValue(`--ui-${kind}-${step}-height`, theme)) : null;
-  const pairs = [["lg", "md"], ["md", "sm"], ["sm", "sm"]].map(([field, control]) => [height("field", field!), height("control", control!)]).filter(([f, c]) => f && c);
+  const radius = (step: string) => theme.values.has(`--ui-control-radius-${step}`) ? Number(px(resolveValue(`--ui-control-radius-${step}`, theme))) : NaN;
+  const pairs = [["lg", "md"], ["md", "sm"], ["sm", "sm"]].map(([field, control]) => [height("field", field!), height("control", control!), radius(control === "sm" ? "sm" : "md")] as const).filter(([f, c]) => f && c);
   if (!pairs.length) return [];
   const fields = ["sm", "md", "lg"].map(step => height("field", step));
   const shared = ["sm", "md", "lg"].map(step => height("control", step)).filter(value => value && fields.includes(value));
-  return [`- A button with a field goes inside it, at its end, one size under: ${pairs.map(([f, c]) => `${c} in ${f}`).join(", ")}px.${shared.length ? ` Beside a field only where the heights match (${shared.join(", ")}px)` : ""}`];
+  const corners = pairs.map(([f, c, r]) => r + (Number(f) - Number(c)) / 2);
+  const wrap = pairs.every(([f, , r]) => Number.isFinite(r) && r < Number(f) / 2) ? `, the field's corner the button's plus the gap: ${corners.join(", ")}px` : "";
+  return [`- A button with a field goes inside it, at its end, one size under: ${pairs.map(([f, c]) => `${c} in ${f}`).join(", ")}px${wrap}.${shared.length ? ` Beside a field only where the heights match (${shared.join(", ")}px)` : ""}`];
 }
 
 /** A font token's first family, unquoted: the face a drawing sets. */

@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-02-input-concentric-end-button",
+  "date": "2026-12-02",
+  "item": "input",
+  "kind": "visual",
+  "summary": "A soft Input holding a Button at its end (`iconEnd`) wraps it concentrically: the field's radius becomes the Button's plus the gap between them (16 / 12 / 8px in theme zero for lg + md, md + sm, sm + sm), and the end padding matches the top gap. It was 8px around an 8px Button, which read as an inner corner rounder than the outer one. Keyed to Button's `data-slot`, so a bare `<button>` such as a password reveal keeps the field's own corner. The pill (`shape=\"full\"`) end padding now comes from the height tokens too, so a round submit stays concentric under compact and comfortable density, where the fixed 8 / 8 / 4px left it off by up to 2px. The MCP foundations state the derived corner.",
+  "affects": [
+    "component:input",
+    "package:cli"
+  ],
+  "migration": {
+    "manual": "None for a field without a Button at its end. A field with one has a larger corner than a bare field beside it. To keep every field's corner alike, step the Button's radius down instead: the field's radius minus the gap, never under --ui-radius-sm."
+  }
+}

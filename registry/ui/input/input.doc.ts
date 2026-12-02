@@ -22,7 +22,7 @@ export const inputDoc = {
   ],
 
   states: [
-    { state: "rest", draw: "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-md (8px); value in --ui-text-primary, placeholder in --ui-text-placeholder" },
+    { state: "rest", draw: "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-md (8px), or wrapped around a Button at its end (see shape); value in --ui-text-primary, placeholder in --ui-text-placeholder" },
     { state: "hover", draw: "edge to --ui-border-default" },
     { state: "focus", draw: "--ui-border-focus edge plus the 2px focus ring" },
     { state: "invalid", draw: "edge in --ui-intent-danger-fg, with errorText under the field" },
@@ -54,7 +54,7 @@ Input   size? lg|md|sm · shape? soft|full
       type: '"soft" | "full"',
 
       notes:
-        "Omitted follows the brand controlShape (soft in theme zero); explicit soft/full wins. Theme-shaped fields carry data-shape=theme. soft is the form field (radius-md). full is the capsule a search field draws: rounded-full, with the inline padding one spacing step wider (16 / 12 / 12px at default density, a calc on the density token so it still moves with data-ui-density) because a capsule's ends curve in on the text. A round submit goes in iconEnd: on a full field the end padding collapses to the block padding minus the edge whenever the last child is a <button>, so a circle sized lg field + md Button, md + sm, sm + sm sits CONCENTRIC — 8 / 8 / 4px from the edge on every side. Asserted in the browser test.",
+        "Omitted follows the brand controlShape (soft in theme zero); explicit soft/full wins. Theme-shaped fields carry data-shape=theme. soft is the form field (radius-md). full is the capsule a search field draws: rounded-full, with the inline padding one spacing step wider (16 / 12 / 12px at default density, a calc on the density token so it still moves with data-ui-density) because a capsule's ends curve in on the text. A round submit goes in iconEnd: on a full field the end padding collapses to the gap minus the edge whenever the last child is a <button>, so a circle sized lg field + md Button, md + sm, sm + sm sits CONCENTRIC, the same distance from the edge on every side (8 / 8 / 4px at default density; the gap comes from the height tokens, so it holds under every density). A soft field holding a Button at its end wraps it: the field's radius becomes the Button's plus the gap (16 / 12 / 8px in theme zero: 8 + 8, 4 + 8, 4 + 4) and the end gap matches the top one. The Button keeps its own radius; the field's corner is the derived one. A bare <button> (a password reveal glyph) keeps the field's 8px. A project that wants every field's corner alike steps the Button's radius down instead: the field's radius minus the gap, never under --ui-radius-sm. Asserted in the browser test.",
     },
     isDisabled: { type: "boolean", default: "false", notes: "Native disabled: blocked and out of the tab order." },
     isRequired: { type: "boolean", default: "false", notes: "Sets the native required attribute and appends an aria-hidden asterisk to the visible label." },
@@ -62,7 +62,7 @@ Input   size? lg|md|sm · shape? soft|full
     helperText: { type: "string", notes: "Announced via aria-describedby. Kept alongside an error rather than replaced." },
     errorText: { type: "string", notes: "Presence sets aria-invalid and the danger border. Announced first when both messages exist." },
     icon: { type: "ReactElement", notes: "Slot. Leading adornment. The component sizes the slot at 16px, the size the sheet draws at every control size. Without that the glyph arrives at whatever the icon library defaults to — griddy hard-codes width/height=\"24\" as attributes — which rendered every icon 50% oversize." },
-    iconEnd: { type: "ReactElement", notes: "Slot. Trailing adornment — reveal toggle, unit, clear, or a round submit on a full field (see shape). A Button placed here keeps its own accessible name and its own focus outline; the field's focus-within ring also lights, because focus is inside the field." },
+    iconEnd: { type: "ReactElement", notes: "Slot. Trailing adornment — reveal toggle, unit, clear, a Button one size under the field (an Add or Send), or a round submit on a full field. A Button here sets the field's corner and end padding (see shape). A Button placed here keeps its own accessible name and its own focus outline; the field's focus-within ring also lights, because focus is inside the field." },
   },
 
   do: [
@@ -70,6 +70,7 @@ Input   size? lg|md|sm · shape? soft|full
     "Put the error in errorText rather than styling the field yourself; it wires aria-invalid and aria-describedby together.",
     "Use iconEnd for a password reveal or clear button, and give that button its own accessible name.",
     "For a pill search field, use shape=\"full\" with an icon-only Button shape=\"full\" in iconEnd, one Button size under the field (lg field + md Button, md + sm, sm + sm) — that is the pairing the end padding is concentric for.",
+    "For a field that submits what is typed (add a task, send a message), put a Button one size under the field in iconEnd. The field's corner grows to wrap the Button's: in a drawing, 16px around a 32px Button in a 48px field, 12px at 40, 8px at 32.",
     "Control the value with value + onChange, or leave it uncontrolled with defaultValue.",
   ],
 
@@ -77,6 +78,7 @@ Input   size? lg|md|sm · shape? soft|full
     "Do not use a placeholder as the label — it disappears on input and is announced inconsistently.",
     "Do not set aria-invalid by hand alongside errorText; the component derives it and the two drift apart.",
     "Do not rely on the red border alone to convey an error — errorText is the non-colour channel WCAG 1.4.1 requires.",
+    "Do not draw a Button inside a field at the field's own radius: an inner corner as round as the outer one reads as rounder. The field's corner is the Button's plus the gap.",
     "Do not add outline-none to the control; the focus ring lives there and suppressing it removes the indicator entirely.",
   ],
 

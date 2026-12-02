@@ -1,5 +1,5 @@
 {
-  "sourceHash": "f1ce78d20415e399d344d27008f274fbe63919a89633620c649f796acce866c9",
+  "sourceHash": "423e8d69509b2eb31359f6ead2244f60eb329865bcf0023fe41ebd987c2cb98f",
   "categories": [
     "Actions",
     "Forms",
@@ -25737,6 +25737,20 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-02-sidebar-heading-normal-case",
+          "date": "2026-12-02",
+          "item": "sidebar",
+          "kind": "visual",
+          "summary": "Sidebar's visible group heading (`label` when `isLabelHidden` is false) is set in normal case; it was the only label in the library set in capitals. No label is set in capitals by default, so the seed has no label-case knob (ADR 0006, ADR 0033).",
+          "affects": [
+            "component:sidebar"
+          ],
+          "migration": {
+            "manual": "None. To keep capitals, add `uppercase` where you render the heading, or write the label in capitals."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-motioncollapsiblepanel-clips-without-scrolling",

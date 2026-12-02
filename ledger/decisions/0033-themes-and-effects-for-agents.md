@@ -111,7 +111,8 @@ Three things stood in the way:
   link colour; label case and tabular figures; deriving warm greys over a
   pure-white surface. Each amends ADR 0006 when it is built. The link colour
   and `neutrals` were built on 2026-12-02 (ADR 0006's amendment); tabular
-  figures need no knob; label case waits on which labels are eyebrows.
+  figures need no knob; no label is set in capitals by default, so label
+  case needs none either (2026-12-02).
 - **Product roles,** such as a colour for an AI agent, stay in products.
 - **Website patterns** (hero, features, pricing) on the gradient ground.
 

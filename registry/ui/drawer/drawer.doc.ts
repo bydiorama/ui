@@ -11,7 +11,7 @@ export const drawerDoc = {
     { part: "trigger", slot: "drawer-trigger", notes: "The control that opens it. Pass your own element via `render` — never wrapped." },
     { part: "scrim", slot: "drawer-scrim", notes: "The backdrop, --ui-scrim. The sheet drew this as --ui-bg-emphasis-active, an opaque surface role with no alpha; corrected in Paper." },
     { part: "panel", slot: "drawer-panel", notes: "The drawer. Inset 4px on three sides, radius-lg on all four corners, bg-base with a 1px edge and shadow-md. Capped at 80% of the viewport." },
-    { part: "handle", slot: "drawer-handle", notes: "A real <button> covering the full 32px header band. Drag it to dismiss; tap it to dismiss without dragging." },
+    { part: "handle", slot: "drawer-handle", notes: "A real <button> covering the full 32px handle band at the top of the panel — its own band, above the 48px Drawer.Header when there is one. Drag it to dismiss; tap it to dismiss without dragging." },
     { part: "handleBar", slot: "drawer-handle-bar", notes: "The 8px pill at 30% width, bg-sunken. Decorative — the button around it is the control." },
     { part: "header", slot: "drawer-header", notes: "The 48px chrome band the sheet draws on the desktop panel: `p-sm` uniform, justify-between, holding chromeControls — a fill with no edge is page chrome, not a Button (§7b). Sheet.Header's values exactly; both were drawn on this artboard. Optional, and an ADDITION to the handle rather than a replacement for it — see needsDesign." },
     { part: "title", slot: "drawer-title", notes: "body-lg at bold weight, clamped to one line. Becomes nothing automatically — the panel's `label` is the accessible name." },
@@ -25,9 +25,9 @@ Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissa
 └─ Drawer.Panel            label (required) / handleLabel? / container? / initialFocus? / finalFocus?
    ├─ (drag handle)        drawn by Panel, not composed
    ├─ Drawer.Header?        the 48px chrome band — chromeControls, never a Title
-   │  └─ Drawer.Close       render={<button className={chromeControl()} …/>}
-   ├─ Drawer.Title?
+   │  └─ Drawer.Close       render={<button className={chromeControl()} …/>} — chromeControl from "@/lib/chrome-control"
    ├─ Drawer.Body
+   │  ├─ Drawer.Title?      first child of the Body, not of the band
    │  └─ <your content>    Inputs, a form, anything
    └─ Drawer.Footer
       ├─ <primary action>  <Button isFullWidth shape="full">
@@ -103,7 +103,7 @@ Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissa
     focus: "Focus moves into the panel on open and returns to the trigger on close, both from the behaviour layer and both asserted in Chromium. `initialFocus` and `finalFocus` on the Panel move either end deliberately; both are asserted against the default they replace.",
     pointer:
       "The drag is never the only way. SC 2.5.7 (Dragging Movements) requires a single-pointer alternative to EVERY dragging movement, and detents give the drag three of them — expand, collapse, dismiss. Tapping the handle steps up and wraps from the tallest back to the shortest, covering expand and collapse; the scrim and Escape cover dismissal. A tap that sometimes expanded and sometimes threw the drawer away would be worse than either.",
-    target: "The handle button is the full 32px header band, not the 8px bar inside it — the bar alone would be an 8px target against SC 2.5.8's 24px floor.",
+    target: "The handle button is the full 32px handle band, not the 8px bar inside it — the bar alone would be an 8px target against SC 2.5.8's 24px floor.",
     contrastPairs: [
       { fg: "--ui-text-primary", bg: "--ui-bg-base", floor: "text", role: "the title and content on the panel" },
       { fg: "--ui-bg-sunken", bg: "--ui-bg-base", floor: "decorative", why: "The handle bar is a grip, not a control boundary — the 32px button around it is the control, and its focus ring is what has to be visible. Holding the bar itself to 3:1 would make it a dark slab across the top of every drawer.", role: "the handle bar against the panel" },

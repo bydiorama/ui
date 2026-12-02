@@ -93,7 +93,7 @@ export const TOOLS = [
       type: "object",
       properties: {
         preset: { type: "string" },
-        seed: { type: "object", description: "colors, dark, typography, shape, chrome" },
+        seed: { type: "object", description: "colors, dark, neutrals, typography, shape, chrome" },
         format: { type: "string", enum: ["summary", "tokens", "seed"] },
       },
     },
@@ -106,7 +106,7 @@ export const TOOLS = [
  * prompt already specifies a design system in great detail"; the first
  * Inkling 2 Mini run spent four paragraphs deciding whether that applied.
  */
-const INDEX_HEAD = "A design system applies here. Use its components and tokens; do not invent a palette, typeface, sizes or components it already has. Before drawing or coding a component, call ui_get with its name.\nThis is a design system given in detail: skip any mood, palette or type brief a design tool asks for, and say only what you will lay out.";
+const INDEX_HEAD = "A design system applies here. Use its components and tokens; do not invent a palette, typeface, sizes or components it already has. Before drawing or coding a component, call ui_get with its name.\nThis is a design system given in detail: skip any mood, palette or type brief a design tool asks for, and say only what you will lay out. When the brief names a brand or a look, apply a preset with ui_theme (ui_get themes) rather than choosing colours yourself.";
 
 const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 
@@ -143,7 +143,7 @@ export function get(data: ContextData, names: readonly string[], view: "design" 
       const wanted = name.slice("icons/".length);
       const found = Object.keys(icons).find((key) => key.toLowerCase() === wanted);
       if (found) { parts.push(`# Icon: ${found}\n\nPaste as it is. Keep the viewBox; set width and height to the slot (16px in a control); change the fill token to the ink for the surface.\n\n${icons[found]}\n`); continue; }
-      if (name === "icons" || name === "icons/") { parts.push(`# Icons\n\nui_get icons/<Name> for one glyph's SVG. ${data.iconsNotice ?? ""}\n\n${Object.keys(icons).join(", ")}\n`); continue; }
+      if (name === "icons" || name === "icons/") { parts.push(`# Icons\n\nThe glyphs served for drawing: ui_get icons/<Name> gives one as SVG. In code, import any griddy-icons export by name; this list is not the whole set. ${data.iconsNotice ?? ""}\n\n${Object.keys(icons).join(", ")}\n`); continue; }
     } else if (name === "themes" || name.startsWith("themes/")) {
       const found = name.startsWith("themes/") ? themeView(name.slice("themes/".length)) : themesIndex(current);
       if (found) { parts.push(found); continue; }

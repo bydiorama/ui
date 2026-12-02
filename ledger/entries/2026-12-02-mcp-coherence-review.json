@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-02-mcp-coherence-review",
+  "date": "2026-12-02",
+  "item": "system",
+  "kind": "fix",
+  "summary": "The MCP server's text was read end to end for statements that contradict each other, and each conflict was fixed at its source. Colour roles: emphasis is its own family (a tooltip's fill, the accent under a brand), a selected date or table row is accent-subtle, the switch track is accent-legible, danger button and badge labels take on-danger-subtle, the outline button's ring is border-control, and placeholder, disabled and link are named as their own tokens. The foundations now give the import roots (@/ui, @/components/blocks, @/lib/fx), the utility-to-token names (text-ink-X is --ui-text-X, border-edge-X is --ui-border-X) and what each stroke width is for. Token groups add scrim, the focus ring colour, data, nav and layout widths, which views named and no group returned. Views no longer print a component's own variable as null, carry citations a model cannot open (ADRs, plan sections, issues), or link site-relative paths; install lines include what the example imports; glyphs a composition places are served. Component docs: examples that broke their own composition (a Title in a Drawer or Sheet header, Header.Nav inside Start), undocumented props used in examples (isIconOnly, Sidebar.Main, defaultSelected, onPausedChange), a wrong useToast type, numbers that disagreed inside one view (tab inset, drawer handle band, chat-message leading, image-edit zoom), and Avoid items written as commands. Drawer and Sheet now install chrome-control, which their compositions use.",
+  "affects": [
+    "package:tokens",
+    "package:cli"
+  ]
+}

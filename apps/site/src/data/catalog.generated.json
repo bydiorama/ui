@@ -1,5 +1,5 @@
 {
-  "sourceHash": "8b91948f6f238efbfc449ac97294b906e15c4835fa8d90b525f8450db09509d0",
+  "sourceHash": "5aea785a7f9660c22683f4854905bf8bb4ee174af68ef8f85a80f7f6c1f5dbf9",
   "categories": [
     "Actions",
     "Forms",
@@ -1872,7 +1872,7 @@
           "Do not use a Banner for something requiring acknowledgement; that is a Modal.",
           "Do not pass a bare glyph as children to make an icon-only banner — the message is the point.",
           "Do not set onDismiss without dismissLabel; it will not compile, which is the point.",
-          "Do not pass a plain <Button variant=\"primary\"> as the action on a tinted banner — its fill measures 1.22-1.26:1 against the tint. Banner.Action picks the right treatment per role."
+          "Do not pass a plain <Button> as the action. Use Banner.Action, which picks the treatment per role: primary on info only, where blue is already the banner's own family, and an outline on neutral, success, warning and danger, where the accent fill was measured at 1.22-1.26:1 against the tint."
         ],
         "alternatives": [
           {
@@ -2318,7 +2318,7 @@
             "draw": "--ui-bg-elevated fill and ring, label --ui-text-disabled; ghost: label only; inverse: ring and label --ui-text-inverse-muted"
           }
         ],
-        "composition": "Button\n├─ icon?        ReactElement — griddy-icons only\n├─ children     ReactNode — omitted when isIconOnly\n└─ iconEnd?     ReactElement",
+        "composition": "Button          isIconOnly? = false: boolean — true requires aria-label and takes no children\n├─ icon?        ReactElement — griddy-icons only\n├─ children     ReactNode — omitted when isIconOnly\n└─ iconEnd?     ReactElement",
         "props": {
           "variant": {
             "type": "\"primary\" | \"secondary\" | \"outline\" | \"ghost\" | \"danger\" | \"inverse\"",
@@ -2351,7 +2351,7 @@
           "isIconOnly": {
             "type": "boolean",
             "default": "false",
-            "notes": "Requires aria-label — enforced by the prop types, not by review."
+            "notes": "Renders the icon alone in a square control (the size's height on both axes). When true, `aria-label` is required and `children` is not allowed — enforced by the prop types, not by review."
           },
           "staticTap": {
             "type": "boolean",
@@ -6684,7 +6684,7 @@
           {
             "part": "bubble",
             "slot": "chat-message-bubble",
-            "notes": "bg-elevated, radius-lg, no tail, no border, no avatar and no timestamp inside. px-lg py-md at md, px-md py-sm at sm. body 400 at leading-normal in text-ink-primary."
+            "notes": "bg-elevated, radius-lg, no tail, no border, no avatar and no timestamp inside. px-lg py-md at md, px-md py-sm at sm. Type is body-md at md and body-sm at sm, in text-ink-primary, with the leading set to --ui-leading-normal (1.35) at both sizes rather than the role's own."
           },
           {
             "part": "attachments",
@@ -6704,7 +6704,7 @@
           {
             "part": "body",
             "slot": "chat-message-body",
-            "notes": "No container. body 400 at leading-relaxed (155%) — the looser leading is the receiver's signature and the reason it needs none. Rich blocks stack at gap-lg, which IS --ui-space-stack-md."
+            "notes": "No container. Type is body-md at md, at that role's own 1.55 leading — looser than the sender's 1.35, which is the receiver's signature and the reason it needs none. At sm it is body-sm at that role's 1.35, the same leading as the sender. Rich blocks stack at gap-lg, which IS --ui-space-stack-md."
           },
           {
             "part": "error",
@@ -7867,7 +7867,7 @@
           {
             "part": "option",
             "slot": "chat-questionnaire-option",
-            "notes": "A row: bg-base, radius-md, a 1.5px edge, px-md py-sm, body-sm 500. Chosen means border-edge-focus plus a check in the same blue and the fill UNCHANGED — Card Sorting's active card, verbatim."
+            "notes": "A row: bg-base, radius-md, a 1.5px edge, px-md py-sm, body-sm 500. Chosen means border-edge-focus plus a check in the same blue and the fill UNCHANGED — Card Sorting's active card, verbatim. Keyboard focus uses the same blue but a different shape: an outline offset OUTSIDE the row, with no check, where a chosen row recolours its own 1.5px edge and gains the check."
           },
           {
             "part": "tile",
@@ -7887,7 +7887,7 @@
           {
             "part": "answer",
             "slot": "chat-questionnaire-answer",
-            "notes": "The receipt's Badge, selected. The filled accent is reserved for exactly three things — Send, Confirm and this."
+            "notes": "The receipt's Badge, selected. The filled accent marks the commit and its record — Send, Confirm and this Badge — and, at small size, the 20px check badge on a chosen tile. An option itself never fills."
           }
         ],
         "composition": "ChatQuestionnaire  question! options! mode? variant?\n                   value? defaultValue? onValueChange? onSubmitAction?\n                   confirmLabel? skipLabel? onSkipAction?     — multi-select\n                   answer?                                    — collapses to the receipt\n\noptions (list):    [{ id, label, isHandoff? }]\noptions (tiles):   [{ id, label, src, alt }]",
@@ -7930,7 +7930,7 @@
           "Keep every tile's `alt` about the PICTURE. The caption under it already carries the label."
         ],
         "dont": [
-          "Do not fill the chosen option. The accent is reserved for Send, Confirm and the answered Badge; an option that fills is as loud as the button that commits it, and it collides with hover.",
+          "Do not fill the chosen option. The accent fill is reserved for Send, Confirm, the answered Badge and a chosen tile's small check badge; an option that fills is as loud as the button that commits it, and it collides with hover.",
           "Do not add a Confirm to single-select. The tap IS the commit, and a second step for a one-tap answer is the thing this pattern exists to avoid.",
           "Do not mix rows and tiles in one question. The sheet draws two pickers, not a mix, and the union refuses it.",
           "Do not put this inside a ChatWidget container. It has no container by design — the question sits on the thread's own ground."
@@ -9493,12 +9493,12 @@
           {
             "part": "chevron",
             "slot": "chat-tasks-chevron",
-            "notes": "ChevronDown 12, text-muted, rotating 180° while open — Accordion's and Chat Progress's recipe, and the direction the sheet draws. Absent while proposed."
+            "notes": "Running, complete and stopped only; a proposed plan has none. ChevronDown 12, text-muted, rotating 180° while open — Accordion's and Chat Progress's recipe, and the direction the sheet draws."
           },
           {
             "part": "panel",
             "slot": "chat-tasks-panel",
-            "notes": "The Collapsible panel holding the list. Its height eases open and shut (motionCollapsiblePanel), and it unmounts once folded. Its starting and ending styles take -mt-xs, so the card's gap-xs folds with it."
+            "notes": "Running, complete and stopped only: the Collapsible panel holding the list. A proposed plan renders its list directly, with no panel. Its height eases open and shut (motionCollapsiblePanel), and it unmounts once folded. Its starting and ending styles take -mt-xs, so the card's gap-xs folds with it."
           },
           {
             "part": "list",
@@ -9618,7 +9618,7 @@
         "dont": [
           "Do not use this for one turn's log. That is ChatProgress, which folds to a receipt; a plan is an object that outlives the turn.",
           "Do not strike through a done task. The glyph says done; a strikethrough makes the record of what happened harder to read.",
-          "Do not fold a proposed plan. It has no disclosure on purpose: the person who has to approve it must see it.",
+          "Do not fold a proposed plan. While status is proposed there is no disclosure on purpose — no chevron, no panel, the header is a plain div — because the person who has to approve it must see it. The chevron and panel appear once it runs.",
           "Do not restyle the card. It is ChatWidget's surface; a second elevated card drifts from the first."
         ],
         "a11y": {
@@ -12884,9 +12884,9 @@
           "Pass locale on a server-rendered page, so the server and client format the same text."
         ],
         "dont": [
-          "Count through the values in between. Count shows the new value; a ticker that runs 1 → 2 → … → 1,250 is a different, rarely useful thing.",
-          "Animate a number on first paint to draw attention. The first render is still on purpose.",
-          "Put non-numeric text in it. Prose that changes is TextSwap's."
+          "Do not count through the values in between. Count shows the new value; a ticker that runs 1 → 2 → … → 1,250 is a different, rarely useful thing.",
+          "Do not animate a number on first paint to draw attention. The first render is still on purpose.",
+          "Do not put non-numeric text in it. Prose that changes is TextSwap's."
         ],
         "a11y": {
           "role": "None of its own: an inline span inside whatever labels it.",
@@ -14206,7 +14206,7 @@
         "dont": [
           "Do not make the grid carry information. It measures 1.21:1 against bg-sunken by design — anything that must be read sits on the content above it.",
           "Do not wrap it in a positioned shim to place it — the component is already absolute inset 0; position the CONTAINER.",
-          "Do not reach for a raw hex to retint it. The two inks the design draws are border-subtle and border-default; a third colour is a design question for the sheet, not a call-site invention.",
+          "Do not reach for a raw hex to retint it. The two inks the design draws are --ui-border-subtle, the default, applied as text-edge-subtle, and --ui-border-default, applied as className=\"text-edge-default\"; a third colour is a design question for the sheet, not a call-site invention.",
           "Do not expect pointer events on it — the layer is pointer-events none so canvas interactions land on the container and content."
         ],
         "a11y": {
@@ -14406,7 +14406,7 @@
           {
             "part": "handle",
             "slot": "drawer-handle",
-            "notes": "A real <button> covering the full 32px header band. Drag it to dismiss; tap it to dismiss without dragging."
+            "notes": "A real <button> covering the full 32px handle band at the top of the panel — its own band, above the 48px Drawer.Header when there is one. Drag it to dismiss; tap it to dismiss without dragging."
           },
           {
             "part": "handleBar",
@@ -14434,7 +14434,7 @@
             "notes": "p-lg, gap-sm, and a COLUMN — buttons stack full width, unlike Modal's row."
           }
         ],
-        "composition": "Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Drawer.Trigger          render={<Button>…</Button>}\n└─ Drawer.Panel            label (required) / handleLabel? / container? / initialFocus? / finalFocus?\n   ├─ (drag handle)        drawn by Panel, not composed\n   ├─ Drawer.Header?        the 48px chrome band — chromeControls, never a Title\n   │  └─ Drawer.Close       render={<button className={chromeControl()} …/>}\n   ├─ Drawer.Title?\n   ├─ Drawer.Body\n   │  └─ <your content>    Inputs, a form, anything\n   └─ Drawer.Footer\n      ├─ <primary action>  <Button isFullWidth shape=\"full\">\n      └─ Drawer.Close      render={<Button variant=\"secondary\" isFullWidth shape=\"full\">Cancel</Button>}",
+        "composition": "Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Drawer.Trigger          render={<Button>…</Button>}\n└─ Drawer.Panel            label (required) / handleLabel? / container? / initialFocus? / finalFocus?\n   ├─ (drag handle)        drawn by Panel, not composed\n   ├─ Drawer.Header?        the 48px chrome band — chromeControls, never a Title\n   │  └─ Drawer.Close       render={<button className={chromeControl()} …/>} — chromeControl from \"@/lib/chrome-control\"\n   ├─ Drawer.Body\n   │  ├─ Drawer.Title?      first child of the Body, not of the band\n   │  └─ <your content>    Inputs, a form, anything\n   └─ Drawer.Footer\n      ├─ <primary action>  <Button isFullWidth shape=\"full\">\n      └─ Drawer.Close      render={<Button variant=\"secondary\" isFullWidth shape=\"full\">Cancel</Button>}",
         "props": {
           "label": {
             "type": "string",
@@ -14525,7 +14525,7 @@
           ],
           "focus": "Focus moves into the panel on open and returns to the trigger on close, both from the behaviour layer and both asserted in Chromium. `initialFocus` and `finalFocus` on the Panel move either end deliberately; both are asserted against the default they replace.",
           "pointer": "The drag is never the only way. SC 2.5.7 (Dragging Movements) requires a single-pointer alternative to EVERY dragging movement, and detents give the drag three of them — expand, collapse, dismiss. Tapping the handle steps up and wraps from the tallest back to the shortest, covering expand and collapse; the scrim and Escape cover dismissal. A tap that sometimes expanded and sometimes threw the drawer away would be worse than either.",
-          "target": "The handle button is the full 32px header band, not the 8px bar inside it — the bar alone would be an 8px target against SC 2.5.8's 24px floor.",
+          "target": "The handle button is the full 32px handle band, not the 8px bar inside it — the bar alone would be an 8px target against SC 2.5.8's 24px floor.",
           "contrastPairs": [
             {
               "fg": "--ui-text-primary",
@@ -14574,6 +14574,7 @@
       ],
       "registryDependencies": [
         "cn",
+        "chrome-control",
         "use-controllable-state",
         "motion",
         "data-slot"
@@ -15494,9 +15495,9 @@
           "Render SuccessCheck when success happens; it plays on mount."
         ],
         "dont": [
-          "Shake to draw attention to something the person did not just do, or on every keystroke.",
-          "Use a check or a shake as the only feedback — both are decorative.",
-          "Loop either. They are one-shots; a loop is the effects layer's job."
+          "Do not shake to draw attention to something the person did not just do, or on every keystroke.",
+          "Do not use a check or a shake as the only feedback — both are decorative.",
+          "Do not loop either. They are one-shots; a loop is the effects layer's job."
         ],
         "a11y": {
           "role": "None. SuccessCheck is aria-hidden; useShake adds no element.",
@@ -15618,7 +15619,7 @@
             "notes": "Trailing controls — a menu toggle, an Avatar."
           }
         ],
-        "composition": "Header\n├─ Header.Start          <a href=\"/\" aria-label=\"… home\">  <button aria-label=\"Back\">\n├─ Header.Spacer\n├─ Header.Nav            label (required)\n│  └─ Header.Item        href? isCurrent? icon? trailing?\n├─ Header.Spacer\n└─ Header.End            <Menu.Trigger render={<Header.MenuButton label=\"…\" />} />  <Avatar …/>\n\nHeader.MenuButton opens ONE of two surfaces, and which one is a layout\ndecision rather than a prop:\n\n  desktop  <Menu.Trigger  render={<Header.MenuButton …/>} />   the sections\n  mobile   <Sheet.Trigger render={<Header.MenuButton …/>} />   the whole rail\n\nBelow the breakpoint the Sidebar is REMOVED rather than narrowed and the Sheet\ncarries it. NavRail is the OTHER answer to that question — a sibling component\nat 48px, not a mode of Sidebar — and a layout picks one (ADR 0015).",
+        "composition": "Header\n├─ Header.Start?         <a href=\"/\" aria-label=\"… home\">  <button aria-label=\"Back\">\n├─ Header.Spacer\n├─ Header.Nav            label (required)\n│  └─ Header.Item        href? isCurrent? icon? trailing?\n├─ Header.Spacer\n└─ Header.End            <Menu.Trigger render={<Header.MenuButton label=\"…\" />} />  <Avatar …/>\n\nHeader.MenuButton opens ONE of two surfaces, and which one is a layout\ndecision rather than a prop:\n\n  desktop  <Menu.Trigger  render={<Header.MenuButton …/>} />   the sections\n  mobile   <Sheet.Trigger render={<Header.MenuButton …/>} />   the whole rail\n\nBelow the breakpoint the Sidebar is REMOVED rather than narrowed and the Sheet\ncarries it. NavRail is the OTHER answer to that question — a sibling component\nat 48px, not a mode of Sidebar — and a layout picks one (ADR 0015).",
         "props": {
           "affix": {
             "type": "boolean | { fade?: boolean }",
@@ -16319,9 +16320,9 @@
           "Pair it with TextSwap when a Button changes its icon and its words together — the timings match."
         ],
         "dont": [
-          "Rely on the glyph to say what happened. IconSwap is aria-hidden on purpose.",
-          "Swap a decorative icon for variety. A glyph that changes is read as a state change.",
-          "Put a spinner in it for a busy state — Button owns its busy spinner."
+          "Do not rely on the glyph to say what happened. IconSwap is aria-hidden on purpose.",
+          "Do not swap a decorative icon for variety. A glyph that changes is read as a state change.",
+          "Do not put a spinner in it for a busy state — Button owns its busy spinner."
         ],
         "a11y": {
           "role": "None: the box is aria-hidden, a presentation of state the host names.",
@@ -16536,7 +16537,7 @@
             "notes": "A label row plus a Slider. One for zoom, one for rotation."
           }
         ],
-        "composition": "Modal\n└─ Modal.Surface\n   ├─ Modal.Title            \"Adjust image\"\n   ├─ ImageEdit\n   │  ├─ src / alt           required\n   │  ├─ shape?              \"rect\" | \"circle\"\n   │  ├─ zoom? / defaultZoom? / onZoomChange? / minZoom? / maxZoom?\n   │  ├─ hasRotation?        draws the second control\n   │  └─ rotation? / defaultRotation? / onRotationChange? / maxRotation?\n   └─ Modal.Footer\n      ├─ Button variant=\"outline\"   Cancel\n      └─ Button                     Apply",
+        "composition": "Modal\n└─ Modal.Surface\n   ├─ Modal.Title            \"Adjust image\"\n   ├─ ImageEdit\n   │  ├─ src / alt           required\n   │  ├─ shape?              \"rect\" | \"circle\"\n   │  ├─ zoom? / defaultZoom? / onZoomChange? / minZoom? / maxZoom?\n   │  │                      percent of the cover fit: 100 = just fills the crop (default 100, range 100–300)\n   │  ├─ hasRotation?        draws the second control\n   │  └─ rotation? / defaultRotation? / onRotationChange? / maxRotation?\n   └─ Modal.Footer\n      ├─ Button variant=\"outline\"   Cancel\n      └─ Button                     Apply",
         "props": {
           "src": {
             "type": "string",
@@ -16553,9 +16554,9 @@
             "notes": "rect is 240x168 with corner marks; circle is a 168px mask for the avatar case. The circle deliberately has no corner marks — a round crop cannot deliver the rectangle a corner handle promises, and the sheet draws none on that row."
           },
           "zoom": {
-            "type": "number",
+            "type": "number (percent)",
             "default": "100",
-            "notes": "A percentage of the COVER FIT, not of the picture's own size: 100% is the smallest scale at which the picture fills the crop at its current rotation, so the crop can never contain a hole. It was previously a percentage of 'contained in the stage', which promised nothing about the crop — a 600x3000 picture fitted to 52x260 against a 240px-wide crop left 188px of nothing in the middle of the result. Controlled or uncontrolled through defaultZoom, via the shared useControllableState (§4)."
+            "notes": "A percentage of the COVER FIT, not of the picture's own size: 100% is the smallest scale at which the picture fills the crop at its current rotation, so the crop can never contain a hole. defaultZoom={120} is 1.2 times the cover fit; minZoom (default 100) and maxZoom (default 300) are in the same unit. It was previously a percentage of 'contained in the stage', which promised nothing about the crop — a 600x3000 picture fitted to 52x260 against a 240px-wide crop left 188px of nothing in the middle of the result. Controlled or uncontrolled through defaultZoom, via the shared useControllableState (§4)."
           },
           "hasRotation": {
             "type": "boolean",
@@ -16586,7 +16587,7 @@
         ],
         "dont": [
           "Do not expect the crop window to resize; the window is fixed and the image moves. That is what the sheet draws, and it is why the corner marks carry no handlers.",
-          "Do not read `zoom` as a fraction of the picture's natural size — it is a fraction of the cover fit, so 100% means 'exactly fills the crop' and never means 'actual size'.",
+          "Do not read `zoom` as a percentage of the picture's natural size — it is a percentage of the cover fit, so 100 means 'exactly fills the crop' and never means 'actual size'. Do not pass a fraction: 1.2 is not 120%.",
           "Do not paint the stage with --ui-bg-emphasis. That role IS the accent, so a brand seed turns the stage into its brand colour and every colour in the picture is judged against it.",
           "Do not remove the keyboard hint to save space — it is the only announcement of the one interaction the sheet never drew.",
           "Do not use it for a 90° rotate or a flip; this control straightens, and neither is drawn."
@@ -17258,7 +17259,7 @@
           {
             "part": "spinner",
             "slot": "image-upload-spinner",
-            "notes": "CSS, not an icon — griddy has no spinner glyph and check:icons forbids a private SVG. Suppressed under prefers-reduced-motion."
+            "notes": "A 16px ring: a --ui-stroke-hairline (1.5px) circle in --ui-border-subtle with its top quarter in --ui-text-secondary, turning. Drawn in CSS, not an icon — griddy has no spinner glyph and check:icons forbids a private SVG. Under prefers-reduced-motion the ring stays and stops turning (`motion-safe:`)."
           },
           {
             "part": "error",
@@ -18543,7 +18544,7 @@
             "notes": "Button secondary sm, full width, Plus, at the foot: \"Expand neighbours (12)\". Disabled when there is nothing more to load."
           }
         ],
-        "composition": "KnowledgeGraphExplorer        label · description · nodes · edges · types · onExpandRequest?\n├─ Combobox                   search over the loaded entities, grouped by type\n├─ Checkbox × types           the type filter, with counts\n├─ nav (history)              the steps so far; earlier ones go back\n├─ Network                    head hidden; selection, highlight and table view driven from here\n│  └─ Network.Controls\n└─ group (detail)             type chip, name, description, relations, Expand neighbours",
+        "composition": "KnowledgeGraphExplorer        label · description · nodes · edges · types · defaultSelected? · onExpandRequest?\n│                             nodes: { id, label, type?, description? }[] — type is a key of types\n│                             edges: { id, source, target, label? }[]\n│                             types: { [key]: { label, slot: 1–8, glyph? } }\n├─ Combobox                   search over the loaded entities, grouped by type\n├─ Checkbox × types           the type filter, with counts\n├─ nav (history)              the steps so far; earlier ones go back\n├─ Network                    head hidden; selection, highlight and table view driven from here\n│  └─ Network.Controls\n└─ group (detail)             type chip, name, description, relations, Expand neighbours",
         "props": {
           "label": {
             "type": "string",
@@ -18565,7 +18566,7 @@
             "required": true
           },
           "types": {
-            "type": "Record<string, NetworkType>",
+            "type": "Record<string, { label: string; slot: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8; glyph?: ReactElement }>",
             "required": true,
             "notes": "Every type's name, pinned slot and glyph. The filter lists them in this order."
           },
@@ -18584,6 +18585,15 @@
           "selected": {
             "type": "string | null",
             "notes": "Controlled selection, with onSelect; defaultSelected for uncontrolled. The history starts from defaultSelected."
+          },
+          "defaultSelected": {
+            "type": "string | null",
+            "default": "null",
+            "notes": "Uncontrolled starting selection: a node id. The detail panel opens on it and the history starts from it."
+          },
+          "onSelect": {
+            "type": "(node: GraphNode | null) => void",
+            "notes": "Fires with the newly selected node, or null when the panel is closed."
           },
           "renderer": {
             "type": "NetworkRenderer",
@@ -18860,7 +18870,7 @@
             "notes": "griddy PauseCircle while playing, PlayCircle while paused, 16px at both sizes — the glyph shows the ACTION. Not the bare Pause: it hard-codes fill=\"black\" in griddy-icons 0.2 and cannot take the ink."
           }
         ],
-        "composition": "<div class=\"relative\">            the caller owns placement — bottom-end, inset space-lg\n├─ <video ref={video} autoPlay muted loop playsInline />\n└─ MediaToggle  target={video} pauseLabel playLabel size?",
+        "composition": "<div className=\"relative\">        the caller owns placement — bottom-end, inset space-lg\n├─ <video ref={videoRef} autoPlay muted loop playsInline />\n└─ MediaToggle  target={videoRef} pauseLabel playLabel size?\n\nWithout a target, the caller drives the media itself:\nMediaToggle     isPaused onPausedChange pauseLabel playLabel",
         "props": {
           "target": {
             "type": "RefObject<HTMLMediaElement | null>",
@@ -18869,6 +18879,10 @@
           "isPaused": {
             "type": "boolean",
             "notes": "Controlled state, with onPausedChange."
+          },
+          "onPausedChange": {
+            "type": "(isPaused: boolean) => void",
+            "notes": "Called with the new state on every press, and when a target's own play/pause events change it. Without a target this is the only output: the caller plays or pauses the media."
           },
           "defaultIsPaused": {
             "type": "boolean",
@@ -19114,7 +19128,7 @@
           {
             "part": "item",
             "slot": "menu-item",
-            "notes": "role=menuitem. p-md, radius-sm, body-md in primary ink at default; under data-ui-density=\"compact\" a 32px row at 13/400 with an 8px inline inset, from the density-bound row tokens and the stepped `text-row` role (ADR 0026) — no className needed. Pass data-ui-density to Menu.Panel too when the menu opens from a compact subtree: the panel portals out of it — Select's option role, matched BY ROLE so the size, weight and leading cannot drift apart: two panels on one page should be one panel. Carries data-highlighted from the behaviour layer, which is what the arrow keys move."
+            "notes": "role=menuitem. p-md, radius-sm, body-md in primary ink at default — the `text-row` role Select's options use, matched BY ROLE so the size, weight and leading cannot drift apart, because two panels on one page should read as one panel. Under data-ui-density=\"compact\" it is a 32px row at 13/400 with an 8px inline inset, from the density-bound row tokens and the stepped `text-row` role (ADR 0026), with no className needed. Pass data-ui-density to Menu.Panel too when the menu opens from a compact subtree, because the panel portals out of it. Carries data-highlighted from the behaviour layer, which is what the arrow keys move."
           },
           {
             "part": "item label",
@@ -19942,7 +19956,7 @@
           {
             "part": "surface",
             "slot": "modal-surface",
-            "notes": "The dialog. Card's surface class for class — radius-lg (issue #40), a 1px border-subtle hairline and shadow-md — on bg-surface, with p-lg and gap-2xl. Centred, width-capped by size, and scrolls internally."
+            "notes": "The dialog. Filled bg-surface, NOT Card's bg-elevated — the scrim already separates it from the page. Its corner, edge and lift are Card's: radius-lg (issue #40), a 1px border-subtle hairline and shadow-md. p-lg and gap-2xl. Centred, width-capped by size, and scrolls internally."
           },
           {
             "part": "title",
@@ -20366,7 +20380,7 @@
           {
             "part": "trigger",
             "slot": "multiselect-trigger",
-            "notes": "48px, radius-md — the SAME control surface as Input size lg, asserted as a relationship rather than as numbers. Its value takes Input's type step at every size (14 / 14 / 12px) from the size map alone; a hard-coded text-body-md after the map used to win the merge (#16)."
+            "notes": "Input's control surface at the same size, asserted as a relationship rather than as numbers: 48 / 40 / 32px for lg / md / sm (lg is the default), radius-md. Its value takes Input's type step at every size (14 / 14 / 12px) from the size map alone; a hard-coded text-body-md after the map used to win the merge (#16)."
           },
           {
             "part": "chips",
@@ -20376,7 +20390,7 @@
           {
             "part": "panel",
             "slot": "multiselect-panel",
-            "notes": "The portalled list surface. radius-lg, bg-surface, hairline and shadow-md."
+            "notes": "The portalled list surface: radius-md over a 4px inset, bg-surface, a 1px border-subtle edge and shadow-md, as Select's panel."
           },
           {
             "part": "search",
@@ -22719,10 +22733,10 @@
           "Use collapse inside lists, so the rows below glide instead of jumping."
         ],
         "dont": [
-          "Wrap a Popover, Modal, Sheet, Drawer, Select, Menu or Toast. They mount and unmount through the behaviour layer with their own motion, and would animate twice.",
-          "Put your own transition on the item. Presence owns `transition` on it, and two transition declarations on one element do not combine — one silently wins.",
-          "Pass a component that does not forward className and ref to its DOM node. Nothing will animate, and the leaving item will stay until its (absent) exit ends — immediately.",
-          "Use it to announce anything. Presence is silent; announcements belong in a live region the caller owns."
+          "Do not wrap a Popover, Modal, Sheet, Drawer, Select, Menu or Toast. They mount and unmount through the behaviour layer with their own motion, and would animate twice.",
+          "Do not put your own transition on the item. Presence owns `transition` on it, and two transition declarations on one element do not combine — one silently wins.",
+          "Do not pass a component that does not forward className and ref to its DOM node. Nothing will animate, and the leaving item will stay until its (absent) exit ends — immediately.",
+          "Do not use it to announce anything. Presence is silent; announcements belong in a live region the caller owns."
         ],
         "a11y": {
           "role": "None. Presence adds no element and no semantics; each item keeps the role it already has.",
@@ -23357,7 +23371,7 @@
           {
             "part": "options",
             "slot": "radio-group-options",
-            "notes": "The run of items. 8px apart vertically, stepping to 12 the moment any option carries a description; 24px apart horizontally. The step is a `has-*` pair rather than a prop — see props.orientation."
+            "notes": "The run of items. Vertical items sit 8px apart, or 12px once any option carries a description. Horizontal items sit 24px apart. The step is a `has-*` pair rather than a prop — see props.orientation."
           },
           {
             "part": "option",
@@ -23897,7 +23911,7 @@
           {
             "part": "fill",
             "slot": "slider-fill",
-            "notes": "FLAT --ui-bg-accent between the thumbs' centres, square at both ends (they run under the thumbs). Flat because a span has no direction — the gradient says 'more toward the end', which is true of one value and not of an interval. It is the gradient's own first stop."
+            "notes": "FLAT --ui-bg-accent between the thumbs' centres, square at both ends (they run under the thumbs). Flat because a span has no direction — the gradient says 'more toward the end', which is true of one value and not of an interval. --ui-bg-accent is where Slider's --ui-gradient-accent fill starts, so the two fills share a colour; --ui-bg-accent-legible is only the thumbs' ring, on both."
           },
           {
             "part": "thumbs",
@@ -24891,7 +24905,7 @@
           {
             "part": "panel",
             "slot": "sheet-panel",
-            "notes": "The drawer. Full height, 80% of the viewport floored at 256 and capped by `size`, bg-base with --ui-shadow-md — the value the sheet draws, approved 2026-08-25 over Modal's shadow-sm. No padding of its own — every inset belongs to a region inside. Carries data-side, data-size and data-overflow-top/bottom, and is the `group/sheet` the hairlines key off."
+            "notes": "The drawer. Full height, 80% of the viewport floored at 256 and capped by `size`, bg-base with --ui-shadow-md, the value the sheet draws. No padding of its own — every inset belongs to a region inside. Carries data-side, data-size and data-overflow-top/bottom, and is the `group/sheet` the hairlines key off."
           },
           {
             "part": "header",
@@ -24919,12 +24933,12 @@
             "notes": "Any control that dismisses. Takes an element via `render`. Never rendered for you."
           }
         ],
-        "composition": "Sheet                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Sheet.Trigger          render={<Button isIconOnly aria-label=\"Open menu\" icon={<Menu />} />}\n└─ Sheet.Panel            label (required) / side? / size? / container? / initialFocus? / finalFocus?\n   ├─ Sheet.Header        the 48px chrome band — chromeControls, never a Title\n   │  └─ Sheet.Close      render={<Button isIconOnly aria-label=\"Close\" icon={<Close />} />}\n   ├─ Sheet.Body          the only region that scrolls\n   │  └─ Sheet.Title      first child of the Body, not of the band\n   └─ Sheet.Footer        actions, stacked full width\n\nOr, for the navigation composition, no regions at all:\n\nSheet\n├─ Sheet.Trigger\n└─ Sheet.Panel            label (required) — size defaults to sm, the rail's width\n   └─ Sidebar             className=\"h-full w-full rounded-none\"\n      └─ Sheet.Close      inside Sidebar.Group, which IS the 48px band",
+        "composition": "Sheet                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Sheet.Trigger          render={<Button isIconOnly aria-label=\"Open menu\" icon={<Menu />} />}\n└─ Sheet.Panel            label (required) / side? / size? / container? / initialFocus? / finalFocus?\n   ├─ Sheet.Header        the 48px chrome band — chromeControls, never a Title\n   │  └─ Sheet.Close      render={<button type=\"button\" aria-label=\"Close\" className={chromeControl()}><Close /></button>} — chromeControl from \"@/lib/chrome-control\"\n   ├─ Sheet.Body          the only region that scrolls\n   │  └─ Sheet.Title      first child of the Body, not of the band\n   └─ Sheet.Footer        actions, stacked full width\n\nOr, for the navigation composition, no regions at all:\n\nSheet\n├─ Sheet.Trigger\n└─ Sheet.Panel            label (required) — size defaults to sm, the rail's width\n   └─ Sidebar             className=\"h-full w-full rounded-none\"\n      └─ Sheet.Close      inside Sidebar.Group, which IS the 48px band",
         "props": {
           "label": {
             "type": "string",
             "required": true,
-            "notes": "On Panel. Required — a dialog with no accessible name is announced as 'dialog' and nothing else. There is no Sheet.Title part IN CODE yet; the design draws one (see knownGaps), and until it lands a visible heading is ordinary content the caller supplies. When Title arrives, `label` stays required as it is on Drawer, and the two must say the same thing: aria-labelledby beats aria-label when both are present."
+            "notes": "On Panel. Required — a dialog with no accessible name is announced as 'dialog' and nothing else. It stays required when there is a Sheet.Title, as on Drawer, and the two must say the same thing: aria-labelledby beats aria-label when both are present."
           },
           "size": {
             "type": "\"sm\" | \"md\" | \"lg\"",
@@ -24983,7 +24997,7 @@
         "dont": [
           "Do not use a Sheet on desktop for something a Popover or Modal would do — it covers 80% of the screen for a reason.",
           "Do not add a second header band on top of the navigation's own. Inside the rail composition Sidebar.Group already IS the 48px band at the same p-sm inset, so a Sheet.Header there would compete with it.",
-          "Do not put a Button in Sheet.Header where the design draws chrome. A 32px fill with no edge is page chrome, not one of the five button types (§7b) — `chromeControl` is the recipe.",
+          "Do not put a Button in Sheet.Header where the design draws chrome. A 32px fill with no edge is page chrome, not one of the five button types (§7b) — `chromeControl` from \"@/lib/chrome-control\" is the recipe.",
           "Do not nest a Sheet in a Sheet. A drawer that opens a drawer is a step in a flow, not a layer.",
           "Do not import Base UI types into your own props — `check:boundaries` fails the build (ADR 0002)."
         ],
@@ -25036,11 +25050,11 @@
           "CLOSED 2026-11-03 by the warm-ink dark ramp (ADR 0008 amendment): in dark the band control's ramp used to cross the panel it sits on — rest and hover darker than the mid-grey bg-base, pressed lighter. On the new ramp all three step up from the page in order: rest 1.24, hover 1.30, pressed 1.38.",
           "BUILT 2026-08-25 from `Component --- Sheet`: Header, Title, Body, Footer and the sm/md/lg width axis. Two things the drawing had to give up on contact with the browser, both recorded here rather than left to be re-derived. (1) The pinned hairlines are an INSET BOX-SHADOW, not the border the sheet named. `h-12` is a border-box height, so a border-b takes its pixel out of the 32px content lane and `items-center` pays it back as 7.5 above and 8.5 below — the Tabs defect exactly. A box-shadow costs no layout, so the band keeps a true uniform 8px inset, which the geometry spec now proves. Header's principle is kept: always declared, only the colour changes. (2) Sheet.Body needed a keyboard path nothing had drawn — see the next entry.",
           "Sheet.Body is a named tab stop with a visible ring ONLY while it actually scrolls (SC 2.1.1), which is Table's rule in the other axis. Nothing drew it: a body holding static text has no focusable child to scroll it into view, and making it unconditionally focusable puts a silent tab stop in front of every panel whose content fits. The name is the panel's own `label`, which is why that prop lives on the Panel rather than being duplicated.",
-          "No top or bottom side, where shadcn's Sheet has all four. §7a splits the pair on the GESTURE: a Drawer carries a handle, follows the finger and closes past a velocity threshold, so a bottom Sheet would be a Drawer that cannot be dragged. This is the one thing a consumer arriving from shadcn will reach for and not find.",
+          "No bottom side, where shadcn's Sheet has all four; top exists only as the full-screen menu a site header opens. §7a splits the pair on the GESTURE: a Drawer carries a handle, follows the finger and closes past a velocity threshold, so a bottom Sheet would be a Drawer that cannot be dragged. This is the one thing a consumer arriving from shadcn will reach for and not find.",
           "No swipe-to-dismiss. It needs a gesture layer the system does not have, and it must never be the only way to close (SC 2.5.7).",
           "No automatic close button, so no showCloseButton prop to turn one off. In the navigation composition the close belongs to Sidebar's own group and a second would compete with it; elsewhere the caller places it in the band. A control the component renders and the caller has to suppress is a control in the wrong place twice.",
           "No Description part, where Modal and shadcn both have one. No drawing shows a paragraph under a sheet's title and Drawer has none either, so Sheet follows its nearer sibling. Add it when a design needs it rather than for symmetry.",
-          "DECIDED 2026-08-25: the panel takes --ui-shadow-md, the value the sheet draws and the one Drawer ships from the same drawing, rather than Modal's shadow-sm. It is doing real work rather than decorating — the panel and the page are BOTH --ui-bg-base, so in light the scrim leaves only a 1.16:1 step between them and a single 0.5px blur does not close it. Dark reaches 1.61:1 on its own, because that scrim is black at 55%. No conformance floor applies to a surface boundary, so the number is one to know rather than a failure; if a wider gap is ever wanted it belongs to --ui-scrim, not here.",
+          "DECIDED 2026-08-25: the panel takes --ui-shadow-md, the value the sheet draws and the one Drawer ships from the same drawing (Modal takes md too). It is doing real work rather than decorating — the panel and the page are BOTH --ui-bg-base, so in light the scrim leaves only a 1.16:1 step between them and a single 0.5px blur does not close it. Dark reaches 1.61:1 on its own, because that scrim is black at 55%. No conformance floor applies to a surface boundary, so the number is one to know rather than a failure; if a wider gap is ever wanted it belongs to --ui-scrim, not here.",
           "SHEET AND DRAWER ARE TOLD APART BY GEOMETRY, not only by the gesture. A Sheet is edge-FLUSH: two rounded corners, no border, because an edge on the inner side alone is a rule rather than a boundary. A Drawer FLOATS — inset 4px on its free sides, all four corners at --ui-radius-lg, and a 1px border — which is what makes its own artboard's three panels one component at three sizes, the desktop one included. §7a splits them on the gesture and that still holds; this is the test that settles a STATIC drawing, where no gesture is visible to read.",
           "CORRECTED: the '1px --ui-neutral-90 border' this entry used to claim was a misreading. The drawn panel's edge is --ui-nav-border, a real role, and it is there because that drawing floats the panel inside a window frame on all four sides. This panel is flush with three viewport edges, so it carries no border — an edge on the inner side alone is a rule, not a boundary.",
           "The geometry spec covers the PANEL only. Sheet.Header's uniform 8px inset has no spec case because its two children are a caller-supplied chrome control and a Sheet.Close, which share no single data-slot for the geometry harness to union; it is asserted directly in the browser suite instead.",
@@ -25067,6 +25081,7 @@
       ],
       "registryDependencies": [
         "cn",
+        "chrome-control",
         "motion",
         "data-slot"
       ],
@@ -25487,7 +25502,7 @@
             "notes": "flex-1, aria-hidden. Pushes what follows to the bottom of the rail."
           }
         ],
-        "composition": "Sidebar                    label (required) / isLabelHidden?\n├─ Sidebar.Group           the header band — children are slots\n├─ Sidebar.Item            href? isCurrent? icon? trailing?\n├─ Sidebar.Section         label (required) isCollapsible? isOpen? defaultIsOpen? onOpenChange? icon?\n│  └─ Sidebar.Item         …second level, rendered as <li>\n├─ Sidebar.Spacer\n└─ Sidebar.Item            e.g. a Progress, pinned to the bottom",
+        "composition": "Sidebar                    label (required) / isLabelHidden?\n├─ Sidebar.Main            the navigation at rest; hidden while a Sidebar.Layer is open. Optional\n│  │                       without layers, where its children can sit straight in Sidebar.\n│  ├─ Sidebar.Group        the header band — children are slots\n│  ├─ Sidebar.Item         href? isCurrent? icon? trailing?\n│  ├─ Sidebar.Section      label (required) isCollapsible? isOpen? defaultIsOpen? onOpenChange? icon?\n│  │  └─ Sidebar.Item      …second level, rendered as <li>\n│  ├─ Sidebar.Spacer\n│  └─ Sidebar.Item         e.g. a Progress, pinned to the bottom\n└─ Sidebar.Layer?          a secondary layer, shown in Main's place — see Layer.* below",
         "props": {
           "layer": {
             "type": "string | null",
@@ -26225,7 +26240,7 @@
         "dont": [
           "Do not add a second filled button. The CTA is the bar's only shape; a second one makes neither the call to action.",
           "Do not pass a brand-mark tile as the wordmark. A site's mark belongs in the favicon; the bar carries the name.",
-          "Do not rename the menu control to an icon. The text control is the design: a glyph on a chrome square is the app bar's, and would be the only boxed shape besides the CTA.",
+          "Do not replace the menu control's text label (\"Menu\") with a hamburger icon. The text control is the design: a glyph on a chrome square is the app bar's, and would be the only boxed shape besides the CTA.",
           "Do not turn the scrim off over photography you do not control. It is what the over-media contrast is measured against.",
           "Do not reach for Header.Item variant=\"quiet\" in an app bar to make it 'calmer'. The quiet item's rest ink is muted, which is the app bar's CURRENT-page ink — mixing the two variants in one bar inverts what current means."
         ],
@@ -28121,9 +28136,9 @@
           "Wrap the items directly — Stagger renders no element, so it works inside a <ul> or a grid."
         ],
         "dont": [
-          "Stagger a list that re-sorts, filters or pages. That is routine, and waiting on it is friction.",
-          "Nest Staggers to cascade sections; one group, one rhythm.",
-          "Set an inline transition-delay on an item — Stagger owns it while the item enters."
+          "Do not stagger a list that re-sorts, filters or pages. That is routine, and waiting on it is friction.",
+          "Do not nest Staggers to cascade sections; one group, one rhythm.",
+          "Do not set an inline transition-delay on an item — Stagger owns it while the item enters."
         ],
         "a11y": {
           "role": "None: Stagger renders no element. Items keep their own roles.",
@@ -28776,7 +28791,7 @@
         "dont": [
           "Do not use it as a generic page spinner: it is the chat run's status, and its shapes mean specific kinds of wait.",
           "Do not animate two matrices in one turn — two moving signals compete for the same glance.",
-          "Do not use progress without a real measurement; a value that is a guess is Working."
+          "Do not use status=\"progress\" without a real measurement; a value that is a guess is status=\"working\". (These are the matrix's status values, not the Progress component.)"
         ],
         "a11y": {
           "role": "Decorative by default (aria-hidden, focusable=false): the status line beside it carries the state in words, which is SC 1.4.1's requirement — the shape and the motion are never the only channel. With `label`, role=img named by it.",
@@ -29191,7 +29206,7 @@
           },
           {
             "state": "hover",
-            "draw": "off: track to --ui-border-control. On: track to --ui-bg-accent-hover"
+            "draw": "off: track to --ui-border-control. On: track to --ui-bg-accent-hover, the accent ramp's hover step rather than a step from the legible rest fill — so in light it is LIGHTER than --ui-bg-accent-legible (theme zero: #79B8D3 over #518CA2) and in dark slightly darker (#79B8D3 over #9EDBF3)"
           },
           {
             "state": "disabled",
@@ -30503,7 +30518,7 @@
           {
             "part": "list",
             "slot": "tabs-list",
-            "notes": "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 2px inset and a 32px height; ghost drops fill and edge entirely."
+            "notes": "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 3px inset on every side and no height of its own — the 24px tabs, the inset and the edge set it; ghost drops fill and edge entirely."
           },
           {
             "part": "tab",
@@ -31662,9 +31677,9 @@
           "Let the label carry the state: Saved, not a tick alone."
         ],
         "dont": [
-          "Swap paragraphs or wrapping text. A changing block is new content; use Presence.",
-          "Rely on it to announce a change. The words are exposed at once, but a status nobody is focused on needs the caller's own live region.",
-          "Wrap a Button's busy label — Button owns its busy state, spinner and label."
+          "Do not swap paragraphs or wrapping text. A changing block is new content; use Presence.",
+          "Do not rely on it to announce a change. The words are exposed at once, but a status nobody is focused on needs the caller's own live region.",
+          "Do not wrap a Button's busy label — Button owns its busy state, spinner and label."
         ],
         "a11y": {
           "role": "None of its own: an inline span inside whatever names it.",
@@ -31790,7 +31805,7 @@
           {
             "part": "spinner",
             "slot": "thumbnail-spinner",
-            "notes": "CSS, not an icon — griddy has no spinner glyph and check:icons forbids a private SVG. Stops under prefers-reduced-motion at the token layer."
+            "notes": "A 16px ring, centred: a --ui-stroke-hairline (1.5px) circle in --ui-border-subtle with its top quarter in --ui-text-muted, turning. Drawn in CSS, not an icon — griddy has no spinner glyph and check:icons forbids a private SVG. Under prefers-reduced-motion the ring stays and stops turning (`motion-safe:`), not through the token layer."
           },
           {
             "part": "remove",
@@ -32158,7 +32173,7 @@
             "notes": "Banner's dismiss recipe: 24px hit area (SC 2.5.8) around a 16px Close glyph at full ink strength; hover tints the ground with currentColor at 10%. Named by the Viewport's required `dismissLabel`."
           }
         ],
-        "composition": "Toast.Provider               limit? timeout?          — once, around the app\n├─ <App/>                    anywhere below: useToast().add({ title, description, type, action })\n└─ Toast.Viewport            label! dismissLabel! container?\n   └─ (renders the stack — per-toast anatomy is not public API)",
+        "composition": "Toast.Provider               limit? timeout?          — once, around the app\n├─ <App/>                    anywhere below: useToast().add({ title, description, type, action, priority, timeout })\n└─ Toast.Viewport            label! dismissLabel! container?\n   └─ (renders the stack — per-toast anatomy is not public API)",
         "props": {
           "label": {
             "type": "string",
@@ -32184,21 +32199,21 @@
             "notes": "Default auto-dismiss in ms; 0 never auto-dismisses. Paused while the viewport is hovered or focused and while the window is blurred (Base UI behaviour)."
           },
           "useToast()": {
-            "type": "() => ToastManager",
-            "notes": "add / close / update / promise, restated so no Base UI type reaches a consumer signature (ADR 0012). promise() runs one toast through loading → success/danger. add() with an existing id updates in place and resets the clock."
+            "type": "{ add(options: ToastOptions): string; close(id?: string): void; update(id: string, options): void; promise(promise, { loading, success, error }): Promise }",
+            "notes": "Returns the manager object itself, not a function: call useToast().add({ … }). add / close / update / promise, restated so no Base UI type reaches a consumer signature (ADR 0012). promise() runs one toast through loading → success/danger. add() with an existing id updates in place and resets the clock."
           },
           "type": {
             "type": "\"info\" | \"success\" | \"warning\" | \"danger\" | \"loading\"",
-            "notes": "Omit for the plain, glyph-less toast. The glyph is the ONLY thing intent changes — the surface never tints, so a stack of mixed types does not read as a traffic light. `danger` is this library's name (shared with Banner/Button); Base UI's promise() stamps `error`, which renders identically."
+            "notes": "A field of the options object passed to add() or update(), not a component prop. Omit for the plain, glyph-less toast. The glyph is the ONLY thing intent changes — the surface never tints, so a stack of mixed types does not read as a traffic light. `danger` is this library's name (shared with Banner/Button); Base UI's promise() stamps `error`, which renders identically."
           },
           "action": {
             "type": "{ label: string; onClick: () => void }",
-            "notes": "Rendered as Button secondary · md through Base UI's actionProps, so screen readers hear it with the announcement. Runs onClick, then dismisses — an action that should keep the toast open belongs on a surface with room for it."
+            "notes": "A field of the options object passed to add(). Rendered as Button secondary · md through Base UI's actionProps, so screen readers hear it with the announcement. Runs onClick, then dismisses — an action that should keep the toast open belongs on a surface with room for it."
           },
           "priority": {
             "type": "\"low\" | \"high\"",
             "default": "\"low\"",
-            "notes": "low announces politely; high assertively — reserve it for danger. Only the title and description strings are announced, so keep both plain text."
+            "notes": "A field of the options object passed to add() or update() — add({ title, priority: \"high\" }) — not a prop on Provider or Viewport. low announces politely; high assertively — reserve it for danger. Only the title and description strings are announced, so keep both plain text."
           }
         },
         "do": [

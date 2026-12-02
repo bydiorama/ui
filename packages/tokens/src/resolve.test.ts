@@ -77,6 +77,29 @@ const STRESS_BRANDS: Array<{ name: string; seed: ThemeSeed }> = [
       },
     },
   },
+  {
+    // The primary action is ink; links and focus have a colour of their own.
+    name: "ink primary, coloured link",
+    seed: {
+      colors: {
+        bg: "#ffffff", surface: "#ffffff", muted: "#f4f4f5",
+        textPrimary: "#0a0a0a", textMuted: "#6b6b6b",
+        border: "#e5e5e5", accent: "#0a0a0a", link: "#3b82f6",
+      },
+    },
+  },
+  {
+    // White on white with warm ink: the steps take the ink's hue.
+    name: "white page and cards, warm ink, neutrals: ink",
+    seed: {
+      neutrals: "ink",
+      colors: {
+        bg: "#ffffff", surface: "#ffffff", muted: "#f5f5f4",
+        textPrimary: "#1c1a17", textMuted: "#6b655c",
+        border: "#e7e5e4", accent: "#1c1a17", link: "#2563eb",
+      },
+    },
+  },
 ];
 
 const ALL_SEEDS = [{ name: "theme zero", seed: THEME_ZERO }, ...STRESS_BRANDS];
@@ -1490,4 +1513,59 @@ test("every unusable value is an error; only explanations are info", () => {
   });
   assert.ok(issues.length >= 2);
   for (const issue of issues) assert.equal(issue.severity, "error", issue.path);
+});
+
+test("a link colour separates links and focus from the accent, in both schemes", () => {
+  const inkBrand = STRESS_BRANDS[6]!.seed;
+  const { light, dark } = resolveThemePair(inkBrand);
+  // The filled action stays ink; the link and the focus ring take the link
+  // colour, floored at AA against the page (#3b82f6 is 3.7:1 on white).
+  assert.equal(light["--ui-bg-accent"], "#0a0a0a");
+  assert.notEqual(light["--ui-text-link"], light["--ui-bg-accent"]);
+  assert.ok(contrastRatio(light["--ui-text-link"], light["--ui-bg-base"]) >= AA_TEXT);
+  assert.ok(Math.abs(toOklch(light["--ui-text-link"])!.h - toOklch("#3b82f6")!.h) < 8, "the link keeps its hue through the floor");
+  // Focus takes the same colour; the audit may floor the link further, for
+  // the tinted grounds a link also sits on.
+  assert.ok(Math.abs(toOklch(light["--ui-border-focus"])!.h - toOklch("#3b82f6")!.h) < 8);
+  assert.ok(contrastRatio(light["--ui-border-focus"], light["--ui-bg-base"]) >= 3);
+  // A derived dark scheme keeps the link's hue, not the ink accent's grey.
+  assert.ok(toOklch(dark["--ui-text-link"])!.C > 0.08, "dark link is still a colour");
+  assert.ok(contrastRatio(dark["--ui-text-link"], dark["--ui-bg-base"]) >= AA_TEXT);
+
+  // Without a link, links follow the accent exactly as before.
+  const accentOnly = { ...inkBrand.colors };
+  delete accentOnly.link;
+  const plain = resolveTheme({ colors: accentOnly }, { scheme: "light" }).theme;
+  assert.ok(toOklch(plain["--ui-text-link"])!.C < 0.02, "an ink accent gives ink links");
+});
+
+test("an authored dark scheme without a link keeps the brand's link", () => {
+  const seed: ThemeSeed = {
+    colors: { ...THEME_ZERO.colors, accent: "#111111", link: "#1672C4" },
+    dark: { ...THEME_ZERO.dark!, accent: "#F4F4F4" },
+  };
+  const { theme } = resolveTheme(seed, { scheme: "dark" });
+  assert.ok(toOklch(theme["--ui-text-link"])!.C > 0.08, "the dark link is the brand's blue, not the light accent");
+  assert.ok(contrastRatio(theme["--ui-text-link"], theme["--ui-bg-base"]) >= AA_TEXT);
+  assert.deepEqual(validateSeed({ colors: { ...THEME_ZERO.colors, link: "red}<x" } }).map((issue) => issue.path), ["colors.link"]);
+});
+
+test("neutrals \"ink\" warms a white-on-white brand's steps with the ink's hue; the default leaves them grey", () => {
+  const warmSeed = STRESS_BRANDS[7]!.seed;
+  const defaultSeed: ThemeSeed = { ...warmSeed };
+  delete defaultSeed.neutrals;
+  const grey = resolveTheme(defaultSeed, { scheme: "light" }).theme;
+  assert.equal(grey["--ui-bg-hover"], shiftL("#ffffff", -0.05), "the default is unchanged: a neutral page means neutral steps");
+
+  const warm = resolveTheme(warmSeed, { scheme: "light" }).theme;
+  const ink = toOklch(warmSeed.colors.textPrimary)!;
+  assert.equal(warm["--ui-bg-surface"], "#ffffff", "the authored surface is untouched");
+  for (const token of ["--ui-bg-hover", "--ui-bg-active", "--ui-bg-selected"] as const) {
+    const step = toOklch(warm[token])!;
+    assert.ok(step.C >= ACHROMATIC_CHROMA * 3, `${token} ${warm[token]} is still grey`);
+    // At a hint of chroma (0.0065) 8-bit rounding moves hue ~10°: still warm.
+    assert.ok(hueGap(step.h, ink.h) < 15, `${token} hue ${step.h.toFixed(1)} is not the ink's ${ink.h.toFixed(1)}`);
+    assert.ok(Math.abs(step.L - toOklch(grey[token])!.L) < 0.003, `${token} changed lightness, not just temperature`);
+  }
+  assert.deepEqual(validateSeed({ ...warmSeed, neutrals: "warm" as "ink" }).map((issue) => issue.path), ["neutrals"]);
 });

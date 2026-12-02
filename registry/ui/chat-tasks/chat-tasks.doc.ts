@@ -13,8 +13,8 @@ export const chatTasksDoc = {
     { part: "header-glyph", slot: "chat-tasks-header-glyph", notes: "The 16px lane. ListBulleted (text-muted) while open or proposed. Folded it becomes the list's status: the held Working matrix (running), CheckCircle in success (complete), MinusCircle in muted (stopped). data-glyph says which. All four are kept in an IconSwap (data-slot icon-swap), so a fold cross-fades the list into the status." },
     { part: "title", slot: "chat-tasks-title", notes: "label-md 600 in text-primary, truncating. Folded and running, it gives way to the current task's label; the plan's name stays in the trigger's accessible name, visually hidden." },
     { part: "count", slot: "chat-tasks-count", notes: "caption in text-muted, tabular-nums, never shrinks. Holds a TextSwap, so a new count replaces the old in place. Caller-worded: \"2 of 5\", \"5 of 5 · 3 min\", \"Stopped at 2 of 5\", \"2 of 5 · revised\", \"5 steps · about 3 min\"." },
-    { part: "chevron", slot: "chat-tasks-chevron", notes: "ChevronDown 12, text-muted, rotating 180° while open — Accordion's and Chat Progress's recipe, and the direction the sheet draws. Absent while proposed." },
-    { part: "panel", slot: "chat-tasks-panel", notes: "The Collapsible panel holding the list. Its height eases open and shut (motionCollapsiblePanel), and it unmounts once folded. Its starting and ending styles take -mt-xs, so the card's gap-xs folds with it." },
+    { part: "chevron", slot: "chat-tasks-chevron", notes: "Running, complete and stopped only; a proposed plan has none. ChevronDown 12, text-muted, rotating 180° while open — Accordion's and Chat Progress's recipe, and the direction the sheet draws." },
+    { part: "panel", slot: "chat-tasks-panel", notes: "Running, complete and stopped only: the Collapsible panel holding the list. A proposed plan renders its list directly, with no panel. Its height eases open and shut (motionCollapsiblePanel), and it unmounts once folded. Its starting and ending styles take -mt-xs, so the card's gap-xs folds with it." },
     { part: "list", slot: "chat-tasks-list", notes: "An <ol> — a plan is ordered, and a screen reader is given the count and each position. Flush: no fill, no divider." },
     { part: "row", slot: "chat-tasks-row", notes: "An <li>: a 16px glyph lane, the label, an optional trailing lane. 32px minimum, px-md, gap-sm. data-task-status names the row's status (or \"proposed\"); data-new marks an added task; the current row carries aria-current=\"step\"." },
     { part: "glyph", slot: "chat-tasks-glyph", notes: "The row's lane. done: CheckCircle, success. current: StatusMatrix status=\"working\" size=\"md\" isHeld. pending: a 16px border-default ring. needs-you: the same ring in the warning ink. failed: CloseCircle, danger. skipped: MinusCircle, muted. All six are kept in an IconSwap (data-slot icon-swap); data-glyph names the one shown, so a status change cross-fades in place." },
@@ -76,7 +76,7 @@ ChatTasks  status="running" | "complete" | "stopped"
   dont: [
     "Do not use this for one turn's log. That is ChatProgress, which folds to a receipt; a plan is an object that outlives the turn.",
     "Do not strike through a done task. The glyph says done; a strikethrough makes the record of what happened harder to read.",
-    "Do not fold a proposed plan. It has no disclosure on purpose: the person who has to approve it must see it.",
+    "Do not fold a proposed plan. While status is proposed there is no disclosure on purpose — no chevron, no panel, the header is a plain div — because the person who has to approve it must see it. The chevron and panel appear once it runs.",
     "Do not restyle the card. It is ChatWidget's surface; a second elevated card drifts from the first.",
   ],
 

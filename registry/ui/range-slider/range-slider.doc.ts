@@ -14,7 +14,7 @@ export const rangeSliderDoc = {
     { part: "readout", slot: "slider-value", notes: "Both ends with a spaced en dash — \"1925 – 1972\" — tabular figures, --ui-text-primary. Equal ends collapse to one number. On by default." },
     { part: "control", slot: "slider-control", notes: "Slider's control, character for character: padded to the 24px target at sm/md and inset by half a thumb, so both thumbs' outer edges land on the control's edges at the extremes." },
     { part: "track", slot: "slider-track", notes: "--ui-bg-sunken; Slider's heights and radii by size." },
-    { part: "fill", slot: "slider-fill", notes: "FLAT --ui-bg-accent between the thumbs' centres, square at both ends (they run under the thumbs). Flat because a span has no direction — the gradient says 'more toward the end', which is true of one value and not of an interval. It is the gradient's own first stop." },
+    { part: "fill", slot: "slider-fill", notes: "FLAT --ui-bg-accent between the thumbs' centres, square at both ends (they run under the thumbs). Flat because a span has no direction — the gradient says 'more toward the end', which is true of one value and not of an interval. --ui-bg-accent is where Slider's --ui-gradient-accent fill starts, so the two fills share a colour; --ui-bg-accent-legible is only the thumbs' ring, on both." },
     { part: "thumbs", slot: "slider-thumb", notes: "Two of Slider's thumb, data-end=\"start\" | \"end\". Each holds its own input[type=range]. The thumb being moved, or hovered, lifts to --ui-shadow-md — only that one — and Base UI paints it above the other." },
     { part: "range-slider", slot: "range-slider", notes: "The label row: label and readout." },
   ],

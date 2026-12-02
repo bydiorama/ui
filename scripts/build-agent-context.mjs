@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 import { ROOT } from "./lib/manifest.mjs";
 import { classesIn, stripComments } from "./lib/classes.mjs";
 import { card, designView, effectViews, foundations, iconSvg, readTheme, sizeRecords, sizeRows, tokenGroups, tokensUsed, unknownStateTokens } from "./lib/agent-context.mjs";
-import { buildPatterns } from "./lib/patterns.mjs";
+import { buildPatterns, SITE_ORIGIN } from "./lib/patterns.mjs";
 import { COLOUR_ROLES } from "../packages/tokens/src/roles.ts";
 import { EFFECTS } from "../registry/lib/fx/fx.ts";
 import { EFFECT_DRAWINGS } from "./lib/effect-drawings.mjs";
@@ -24,13 +24,32 @@ const catalog = JSON.parse(readFileSync(join(ROOT, "apps/site/src/data/catalog.g
 const theme = readTheme(readFileSync(join(ROOT, "registry/themes/theme-zero/theme-zero.css"), "utf8"));
 const read = path => existsSync(join(ROOT, path)) ? readFileSync(join(ROOT, path), "utf8") : "";
 
-// The same command the site prints (apps/site/src/lib/install.ts).
-const install = name => `npx @bydiorama/ui add ${name}`;
+// The same command the site prints (apps/site/src/lib/install.ts), plus
+// whatever else the example imports from the registry: a card that installs
+// stat-tiles and imports Button left the copied example unresolved.
+const installable = new Set(catalog.items.map(item => item.name));
+const exampleParts = text => [...text.matchAll(/from\s+"@\/(?:ui|components\/blocks|lib)\/([\w-]+)"/g)].map(([, name]) => name)
+  .filter(name => installable.has(name) || name === "fx" || name === "shader");
+const install = (name, example = "") => `npx @bydiorama/ui add ${[...new Set([name, ...exampleParts(example)])].join(" ")}`;
 
 /** Names a source imports from griddy-icons, with any `as` alias dropped. */
 const griddyImports = text => [...text.matchAll(/import\s*\{([^}]+)\}\s*from\s*"griddy-icons"/g)]
   .flatMap(([, names]) => names.split(",").map(name => name.trim().split(/\s+as\s+/)[0]).filter(name => /^[A-Z]/.test(name)));
 const usedIcons = new Set();
+
+// Site-relative links resolve on the site and nowhere else: over MCP a
+// model cannot follow /components/x.md, and the parts it should read are
+// one ui_get away. Absolute for references, ui_get names for parts.
+const forMcp = (markdown) => markdown
+  .replace(/^Parts: (.+)$/m, (_, list) => `Parts (ui_get each): ${[...list.matchAll(/\[([^\]]+)\]/g)].map(([, name]) => name).join(", ")}`)
+  .replace(/(Reference|Full reference): \/components\//g, `$1: ${SITE_ORIGIN}/components/`)
+  .replace(/\(Markdown: \/components\//g, `(Markdown: ${SITE_ORIGIN}/components/`);
+
+// The docs cite ADRs, plan sections, issues and doc fields (knownGaps) a
+// model reading over MCP cannot open; "(ADR 0029)" sends it looking for a
+// file it does not have. The citation goes; the sentence stays.
+const INTERNAL = /\s*\((?:see |per |as in )?(?:ADR \d{4}[^()]*|(?:plan |CONVENTIONS |sheet )?§\s?[\w.]+[^()]*|issue #\d+[^()]*|#\d+[^()]*|knownGaps|needsDesign|ui-craft \d+|decided in review)\)/g;
+const withoutInternal = text => text.replace(INTERNAL, "").replace(/\s*[—–-]\s*see (?:knownGaps|needsDesign)\b\.?/g, ".").replace(/[;,]?\s*see (?:knownGaps|needsDesign)\b/gi, "").replace(/\s*See ADR \d{4}\./g, "").replace(/\s+per §[\w.]+/g, "").replace(/\.\./g, ".");
 
 const items = catalog.items.map(item => {
   // Authored states name tokens by hand; a typo would teach a drawing model
@@ -43,12 +62,19 @@ const items = catalog.items.map(item => {
   const records = sizeRecords(texts.join("\n"));
   const fallback = item.docs.props?.size?.default?.replace(/^["']|["']$/g, "");
   const { rows, covered } = sizeRows(records, theme, fallback);
-  const icons = [...new Set(texts.flatMap(griddyImports))].sort();
-  for (const name of icons) usedIcons.add(name);
+  // Glyphs the composition places in a slot (`icon={<Microphone/>}`) are
+  // part of what the design draws, though the component never imports them.
+  const placed = [...(item.docs.composition ?? "").matchAll(/<([A-Z]\w+)\s*\/>/g)].map(([, name]) => name)
+    .filter(name => existsSync(join(ROOT, `node_modules/griddy-icons/dist/icons/${name}/regular.js`)));
+  const icons = [...new Set([...texts.flatMap(griddyImports), ...placed])].sort();
+  const example = read(`apps/site/src/examples/${item.name}.tsx`);
+  // The example's glyphs are served too, so every icon a view shows is one
+  // ui_get can draw.
+  for (const name of [...icons, ...griddyImports(example)]) usedIcons.add(name);
   return {
     name: item.name, title: item.title, category: item.category, lead: item.lead,
-    code: card(item, { install: install(item.name), example: read(`apps/site/src/examples/${item.name}.tsx`) }),
-    design: designView(item, tokensUsed(classes, theme), undefined, { sizes: rows, covered, icons }),
+    code: withoutInternal(forMcp(card(item, { install: install(item.name, example), example }))),
+    design: withoutInternal(designView(item, tokensUsed(classes, theme), undefined, { sizes: rows, covered, icons })),
   };
 });
 
@@ -67,7 +93,7 @@ const icons = Object.fromEntries(iconNames.map(name => {
 const iconsNotice = `griddy-icons ${iconsPackage.version}, ${iconsPackage.license} License, Copyright (c) 2025 Griddy Icons.`;
 
 // The same records the site serves at /patterns/<name>.md, with the same install command.
-const patterns = buildPatterns(ROOT, { install }).map(({ name, kind, title, intent, markdown }) => ({ name, kind, title, intent, markdown }));
+const patterns = buildPatterns(ROOT, { install }).map(({ name, kind, title, intent, markdown }) => ({ name, kind, title, intent, markdown: forMcp(markdown) }));
 
 const data = `${JSON.stringify({ sourceHash: catalog.sourceHash, categories: catalog.categories, foundations: foundations(theme, COLOUR_ROLES), items, patterns, tokens: tokenGroups(theme), effects: effectViews(EFFECTS, EFFECT_DRAWINGS), icons, iconsNotice }, null, 2)}\n`;
 if (process.argv.includes("--check")) {

@@ -13,14 +13,18 @@ export const mediaToggleDoc = {
   ],
 
   composition: `
-<div class="relative">            the caller owns placement — bottom-end, inset space-lg
-├─ <video ref={video} autoPlay muted loop playsInline />
-└─ MediaToggle  target={video} pauseLabel playLabel size?
+<div className="relative">        the caller owns placement — bottom-end, inset space-lg
+├─ <video ref={videoRef} autoPlay muted loop playsInline />
+└─ MediaToggle  target={videoRef} pauseLabel playLabel size?
+
+Without a target, the caller drives the media itself:
+MediaToggle     isPaused onPausedChange pauseLabel playLabel
   `.trim(),
 
   props: {
     target: { type: "RefObject<HTMLMediaElement | null>", notes: "The element to drive. The toggle calls play()/pause() and follows the element's own play/pause events, so it never disagrees with the video. Omit it to handle onPausedChange yourself." },
     isPaused: { type: "boolean", notes: "Controlled state, with onPausedChange." },
+    onPausedChange: { type: "(isPaused: boolean) => void", notes: "Called with the new state on every press, and when a target's own play/pause events change it. Without a target this is the only output: the caller plays or pauses the media." },
     defaultIsPaused: { type: "boolean", notes: "Uncontrolled start. Omitted: playing, unless prefers-reduced-motion is set — then it pauses the target on mount and starts paused." },
     pauseLabel: { type: "string", required: true, notes: "The accessible name while playing. Name the thing: \"Pause background video\", not \"Pause\"." },
     playLabel: { type: "string", required: true, notes: "The accessible name while paused." },

@@ -67,7 +67,7 @@ DotPattern
   dont: [
     "Do not make the grid carry information. It measures 1.21:1 against bg-sunken by design — anything that must be read sits on the content above it.",
     "Do not wrap it in a positioned shim to place it — the component is already absolute inset 0; position the CONTAINER.",
-    "Do not reach for a raw hex to retint it. The two inks the design draws are border-subtle and border-default; a third colour is a design question for the sheet, not a call-site invention.",
+    "Do not reach for a raw hex to retint it. The two inks the design draws are --ui-border-subtle, the default, applied as text-edge-subtle, and --ui-border-default, applied as className=\"text-edge-default\"; a third colour is a design question for the sheet, not a call-site invention.",
     "Do not expect pointer events on it — the layer is pointer-events none so canvas interactions land on the container and content.",
   ],
 

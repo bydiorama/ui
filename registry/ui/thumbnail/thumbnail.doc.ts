@@ -22,7 +22,7 @@ export const thumbnailDoc = {
     { part: "frame", slot: "thumbnail-frame", notes: "The clipped tile: well, radius and the 1.5px inset hairline. Everything that takes the radius lives inside it." },
     { part: "image", slot: "thumbnail-image", notes: "A real <img>, so alt text exists and a broken URL degrades to it. Absent while isLoading." },
     { part: "loading", slot: "thumbnail-loading", notes: "role=status, named after the file. Replaces the picture rather than sitting over it." },
-    { part: "spinner", slot: "thumbnail-spinner", notes: "CSS, not an icon — griddy has no spinner glyph and check:icons forbids a private SVG. Stops under prefers-reduced-motion at the token layer." },
+    { part: "spinner", slot: "thumbnail-spinner", notes: "A 16px ring, centred: a --ui-stroke-hairline (1.5px) circle in --ui-border-subtle with its top quarter in --ui-text-muted, turning. Drawn in CSS, not an icon — griddy has no spinner glyph and check:icons forbids a private SVG. Under prefers-reduced-motion the ring stays and stops turning (`motion-safe:`), not through the token layer." },
     {
       part: "remove",
       slot: "thumbnail-remove",

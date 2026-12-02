@@ -11,11 +11,11 @@ export const chatQuestionnaireDoc = {
     { part: "root", slot: "chat-questionnaire", notes: "A column at gap-md, on the receiver's own ground. Carries data-mode, data-variant and data-answered." },
     { part: "question", slot: "chat-questionnaire-question", notes: "body-md 500 in text-ink-primary while open; body-sm in text-ink-muted once answered, because by then it is context rather than a question." },
     { part: "options", slot: "chat-questionnaire-options", notes: "role=\"group\", named by the question. A 400px-capped column of rows, or a four-across grid of tiles — options read as controls, and a 640-wide row of one sentence reads as prose." },
-    { part: "option", slot: "chat-questionnaire-option", notes: "A row: bg-base, radius-md, a 1.5px edge, px-md py-sm, body-sm 500. Chosen means border-edge-focus plus a check in the same blue and the fill UNCHANGED — Card Sorting's active card, verbatim." },
+    { part: "option", slot: "chat-questionnaire-option", notes: "A row: bg-base, radius-md, a 1.5px edge, px-md py-sm, body-sm 500. Chosen means border-edge-focus plus a check in the same blue and the fill UNCHANGED — Card Sorting's active card, verbatim. Keyboard focus uses the same blue but a different shape: an outline offset OUTSIDE the row, with no check, where a chosen row recolours its own 1.5px edge and gains the check." },
     { part: "tile", slot: "chat-questionnaire-tile", notes: "The library's AspectRatio at ratio=square over bg-media-floor, with its caption beneath — not a hand-rolled aspect box, so the frame clips, sizes its image from the outside and keeps a well behind it without the call site remembering to. Selection is a 2px outline on the TILE, outside the frame, so the photograph keeps its own edge; a 20px accent check badge sits in the corner." },
     { part: "check", slot: "chat-questionnaire-check", notes: "The chosen mark: 14px in border-focus on a row, a filled accent badge on a tile. The second channel beside the edge (SC 1.4.1)." },
     { part: "confirm", slot: "chat-questionnaire-confirm", notes: "Multi-select only: Button primary·md carrying the count, and an optional ghost·md Skip. Disabled while nothing is picked." },
-    { part: "answer", slot: "chat-questionnaire-answer", notes: "The receipt's Badge, selected. The filled accent is reserved for exactly three things — Send, Confirm and this." },
+    { part: "answer", slot: "chat-questionnaire-answer", notes: "The receipt's Badge, selected. The filled accent marks the commit and its record — Send, Confirm and this Badge — and, at small size, the 20px check badge on a chosen tile. An option itself never fills." },
   ],
 
   composition: `
@@ -54,7 +54,7 @@ options (tiles):   [{ id, label, src, alt }]
   ],
 
   dont: [
-    "Do not fill the chosen option. The accent is reserved for Send, Confirm and the answered Badge; an option that fills is as loud as the button that commits it, and it collides with hover.",
+    "Do not fill the chosen option. The accent fill is reserved for Send, Confirm, the answered Badge and a chosen tile's small check badge; an option that fills is as loud as the button that commits it, and it collides with hover.",
     "Do not add a Confirm to single-select. The tap IS the commit, and a second step for a one-tap answer is the thing this pattern exists to avoid.",
     "Do not mix rows and tiles in one question. The sheet draws two pickers, not a mix, and the union refuses it.",
     "Do not put this inside a ChatWidget container. It has no container by design — the question sits on the thread's own ground.",

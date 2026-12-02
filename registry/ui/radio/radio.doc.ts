@@ -24,7 +24,7 @@ export const radioDoc = {
       part: "options",
       slot: "radio-group-options",
       notes:
-        "The run of items. 8px apart vertically, stepping to 12 the moment any option carries a description; 24px apart horizontally. The step is a `has-*` pair rather than a prop — see props.orientation.",
+        "The run of items. Vertical items sit 8px apart, or 12px once any option carries a description. Horizontal items sit 24px apart. The step is a `has-*` pair rather than a prop — see props.orientation.",
     },
     {
       part: "option",

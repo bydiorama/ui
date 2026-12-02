@@ -9,7 +9,7 @@ export const tabsDoc = {
 
   anatomy: [
     { part: "root", slot: "tabs", notes: "The wrapper. className lands here (§5)." },
-    { part: "list", slot: "tabs-list", notes: "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 2px inset and a 32px height; ghost drops fill and edge entirely." },
+    { part: "list", slot: "tabs-list", notes: "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 3px inset on every side and no height of its own — the 24px tabs, the inset and the edge set it; ghost drops fill and edge entirely." },
     { part: "tab", slot: "tabs-tab", notes: "role=tab. min-h-6 for the target floor. Enclosed is flex-1, with its radius derived from the track radius minus padding and stroke, so brand corners remain concentric; ghost sizes to its label at radius-md, because there is no track to divide." },
     { part: "count", slot: "tabs-count", notes: "Optional number beside the label. A 16px circle — min-h as well as min-w, or one digit renders as a lozenge. 12px type, not the sheet's 11px." },
     { part: "panel", slot: "tabs-panel", notes: "role=tabpanel, paired with its tab both ways." },

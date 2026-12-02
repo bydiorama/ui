@@ -10,9 +10,9 @@ export const multiselectDoc = {
   anatomy: [
     { part: "root", slot: "multiselect", notes: "The field wrapper. className lands here (§5)." },
     { part: "label", slot: "multiselect-label", notes: "Names the trigger via aria-labelledby. On the trigger's text lane: its hairline plus its own inline padding, so it starts where the trigger's text does." },
-    { part: "trigger", slot: "multiselect-trigger", notes: "48px, radius-md — the SAME control surface as Input size lg, asserted as a relationship rather than as numbers. Its value takes Input's type step at every size (14 / 14 / 12px) from the size map alone; a hard-coded text-body-md after the map used to win the merge (#16)." },
+    { part: "trigger", slot: "multiselect-trigger", notes: "Input's control surface at the same size, asserted as a relationship rather than as numbers: 48 / 40 / 32px for lg / md / sm (lg is the default), radius-md. Its value takes Input's type step at every size (14 / 14 / 12px) from the size map alone; a hard-coded text-body-md after the map used to win the merge (#16)." },
     { part: "chips", slot: "multiselect-chips", notes: "The selection, as Badge components with real remove buttons. Hidden when empty." },
-    { part: "panel", slot: "multiselect-panel", notes: "The portalled list surface. radius-lg, bg-surface, hairline and shadow-md." },
+    { part: "panel", slot: "multiselect-panel", notes: "The portalled list surface: radius-md over a 4px inset, bg-surface, a 1px border-subtle edge and shadow-md, as Select's panel." },
     { part: "search", slot: "multiselect-search", notes: "Filters the list. Carries its own accessible name (\"Search <label>\")." },
     { part: "option", slot: "multiselect-option", notes: "A row. IS the control — it carries role=option, which is why it holds a checkbox VISUAL rather than a Checkbox component." },
   ],

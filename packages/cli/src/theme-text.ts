@@ -102,9 +102,15 @@ const TOKEN_GROUPS: Record<string, RegExp> = {
   stroke: /^--ui-(?:stroke|focus-ring-(?:width|offset))/,
   type: /^--ui-text-(?:display|title|body|label|caption|footnote|button|figure|dense)-[a-z]+$|^--ui-text-(?:caption|footnote|figure)$|^--ui-(?:font|weight)-/,
   "colour/text": /^--ui-text-(?!(?:display|title|body|label|caption|footnote|button|figure|dense)\b)/,
-  "colour/bg": /^--ui-bg-/,
-  "colour/border": /^--ui-border-/,
+  // The scrim and the focus ring's colour live beside the roles they
+  // belong with; design views named them and no group returned them.
+  "colour/bg": /^--ui-(?:bg-|scrim$)/,
+  "colour/border": /^--ui-(?:border-|focus-ring-color$)/,
   "colour/intent": /^--ui-intent-/,
+  "colour/data": /^--ui-data-/,
+  "colour/nav": /^--ui-nav-(?:bg|ink|border|hover-bg|active-bg|active-ink)/,
+  // Widths a layout reads: the nav column, the rail, a dialog, the content measure.
+  layout: /^--ui-(?:nav-(?:width|rail-width|rail-item-size|row-min-height)|dialog-width-|content-width)/,
   elevation: /^--ui-shadow-/,
 };
 
@@ -158,7 +164,10 @@ export function foundations(theme: ThemeText, roles: readonly ColourRoleLike[] =
     // Nested corners are derived, as Tabs derives its tab from its track:
     // a value between the steps there is on the system, not off it.
     const nested = label === "Radius" ? "; a corner inside another is the outer radius minus the inset between them" : "";
-    lines.push(`- ${label}: ${values.join(", ")}px (${prefix}{${present.join(",")}}${suffix})${nested}`);
+    // "Hairline" is the 1.5px token's name, and part notes also say it of
+    // a thin 1px edge; the views give the width, so say which is which.
+    const strokeUse = label === "Stroke" ? ": default for surfaces and dividers, hairline for fields and controls, thick for a selected edge" : "";
+    lines.push(`- ${label}: ${values.join(", ")}px (${prefix}{${present.join(",")}}${suffix})${nested}${strokeUse}`);
     if (label.startsWith("Fields")) lines.push(...fieldPairing(theme));
   }
   // Fluid roles list a range; the drawn size is its largest end.
@@ -171,6 +180,13 @@ export function foundations(theme: ThemeText, roles: readonly ColourRoleLike[] =
   // The first Inkling 2 Mini run read "never drawn by hand", found no way to
   // fetch a glyph, and drew its check by hand (bydiorama/ui-evals, 2026-12-01).
   lines.push("- Icons: griddy-icons, never drawn by hand: `ui_get icons/<Name>` gives the SVG to paste (`ui_get icons` lists them); 16px in every control slot");
+  // Code views and part notes name utilities, not variables. The emitter's
+  // renames (text → ink, border → edge, an intent's -bg → -subtle) were
+  // stated nowhere a model reads (packages/tokens/src/emit/tailwind.ts).
+  // Three import roots appeared across code views and none was stated; a
+  // model wrote @/ui/chart-card or the shadcn @/components/ui/button.
+  lines.push("- Code: components from @/ui/<name>, blocks from @/components/blocks/<name>, fx from @/lib/fx, a glyph from griddy-icons as `icon={<Check />}`. In a composition, `prop!` is required. A note's \"the sheet\" is the reference drawing");
+  lines.push("- Utilities: bg-X is --ui-bg-X, text-ink-X --ui-text-X, border-edge-X --ui-border-X, bg-danger-subtle and text-danger --ui-intent-danger-bg and -fg, p-md --ui-space-md");
   const colour = roles.length ? `\nColour: take every colour from a token, by its job.\n${colourRoleLines(roles).join("\n")}\n` : "";
   return `## Foundations\nDraw with these values. A size between them is off the system.\n${lines.join("\n")}\n${colour}`;
 }

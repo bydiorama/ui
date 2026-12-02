@@ -10,7 +10,7 @@
  * Diorama's own look is theme zero: this same shape, no special case.
  */
 
-/** The seven colours an author actually picks. */
+/** The seven colours an author actually picks, and an optional link colour. */
 export interface SeedColors {
   /** Page background. */
   bg: string;
@@ -24,8 +24,18 @@ export interface SeedColors {
   textMuted: string;
   /** Hairlines. */
   border: string;
-  /** The brand colour. Seeds every emphasis, link and focus role. */
+  /** The brand colour. Seeds every filled action and emphasis role, and the
+   *  link and focus roles unless `link` is set. Set it to the ink (as Mono
+   *  does) for an ink primary action. */
   accent: string;
+  /**
+   * The link and focus colour, when it is not the accent (ADR 0006, 2026-12
+   * amendment). A brand whose primary action is ink still wants coloured
+   * links; without this the link was the accent, so an ink button meant ink
+   * links. Floored at AA against the page like the accent-derived link, and
+   * a dark scheme without one of its own takes the light one, floored there.
+   */
+  link?: string;
 }
 
 export type NavStyle = "page" | "tinted" | "accent";
@@ -111,6 +121,17 @@ export interface ThemeSeed {
    * the app's own dark mode — exact rather than approximated.
    */
   dark?: SeedColors;
+  /**
+   * Where a pure-white (achromatic) surface's steps — hover, active,
+   * selected, sunken, elevated — take their hue (ADR 0006, 2026-12
+   * amendment). `page` (default) borrows the page's, so a warm page warms
+   * them and a neutral page leaves them grey on purpose. `ink` borrows the
+   * body ink's, for a brand drawn white on white whose greys are still warm:
+   * its borders and secondary text already derive from the ink, and this
+   * brings the fills along. Either way only hue moves, capped at a hint of
+   * chroma; lightness, and every measured floor, are unchanged.
+   */
+  neutrals?: "page" | "ink";
   typography?: SeedTypography;
   shape?: SeedShape;
   chrome?: SeedChrome;
@@ -233,6 +254,7 @@ export function validateSeed(seed: ThemeSeed): SeedValidationIssue[] {
       }
       checkValue(`${group}.${key}`, value);
     }
+    checkValue(`${group}.link`, colors.link);
   }
 
   checkValue("typography.fontBody", seed.typography?.fontBody);
@@ -260,6 +282,9 @@ export function validateSeed(seed: ThemeSeed): SeedValidationIssue[] {
   }
   checkNumber("typography.ratio", seed.typography?.ratio);
   checkNumber("chrome.contentWidthPx", seed.chrome?.contentWidthPx);
+  if (seed.neutrals !== undefined && !["page", "ink"].includes(seed.neutrals)) {
+    issues.push({ path: "neutrals", severity: "error", message: "must be page or ink" });
+  }
   if (seed.shape?.controlShape !== undefined && !["soft", "full"].includes(seed.shape.controlShape)) {
     issues.push({ path: "shape.controlShape", severity: "error", message: "must be soft or full" });
   }

@@ -68,10 +68,10 @@ Presence (kind?, appear?)
     "Use collapse inside lists, so the rows below glide instead of jumping.",
   ],
   dont: [
-    "Wrap a Popover, Modal, Sheet, Drawer, Select, Menu or Toast. They mount and unmount through the behaviour layer with their own motion, and would animate twice.",
-    "Put your own transition on the item. Presence owns `transition` on it, and two transition declarations on one element do not combine — one silently wins.",
-    "Pass a component that does not forward className and ref to its DOM node. Nothing will animate, and the leaving item will stay until its (absent) exit ends — immediately.",
-    "Use it to announce anything. Presence is silent; announcements belong in a live region the caller owns.",
+    "Do not wrap a Popover, Modal, Sheet, Drawer, Select, Menu or Toast. They mount and unmount through the behaviour layer with their own motion, and would animate twice.",
+    "Do not put your own transition on the item. Presence owns `transition` on it, and two transition declarations on one element do not combine — one silently wins.",
+    "Do not pass a component that does not forward className and ref to its DOM node. Nothing will animate, and the leaving item will stay until its (absent) exit ends — immediately.",
+    "Do not use it to announce anything. Presence is silent; announcements belong in a live region the caller owns.",
   ],
 
   a11y: {

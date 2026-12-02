@@ -42,8 +42,10 @@ test("theme zero's foundations stay short enough to open every index", () => {
   assert.match(text, /Type sizes: 48, 32, 24, 20, 16, 14, 13, 12px/);
   // 877 after round 1 of the evals added the field pairing, nested radii and
   // icons; about 940 once the icons line said how to fetch a glyph (the
-  // Inkling 2 Mini run). The cap keeps it from growing without a reason.
-  assert.ok(text.length < 1000, `${text.length} characters`);
+  // Inkling 2 Mini run); about 1,420 once the coherence review stated the
+  // import roots, the utility names and what each stroke is for, which no
+  // view said (2026-12-02). The cap keeps it from growing without a reason.
+  assert.ok(text.length < 1500, `${text.length} characters`);
 });
 
 test("colour role lines name the family, its tokens, its job, what it is not for and the ink", () => {

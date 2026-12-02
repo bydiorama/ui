@@ -108,7 +108,9 @@ Three things stood in the way:
   tinted ground, a reading column) and are reviewed on a device first.
 - **New seed knobs.** In order: ink as the primary action with a separate
   link colour; label case and tabular figures; deriving warm greys over a
-  pure-white surface. Each amends ADR 0006 when it is built.
+  pure-white surface. Each amends ADR 0006 when it is built. The link colour
+  and `neutrals` were built on 2026-12-02 (ADR 0006's amendment); tabular
+  figures need no knob; label case waits on which labels are eyebrows.
 - **Product roles,** such as a colour for an AI agent, stay in products.
 - **Website patterns** (hero, features, pricing) on the gradient ground.
 

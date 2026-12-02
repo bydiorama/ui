@@ -20,7 +20,7 @@ export const toastDoc = {
 
   composition: `
 Toast.Provider               limit? timeout?          — once, around the app
-├─ <App/>                    anywhere below: useToast().add({ title, description, type, action })
+├─ <App/>                    anywhere below: useToast().add({ title, description, type, action, priority, timeout })
 └─ Toast.Viewport            label! dismissLabel! container?
    └─ (renders the stack — per-toast anatomy is not public API)
   `.trim(),
@@ -39,18 +39,18 @@ Toast.Provider               limit? timeout?          — once, around the app
     limit: { type: "number", default: "3", notes: "Visible toasts before the oldest is hidden — kept mounted, inert, at opacity 0, so it can return if the stack shrinks." },
     timeout: { type: "number", default: "5000", notes: "Default auto-dismiss in ms; 0 never auto-dismisses. Paused while the viewport is hovered or focused and while the window is blurred (Base UI behaviour)." },
     "useToast()": {
-      type: "() => ToastManager",
-      notes: "add / close / update / promise, restated so no Base UI type reaches a consumer signature (ADR 0012). promise() runs one toast through loading → success/danger. add() with an existing id updates in place and resets the clock.",
+      type: "{ add(options: ToastOptions): string; close(id?: string): void; update(id: string, options): void; promise(promise, { loading, success, error }): Promise }",
+      notes: "Returns the manager object itself, not a function: call useToast().add({ … }). add / close / update / promise, restated so no Base UI type reaches a consumer signature (ADR 0012). promise() runs one toast through loading → success/danger. add() with an existing id updates in place and resets the clock.",
     },
     type: {
       type: '"info" | "success" | "warning" | "danger" | "loading"',
-      notes: "Omit for the plain, glyph-less toast. The glyph is the ONLY thing intent changes — the surface never tints, so a stack of mixed types does not read as a traffic light. `danger` is this library's name (shared with Banner/Button); Base UI's promise() stamps `error`, which renders identically.",
+      notes: "A field of the options object passed to add() or update(), not a component prop. Omit for the plain, glyph-less toast. The glyph is the ONLY thing intent changes — the surface never tints, so a stack of mixed types does not read as a traffic light. `danger` is this library's name (shared with Banner/Button); Base UI's promise() stamps `error`, which renders identically.",
     },
     action: {
       type: "{ label: string; onClick: () => void }",
-      notes: "Rendered as Button secondary · md through Base UI's actionProps, so screen readers hear it with the announcement. Runs onClick, then dismisses — an action that should keep the toast open belongs on a surface with room for it.",
+      notes: "A field of the options object passed to add(). Rendered as Button secondary · md through Base UI's actionProps, so screen readers hear it with the announcement. Runs onClick, then dismisses — an action that should keep the toast open belongs on a surface with room for it.",
     },
-    priority: { type: '"low" | "high"', default: '"low"', notes: "low announces politely; high assertively — reserve it for danger. Only the title and description strings are announced, so keep both plain text." },
+    priority: { type: '"low" | "high"', default: '"low"', notes: "A field of the options object passed to add() or update() — add({ title, priority: \"high\" }) — not a prop on Provider or Viewport. low announces politely; high assertively — reserve it for danger. Only the title and description strings are announced, so keep both plain text." },
   },
 
   do: [

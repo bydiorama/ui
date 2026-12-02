@@ -44,7 +44,7 @@ Status line (caller-owned)
   dont: [
     "Do not use it as a generic page spinner: it is the chat run's status, and its shapes mean specific kinds of wait.",
     "Do not animate two matrices in one turn — two moving signals compete for the same glance.",
-    "Do not use progress without a real measurement; a value that is a guess is Working.",
+    "Do not use status=\"progress\" without a real measurement; a value that is a guess is status=\"working\". (These are the matrix's status values, not the Progress component.)",
   ],
 
   a11y: {

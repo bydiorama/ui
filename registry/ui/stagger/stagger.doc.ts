@@ -57,9 +57,9 @@ Stagger (kind?: "rise" | "fade")
     "Wrap the items directly — Stagger renders no element, so it works inside a <ul> or a grid.",
   ],
   dont: [
-    "Stagger a list that re-sorts, filters or pages. That is routine, and waiting on it is friction.",
-    "Nest Staggers to cascade sections; one group, one rhythm.",
-    "Set an inline transition-delay on an item — Stagger owns it while the item enters.",
+    "Do not stagger a list that re-sorts, filters or pages. That is routine, and waiting on it is friction.",
+    "Do not nest Staggers to cascade sections; one group, one rhythm.",
+    "Do not set an inline transition-delay on an item — Stagger owns it while the item enters.",
   ],
 
   a11y: {

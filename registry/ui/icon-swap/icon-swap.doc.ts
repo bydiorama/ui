@@ -62,9 +62,9 @@ IconSwap (icons: Record<name, element>, show: name)
     "Pair it with TextSwap when a Button changes its icon and its words together — the timings match.",
   ],
   dont: [
-    "Rely on the glyph to say what happened. IconSwap is aria-hidden on purpose.",
-    "Swap a decorative icon for variety. A glyph that changes is read as a state change.",
-    "Put a spinner in it for a busy state — Button owns its busy spinner.",
+    "Do not rely on the glyph to say what happened. IconSwap is aria-hidden on purpose.",
+    "Do not swap a decorative icon for variety. A glyph that changes is read as a state change.",
+    "Do not put a spinner in it for a busy state — Button owns its busy spinner.",
   ],
 
   a11y: {

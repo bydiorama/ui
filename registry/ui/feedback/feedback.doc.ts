@@ -52,9 +52,9 @@ const { ref, shake } = useShake<HTMLInputElement>();
     "Render SuccessCheck when success happens; it plays on mount.",
   ],
   dont: [
-    "Shake to draw attention to something the person did not just do, or on every keystroke.",
-    "Use a check or a shake as the only feedback — both are decorative.",
-    "Loop either. They are one-shots; a loop is the effects layer's job.",
+    "Do not shake to draw attention to something the person did not just do, or on every keystroke.",
+    "Do not use a check or a shake as the only feedback — both are decorative.",
+    "Do not loop either. They are one-shots; a loop is the effects layer's job.",
   ],
 
   a11y: {

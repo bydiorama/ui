@@ -21,7 +21,7 @@ export const headerDoc = {
 
   composition: `
 Header
-├─ Header.Start          <a href="/" aria-label="… home">  <button aria-label="Back">
+├─ Header.Start?         <a href="/" aria-label="… home">  <button aria-label="Back">
 ├─ Header.Spacer
 ├─ Header.Nav            label (required)
 │  └─ Header.Item        href? isCurrent? icon? trailing?

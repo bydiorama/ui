@@ -56,9 +56,9 @@ TextSwap (children: string)
     "Let the label carry the state: Saved, not a tick alone.",
   ],
   dont: [
-    "Swap paragraphs or wrapping text. A changing block is new content; use Presence.",
-    "Rely on it to announce a change. The words are exposed at once, but a status nobody is focused on needs the caller's own live region.",
-    "Wrap a Button's busy label — Button owns its busy state, spinner and label.",
+    "Do not swap paragraphs or wrapping text. A changing block is new content; use Presence.",
+    "Do not rely on it to announce a change. The words are exposed at once, but a status nobody is focused on needs the caller's own live region.",
+    "Do not wrap a Button's busy label — Button owns its busy state, spinner and label.",
   ],
 
   a11y: {

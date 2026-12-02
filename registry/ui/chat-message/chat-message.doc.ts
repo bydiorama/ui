@@ -9,11 +9,11 @@ export const chatMessageDoc = {
 
   anatomy: [
     { part: "sender root", slot: "chat-message", notes: "data-role=\"sender\", data-status. Column, items-end, gap-xs. Declares --ui-chat-message-bubble-max-width (75%)." },
-    { part: "bubble", slot: "chat-message-bubble", notes: "bg-elevated, radius-lg, no tail, no border, no avatar and no timestamp inside. px-lg py-md at md, px-md py-sm at sm. body 400 at leading-normal in text-ink-primary." },
+    { part: "bubble", slot: "chat-message-bubble", notes: "bg-elevated, radius-lg, no tail, no border, no avatar and no timestamp inside. px-lg py-md at md, px-md py-sm at sm. Type is body-md at md and body-sm at sm, in text-ink-primary, with the leading set to --ui-leading-normal (1.35) at both sizes rather than the role's own." },
     { part: "attachments", slot: "chat-message-attachments", notes: "Inside the bubble, above the text, gap-xs — a Thumbnail.Group. Sent tiles carry no remove control: the message is gone." },
     { part: "status", slot: "chat-message-status", notes: "The caption under the bubble, and the ONLY channel carrying delivery state — the bubble's fill never moves. text-ink-muted while sending or queued, medium text-danger when failed." },
     { part: "receiver root", slot: "chat-message", notes: "data-role=\"receiver\", data-streaming. group/chat-message — named, so a message nested inside a widget cannot reveal its parent's actions." },
-    { part: "body", slot: "chat-message-body", notes: "No container. body 400 at leading-relaxed (155%) — the looser leading is the receiver's signature and the reason it needs none. Rich blocks stack at gap-lg, which IS --ui-space-stack-md." },
+    { part: "body", slot: "chat-message-body", notes: "No container. Type is body-md at md, at that role's own 1.55 leading — looser than the sender's 1.35, which is the receiver's signature and the reason it needs none. At sm it is body-sm at that role's 1.35, the same leading as the sender. Rich blocks stack at gap-lg, which IS --ui-space-stack-md." },
     { part: "error", slot: "chat-message-error", notes: "The failure block INSIDE the message, under whatever partial answer arrived — bg-danger-subtle, radius-md, px-md py-sm, body-sm in text-ink-on-danger-subtle, with a danger·sm Retry. role=\"status\", announced politely." },
     { part: "actions", slot: "chat-message-actions", notes: "The ghost icon row, revealed on message hover AND on focus-within, forced visible on a device with no hover. Withheld entirely while streaming." },
     { part: "meta", slot: "chat-message-meta", notes: "Caption in text-ink-muted at the trailing end of the actions row — agent name and relative time. Appears with the row." },

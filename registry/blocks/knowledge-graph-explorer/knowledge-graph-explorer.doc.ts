@@ -21,7 +21,10 @@ export const knowledgeGraphExplorerDoc = {
   ],
 
   composition: `
-KnowledgeGraphExplorer        label · description · nodes · edges · types · onExpandRequest?
+KnowledgeGraphExplorer        label · description · nodes · edges · types · defaultSelected? · onExpandRequest?
+│                             nodes: { id, label, type?, description? }[] — type is a key of types
+│                             edges: { id, source, target, label? }[]
+│                             types: { [key]: { label, slot: 1–8, glyph? } }
 ├─ Combobox                   search over the loaded entities, grouped by type
 ├─ Checkbox × types           the type filter, with counts
 ├─ nav (history)              the steps so far; earlier ones go back
@@ -35,11 +38,13 @@ KnowledgeGraphExplorer        label · description · nodes · edges · types ·
     description: { type: "string", required: true, notes: "The takeaway, read before the drawing." },
     nodes: { type: "GraphNode[]", required: true, notes: "What is loaded so far — the neighbourhoods explored, not the store." },
     edges: { type: "GraphEdge[]", required: true },
-    types: { type: "Record<string, NetworkType>", required: true, notes: "Every type's name, pinned slot and glyph. The filter lists them in this order." },
+    types: { type: "Record<string, { label: string; slot: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8; glyph?: ReactElement }>", required: true, notes: "Every type's name, pinned slot and glyph. The filter lists them in this order." },
     total: { type: "number", notes: "How many entities the store holds, for \"7 of 1,284 shown\". Default: nodes.length." },
     hiddenNeighbours: { type: "Record<string, number>", notes: "Relations per node that exist but are not loaded: the canvas chip, the panel's count, and the announcement." },
     onExpandRequest: { type: "(node) => void", notes: "Load the node's neighbourhood and append it. The nodes already drawn stay where they are." },
     selected: { type: "string | null", notes: "Controlled selection, with onSelect; defaultSelected for uncontrolled. The history starts from defaultSelected." },
+    defaultSelected: { type: "string | null", default: "null", notes: "Uncontrolled starting selection: a node id. The detail panel opens on it and the history starts from it." },
+    onSelect: { type: "(node: GraphNode | null) => void", notes: "Fires with the newly selected node, or null when the panel is closed." },
     renderer: { type: "NetworkRenderer", notes: "Passed to Network: NetworkCanvas for a store that can load past 2,000 elements." },
     height: { type: "number", default: "456" },
     "…labels": { type: "string", notes: "searchLabel, searchPlaceholder, filterLabel, historyLabel, relationsLabel, linkedFromLabel, expandLabel, closeLabel, detailsLabel, tableLabel, inferredLabel, emptyDetailText, shownText: every user-visible string is a prop." },

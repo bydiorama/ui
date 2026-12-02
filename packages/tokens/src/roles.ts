@@ -38,7 +38,9 @@ export const COLOUR_ROLES: readonly ColourRole[] = [
     name: "Accent",
     tokens: ["--ui-bg-accent*", "--ui-text-on-accent"],
     match: /^--ui-(?:bg-accent(?:-[a-z-]+)?|text-on-accent|gradient-accent)$/,
-    use: "The one accent: primary button, checked checkbox, radio and switch, selected date. -legible where it stands alone on a surface (progress fill, icon); -subtle for a selected row",
+    // A selected date and a selected table row are -subtle (calendar.tsx,
+    // table.tsx); the index once listed the date under the plain accent.
+    use: "The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row",
     notFor: "status or decoration",
     pairs: [["--ui-bg-accent", "--ui-text-on-accent"], ["--ui-bg-accent-subtle", "--ui-text-primary"]],
   },
@@ -48,7 +50,10 @@ export const COLOUR_ROLES: readonly ColourRole[] = [
     match: /^--ui-(?:intent-[a-z-]+|bg-danger-solid|text-on-danger-(?:solid|subtle))$/,
     use: "Status only: messages, badges, validation, a destructive button",
     notFor: "a checked control, a primary action, progress or decoration",
-    ink: "each -fg on its -bg, --ui-text-on-danger-solid on --ui-bg-danger-solid",
+    // The danger button and badge set --ui-text-on-danger-subtle on the
+    // danger -bg (button.tsx, badge.tsx); "each -fg on its -bg" alone sent a
+    // model to -fg there.
+    ink: "each -fg on its -bg (a danger button or badge label takes --ui-text-on-danger-subtle), --ui-text-on-danger-solid on --ui-bg-danger-solid",
     pairs: [
       ["--ui-intent-success-bg", "--ui-intent-success-fg"],
       ["--ui-intent-warning-bg", "--ui-intent-warning-fg"],
@@ -65,17 +70,29 @@ export const COLOUR_ROLES: readonly ColourRole[] = [
     notFor: "buttons, borders, chips, row edges or decoration",
   },
   {
+    // The page's own ink as a fill. Emphasis was listed here as "a dark
+    // band, a tooltip", which held in theme zero only: emphasis derives from
+    // the accent, so under a brand it is the brand colour (#1672C4 in
+    // Hockney) and a model drew it dark.
     name: "Inverse",
-    tokens: ["--ui-bg-inverse*", "--ui-text-inverse*", "--ui-bg-emphasis*", "--ui-text-on-emphasis"],
-    match: /^--ui-(?:bg-inverse(?:-[a-z]+)?|text-inverse(?:-[a-z]+)?|bg-emphasis(?:-[a-z]+)?|text-on-emphasis)$/,
-    use: "A dark band, a tooltip, a strong secondary button",
-    pairs: [["--ui-bg-inverse", "--ui-text-inverse"], ["--ui-bg-emphasis", "--ui-text-on-emphasis"]],
+    tokens: ["--ui-bg-inverse*", "--ui-text-inverse*"],
+    match: /^--ui-(?:bg-inverse(?:-[a-z]+)?|text-inverse(?:-[a-z]+)?)$/,
+    use: "The page's ink as a fill: a dark band, the inverse button. It inverts with the scheme",
+    pairs: [["--ui-bg-inverse", "--ui-text-inverse"]],
+  },
+  {
+    name: "Emphasis",
+    tokens: ["--ui-bg-emphasis*", "--ui-text-on-emphasis"],
+    match: /^--ui-(?:bg-emphasis(?:-[a-z]+)?|text-on-emphasis)$/,
+    use: "A tooltip's fill. The ink in theme zero and the accent under a brand, so take it from the token",
+    notFor: "a dark band or a ground for media (inverse and media are)",
+    pairs: [["--ui-bg-emphasis", "--ui-text-on-emphasis"]],
   },
   {
     name: "Media",
     tokens: ["--ui-bg-media*", "--ui-text-on-media*"],
     match: /^--ui-(?:bg-media(?:-[a-z]+)?|text-on-media(?:-[a-z]+)?)$/,
-    use: "Captions and controls over photos and video",
+    use: "Over photos and video: media as a control's fill and, at 72%, a caption scrim; media-floor is that scrim as an opaque colour, the ground to draw on-media ink against",
     pairs: [["--ui-bg-media-floor", "--ui-text-on-media"]],
   },
   {
@@ -93,20 +110,22 @@ export const COLOUR_ROLES: readonly ColourRole[] = [
     // Textarea, Combobox, DatePicker); control is the unchecked checkbox and
     // radio. The first eval index said "control for a field" and every MCP run
     // drew field edges in it (bydiorama/ui-evals, round 1).
-    use: "Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio, strong for emphasis and an off switch, focus for the focus ring",
+    use: "Edges: subtle for dividers, cards and a resting field (default when hovered), control for an unchecked checkbox or radio and an outline button's ring, strong for an edge that must stand out and an off switch, focus for a focused field's edge, --ui-focus-ring-color for the 2px ring outside it",
   },
   {
     name: "Text",
-    tokens: ["--ui-text-primary", "--ui-text-secondary", "--ui-text-muted", "--ui-text-link*"],
+    tokens: ["--ui-text-primary", "--ui-text-secondary", "--ui-text-muted", "--ui-text-placeholder", "--ui-text-disabled", "--ui-text-link*"],
     match: /^--ui-text-(?:primary|secondary|muted|disabled|placeholder|link(?:-hover)?|on-muted)$/,
-    use: "Ink on surfaces: primary for content, secondary for support, muted for metadata, placeholder, disabled, link",
+    // Each job named with its own token: "muted for metadata, placeholder,
+    // disabled, link" read as muted being the link colour.
+    use: "Ink on surfaces: primary for content, secondary for support, muted for metadata; placeholder, disabled and link each take their own token",
     notFor: "fills",
   },
   {
     name: "Surface",
-    tokens: ["--ui-bg-base", "--ui-bg-surface", "--ui-bg-elevated", "--ui-bg-sunken", "--ui-bg-field"],
+    tokens: ["--ui-bg-base", "--ui-bg-surface", "--ui-bg-elevated", "--ui-bg-sunken", "--ui-bg-field", "--ui-bg-hover", "--ui-bg-selected"],
     match: /^--ui-(?:bg-[a-z-]+|gradient-brand)$/,
-    use: "Page, panels, cards, fields, and rows when hovered or selected",
+    use: "Page (base), panels (surface), cards (elevated), wells (sunken), fields (field); hover for a hovered row, selected for a chosen tab or diagram node",
   },
 ];
 

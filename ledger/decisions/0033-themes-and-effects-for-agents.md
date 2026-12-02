@@ -1,6 +1,6 @@
-# 0033 — Themes and effects for agents: presets, a project theme, owned files
+# 0033 — Themes and effects for agents: presets, a project theme, the project's files
 
-**Status:** proposed · 2026-12-01 · extends ADR 0031 (the MCP server learns
+**Status:** accepted · 2026-12-02 · extends ADR 0031 (the MCP server learns
 themes, effects and the project it serves), ADR 0006 (a preset is a seed;
 no per-token overrides) and ADR 0022 (effects reach models that draw).
 
@@ -21,9 +21,9 @@ Three things stood in the way:
   `@bydiorama/tokens` from a bydiorama/ui checkout, because the package is
   unpublished (issue #30) and ships TypeScript source. A model with only MCP,
   or a consumer with only npm, cannot turn a seed into values.
-- **No project.** Once installed, the system is the consumer's code: the
-  theme stylesheet and every component are files in their project, which
-  they may edit (ADR 0001). The server knows none of it. It describes the
+- **No project.** Once installed, the theme stylesheet and every component
+  are copied as source into the consumer's project, where they may be
+  adapted (ADR 0001). The server knows none of it. It describes the
   library as shipped, so a model drawing for a branded project, or one whose
   Button was forked, reads values that project does not use.
 
@@ -51,7 +51,8 @@ Three things stood in the way:
    `ui.config.json` exists. Without it, the project's theme is the installed
    `theme-zero-css` file, found through `ui.lock.json`.
 
-4. **The project's files are the truth.** The consumer owns them. Run in a
+4. **The project's files are the truth.** They are what the app renders,
+   adaptations included. Run in a
    project, or given `--project <path>` in an MCP client's configuration (LM
    Studio does not start servers in the project), the server reads the
    project's theme stylesheet, not the preset it came from, and serves its
@@ -59,7 +60,8 @@ Three things stood in the way:
    design view. A hand edit to the stylesheet is therefore what a model
    draws with. One reader serves both stylesheets: the functions that build
    the data from theme zero's (`packages/cli/src/theme-text.ts`, re-exported
-   by `scripts/lib/agent-context.mjs`) read the project's at start. A component whose files differ from the hashes in
+   by `scripts/lib/agent-context.mjs`) read the project's at start. A
+   component whose files differ from the hashes in
    `ui.lock.json` gets a line in its views saying it is modified in this
    project and naming the file to read; the shipped description may no
    longer hold. The server never writes to the project: setting a theme is

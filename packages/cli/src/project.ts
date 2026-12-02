@@ -2,9 +2,9 @@
  * The project the MCP server answers for (ADR 0033): its theme stylesheet and
  * the components it has changed. Read once, at start, and never written.
  *
- * Once installed, the system is the consumer's code (ADR 0001). A stylesheet
- * they edited is what their app renders, so its values are what a model
- * draws with; a component they changed may no longer match the shipped
+ * Once installed, the system is source in the consumer's project, which they
+ * may adapt (ADR 0001). An edited stylesheet is what their app renders, so
+ * its values are what a model draws with; a component they changed may no longer match the shipped
  * description, so its views say so and name the file.
  */
 

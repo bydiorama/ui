@@ -39,13 +39,16 @@ test("type sizes take the largest end of a fluid role and skip weights and leadi
 test("theme zero's foundations stay short enough to open every index", () => {
   const text = foundations(readTheme(readFileSync(join(ROOT, "registry/themes/theme-zero/theme-zero.css"), "utf8")));
   assert.match(text, /Typeface: Aspekta/);
-  assert.match(text, /Type sizes: 48, 32, 24, 20, 16, 14, 13, 12px/);
+  assert.match(text, /Type sizes: 48, 32, 24, 20, 16, 14, 13, 12px \(roles and weights in tokens\/type\), letter spacing -0\.02em; in sentence case and upright: no role is set in capitals or italic/);
+  assert.match(text, /- Typeface: Aspekta \(--ui-font-body, --ui-font-display\), for all text/);
   // 877 after round 1 of the evals added the field pairing, nested radii and
   // icons; about 940 once the icons line said how to fetch a glyph (the
   // Inkling 2 Mini run); about 1,420 once the coherence review stated the
   // import roots, the utility names and what each stroke is for, which no
-  // view said (2026-12-02). The cap keeps it from growing without a reason.
-  assert.ok(text.length < 1500, `${text.length} characters`);
+  // view said (2026-12-02); about 1,560 once the to-do run's tracked
+  // capitals and italics showed that case, slope and tracking were stated
+  // nowhere (2026-12-02). The cap keeps it from growing without a reason.
+  assert.ok(text.length < 1600, `${text.length} characters`);
 });
 
 test("colour role lines name the family, its tokens, its job, what it is not for and the ink", () => {

@@ -233,7 +233,7 @@
           ],
           "hex": "#1d1b19"
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration. Goes on --ui-bg-accent.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon), as a mark and never as text: accent-coloured text is --ui-text-link; -subtle for a selected date or table row. Not for status or decoration. Goes on --ui-bg-accent.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-text-on-accent"
@@ -707,7 +707,7 @@
           ],
           "hex": "#9edbf3"
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration. Text and icons on it: --ui-text-on-accent.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon), as a mark and never as text: accent-coloured text is --ui-text-link; -subtle for a selected date or table row. Not for status or decoration. Text and icons on it: --ui-text-on-accent.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent"
@@ -725,7 +725,7 @@
           ],
           "hex": "#79b8d3"
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon), as a mark and never as text: accent-coloured text is --ui-text-link; -subtle for a selected date or table row. Not for status or decoration.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent-hover"
@@ -743,7 +743,7 @@
           ],
           "hex": "#5799b1"
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon), as a mark and never as text: accent-coloured text is --ui-text-link; -subtle for a selected date or table row. Not for status or decoration.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent-active"
@@ -762,7 +762,7 @@
           "hex": "#9edbf3",
           "alpha": 0.1
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration. Text and icons on it: --ui-text-primary.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon), as a mark and never as text: accent-coloured text is --ui-text-link; -subtle for a selected date or table row. Not for status or decoration. Text and icons on it: --ui-text-primary.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent-subtle"
@@ -781,7 +781,7 @@
           "hex": "#9edbf3",
           "alpha": 0.16
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon), as a mark and never as text: accent-coloured text is --ui-text-link; -subtle for a selected date or table row. Not for status or decoration.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent-subtle-hover"
@@ -799,7 +799,7 @@
           ],
           "hex": "#9edbf3"
         },
-        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon), as a mark and never as text: accent-coloured text is --ui-text-link; -subtle for a selected date or table row. Not for status or decoration.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-bg-accent-legible"
@@ -1046,7 +1046,7 @@
             "position": 1
           }
         ],
-        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon); -subtle for a selected date or table row. Not for status or decoration. The CSS direction and interpolation are in the source value; the format records stops only.",
+        "$description": "Accent. The one accent: primary button, checked checkbox and radio. -legible where it stands alone on a surface (switch track, progress fill, icon), as a mark and never as text: accent-coloured text is --ui-text-link; -subtle for a selected date or table row. Not for status or decoration. The CSS direction and interpolation are in the source value; the format records stops only.",
         "$extensions": {
           "bydiorama.ui": {
             "css": "--ui-gradient-accent",

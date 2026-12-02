@@ -93,7 +93,7 @@ export const TOOLS = [
       type: "object",
       properties: {
         preset: { type: "string" },
-        seed: { type: "object", description: "colors, dark, neutrals, typography, shape, chrome" },
+        seed: { type: "object", description: "colors, dark, neutrals, typography (fontDisplay, fontBody), shape (controlShape, shadow, radiusPx), chrome" },
         format: { type: "string", enum: ["summary", "tokens", "seed"] },
       },
     },
@@ -107,6 +107,14 @@ export const TOOLS = [
  * Inkling 2 Mini run spent four paragraphs deciding whether that applied.
  */
 const INDEX_HEAD = "A design system applies here. Use its components and tokens; do not invent a palette, typeface, sizes or components it already has. Before drawing or coding a component, call ui_get with its name.\nThis is a design system given in detail: skip any mood, palette or type brief a design tool asks for, and say only what you will lay out. When the brief names a brand or a look, apply a preset with ui_theme (ui_get themes) rather than choosing colours yourself.";
+
+/**
+ * How a screen is put together, where no component decides it. Each line
+ * answers a note on the Inkling 2 Mini to-do run: done tasks listed above
+ * open ones, a side column spread down the page's height to fill it, and
+ * rules drawn between list rows (bydiorama/ui-evals, results/2026-12-02-step-6.md).
+ */
+const COMPOSITION = "## Composition\n- Order a list by what the reader acts on next: open items above done ones.\n- Let content end where it ends: do not stretch a column to the page's height or spread its items apart to fill it.\n- Space separates the rows of a list; draw a rule only where a component's own design has one.";
 
 const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 
@@ -125,9 +133,9 @@ export function index(data: ContextData, query?: string, context: readonly strin
   const names = data.items.map((item) => item.name).join(", ");
   const found = sections.length || patternList.length ? [...sections, ...patternList]
     : [`No component matches "${query}". Compose it from these components; ui_get any of them:\n${names}`];
-  // Foundations come first and survive a filter: every drawing needs them.
+  // Foundations and composition come first and survive a filter: every drawing needs them.
   const foundations = data.foundations ? [data.foundations.trimEnd()] : [];
-  return [INDEX_HEAD, ...(context.length ? [context.join("\n")] : []), ...foundations, ...found, tokens].join("\n\n") + "\n";
+  return [INDEX_HEAD, ...(context.length ? [context.join("\n")] : []), ...foundations, COMPOSITION, ...found, tokens].join("\n\n") + "\n";
 }
 
 export function get(data: ContextData, names: readonly string[], view: "design" | "code" = "design", current = "theme zero"): { text: string; isError: boolean } {

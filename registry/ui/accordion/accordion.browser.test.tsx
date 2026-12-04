@@ -238,15 +238,23 @@ describe("Accordion paints the designed surface", () => {
   });
 
   test("the height transition RUNS — the declaration alone proves nothing", async () => {
-    mount(<Basic />);
-    // A closed panel is not mounted at all, so there is nothing to measure
-    // until the click — which is also why this reads the animation straight
-    // after opening, before `settled` ends it.
+    const c = mount(<Basic />);
+    // A closed panel is not mounted at all, so there is nothing to listen on
+    // until the click: the listener goes on the container, and the panel's
+    // event bubbles up to it.
     expect(panels()).toHaveLength(0);
 
-    await userEvent.click(triggers()[0]!);
     // transitionProperty reads identically whether or not anything animates.
-    expect(panels()[0]!.getAnimations().length).toBeGreaterThan(0);
+    // This used to read getAnimations() on the line after the awaited click,
+    // and on a loaded CI runner it found none on a panel that had animated
+    // (ui#109). transitionrun fires when the browser creates the transition,
+    // so it cannot be missed, as the closing test below already listens.
+    const ran: string[] = [];
+    c.addEventListener("transitionrun", (e) => {
+      if ((e.target as Element).matches('[data-slot="accordion-panel"]')) ran.push(e.propertyName);
+    });
+    await userEvent.click(triggers()[0]!);
+    await vi.waitFor(() => expect(ran).toContain("height"));
   });
 
   test("the chevron rotates, and `rotate` is what is transitioned", async () => {

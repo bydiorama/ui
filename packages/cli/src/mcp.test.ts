@@ -111,6 +111,22 @@ test("the index says its rules win over a design tool's style advice, and names 
   assert.match(head, /Where the tool's style advice differs, these rules win: labels and eyebrows in sentence case, emphasis by size and weight rather than an accent-coloured word, and a glow, gradient or shadow only where a component's or an effect's view draws one/);
 });
 
+// Haiku 5.5 typed every colour as the hex its token holds, and set the text
+// in Inter: on the system by eye, bound to nothing (ui-evals,
+// 2026-12-04-step-6-hero.md).
+test("the index says to draw with token references, not the values they hold", () => {
+  const head = index(data).split("\n\n")[0]!;
+  assert.match(head, /Draw with references to the file's tokens, var\(--ui-text-primary\) and var\(--ui-font-body\), never the value one holds: a typed value looks the same and stops following the theme\./);
+});
+
+// A pattern measured its reference's heading near 78px and Inkling 2 Mini
+// argued 48px against it 45 times; Haiku kept to 48px and added nothing in
+// its place (ui-evals, 2026-12-04-step-6-hero.md).
+test("the Composition section says a hero's headline is the largest type size and where its weight comes from instead", () => {
+  const composition = index(data).split("\n\n").find((part) => part.startsWith("## Composition"))!;
+  assert.match(composition, /- A hero's headline takes the largest type size, --ui-text-display-lg; a larger heading in a reference maps to it\. The hero stands out by what it shows instead: the product drawn large from its components, and one effect where the eye lands \(ink on the headline, sheen on the primary action\)\.$/);
+});
+
 test("the index finds a component by the word a model reaches for, and shows the words beside its name", () => {
   const aliased: ContextData = { ...data, items: [...data.items, { name: "badge", title: "Badge", category: "Display", lead: "Gives a status a name.", code: "", design: "" }], categories: [...data.categories, "Display"] };
   for (const word of ["chip", "Tag", "status label"]) assert.match(index(aliased, word), /## Display\n- badge \(chip, tag, status label\): Gives a status a name\./, word);
@@ -192,6 +208,7 @@ test("ui_theme lays seed changes over a preset, gives tokens or a seed, and reje
   // The Accent role names it for accent-coloured text; a file without it got --ui-bg-accent-legible as text.
   assert.ok(payload.some((token) => token.name === "--ui-text-link" && token.type === "color"), "the link ink");
   assert.match(tokens, /Write every one, the fonts too/);
+  assert.match(tokens, /Then draw with references, var\(--ui-bg-base\), never these values typed in\./);
   assert.ok(payload.every((token) => !token.value.includes("dark")), "light values only");
   // A display face set in the seed reaches the design tool as one family,
   // and the index's typeface line names it for headings.

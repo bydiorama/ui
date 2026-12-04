@@ -113,16 +113,29 @@ export const TOOLS = [
  * glow behind the product card and a heavier shadow than the Card's
  * (bydiorama/ui-evals, results/2026-12-02-step-6.md, run 4). So the line
  * now names those too.
+ *
+ * Haiku 5.5 drew a hero with every colour typed as the hex its token holds
+ * and the text in Inter: on the system by eye, bound to nothing, so a theme
+ * change would leave it behind (bydiorama/ui-evals,
+ * results/2026-12-04-step-6-hero.md). Only "take every colour from a token"
+ * was said, which a typed value seems to satisfy.
  */
-const INDEX_HEAD = "A design system applies here. Use its components and tokens; do not invent a palette, typeface, sizes or components it already has. Before drawing or coding a component, call ui_get with its name.\nThis is a design system given in detail: skip any mood, palette or type brief a design tool asks for, and say only what you will lay out. Where the tool's style advice differs, these rules win: labels and eyebrows in sentence case, emphasis by size and weight rather than an accent-coloured word, and a glow, gradient or shadow only where a component's or an effect's view draws one. When the brief names a brand or a look, apply a preset with ui_theme (ui_get themes) rather than choosing colours yourself.";
+const INDEX_HEAD = "A design system applies here. Use its components and tokens; do not invent a palette, typeface, sizes or components it already has. Before drawing or coding a component, call ui_get with its name.\nThis is a design system given in detail: skip any mood, palette or type brief a design tool asks for, and say only what you will lay out. Draw with references to the file's tokens, var(--ui-text-primary) and var(--ui-font-body), never the value one holds: a typed value looks the same and stops following the theme. Where the tool's style advice differs, these rules win: labels and eyebrows in sentence case, emphasis by size and weight rather than an accent-coloured word, and a glow, gradient or shadow only where a component's or an effect's view draws one. When the brief names a brand or a look, apply a preset with ui_theme (ui_get themes) rather than choosing colours yourself.";
 
 /**
  * How a screen is put together, where no component decides it. Each line
  * answers a note on the Inkling 2 Mini to-do run: done tasks listed above
  * open ones, a side column spread down the page's height to fill it, and
  * rules drawn between list rows (bydiorama/ui-evals, results/2026-12-02-step-6.md).
+ *
+ * The hero line: a pattern's reference site measured its heading at about
+ * 78px and its line box at 132px, and Inkling 2 Mini argued 48px against
+ * them 45 times without drawing again. A hero that kept to the scale and
+ * added nothing in its place read as plain to the tester, so the line says
+ * where a hero's weight comes from instead (bydiorama/ui-evals,
+ * results/2026-12-04-step-6-hero.md, runs 5 and Haiku 5.5).
  */
-const COMPOSITION = "## Composition\n- Order a list by what the reader acts on next: open items above done ones.\n- Let content end where it ends: do not stretch a column to the page's height or spread its items apart to fill it.\n- Space separates the rows of a list; draw a rule only where a component's own design has one.";
+const COMPOSITION = "## Composition\n- Order a list by what the reader acts on next: open items above done ones.\n- Let content end where it ends: do not stretch a column to the page's height or spread its items apart to fill it.\n- Space separates the rows of a list; draw a rule only where a component's own design has one.\n- A hero's headline takes the largest type size, --ui-text-display-lg; a larger heading in a reference maps to it. The hero stands out by what it shows instead: the product drawn large from its components, and one effect where the eye lands (ink on the headline, sheen on the primary action).";
 
 /**
  * The words a model reaches for when it does not know a component's name.

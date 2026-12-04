@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-04-mcp-hero-runs-5-7-fixes",
+  "date": "2026-12-04",
+  "item": "system",
+  "kind": "fix",
+  "summary": "What the MCP server tells a model, after three Inkling 2 Mini landing-page heroes in Paper that looped without finishing and a Haiku 5.5 hero that finished. The index's opening says to draw with references to the file's tokens, `var(--ui-text-primary)` and `var(--ui-font-body)`, never the value one holds: Haiku typed every colour as its token's hex and set the text in Inter, so nothing followed the theme. `ui_theme`'s design-tool tokens say the same after the token write. The Composition section says a hero's headline takes the largest type size, `--ui-text-display-lg`, that a larger heading in a reference maps to it, and that a hero stands out by what it shows instead: the product drawn large from its components and one effect where the eye lands, ink on the headline or sheen on the primary action. Inkling argued 48px against a pattern's measured heading 45 times, and Haiku's hero, kept to the scale with nothing in its place, read as plain.",
+  "affects": [
+    "package:cli"
+  ]
+}

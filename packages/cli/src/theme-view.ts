@@ -204,7 +204,7 @@ export function runUiTheme(args: Record<string, unknown>): { text: string; isErr
     const tokens = DESIGN_TOKENS.map((token) => designToken(token, theme)).filter((entry) => entry !== null);
     // The run behind this wrote the colours and left the font tokens out, so
     // the file kept CSS font stacks, which Paper drew in its default face.
-    return { text: `${head}\n\nTokens for a design tool's own token write (Paper: set_tokens on an existing file, create_tokens on a new one). Light values. Write every one, the fonts too: a token left out keeps the file's old value. A font token holds one family name; Paper draws a CSS font stack in its own default face.\n\n\`\`\`json\n${JSON.stringify(tokens)}\n\`\`\`\n`, isError: false, theme, label };
+    return { text: `${head}\n\nTokens for a design tool's own token write (Paper: set_tokens on an existing file, create_tokens on a new one). Light values. Write every one, the fonts too: a token left out keeps the file's old value. A font token holds one family name; Paper draws a CSS font stack in its own default face. Then draw with references, var(--ui-bg-base), never these values typed in.\n\n\`\`\`json\n${JSON.stringify(tokens)}\n\`\`\`\n`, isError: false, theme, label };
   }
   if (format === "seed") {
     return {

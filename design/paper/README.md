@@ -37,8 +37,8 @@ prints the whole payload from the DTCG files in `packages/tokens/dtcg/theme-zero
 new file or `set_tokens` for this one. A colour's description says what it is
 for, what it is not for, and the ink that goes on it or the fill it goes on
 (`COLOUR_ROLES`); a type role or size token says what it is for (`TYPE_ROLE_USE`,
-`SIZE_USE`), all in `packages/tokens/src/roles.ts`. Last written 2026-12-01,
-token hash `a004d4e3`. A model reads descriptions only through `get_tokens`, not
+`SIZE_USE`), all in `packages/tokens/src/roles.ts`. Last written 2026-12-03,
+token hash `8d0541df`. A model reads descriptions only through `get_tokens`, not
 `get_basic_info`. The library file's descriptions are unchanged.
 
 A file outside the library, such as a site or a product, is a consumer file: it

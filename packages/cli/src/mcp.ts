@@ -134,8 +134,17 @@ const INDEX_HEAD = "A design system applies here. Use its components and tokens;
  * added nothing in its place read as plain to the tester, so the line says
  * where a hero's weight comes from instead (bydiorama/ui-evals,
  * results/2026-12-04-step-6-hero.md, runs 5 and Haiku 5.5).
+ *
+ * "Pin its last item to the foot": a hero drawn for the library's own
+ * homepage kept every value on the scale and was sent back as unevenly
+ * spaced. Its copy column was set to space-between at the product's height,
+ * which pushed a line of proof about 200px below the actions. The rule had
+ * been read, and pinning one item was not seen as spreading
+ * (bydiorama/ui-evals, results/2026-12-05-homepage-heroes.md). How a hero's
+ * copy sits beside its product is a pattern's to say (bydiorama/ui-patterns),
+ * not this section's.
  */
-const COMPOSITION = "## Composition\n- Order a list by what the reader acts on next: open items above done ones.\n- Let content end where it ends: do not stretch a column to the page's height or spread its items apart to fill it.\n- Space separates the rows of a list; draw a rule only where a component's own design has one.\n- A hero's headline takes the largest type size, --ui-text-display-lg; a larger heading in a reference maps to it. The hero stands out by what it shows instead: the product drawn large from its components, and one effect where the eye lands (ink on the headline, sheen on the primary action).";
+const COMPOSITION = "## Composition\n- Order a list by what the reader acts on next: open items above done ones.\n- Let content end where it ends: do not stretch a column to the page's height, spread its items apart to fill it or pin its last item to the foot.\n- Space separates the rows of a list; draw a rule only where a component's own design has one.\n- A hero's headline takes the largest type size, --ui-text-display-lg; a larger heading in a reference maps to it. The hero stands out by what it shows instead: the product drawn large from its components, and one effect where the eye lands (ink on the headline, sheen on the primary action).";
 
 /**
  * The words a model reaches for when it does not know a component's name.

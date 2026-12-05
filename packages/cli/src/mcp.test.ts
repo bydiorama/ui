@@ -127,6 +127,15 @@ test("the Composition section says a hero's headline is the largest type size an
   assert.match(composition, /- A hero's headline takes the largest type size, --ui-text-display-lg; a larger heading in a reference maps to it\. The hero stands out by what it shows instead: the product drawn large from its components, and one effect where the eye lands \(ink on the headline, sheen on the primary action\)\.$/);
 });
 
+// A homepage hero set its copy column to space-between at the product's
+// height, which pushed a line of proof about 200px below the actions: the
+// rule against spreading was read and the pin was not seen as one (ui-evals,
+// 2026-12-05-homepage-heroes.md).
+test("the Composition section says a column's last item is not pinned to the foot", () => {
+  const composition = index(data).split("\n\n").find((part) => part.startsWith("## Composition"))!;
+  assert.match(composition, /^- Let content end where it ends: do not stretch a column to the page's height, spread its items apart to fill it or pin its last item to the foot\.$/m);
+});
+
 test("the index finds a component by the word a model reaches for, and shows the words beside its name", () => {
   const aliased: ContextData = { ...data, items: [...data.items, { name: "badge", title: "Badge", category: "Display", lead: "Gives a status a name.", code: "", design: "" }], categories: [...data.categories, "Display"] };
   for (const word of ["chip", "Tag", "status label"]) assert.match(index(aliased, word), /## Display\n- badge \(chip, tag, status label\): Gives a status a name\./, word);
@@ -179,9 +188,12 @@ test("themes lists every preset and says which theme answers use; themes/<name> 
   assert.equal(call(session, "ui_get", { names: ["themes/nope"] }).isError, true);
 });
 
-test("effects come from the shipped data: shaders are code only, CSS effects say how to draw them", () => {
+// A shader can be drawn; whether it is, is the project's choice (the owner,
+// 2026-12-05; ui-evals, 2026-12-05-homepage-heroes.md).
+test("effects come from the shipped data: each says how to draw it, and a shader that drawing it is the project's choice", () => {
   const session = createSession(readContextData());
-  assert.match(call(session, "ui_get", { names: ["effects"] }).content[0]!.text, /^- halo \(shader, code only, not drawn/m);
+  assert.match(call(session, "ui_get", { names: ["effects"] }).content[0]!.text, /^- halo \(shader; on /m);
+  assert.match(call(session, "ui_get", { names: ["effects/gradient"] }).content[0]!.text, /## Drawing\nDrawn or left out is the project's choice[^\n]*\n- One still frame[\s\S]*sweep: two big S-shaped forms[\s\S]*\n- Left out, draw the floor/);
   assert.match(call(session, "ui_get", { names: ["effects/glass"] }).content[0]!.text, /## Drawing\n- Only over a photo/);
 });
 

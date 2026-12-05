@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-05-mcp-shaders-can-be-drawn",
+  "date": "2026-12-05",
+  "item": "system",
+  "kind": "fix",
+  "summary": "What the MCP server tells a model about the two shaders. `effects` and `effects/<name>` said a shader is code only and not drawn. That was one page's wish read as a rule: the library's homepage was wanted in a version without shaders, because they can be turned off there. Each shader now has a still to draw: the gradient's form for each look, in its two colours, with the exact base kept under text, and the halo's uneven glow. Whether one is drawn, and which, is the project's choice; left out, the effect's floor is drawn.",
+  "affects": [
+    "package:cli"
+  ]
+}

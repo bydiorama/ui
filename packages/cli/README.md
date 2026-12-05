@@ -252,8 +252,9 @@ Three tools, with definitions of about 280 tokens together:
   `themes`, the presets with their mood and what each suits, and
   `themes/hockney`, a preset's seed and values. Or `effects`, the effects
   layer (glass, grain, sheen and the rest) with where each applies, and
-  `effects/glass`, its code and how to draw it in a design tool. Shaders are
-  code only and are not drawn.
+  `effects/glass`, its code and how to draw it in a design tool. A shader
+  (`effects/gradient`, `effects/halo`) has a still to draw too; whether it
+  is drawn is the project's choice.
 - `ui_theme` takes a `preset`, any `seed` fields to change (colours,
   typography, shape, chrome) and a `format`. It resolves them, audits
   contrast, and from then on the session's answers use that theme's values:

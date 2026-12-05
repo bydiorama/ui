@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-05-mcp-no-item-pinned-to-the-foot",
+  "date": "2026-12-05",
+  "item": "system",
+  "kind": "fix",
+  "summary": "What the MCP server tells a model, after a hero drawn for the library's homepage kept every value on the scale and was sent back as unevenly spaced. The Composition section's rule against stretching a column or spreading its items now names pinning the last item to the foot: the drawing set its copy column to space-between at the product's height, which pushed a line of proof about 200px below the actions, and the rule as written was read without the pin being seen as spreading.",
+  "affects": [
+    "package:cli"
+  ]
+}

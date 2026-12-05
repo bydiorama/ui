@@ -360,13 +360,16 @@ export function tokenReference(theme, roles = []) {
 /**
  * The effects for `ui_get effects` and `effects/<name>` (ADR 0033): the list
  * from `EFFECTS` in registry/lib/fx/fx.ts, and per effect its job, where it
- * applies, its code and, for a CSS effect, how to draw it. Shaders are code
- * only (2026-12-01).
+ * applies, its code and how to draw it. A shader has a still to draw too,
+ * and whether it is drawn is the project's choice (the owner, 2026-12-05;
+ * "code only" on 2026-12-01 was one page's wish read as a rule).
  */
+const SHADER_CHOICE = "Drawn or left out is the project's choice: follow the brief, or the grounds already in the file.";
+
 export function effectViews(effects, drawings) {
   const head = "Effects finish a component that is already drawn. Put one only on a component its entry lists, and let one effect per screen draw the eye; the rest of the screen stays plain (ADR 0022). Code: `className={fx(\"glass\", \"edge\")}` from `@/lib/fx`.";
   const lines = Object.entries(effects).map(([name, spec]) =>
-    `- ${name} (${spec.kind === "shader" ? "shader, code only, not drawn" : "css"}; on ${spec.on.join(", ")}): ${firstSentences(spec.job, 140)}`);
+    `- ${name} (${spec.kind}; on ${spec.on.join(", ")}): ${firstSentences(spec.job, 140)}`);
   const views = {};
   for (const [name, spec] of Object.entries(effects)) {
     const drawing = drawings[name];
@@ -376,9 +379,7 @@ export function effectViews(effects, drawings) {
       spec.job,
       `On: ${spec.on.join(", ")}. Anywhere else it does nothing.`,
       `Code: \`className={fx("${name}")}\` (install: \`${install}\`).`,
-      spec.kind === "shader"
-        ? "## Drawing\nNot drawn: a shader is code only. Draw the component's own fill; that is what renders before the shader runs or where it cannot."
-        : `## Drawing\n${drawing.draw.map(line => `- ${line}`).join("\n")}${drawing.limit ? `\n- ${drawing.limit}` : ""}`,
+      `## Drawing\n${spec.kind === "shader" ? `${SHADER_CHOICE}\n` : ""}${drawing.draw.map(line => `- ${line}`).join("\n")}${drawing.limit ? `\n- ${drawing.limit}` : ""}`,
     ].join("\n\n") + "\n";
   }
   return { index: `# Effects\n\n${head}\n\n${lines.join("\n")}\n`, views };

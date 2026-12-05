@@ -73,9 +73,12 @@ Three things stood in the way:
      values in light and dark.
    - `effects` lists the effects from `EFFECTS` in `registry/lib/fx/fx.ts`:
      job, where each applies, the code (`className={fx("glass")}`).
-     `effects/<name>` adds how to draw a CSS effect in a design tool and its
-     known limits. Shaders (`gradient`, `halo`) are code only and are not
-     drawn (2026-12-01).
+     `effects/<name>` adds how to draw the effect in a design tool and its
+     known limits. Shaders (`gradient`, `halo`) were first served as code
+     only and not drawn (2026-12-01). That was one page's wish read as a
+     rule: the library's homepage was wanted in a version without shaders,
+     because they can be turned off there. Since 2026-12-05 each has a still
+     to draw, and whether it is drawn, and which, is the project's choice.
    - `ui_theme({ preset, seed, format })` resolves a preset with any seed
      fields changed and, from then on, the session's answers use that
      theme's values, in memory. `summary` gives the key values and what the

@@ -201,7 +201,7 @@ test("an icon is SVG a design tool takes as it is: named layer, 24px viewBox, fi
   assert.equal(svg, '<svg layer-name="Check" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M1 1" fill-rule="evenodd" clip-rule="evenodd" fill="var(--ui-text-primary)"/><path d="M2 2" fill="var(--ui-text-primary)"/></svg>');
 });
 
-test("every CSS effect has a drawing, no shader does, and each value a recipe quotes is in the fx stylesheets", async () => {
+test("every effect has a drawing, each value a CSS recipe quotes is in the fx stylesheets, and a shader's still follows the shader's source", async () => {
   const { EFFECTS } = await import("../../registry/lib/fx/fx.ts");
   const { EFFECT_DRAWINGS, EFFECT_SHEETS } = await import("./effect-drawings.mjs");
   const { effectViews } = await import("./agent-context.mjs");
@@ -209,7 +209,7 @@ test("every CSS effect has a drawing, no shader does, and each value a recipe qu
   const css = EFFECT_SHEETS.map(sheet => readFileSync(new URL(`../../registry/lib/fx/${sheet}.css`, import.meta.url), "utf8")).join("\n");
   const compact = value => value.replace(/\s+/g, "");
   for (const [name, spec] of Object.entries(EFFECTS)) {
-    assert.equal(name in EFFECT_DRAWINGS, spec.kind === "css", name);
+    assert.ok(name in EFFECT_DRAWINGS, name);
   }
   // rgba(255, 255, 255, 0.38) in a recipe is rgb(255 255 255 / 0.38) in the sheet.
   for (const [name, drawing] of Object.entries(EFFECT_DRAWINGS)) {
@@ -219,8 +219,22 @@ test("every CSS effect has a drawing, no shader does, and each value a recipe qu
     }
   }
   const { index, views } = effectViews(EFFECTS, EFFECT_DRAWINGS);
-  assert.match(index, /^- gradient \(shader, code only, not drawn; on ground\)/m);
-  assert.match(views.halo, /Not drawn: a shader is code only/);
+  // A shader can be drawn, and whether it is, is the project's choice (the
+  // owner, 2026-12-05; ui-evals, 2026-12-05-homepage-heroes.md). The still
+  // names every look and the angle its forms run at, and the floor's numbers
+  // are the stylesheet's.
+  assert.match(index, /^- gradient \(shader; on ground\)/m);
+  assert.match(views.halo, /## Drawing\nDrawn or left out is the project's choice: follow the brief, or the grounds already in the file\.\n- Only on a surface/);
+  const { GRADIENT_LOOKS, GRADIENT_PRESETS } = await import("../../registry/lib/shader/shader-programs.ts");
+  const still = EFFECT_DRAWINGS.gradient.draw.join(" ");
+  for (const look of GRADIENT_LOOKS) {
+    assert.ok(still.includes(`${look}: `), look);
+    const { angle } = GRADIENT_PRESETS[look];
+    if (angle !== 0) assert.ok(new RegExp(`${look}: [^.]*at ${angle}°`).test(still), `${look} at ${angle}°`);
+  }
+  const shaderCss = readFileSync(new URL("../../registry/lib/shader/shader.css", import.meta.url), "utf8");
+  assert.match(shaderCss, /ellipse 70% 80% at 92% 6%,\s+color-mix\(in oklab, var\(--ui-fx-gradient-floor-light\) 30%, var\(--ui-fx-gradient-floor-base\)\),\s+var\(--ui-fx-gradient-floor-base\) 72%/);
+  assert.match(EFFECT_DRAWINGS.gradient.limit, /an ellipse 70% by 80% at 92% 6%, from the light mixed 30% into the base, to the base at 72%/);
   assert.match(views.glass, /npx @bydiorama\/ui add fx/);
 });
 

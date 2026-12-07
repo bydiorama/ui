@@ -187,12 +187,12 @@ export function Calendar({
   }, [focusedDate]);
 
   const weekdays = useMemo(() => {
-    const format = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+    const format = new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: "UTC" });
     // 4 Jan 1970 was a Sunday, so this walks a real week without hardcoding
     // names this library would then have to translate.
     return Array.from({ length: 7 }, (_, i) => {
       const day = new Date(Date.UTC(1970, 0, 4 + ((i + weekStartsOn) % 7)));
-      return { short: format.format(day), long: new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(day) };
+      return { short: format.format(day), long: new Intl.DateTimeFormat(undefined, { weekday: "long", timeZone: "UTC" }).format(day) };
     });
   }, [weekStartsOn]);
 

@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-07-keep-weekday-headings-aligned-with-date",
+  "date": "2026-12-07",
+  "item": "calendar",
+  "kind": "fix",
+  "summary": "Keep weekday headings aligned with date columns in every time zone",
+  "affects": []
+}

@@ -62,6 +62,21 @@ describe("Calendar is an ARIA grid, named and navigable", () => {
     expect(first.textContent).toBe("Sun");
   });
 
+  for (const weekStartsOn of [0, 1] as const) {
+    test(`weekday names align with dates when week starts on ${weekStartsOn}`, () => {
+      const c = mount(<Calendar label="Choose a date" defaultMonth={AUGUST} {...(weekStartsOn === 1 ? { weekStartsOn } : {})} />);
+      const short = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const long = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const headers = [...c.querySelectorAll<HTMLElement>('[role="columnheader"]')];
+      expect(headers.map((h) => h.textContent)).toEqual([...short.slice(weekStartsOn), ...short.slice(0, weekStartsOn)]);
+      expect(headers.map((h) => h.getAttribute("aria-label"))).toEqual([...long.slice(weekStartsOn), ...long.slice(0, weekStartsOn)]);
+      // 3 August 2026 is Monday; check its actual cell's column, not just blanks.
+      const mondayCell = cell(3);
+      const column = [...mondayCell.parentElement!.children].indexOf(mondayCell);
+      expect(headers[column]!.getAttribute("aria-label")).toBe("Monday");
+    });
+  }
+
   test("every day is named in full — a bare '3' locates nothing", () => {
     mount(<Calendar label="Choose a date" defaultMonth={AUGUST} />);
     expect(day(3).getAttribute("aria-label")).toContain("August");

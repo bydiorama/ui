@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
-import { checkAppearance, checkHomeSelection, checkMotionSetting, checkSiteMotion, openLooks, waitForAppearance } from "./appearance-checks.mjs";
+import { checkAppearance, checkHomeSelection, checkMotionSetting, checkPhoneExamples, checkSiteMotion, openLooks, waitForAppearance } from "./appearance-checks.mjs";
 import { checkPreviews } from "./preview-checks.mjs";
 
 const site = fileURLToPath(new URL("../", import.meta.url));
@@ -99,6 +99,9 @@ try {
     }
     await visit(base);
     await page.screenshot({ path: join(artifacts, `home-mobile-${scheme}.png`), fullPage: true });
+    await checkPhoneExamples(page);
+    const phone = await audit(page).analyze();
+    if (phone.violations.length) errors.push(`${scheme} / on a phone: ${phone.violations.map(v => `${v.id} (${v.nodes.map(n => n.target.join(" ")).join(", ")})`).join("; ")}`);
     await page.setViewportSize({ width: 1280, height: 900 });
   }
   await checkHomeSelection(page, base);

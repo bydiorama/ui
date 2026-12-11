@@ -339,3 +339,25 @@ export async function checkSiteMotion(page, base) {
   assert.equal(await status.first().locator(".selection-fill").evaluate(el => getComputedStyle(el).transitionDuration), "0.001s", "A local Off region re-resolves the inherited timing pair");
   await setLevel("auto");
 }
+
+/** The phone's use cases: their own names and order, walked with the arrow
+ *  keys, each showing the phone screen rather than the desktop one. */
+export async function checkPhoneExamples(page) {
+  await page.locator(".use-cases").scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => !document.querySelector(".use-cases astro-island")?.hasAttribute("ssr"));
+  const tabs = page.locator('.use-case-list [role="tab"]');
+  const labels = ["Image library", "AI workspace", "Finance operations", "Creative editor", "Docs editor"];
+  await page.getByRole("tab", { name: labels[0], exact: true }).focus();
+  for (const [index, label] of labels.entries()) {
+    if (index > 0) await page.keyboard.press("ArrowRight");
+    const tab = page.getByRole("tab", { name: label, exact: true });
+    assert(await tab.evaluate(el => el === document.activeElement), `The arrow keys reach ${label} in the order it is drawn`);
+    await page.keyboard.press("Enter");
+    const panel = page.locator(`.use-case-panel[aria-label="${label} example"]`);
+    await panel.locator(".use-case-phone-screen > :not(.use-case-loading)").waitFor();
+    assert.equal(await panel.locator(".use-case-canvas").count(), 0, `${label}: a phone must not render the desktop screen`);
+    const [row, name] = [await page.locator(".use-case-list").boundingBox(), await tab.boundingBox()];
+    assert(name.x >= row.x && name.x + name.width <= row.x + row.width, `${label}: the focused tab must be scrolled into view`);
+  }
+  assert.equal(await tabs.count(), labels.length);
+}

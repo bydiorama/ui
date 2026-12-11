@@ -31,9 +31,9 @@ const SECTIONS = [
 
 const DRAFT_PAGE = "Payment reminders";
 
-const ORIGINAL =
+export const ORIGINAL =
   "By default a reminder is sent 3 days before the due date, on the due date, and 7 days after. You can change each step, or turn one off, in Settings under Reminders.";
-const SUGGESTION =
+export const SUGGESTION =
   "Reminders go out 3 days before the due date, on the day, and 7 days after. Change or switch off any step in Settings → Reminders.";
 
 const TASKS: { id: string; label: string; status: string; matrix: Exclude<StatusMatrixStatus, "progress"> }[] = [
@@ -42,7 +42,7 @@ const TASKS: { id: string; label: string; status: string; matrix: Exclude<Status
   { id: "screenshot", label: "Add a screenshot of the schedule", status: "Needs your approval", matrix: "waiting" },
 ];
 
-const PROMPTS = ["Shorten the page", "Write a summary", "Check the tone"] as const;
+export const PROMPTS = ["Shorten the page", "Write a summary", "Check the tone"] as const;
 
 const FORMATS = [
   { id: "bold", label: "B", name: "Bold" },

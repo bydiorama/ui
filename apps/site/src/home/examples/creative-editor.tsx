@@ -118,7 +118,7 @@ const TEMPLATE: Pick<Doc, Role> = {
   body: { color: "graphite", custom: null, type: "regular", align: "left", bold: false, caps: false },
 };
 
-const INITIAL: Doc = {
+export const INITIAL: Doc = {
   texts: {
     name: "Josef Müller-Brockmann",
     role: "Co-founder \nand Executive Creative Director",
@@ -328,7 +328,7 @@ interface StyleControlsProps {
   onChange: (patch: Partial<TextStyle>, key?: string) => void;
 }
 
-function StyleControls({ role, style, onChange }: StyleControlsProps) {
+export function StyleControls({ role, style, onChange }: StyleControlsProps) {
   const id = useId();
   const roleName = role === "heading" ? "Heading" : "Body";
   return (

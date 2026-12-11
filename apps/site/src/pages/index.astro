@@ -19,7 +19,12 @@ import { Faq } from "../home/Faq";
 import { CardFan } from "../home/CardFan";
 
 const reel = ["eye.", "system.", "code."];
-const statement = "One library for the screens you ship. Copy a component in, give it your brand, and let an agent do the repetitive work.";
+// The first sentence is said in full ink; what follows it steps back.
+const statement = [
+  ...words("One library for the screens you ship.", true),
+  ...words("Copy a component in, give it your brand, and let an agent do the repetitive work.", false),
+];
+function words(text: string, isLead: boolean) { return text.split(" ").map(word => ({ word, isLead })); }
 
 const skills = [
   { name: "polish-interface", note: "Radii, shadows, press states" },
@@ -97,7 +102,7 @@ const terminal = [
     </section>
 
     <section class="statement" aria-label="What it is">
-      <p class="statement-text" data-words>{statement.split(" ").map((word, index) => <span class="statement-word" style={`--w:${index}`}>{word} </span>)}</p>
+      <p class="statement-text" data-words>{statement.map(({ word, isLead }, index) => <span class:list={["statement-word", { "statement-lead": isLead }]} style={`--w:${index}`}>{word} </span>)}</p>
     </section>
 
     <section class="features" aria-label="How it works">
@@ -214,7 +219,7 @@ const terminal = [
         <h2 id="outro-title"><span class="headline-line">Designed by Diorama.</span> <span class="headline-line">Yours to steal.</span></h2>
         <p>These are live components. Drag the cards, flip the switch, press the button, change the look.</p>
       </div>
-      <div class="card-fan-stage" data-reveal><CardFan client:visible /></div>
+      <div class="card-fan-stage" data-reveal><CardFan client:visible /><Fade side="bottom" ground="base" className="card-fan-fade" /></div>
       <div class="outro-wordmark" aria-hidden="true"><p data-fx-on="ink">Diorama UI</p><Fade side="bottom" size="lg" ground="base" /></div>
     </section>
   </div>

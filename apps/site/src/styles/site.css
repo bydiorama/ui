@@ -217,9 +217,9 @@ pre { @apply text-body-md;  white-space: pre-wrap; overflow-wrap: anywhere; padd
   /* The footer on a phone: the links first, in two columns of 44px rows (a
      thumb's target), then the sign-off, clear of the home indicator. */
   .site-footer { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 20px; padding: 20px 20px calc(40px + env(safe-area-inset-bottom)); border-top: var(--ui-stroke-default) solid var(--ui-border-subtle); }
-  .site-footer nav { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: minmax(0, 1fr); gap: 0 var(--ui-space-lg); }
+  .site-footer nav { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: minmax(0, 1fr); gap: 0; }
   .site-footer nav a { display: flex; align-items: center; min-height: 44px; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--ui-text-secondary); }
-  .site-footer p { color: var(--ui-text-muted); }
+  .site-footer p { font-weight: 500; line-height: 16px; color: var(--ui-text-muted); }
   .page-content { padding: var(--ui-space-3xl) var(--ui-space-lg); }
 
   .prose-page { padding: var(--ui-space-3xl) var(--ui-space-lg); }

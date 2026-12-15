@@ -57,8 +57,9 @@ diagrams, motion and layout primitives have none.
 
 - Same prop names, values and defaults. Only `state` and `scheme` are extra.
   Any other difference is declared in `registry/test/paper.types.test.tsx`.
-- Add its cases to `registry/test/paper.browser.test.tsx`: every variant, size,
-  state and scheme, against the real component.
+- Add its cases to `registry/test/paper.browser.test.tsx`, or
+  `paper-parts.browser.test.tsx` for a part that renders others: every variant,
+  size, state and scheme, against the real component.
 - Paper's own rules (inline styles, a default on every value prop, whole token
   names, no token as a line width, a `layer-name` on every element) are
   `pnpm check:paper`.

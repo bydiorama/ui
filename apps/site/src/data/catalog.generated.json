@@ -1,5 +1,5 @@
 {
-  "sourceHash": "0b0a8e4c2713dfecac434cd70d6b41d8766d63696d75ab0eb2df8972787ae73e",
+  "sourceHash": "870926c391a7142bb6026d369dd3284e8f4f5fe317843eb552222741b4d5dbf3",
   "categories": [
     "Actions",
     "Forms",
@@ -1903,6 +1903,28 @@
             "part": "dismiss",
             "slot": "banner-dismiss",
             "notes": "A real <button> with a required accessible name, in a 24px target around a 16px glyph."
+          }
+        ],
+        "states": [
+          {
+            "state": "neutral",
+            "draw": "--ui-bg-sunken fill, icon and text in --ui-text-muted"
+          },
+          {
+            "state": "info",
+            "draw": "--ui-intent-info-bg fill, icon and text in --ui-intent-info-fg; the action is a primary Button"
+          },
+          {
+            "state": "success",
+            "draw": "--ui-intent-success-bg fill, icon and text in --ui-intent-success-fg"
+          },
+          {
+            "state": "warning",
+            "draw": "--ui-intent-warning-bg fill, icon and text in --ui-intent-warning-fg"
+          },
+          {
+            "state": "danger",
+            "draw": "--ui-intent-danger-bg fill, icon and text in --ui-intent-danger-fg; the action in --ui-text-on-danger-subtle"
           }
         ],
         "composition": "Banner\n├─ children       ReactNode (required) — the message\n├─ intent?        neutral | info | success | warning | danger\n├─ icon?          ReactElement — leading glyph, never wrapped\n├─ title?         ReactNode — a label-md line above the message\n├─ action?        <Banner.Action onClick | render>Label</Banner.Action>\n├─ isLive?        announce on appearance\n└─ onDismiss? + dismissLabel?   — the two travel together at the type level",
@@ -12642,6 +12664,20 @@
             "notes": "Menu's own parts, used inside this root. Not re-exported here: one surface, one set of parts."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "no fill, label in --ui-text-primary"
+          },
+          {
+            "state": "highlighted",
+            "draw": "--ui-bg-hover fill, by the pointer or the arrow keys"
+          },
+          {
+            "state": "disabled",
+            "draw": "no fill, label and icons in --ui-text-disabled"
+          }
+        ],
         "composition": "ContextMenu                  isOpen? / defaultIsOpen? / onOpenChange?\n├─ ContextMenu.Trigger       render? — the region that responds to a right-click\n└─ ContextMenu.Content         container?\n   ├─ Menu.Item              icon? / trailing? / isDisabled? / onSelect?\n   ├─ Menu.Separator\n   └─ Menu.Group label=\"…\"",
         "props": {
           "isOpen": {
@@ -19510,6 +19546,20 @@
             "part": "sub trigger",
             "slot": "menu-sub-trigger",
             "notes": "A row that opens a nested panel beside itself, drawn from the same row recipe as menu-item. Chevron RIGHT — see needsDesign."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "no fill, label in --ui-text-primary"
+          },
+          {
+            "state": "highlighted",
+            "draw": "--ui-bg-hover fill, by the pointer or the arrow keys"
+          },
+          {
+            "state": "disabled",
+            "draw": "no fill, label and icons in --ui-text-disabled"
           }
         ],
         "composition": "Menu                       isOpen? / defaultIsOpen? / onOpenChange? / isModal?\n├─ Menu.Trigger render={<Button/>}\n└─ Menu.Content              side? / align? / sideOffset? / container?\n   ├─ Menu.Item            icon? / trailing? / isDisabled? / onSelect? / render?\n   ├─ Menu.Separator\n   ├─ Menu.Group label=\"…\"\n   │  └─ Menu.Item\n   └─ Menu.Sub\n      ├─ Menu.SubTrigger\n      └─ Menu.Content",
@@ -32748,6 +32798,36 @@
             "part": "close",
             "slot": "toast-close",
             "notes": "Banner's dismiss recipe: 24px hit area (SC 2.5.8) around a 16px Close glyph at full ink strength; hover tints the ground with currentColor at 10%. Named by the Viewport's required `dismissLabel`."
+          }
+        ],
+        "states": [
+          {
+            "state": "no intent",
+            "draw": "no icon"
+          },
+          {
+            "state": "info",
+            "draw": "InfoCircle in --ui-intent-info-fg"
+          },
+          {
+            "state": "success",
+            "draw": "CheckCircle in --ui-intent-success-fg"
+          },
+          {
+            "state": "warning",
+            "draw": "AlertTriangle in --ui-intent-warning-fg"
+          },
+          {
+            "state": "danger",
+            "draw": "AlertCircle in --ui-intent-danger-fg"
+          },
+          {
+            "state": "loading",
+            "draw": "a 16px spinner in --ui-text-muted"
+          },
+          {
+            "state": "every intent",
+            "draw": "the surface never changes: --ui-bg-elevated fill, 1px --ui-border-subtle edge, --ui-shadow-lg"
           }
         ],
         "composition": "Toast.Provider               limit? timeout?          — once, around the app\n├─ <App/>                    anywhere below: useToast().add({ title, description, intent, action, priority, timeout })\n└─ Toast.Viewport            label! dismissLabel! container?\n   └─ (renders the stack — per-toast anatomy is not public API)",

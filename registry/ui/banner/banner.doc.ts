@@ -17,6 +17,14 @@ export const bannerDoc = {
     { part: "dismiss", slot: "banner-dismiss", notes: "A real <button> with a required accessible name, in a 24px target around a 16px glyph." },
   ],
 
+  states: [
+    { state: "neutral", draw: "--ui-bg-sunken fill, icon and text in --ui-text-muted" },
+    { state: "info", draw: "--ui-intent-info-bg fill, icon and text in --ui-intent-info-fg; the action is a primary Button" },
+    { state: "success", draw: "--ui-intent-success-bg fill, icon and text in --ui-intent-success-fg" },
+    { state: "warning", draw: "--ui-intent-warning-bg fill, icon and text in --ui-intent-warning-fg" },
+    { state: "danger", draw: "--ui-intent-danger-bg fill, icon and text in --ui-intent-danger-fg; the action in --ui-text-on-danger-subtle" },
+  ],
+
   composition: `
 Banner
 ├─ children       ReactNode (required) — the message

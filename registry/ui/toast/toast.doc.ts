@@ -18,6 +18,16 @@ export const toastDoc = {
     { part: "close", slot: "toast-close", notes: "Banner's dismiss recipe: 24px hit area (SC 2.5.8) around a 16px Close glyph at full ink strength; hover tints the ground with currentColor at 10%. Named by the Viewport's required `dismissLabel`." },
   ],
 
+  states: [
+    { state: "no intent", draw: "no icon" },
+    { state: "info", draw: "InfoCircle in --ui-intent-info-fg" },
+    { state: "success", draw: "CheckCircle in --ui-intent-success-fg" },
+    { state: "warning", draw: "AlertTriangle in --ui-intent-warning-fg" },
+    { state: "danger", draw: "AlertCircle in --ui-intent-danger-fg" },
+    { state: "loading", draw: "a 16px spinner in --ui-text-muted" },
+    { state: "every intent", draw: "the surface never changes: --ui-bg-elevated fill, 1px --ui-border-subtle edge, --ui-shadow-lg" },
+  ],
+
   composition: `
 Toast.Provider               limit? timeout?          — once, around the app
 ├─ <App/>                    anywhere below: useToast().add({ title, description, intent, action, priority, timeout })

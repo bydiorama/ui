@@ -43,7 +43,7 @@ showed what that gives us and what it does not:
    |---|---|
    | Will Paper accept it and draw it whole? | `pnpm check:paper` |
    | Are the props the component's? | `registry/test/paper.types.test.tsx`, in `pnpm type-check` |
-   | Does it look like the component? | `registry/test/paper.browser.test.tsx`, in `pnpm test:browser` |
+   | Does it look like the component? | `registry/test/paper.browser.test.tsx` and `paper-parts.browser.test.tsx`, in `pnpm test:browser` |
    | Is the version in Paper the current one? | `pnpm check:paper`, against `design/paper/components.lock.json` |
 
 5. **An agent pushes, and looks.** CI cannot read or write Paper, and the checks

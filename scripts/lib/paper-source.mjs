@@ -25,7 +25,8 @@ export function paperSources() {
 
 export const hashSource = (text) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
-const IMPORT = /^import (\w+) from '\.\/([\w-]+)\.paper\.tsx';$/gm;
+// From its own folder, or another component's.
+const IMPORT = /^import (\w+) from '(?:\.|\.\.\/[\w-]+)\/([\w-]+)\.paper\.tsx';$/gm;
 
 /** The other Paper sources this one renders, by name. */
 export const importsOf = (text) => [...text.matchAll(IMPORT)].map((match) => match[2]);
@@ -97,7 +98,10 @@ export function lintPaperSource(text, tokenType) {
       if (type && type !== "color") errors.push(`${match[1]}: ${name} is a ${type}; Paper drops a line whose width is a token`);
     }
   }
+  // A shadow is mixed from a different role in each scheme, so a `shadow…:` line has no twin.
+  const shadows = code.match(/^\s*shadow\w*: '.*',$/gm)?.join("\n") ?? "";
   for (const name of colours) {
+    if (shadows.includes(`var(${name})`) && !code.split("\n").some((line) => line.includes(`var(${name})`) && !/^\s*shadow\w*: /.test(line))) continue;
     const twin = name.startsWith("--ui-dark-") ? name.replace("--ui-dark-", "--ui-") : name.replace("--ui-", "--ui-dark-");
     if (!colours.has(twin)) errors.push(`${name}: ${twin} is never used, so one scheme draws the other's colour`);
   }
@@ -105,8 +109,9 @@ export function lintPaperSource(text, tokenType) {
   // Props, as Paper's panel reads them.
   if ((code.match(/^export\b/gm) ?? []).length !== 1) errors.push("export exactly one thing, the component");
   const signature = code.match(/^export default function \w+\(\{\n([\s\S]*?)\n\}: \{\n([\s\S]*?)\n\}\) \{$/m);
-  if (!signature) errors.push("write it as export default function Name({ … }: { … }) with the prop types inline");
-  else {
+  const hasNoProps = /^export default function \w+\(\) \{$/m.test(code);
+  if (!signature && !hasNoProps) errors.push("write it as export default function Name({ … }: { … }) with the prop types inline");
+  if (signature) {
     const values = splitTop(signature[1], ",").map((part) => ({ name: part.match(/^\w+/)?.[0], hasDefault: /^\w+\s*=/.test(part), isRest: part.startsWith("...") }));
     const types = splitTop(signature[2], ";").map((part) => part.match(/^(\w+)(\??):\s*([\s\S]+)$/)).filter(Boolean);
     if (values.some((value) => value.isRest)) errors.push("...rest: Paper takes no rest props");

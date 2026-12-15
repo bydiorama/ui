@@ -18,18 +18,19 @@ import { lintLock, lintPaperSource, paperSources } from "./lib/paper-source.mjs"
 import { paperToken, readTokens } from "./lib/paper-tokens.mjs";
 
 const LOCK = "design/paper/components.lock.json";
-const SUITES = ["registry/test/paper.types.test.tsx", "registry/test/paper.browser.test.tsx"];
+/** Every source is in the prop check and in one of the render checks. */
+const SUITES = [["registry/test/paper.types.test.tsx"], ["registry/test/paper.browser.test.tsx", "registry/test/paper-parts.browser.test.tsx"]];
 
 const tokens = readTokens();
 const sources = paperSources();
 const read = (path) => readFileSync(join(ROOT, path), "utf8");
-const suites = SUITES.map((path) => ({ path, text: read(path) }));
+const suites = SUITES.map((paths) => ({ path: paths.join(" or "), text: paths.map(read).join("\n") }));
 const errors = [];
 
 for (const { name, path, text } of sources) {
   for (const error of lintPaperSource(text, (token) => paperToken(token, tokens)?.type ?? null)) errors.push(`${path}: ${error}`);
   for (const suite of suites) {
-    if (!suite.text.includes(`/${name}.paper.tsx"`)) errors.push(`${path}: ${suite.path} does not cover it`);
+    if (!suite.text.includes(`/${name}.paper.tsx"`)) errors.push(`${path}: not covered by ${suite.path}`);
   }
 }
 

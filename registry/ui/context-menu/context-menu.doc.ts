@@ -13,6 +13,12 @@ export const contextMenuDoc = {
     { part: "rows", slot: "menu-item, menu-separator, menu-group", notes: "Menu's own parts, used inside this root. Not re-exported here: one surface, one set of parts." },
   ],
 
+  states: [
+    { state: "rest", draw: "no fill, label in --ui-text-primary" },
+    { state: "highlighted", draw: "--ui-bg-hover fill, by the pointer or the arrow keys" },
+    { state: "disabled", draw: "no fill, label and icons in --ui-text-disabled" },
+  ],
+
   composition: `
 ContextMenu                  isOpen? / defaultIsOpen? / onOpenChange?
 ├─ ContextMenu.Trigger       render? — the region that responds to a right-click

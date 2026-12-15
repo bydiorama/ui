@@ -14,10 +14,8 @@
  * Paper half is always mounted in a LIGHT page: a colour that forgot its dark
  * token would otherwise resolve correctly here and be wrong in Paper.
  */
-import { afterEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
-import { createRoot, type Root } from "react-dom/client";
-import { act, type ReactElement } from "react";
 import { Plus } from "griddy-icons";
 
 import { Avatar, type AvatarProps } from "@/ui/avatar/avatar.tsx";
@@ -31,8 +29,6 @@ import { Switch } from "@/ui/switch/switch.tsx";
 import { Tabs } from "@/ui/tabs/tabs.tsx";
 import { Thumbnail } from "@/ui/thumbnail/thumbnail.tsx";
 
-import dark from "../../packages/tokens/dtcg/theme-zero/dark.tokens.json";
-import { darkName, paperColors } from "../../scripts/lib/paper-color.mjs";
 import PaperAvatarGroup from "../ui/avatar/avatar-group.paper.tsx";
 import PaperAvatar from "../ui/avatar/avatar.paper.tsx";
 import PaperBadge from "../ui/badge/badge.paper.tsx";
@@ -46,125 +42,7 @@ import PaperTabsList from "../ui/tabs/tabs-list.paper.tsx";
 import PaperTab from "../ui/tabs/tabs-tab.paper.tsx";
 import PaperThumbnailGroup from "../ui/thumbnail/thumbnail-group.paper.tsx";
 import PaperThumbnail from "../ui/thumbnail/thumbnail.paper.tsx";
-
-const SCHEMES = ["light", "dark"] as const;
-const STYLE =
-  `:root{${paperColors(dark).map(([name, value]) => `${darkName(name)}:${value}`).join(";")}}` +
-  // At rest, not on the way there: a colour read mid-transition matches nothing.
-  "*,*::before,*::after{transition:none!important;animation:none!important}";
-
-interface Case {
-  name: string;
-  real: ReactElement;
-  paper: ReactElement;
-}
-
-let root: Root | null = null;
-let host: HTMLElement | null = null;
-
-afterEach(async () => {
-  await act(async () => root?.unmount());
-  host?.remove();
-  root = host = null;
-});
-
-/** Mounts every case at once, each half in its own 320px row, and returns the two roots per case. */
-async function mount(scheme: (typeof SCHEMES)[number], cases: Case[]) {
-  host = document.createElement("div");
-  document.body.append(host);
-  root = createRoot(host);
-  const half = (side: string, colorScheme: string, ui: ReactElement) => (
-    <div data-half={side} style={{ colorScheme, display: "flex", alignItems: "flex-start", width: 320, padding: 8 }}>
-      {ui}
-    </div>
-  );
-  await act(async () =>
-    root!.render(
-      <>
-        <style>{STYLE}</style>
-        {cases.map(({ name, real, paper }) => (
-          <section key={name}>
-            {half("real", scheme, real)}
-            {half("paper", "light", paper)}
-          </section>
-        ))}
-      </>,
-    ),
-  );
-  await Promise.all([document.fonts.load("600 12px Aspekta"), document.fonts.load("500 13px Aspekta")]);
-  await document.fonts.ready;
-  return cases.map(({ name }, i) => {
-    const section = host!.querySelectorAll("section")[i]!;
-    const first = (side: string) => section.querySelector<HTMLElement>(`[data-half="${side}"]`)!.firstElementChild as HTMLElement;
-    return { name, real: first("real"), paper: first("paper") };
-  });
-}
-
-/** Drops the shadows Tailwind composes but does not paint, and float noise, so one ring reads the same on both sides. */
-function normal(value: string) {
-  return value
-    // A shadow's alpha is a color-mix in Paper, which computes to this form.
-    .replace(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+) \/ ([\d.]+)\)/g, (_, r, g, b, a) => `rgba(${[r, g, b].map((part) => Math.round(Number(part) * 255)).join(", ")}, ${a})`)
-    .split(/,\s*(?![^(]*\))/)
-    .filter((part) => !/^rgba\(0, 0, 0, 0\) .*px/.test(part) && !/ 0px 0px 0px 0px( inset)?$/.test(part))
-    .join(", ")
-    .replace(/-?\d+\.\d+/g, (n) => String(Math.round(Number(n) * 100) / 100));
-}
-
-const BOX = ["backgroundColor", "boxShadow", "borderTopLeftRadius", "borderTopWidth", "borderTopStyle", "borderTopColor"] as const;
-const PADDING = ["paddingLeft", "paddingRight", "paddingTop", "paddingBottom"] as const;
-const TEXT = ["color", "fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "fontVariantNumeric"] as const;
-const OUTLINE = ["outlineStyle", "outlineWidth", "outlineColor", "outlineOffset"] as const;
-type Style = (typeof BOX)[number] | (typeof PADDING)[number] | (typeof TEXT)[number] | (typeof OUTLINE)[number];
-
-/** Collects differences, so one run lists every one of them instead of the first. */
-class Report {
-  readonly lines: string[] = [];
-  compared = 0;
-
-  value(name: string, real: string | undefined, paper: string | undefined) {
-    this.compared++;
-    if (real !== paper) this.lines.push(`${name}: code ${real} | Paper ${paper}`);
-  }
-  styles(name: string, real: Element, paper: Element, props: readonly Style[]) {
-    const [a, b] = [getComputedStyle(real), getComputedStyle(paper)];
-    // A border that is not drawn still has a computed colour, and it means nothing.
-    const isBorderless = a.borderTopStyle === "none" || a.borderTopWidth === "0px";
-    for (const prop of props) {
-      if (/^border(Style|TopColor|TopStyle)/.test(prop) && isBorderless && b.borderTopWidth === "0px") continue;
-      this.value(`${name} ${prop}`, normal(a[prop]), normal(b[prop]));
-    }
-  }
-  /** Size, and position inside the component. */
-  rect(name: string, real: Element | Range, paper: Element | Range, realRoot: Element, paperRoot: Element) {
-    const [a, b, ra, rb] = [real, paper, realRoot, paperRoot].map((part) => part.getBoundingClientRect()) as [DOMRect, DOMRect, DOMRect, DOMRect];
-    const sides = { left: [a.x - ra.x, b.x - rb.x], top: [a.y - ra.y, b.y - rb.y], width: [a.width, b.width], height: [a.height, b.height] };
-    for (const [side, [x, y]] of Object.entries(sides)) {
-      this.compared++;
-      if (Math.abs(x! - y!) > 0.1) this.lines.push(`${name} ${side}: code ${x!.toFixed(2)} | Paper ${y!.toFixed(2)}`);
-    }
-  }
-  done(atLeast: number) {
-    if (this.lines.length) {
-      const more = this.lines.length > 40 ? `\n…and ${this.lines.length - 40} more` : "";
-      throw new Error(`${this.lines.length} difference(s) between the code and its Paper source:\n${this.lines.slice(0, 40).join("\n")}${more}`);
-    }
-    // A selector that matches nothing would otherwise compare nothing and pass.
-    expect(this.compared).toBeGreaterThanOrEqual(atLeast);
-  }
-}
-
-const layer = (paper: Element, name: string) =>
-  paper.getAttribute("layer-name") === name ? paper : paper.querySelector(`[layer-name="${name}"]`);
-
-/** The words as painted, wherever each side put them. */
-function words(element: Element) {
-  const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode();
-  if (!text) throw new Error("no text to measure");
-  const range = document.createRange();
-  range.selectNodeContents(text);
-  return range;
-}
+import { BOX, compareText, layer, mount, OUTLINE, PADDING, Report, SCHEMES, TEXT, unmount, words, type Case, type Pair } from "./paper-harness.tsx";
 
 // ── Button ──────────────────────────────────────────────────────────────────
 
@@ -419,8 +297,7 @@ describe.each(SCHEMES)("Tabs in %s", (scheme) => {
         compareTabs(report, pair);
       }
       await userEvent.unhover(document.body);
-      await act(async () => root?.unmount());
-      host?.remove();
+      await unmount();
     }
     report.done(LOOKS.length * 200);
   });
@@ -457,17 +334,6 @@ test("Tabs' defaults", async () => {
 });
 
 // ── Badge ───────────────────────────────────────────────────────────────────
-
-type Pair = { name: string; real: HTMLElement; paper: HTMLElement };
-
-/** One piece of text that both sides show, or neither does. */
-function compareText(report: Report, at: string, shown: Element | null | undefined, match: Element | null, { real, paper }: Pair) {
-  report.value(at, String(Boolean(shown)), String(Boolean(match)));
-  if (!shown || !match) return;
-  report.styles(at, shown, match, TEXT);
-  report.value(`${at} text`, words(shown).toString(), words(match).toString());
-  report.rect(`${at} words`, words(shown), words(match), real, paper);
-}
 
 describe.each(SCHEMES)("Badge in %s", (scheme) => {
   test("every look, size and shape, with and without an icon", async () => {

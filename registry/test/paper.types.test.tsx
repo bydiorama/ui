@@ -13,24 +13,37 @@
  * Defaults are not types. `paper.browser.test.tsx` renders each component with
  * no optional props beside its Paper source with none.
  */
-import type { ButtonHTMLAttributes, ComponentProps, HTMLAttributes, InputHTMLAttributes } from "react";
+import type { Attributes, ButtonHTMLAttributes, ComponentProps, HTMLAttributes, InputHTMLAttributes } from "react";
 
 import type { AvatarGroupProps, AvatarIntent, AvatarProps } from "@/ui/avatar/avatar.tsx";
 import type { BadgeIntent, BadgeProps } from "@/ui/badge/badge.tsx";
+import type { BannerActionProps, BannerProps } from "@/ui/banner/banner.tsx";
 import type { ButtonProps, ButtonShape } from "@/ui/button/button.tsx";
 import type { CheckboxProps } from "@/ui/checkbox/checkbox.tsx";
+import type { EmptyStateProps } from "@/ui/empty-state/empty-state.tsx";
+import type { MenuContentProps, MenuGroupProps, MenuItemProps, MenuSeparatorProps, MenuSubTriggerProps } from "@/ui/menu/menu.tsx";
 import type { MeterIntent, MeterProps } from "@/ui/meter/meter.tsx";
 import type { ProgressProps, ProgressVariant } from "@/ui/progress/progress.tsx";
 import type { SkeletonProps } from "@/ui/skeleton/skeleton.tsx";
 import type { SwitchProps } from "@/ui/switch/switch.tsx";
 import type { TabsListProps, TabsProps, TabsTabProps } from "@/ui/tabs/tabs.tsx";
 import type { ThumbnailGroupProps, ThumbnailProps } from "@/ui/thumbnail/thumbnail.tsx";
+import type { ToastIntent, ToastOptions } from "@/ui/toast/toast.tsx";
+import type { TooltipContentProps } from "@/ui/tooltip/tooltip.tsx";
 
 import type PaperAvatarGroup from "../ui/avatar/avatar-group.paper.tsx";
 import type PaperAvatar from "../ui/avatar/avatar.paper.tsx";
 import type PaperBadge from "../ui/badge/badge.paper.tsx";
+import type PaperBannerAction from "../ui/banner/banner-action.paper.tsx";
+import type PaperBanner from "../ui/banner/banner.paper.tsx";
 import type PaperButton from "../ui/button/button.paper.tsx";
 import type PaperCheckbox from "../ui/checkbox/checkbox.paper.tsx";
+import type PaperEmptyState from "../ui/empty-state/empty-state.paper.tsx";
+import type PaperMenuGroup from "../ui/menu/menu-group.paper.tsx";
+import type PaperMenuItem from "../ui/menu/menu-item.paper.tsx";
+import type PaperMenuSeparator from "../ui/menu/menu-separator.paper.tsx";
+import type PaperMenuSubTrigger from "../ui/menu/menu-sub-trigger.paper.tsx";
+import type PaperMenu from "../ui/menu/menu.paper.tsx";
 import type PaperMeter from "../ui/meter/meter.paper.tsx";
 import type PaperProgress from "../ui/progress/progress.paper.tsx";
 import type PaperSkeleton from "../ui/skeleton/skeleton.paper.tsx";
@@ -39,6 +52,8 @@ import type PaperTabsList from "../ui/tabs/tabs-list.paper.tsx";
 import type PaperTab from "../ui/tabs/tabs-tab.paper.tsx";
 import type PaperThumbnailGroup from "../ui/thumbnail/thumbnail-group.paper.tsx";
 import type PaperThumbnail from "../ui/thumbnail/thumbnail.paper.tsx";
+import type PaperToast from "../ui/toast/toast.paper.tsx";
+import type PaperTooltip from "../ui/tooltip/tooltip.paper.tsx";
 
 /** The only two props every Paper component may add: states and schemes are the browser's in code. */
 type PaperOnly = "state" | "scheme";
@@ -152,4 +167,43 @@ export type Checks = [
     Undeclared<ThumbnailProps, HTMLAttributes<HTMLSpanElement>, ComponentProps<typeof PaperThumbnail>, { omitted: "alt" | "onRemove" | "removeLabel" }>
   >,
   Nothing<Undeclared<ThumbnailGroupProps, HTMLAttributes<HTMLSpanElement>, ComponentProps<typeof PaperThumbnailGroup>, { omitted: "overflowLabel" }>>,
+
+  // `variant` is the deprecated alias of `intent` (#96). A filled `dismissLabel` is what shows the close button.
+  Nothing<
+    Undeclared<BannerProps, Omit<HTMLAttributes<HTMLDivElement>, "title">, ComponentProps<typeof PaperBanner>, { omitted: "variant" | "isLive" | "onDismiss"; retyped: "title" }>
+  >,
+  Nothing<
+    Undeclared<
+      BannerActionProps,
+      ButtonHTMLAttributes<HTMLButtonElement> & Attributes,
+      ComponentProps<typeof PaperBannerAction>,
+      { omitted: "render" | "staticTap" | "shape" | "isBusy" | "isDisabled"; fromParent: "intent" }
+    >
+  >,
+
+  Nothing<Undeclared<EmptyStateProps, Omit<HTMLAttributes<HTMLDivElement>, "title">, ComponentProps<typeof PaperEmptyState>, object>>,
+
+  // Where a panel opens is the browser's; a designer places the instance.
+  Nothing<
+    Undeclared<TooltipContentProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperTooltip>, { omitted: "side" | "align" | "sideOffset" | "alignOffset" | "container" }>
+  >,
+  Nothing<
+    Undeclared<MenuContentProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperMenu>, { omitted: "side" | "align" | "sideOffset" | "alignOffset" | "container" }>
+  >,
+  Nothing<Undeclared<MenuItemProps, object, ComponentProps<typeof PaperMenuItem>, { omitted: "onSelect" | "render" | "className" }>>,
+  Nothing<Undeclared<MenuSubTriggerProps, object, ComponentProps<typeof PaperMenuSubTrigger>, { omitted: "className" }>>,
+  Nothing<Undeclared<MenuGroupProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperMenuGroup>, object>>,
+  // No props on either side.
+  Nothing<Own<MenuSeparatorProps, HTMLAttributes<HTMLDivElement>> | Exclude<keyof ComponentProps<typeof PaperMenuSeparator>, "key">>,
+
+  // One toast's options. `type` is the deprecated alias of `intent` (#96), and an action is its label.
+  Nothing<
+    Undeclared<
+      ToastOptions,
+      object,
+      ComponentProps<typeof PaperToast>,
+      { omitted: "id" | "type" | "timeout" | "priority" | "onClose" | "onRemove"; retyped: "title" | "description" | "intent" | "action" }
+    >
+  >,
+  Nothing<WithNone<ComponentProps<typeof PaperToast>["intent"], ToastIntent>>,
 ];

@@ -1,0 +1,153 @@
+/**
+ * What the Paper render checks share: both halves mounted side by side, and a
+ * report of every difference. The tests say what to compare; see
+ * `paper.browser.test.tsx` for what a pass does and does not prove.
+ */
+import { afterEach, expect } from "vitest";
+import { createRoot, type Root } from "react-dom/client";
+import { act, type ReactElement } from "react";
+
+import dark from "../../packages/tokens/dtcg/theme-zero/dark.tokens.json";
+import { darkName, paperColors } from "../../scripts/lib/paper-color.mjs";
+
+export const SCHEMES = ["light", "dark"] as const;
+const STYLE =
+  `:root{${paperColors(dark).map(([name, value]) => `${darkName(name)}:${value}`).join(";")}}` +
+  // At rest, not on the way there: a colour read mid-transition matches nothing.
+  "*,*::before,*::after{transition:none!important;animation:none!important}";
+
+export interface Case {
+  name: string;
+  real: ReactElement;
+  paper: ReactElement;
+}
+
+let root: Root | null = null;
+let host: HTMLElement | null = null;
+
+/** Clears the page. The harness does it after each test; a test that mounts twice calls it in between. */
+export async function unmount() {
+  await act(async () => root?.unmount());
+  host?.remove();
+  root = host = null;
+}
+afterEach(unmount);
+
+/** Mounts every case at once, each half in its own 320px row, and returns the two roots per case. */
+export async function mount(scheme: (typeof SCHEMES)[number], cases: Case[]) {
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  const half = (side: string, colorScheme: string, ui: ReactElement) => (
+    <div data-half={side} style={{ colorScheme, display: "flex", alignItems: "flex-start", width: 320, padding: 8 }}>
+      {ui}
+    </div>
+  );
+  await act(async () =>
+    root!.render(
+      <>
+        <style>{STYLE}</style>
+        {cases.map(({ name, real, paper }) => (
+          <section key={name}>
+            {half("real", scheme, real)}
+            {half("paper", "light", paper)}
+          </section>
+        ))}
+      </>,
+    ),
+  );
+  await Promise.all([document.fonts.load("600 12px Aspekta"), document.fonts.load("500 13px Aspekta")]);
+  await document.fonts.ready;
+  return cases.map(({ name }, i) => {
+    const section = host!.querySelectorAll("section")[i]!;
+    const first = (side: string) => section.querySelector<HTMLElement>(`[data-half="${side}"]`)!.firstElementChild as HTMLElement;
+    return { name, real: first("real"), paper: first("paper") };
+  });
+}
+
+/** An oklab() colour, which is how a Tailwind opacity modifier computes, as the rgba() its Paper color-mix gives. */
+function oklabToRgba(_: string, ...parts: string[]) {
+  const [l, a, b] = parts.slice(0, 3).map(Number) as [number, number, number];
+  const [L, M, S] = [l + 0.3963377774 * a + 0.2158037573 * b, l - 0.1055613458 * a - 0.0638541728 * b, l - 0.0894841775 * a - 1.291485548 * b].map((v) => v ** 3) as [number, number, number];
+  const linear = [4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S, -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S, -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S];
+  const rgb = linear.map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)));
+  return `rgba(${rgb.join(", ")}, ${parts[3]})`;
+}
+
+/** Drops the shadows Tailwind composes but does not paint, and float noise, so one ring reads the same on both sides. */
+function normal(value: string) {
+  return value
+    .replace(/oklab\(([-\d.e]+) ([-\d.e]+) ([-\d.e]+) \/ ([\d.]+)\)/g, oklabToRgba)
+    // A shadow's alpha is a color-mix in Paper, which computes to this form.
+    .replace(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+) \/ ([\d.]+)\)/g, (_, r, g, b, a) => `rgba(${[r, g, b].map((part) => Math.round(Number(part) * 255)).join(", ")}, ${a})`)
+    .split(/,\s*(?![^(]*\))/)
+    .filter((part) => !/^rgba\(0, 0, 0, 0\) .*px/.test(part) && !/ 0px 0px 0px 0px( inset)?$/.test(part))
+    .join(", ")
+    .replace(/-?\d+\.\d+/g, (n) => String(Math.round(Number(n) * 100) / 100));
+}
+
+export const BOX = ["backgroundColor", "boxShadow", "borderTopLeftRadius", "borderTopWidth", "borderTopStyle", "borderTopColor"] as const;
+export const PADDING = ["paddingLeft", "paddingRight", "paddingTop", "paddingBottom"] as const;
+export const TEXT = ["color", "fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "fontVariantNumeric"] as const;
+export const OUTLINE = ["outlineStyle", "outlineWidth", "outlineColor", "outlineOffset"] as const;
+type Style = (typeof BOX)[number] | (typeof PADDING)[number] | (typeof TEXT)[number] | (typeof OUTLINE)[number];
+
+/** Collects differences, so one run lists every one of them instead of the first. */
+export class Report {
+  readonly lines: string[] = [];
+  compared = 0;
+
+  value(name: string, real: string | undefined, paper: string | undefined) {
+    this.compared++;
+    if (real !== paper) this.lines.push(`${name}: code ${real} | Paper ${paper}`);
+  }
+  styles(name: string, real: Element, paper: Element, props: readonly Style[]) {
+    const [a, b] = [getComputedStyle(real), getComputedStyle(paper)];
+    // A border that is not drawn still has a computed colour, and it means nothing.
+    const isBorderless = a.borderTopStyle === "none" || a.borderTopWidth === "0px";
+    for (const prop of props) {
+      if (/^border(Style|TopColor|TopStyle)/.test(prop) && isBorderless && b.borderTopWidth === "0px") continue;
+      this.value(`${name} ${prop}`, normal(a[prop]), normal(b[prop]));
+    }
+  }
+  /** Size, and position inside the component. */
+  rect(name: string, real: Element | Range, paper: Element | Range, realRoot: Element, paperRoot: Element) {
+    const [a, b, ra, rb] = [real, paper, realRoot, paperRoot].map((part) => part.getBoundingClientRect()) as [DOMRect, DOMRect, DOMRect, DOMRect];
+    const sides = { left: [a.x - ra.x, b.x - rb.x], top: [a.y - ra.y, b.y - rb.y], width: [a.width, b.width], height: [a.height, b.height] };
+    for (const [side, [x, y]] of Object.entries(sides)) {
+      this.compared++;
+      if (Math.abs(x! - y!) > 0.1) this.lines.push(`${name} ${side}: code ${x!.toFixed(2)} | Paper ${y!.toFixed(2)}`);
+    }
+  }
+  done(atLeast: number) {
+    if (this.lines.length) {
+      const more = this.lines.length > 40 ? `\n…and ${this.lines.length - 40} more` : "";
+      throw new Error(`${this.lines.length} difference(s) between the code and its Paper source:\n${this.lines.slice(0, 40).join("\n")}${more}`);
+    }
+    // A selector that matches nothing would otherwise compare nothing and pass.
+    expect(this.compared).toBeGreaterThanOrEqual(atLeast);
+  }
+}
+
+export const layer = (paper: Element, name: string) =>
+  paper.getAttribute("layer-name") === name ? paper : paper.querySelector(`[layer-name="${name}"]`);
+
+/** The words as painted, wherever each side put them. */
+export function words(element: Element) {
+  const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode();
+  if (!text) throw new Error("no text to measure");
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  return range;
+}
+
+export type Pair = { name: string; real: HTMLElement; paper: HTMLElement };
+
+/** One piece of text that both sides show, or neither does. */
+export function compareText(report: Report, at: string, shown: Element | null | undefined, match: Element | null, { real, paper }: Pair) {
+  report.value(at, String(Boolean(shown)), String(Boolean(match)));
+  if (!shown || !match) return;
+  report.styles(at, shown, match, TEXT);
+  report.value(`${at} text`, words(shown).toString(), words(match).toString());
+  report.rect(`${at} words`, words(shown), words(match), real, paper);
+}

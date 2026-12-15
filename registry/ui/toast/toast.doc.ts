@@ -113,7 +113,7 @@ Toast.Provider               limit? timeout?          — once, around the app
     "swipeDirection is fixed to Base UI's default (down, right), matching the bottom-right placement; a viewport placement prop would need the sheet's Custom position pass first.",
   ],
 
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2D9X-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2DU4-0",
 } as const;
 
 export type ToastDoc = typeof toastDoc;

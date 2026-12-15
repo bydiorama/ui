@@ -231,7 +231,7 @@ Radio.Group        (RadioGroup is the same component)
     "The group cannot be cleared once a choice is made, which is the platform's behaviour and not a decision made here. An optional question needs an explicit option that means 'none'.",
   ],
 
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/2AIX-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2BVA-0",
 } as const;
 
 export type RadioDoc = typeof radioDoc;

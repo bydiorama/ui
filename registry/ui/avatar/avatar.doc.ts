@@ -142,7 +142,7 @@ Avatar.Group
     "outline-width AND outline-offset both snap to whole device pixels, so the 1.5px hairline computes to 1px inset 1px at dPR 1 and is exact at dPR 2. Pinned in border-hairline.browser.test.tsx rather than re-investigated.",
   ],
 
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/19YU-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/26RE-0",
 } as const;
 
 export type AvatarDoc = typeof avatarDoc;

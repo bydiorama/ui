@@ -55,8 +55,8 @@ to be reverted.
 **Supersedes point 5's second bullet.** The dark ground is no longer the
 mid-grey neutral-20. Approved in Paper after four rounds of directions
 (`Theme - Dark directions`: boards *Round 4 — B4 Draft, tuned* and
-*Round 4 — Test layout, Guidelines*,
-https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-10-0).
+*Round 4 — Test layout, Guidelines*; since 2026-12-15 in the archive file
+`[Archive] Diorama UI - before tidy-up, 2026-12-15`).
 
 **Why the mid-grey went.** It inverted elevation: the page (`#423E3A`) sat
 *lighter* than the cards on it (`#2F2C29`, 1.31:1), so every dark ramp built

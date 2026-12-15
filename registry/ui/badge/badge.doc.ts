@@ -88,7 +88,7 @@ Badge
     "No hover or focus treatment — Badge is not interactive, so it has neither by design.",
   ],
 
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/GPU-0",
 } as const;
 
 export type BadgeDoc = typeof badgeDoc;

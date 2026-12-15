@@ -138,6 +138,11 @@ jobs:
       - name: Visual runner matches Playwright
         run: node scripts/check-visual-runner.mjs
 
+      # Paper shows no error for a link to a deleted sheet, and the docs, the
+      # site and the MCP server all republish these links.
+      - name: Design links open the right sheet
+        run: node scripts/check-design-links.mjs
+
       - name: Design gaps
         run: node scripts/report-design-gaps.mjs
 

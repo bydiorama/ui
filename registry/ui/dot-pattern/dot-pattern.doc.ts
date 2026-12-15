@@ -116,7 +116,7 @@ DotPattern
     "Sub-pixel dot edges are the browser's to rasterise. A 2px circle on a 16px pitch renders crisply at 1x and 2x, but a fractional dotSize lands on antialiasing — the sheet only draws integer diameters (1, 2, 4).",
   ],
 
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2EKF-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2F6X-0",
 } as const;
 
 export type DotPatternDoc = typeof dotPatternDoc;

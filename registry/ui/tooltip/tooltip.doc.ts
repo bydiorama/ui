@@ -159,7 +159,7 @@ Tooltip.Provider          — once, at the app root. Renders nothing.
     "Only ONE tooltip is open at a time, across the whole document — the behaviour layer keeps a single open surface. Two `defaultIsOpen` tooltips render one chip, which is invisible in the source and cost a visual baseline that photographed a button with an empty gap beneath it.",
   ],
 
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/2AV2-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2C6X-0",
 } as const;
 
 export type TooltipDoc = typeof tooltipDoc;

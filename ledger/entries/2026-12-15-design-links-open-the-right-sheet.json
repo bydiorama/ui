@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-15-design-links-open-the-right-sheet",
+  "date": "2026-12-15",
+  "item": "system",
+  "kind": "fix",
+  "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+  "affects": [
+    "item:avatar",
+    "item:badge",
+    "item:button",
+    "item:context-menu",
+    "item:dot-pattern",
+    "item:empty-state",
+    "item:header",
+    "item:image-edit",
+    "item:input",
+    "item:modal",
+    "item:nav-rail",
+    "item:radio",
+    "item:range-slider",
+    "item:sidebar",
+    "item:slider",
+    "item:toast",
+    "item:tooltip"
+  ]
+}

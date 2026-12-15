@@ -19,6 +19,8 @@ design/*
 design/paper/*
 # Read by `pnpm check:design-links`, which also runs in CI.
 !design/paper/sheets.json
+# What was last pushed to each Paper file; read by `pnpm check:paper`.
+!design/paper/components.lock.json
 
 # Design exports from Paper. Renders, not sources: the Paper file is the
 # source of truth and these PDFs are stale the moment a sheet moves. They are

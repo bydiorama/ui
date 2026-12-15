@@ -22,7 +22,7 @@ function implementationModules(): string[] {
     for (const entry of readdirSync(root, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       for (const file of readdirSync(join(root, entry.name))) {
-        if (!file.endsWith(".tsx") || /\.(stories|test|types\.test|browser\.test)\.tsx$/.test(file)) continue;
+        if (!file.endsWith(".tsx") || /\.(stories|test|types\.test|browser\.test|paper)\.tsx$/.test(file)) continue;
         out.push(join(root, entry.name, file));
       }
     }

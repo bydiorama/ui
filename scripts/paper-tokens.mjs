@@ -6,16 +6,14 @@
 // one; set_tokens takes name, value and description and ignores type).
 //
 //   node scripts/paper-tokens.mjs --baseline            the baseline file's 74 tokens
-//   node scripts/paper-tokens.mjs --ui-bg-accent …      the tokens named
+//   node scripts/paper-tokens.mjs --components          every token the Paper components read, dark included
+//   node scripts/paper-tokens.mjs --ui-bg-accent …      the tokens named; --ui-dark-bg-accent is the dark value
 //
-// Output: [{ "name", "type", "value", "description"? }], light scheme values.
+// Output: [{ "name", "type", "value", "description"? }].
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { ROOT } from "./lib/manifest.mjs";
-
-const DIR = join(ROOT, "packages/tokens/dtcg/theme-zero");
+import { paperSources } from "./lib/paper-source.mjs";
+import { paperToken, readTokens } from "./lib/paper-tokens.mjs";
 
 /**
  * The Diorama UI — Baseline tokens file (design/paper/README.md): 29 colour
@@ -25,58 +23,23 @@ const DIR = join(ROOT, "packages/tokens/dtcg/theme-zero");
  */
 export { DESIGN_TOKENS as BASELINE } from "../packages/cli/src/theme-view.ts";
 import { DESIGN_TOKENS as BASELINE } from "../packages/cli/src/theme-view.ts";
+export { paperToken };
 
-/** Every DTCG token in base + light, keyed by its CSS variable, with its group path. */
-function readTokens() {
-  const byVar = new Map();
-  const byPath = new Map();
-  const walk = (node, path) => {
-    for (const [key, value] of Object.entries(node)) {
-      if (key.startsWith("$") || !value || typeof value !== "object") continue;
-      if ("$value" in value) {
-        const entry = { path: [...path, key], token: value };
-        byPath.set(entry.path.join("."), entry);
-        const css = value.$extensions?.["bydiorama.ui"]?.css;
-        if (css) byVar.set(css, entry);
-      } else walk(value, [...path, key]);
-    }
-  };
-  for (const file of ["base.tokens.json", "light.tokens.json"]) walk(JSON.parse(readFileSync(join(DIR, file), "utf8")), []);
-  return { byVar, byPath };
-}
-
-/** One token as Paper's create_tokens entry, or null when Paper has no type for it. */
-export function paperToken(name, tokens = readTokens()) {
-  let entry = tokens.byVar.get(name);
-  if (!entry) return null;
-  const description = entry.token.$description;
-  // Paper stores values, not references: follow an alias to its target.
-  while (typeof entry.token.$value === "string") entry = tokens.byPath.get(entry.token.$value.slice(1, -1));
-  const { $type: type, $value: value } = entry.token;
-  const group = entry.path[0];
-  let paper;
-  if (type === "color") {
-    const hex = value.hex.toUpperCase();
-    paper = { type: "color", value: value.alpha === undefined ? hex : `rgba(${value.components.map((c) => Math.round(c * 255)).join(", ")}, ${value.alpha})` };
-  } else if (type === "fontFamily") {
-    paper = { type: "fontFamily", value: `"${[value].flat()[0]}"` };
-  } else if (type === "fontWeight") {
-    paper = { type: "fontWeight", value: String(value) };
-  } else if (type === "dimension") {
-    const kind = group === "type" ? "fontSize" : group === "radius" ? "radius" : "spacing";
-    paper = { type: kind, value: `${value.value}${value.unit}` };
-  } else return null;
-  return { name, ...paper, ...(description ? { description } : {}) };
+/** The tokens every Paper component source names, colours first, as Paper wants them ordered. */
+function componentTokens(tokens) {
+  const names = new Set(paperSources().flatMap(({ text }) => text.match(/--ui-[\w-]+/g) ?? []));
+  const rank = (name) => (name.startsWith("--ui-dark-") ? 1 : paperToken(name, tokens)?.type === "color" ? 0 : 2);
+  return [...names].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  const names = args.includes("--baseline") ? BASELINE : args;
   const tokens = readTokens();
+  const names = args.includes("--baseline") ? BASELINE : args.includes("--components") ? componentTokens(tokens) : args;
   const payload = names.map((name) => paperToken(name, tokens));
   const unknown = names.filter((_, i) => !payload[i]);
   if (!names.length || unknown.length) {
-    console.error(names.length ? `Not a token Paper can type: ${unknown.join(", ")}` : "usage: paper-tokens.mjs --baseline | <--ui-token>…");
+    console.error(names.length ? `Not a token Paper can type: ${unknown.join(", ")}` : "usage: paper-tokens.mjs --baseline | --components | <--ui-token>…");
     process.exit(2);
   }
   console.log(JSON.stringify(payload, null, 2));

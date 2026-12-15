@@ -151,8 +151,8 @@
         },
         "header-item": {
           "id": "CaU",
-          "hash": "6957d41d3cf44a2e",
-          "commit": "6a231a0"
+          "hash": "31404155b327606a",
+          "commit": "203d1c9"
         },
         "drawer": {
           "id": "CaV",
@@ -168,6 +168,66 @@
           "id": "CaX",
           "hash": "d8c8c853f8eccc3e",
           "commit": "6041ce1"
+        },
+        "sidebar-item": {
+          "id": "CaY",
+          "hash": "2642bf3f5fbbb1c1",
+          "commit": "203d1c9"
+        },
+        "sidebar-heading": {
+          "id": "CaZ",
+          "hash": "e33df3e9920b0a99",
+          "commit": "203d1c9"
+        },
+        "sidebar-search": {
+          "id": "Ca10",
+          "hash": "e4b62cb6fba62ca4",
+          "commit": "203d1c9"
+        },
+        "sidebar-profile": {
+          "id": "Ca11",
+          "hash": "d18ec40c4cf80a58",
+          "commit": "203d1c9"
+        },
+        "nav-rail-item": {
+          "id": "Ca12",
+          "hash": "c542a961ab035f81",
+          "commit": "203d1c9"
+        },
+        "site-header-menu-item": {
+          "id": "Ca13",
+          "hash": "a01f134e68c8ca03",
+          "commit": "203d1c9"
+        },
+        "sidebar-section": {
+          "id": "Ca14",
+          "hash": "f9dcda12bfa6201d",
+          "commit": "203d1c9"
+        },
+        "sidebar-layer": {
+          "id": "Ca15",
+          "hash": "a10cbe95f9d08e07",
+          "commit": "203d1c9"
+        },
+        "sidebar": {
+          "id": "Ca16",
+          "hash": "412ba7cba5145c1d",
+          "commit": "d768ef9"
+        },
+        "nav-rail": {
+          "id": "Ca17",
+          "hash": "a0b09ceaed001e8e",
+          "commit": "203d1c9"
+        },
+        "site-header": {
+          "id": "Ca18",
+          "hash": "51952adf3a983dfa",
+          "commit": "d768ef9"
+        },
+        "site-header-menu": {
+          "id": "Ca19",
+          "hash": "42da9140ba7f2f56",
+          "commit": "203d1c9"
         }
       }
     }

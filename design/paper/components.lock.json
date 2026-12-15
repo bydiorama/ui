@@ -143,6 +143,31 @@
           "id": "CaS",
           "hash": "32ece85ac05961d1",
           "commit": "baecb5c"
+        },
+        "chrome-control": {
+          "id": "CaT",
+          "hash": "554d67bc91e20f66",
+          "commit": "6a231a0"
+        },
+        "header-item": {
+          "id": "CaU",
+          "hash": "6957d41d3cf44a2e",
+          "commit": "6a231a0"
+        },
+        "drawer": {
+          "id": "CaV",
+          "hash": "fe4656722c79bf7f",
+          "commit": "6a231a0"
+        },
+        "sheet": {
+          "id": "CaW",
+          "hash": "2fca28156410858a",
+          "commit": "6a231a0"
+        },
+        "header": {
+          "id": "CaX",
+          "hash": "d8c8c853f8eccc3e",
+          "commit": "6041ce1"
         }
       }
     }

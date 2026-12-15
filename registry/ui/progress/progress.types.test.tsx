@@ -8,6 +8,7 @@ export function Valid() {
       <Progress label="Files" value={3} max={4} hasValueText />
       <Progress label="Usage" value={62} size="sm" isLabelHidden className="max-w-sm" />
       <Progress label="Usage" value={62} variant="gradient" />
+      <Progress label="Steps" value={4} max={6} variant="segmented" hasValueText />
     </>
   );
 }
@@ -26,5 +27,7 @@ export function Invalid() {
   const d = <Progress label="Usage" value={1} size="lg" />;
   /* @ts-expect-error "brand" is not a progress variant */
   const e = <Progress label="Usage" value={1} variant="brand" />;
-  return [a, b, c, d, e];
+  /* @ts-expect-error segmented needs max — the default of 100 would draw a hundred slivers */
+  const f = <Progress label="Steps" value={4} variant="segmented" />;
+  return [a, b, c, d, e, f];
 }

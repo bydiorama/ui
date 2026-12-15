@@ -1,5 +1,5 @@
 {
-  "sourceHash": "e1bf498fc21c9d8a15acafe505a4042768412e15c99f73ade11362871514c188",
+  "sourceHash": "cfbd34120474556d6b5e5d173a5ff8e9947f13274006344e7396e677ad446adc",
   "categories": [
     "Actions",
     "Forms",
@@ -1252,12 +1252,17 @@
         "lead": "Gives a status a name, so colour does not have to explain it alone.",
         "name": "Badge",
         "status": "stable",
-        "summary": "A short status or selection label: five intents for a status, selected or unselected for a choice, two sizes, pill or rounded, with an optional trailing slot.",
+        "summary": "A short status or selection label: five intents for a status, selected or unselected for a choice, two sizes, pill or rounded, with optional leading and trailing slots.",
         "anatomy": [
           {
             "part": "root",
             "slot": "badge",
             "notes": "A <span>. Carries data-intent for a status or data-selected for a choice, and data-size."
+          },
+          {
+            "part": "icon",
+            "slot": null,
+            "notes": "Leading mark, decorative."
           },
           {
             "part": "label",
@@ -1300,7 +1305,7 @@
             "draw": "--ui-intent-danger-bg fill, no edge, label in --ui-text-on-danger-subtle"
           }
         ],
-        "composition": "Badge\n├─ children   ReactNode — the label\n└─ iconEnd?   ReactElement — arrow, check, or a real <button> for remove",
+        "composition": "Badge\n├─ icon?      ReactElement — a decorative mark before the label\n├─ children   ReactNode — the label\n└─ iconEnd?   ReactElement — arrow, check, or a real <button> for remove",
         "props": {
           "intent": {
             "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
@@ -1320,6 +1325,10 @@
             "type": "\"soft\" | \"full\"",
             "default": "\"full\"",
             "notes": "One vocabulary with Button (§2). `full` is rounded-full; `soft` is the component's own smaller radius — radius-sm here, Button's per-size soft radius there. Was `pill`/`rounded`, which named the same two shapes differently from the only other component that has them."
+          },
+          "icon": {
+            "type": "ReactElement",
+            "notes": "Slot before the label, named and sized as `iconEnd` is: 16px at md, 12px at sm. For a mark that supports the label, such as a trend arrow. It is decoration, so it should be aria-hidden, and a control goes in iconEnd."
           },
           "iconEnd": {
             "type": "ReactElement",
@@ -1514,6 +1523,21 @@
             "item:toast",
             "item:tooltip"
           ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-badge-leading-icon",
+          "date": "2026-12-15",
+          "item": "badge",
+          "kind": "addition",
+          "summary": "Badge takes an `icon` before its label, as the sheet's two trend badges draw it. The slot is named as Button's is and sized as `iconEnd` is: 16px at md, 12px at sm, 4px from the label. It is decoration; a control still goes in `iconEnd`.",
+          "affects": [
+            "component:badge",
+            "prop:icon"
+          ],
+          "provenance": {
+            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/GPU-0"
+          }
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
@@ -23319,7 +23343,7 @@
         "lead": "Shows how far a task has come and what is still in progress.",
         "name": "Progress",
         "status": "stable",
-        "summary": "A determinate progress bar with an optional label and percentage. Two track heights (20/8px). A div with role=progressbar, because unlike a checkbox or button a progress bar has no native behaviour to inherit.",
+        "summary": "A determinate progress bar with an optional label and percentage, or one segment per step. Three track heights (16/8/6px). A div with role=progressbar, because unlike a checkbox or button a progress bar has no native behaviour to inherit.",
         "anatomy": [
           {
             "part": "root",
@@ -23334,20 +23358,25 @@
           {
             "part": "value",
             "slot": "progress-value",
-            "notes": "The rounded percentage, shown only with hasValueText."
+            "notes": "The rounded percentage, or \"4/6\" when segmented. Shown only with hasValueText."
           },
           {
             "part": "track",
             "slot": "track",
-            "notes": "role=progressbar and the three ARIA value attributes. bg-sunken, pill."
+            "notes": "role=progressbar and the three ARIA value attributes. bg-sunken, pill. When segmented it is the row of segments and paints nothing itself."
           },
           {
             "part": "fill",
             "slot": "fill",
-            "notes": "Width-driven, not transform — scaling would squash the rounded ends into ellipses."
+            "notes": "Width-driven, not transform — scaling would squash the rounded ends into ellipses. When segmented, each finished step is a fill, so effects reach the finished steps alone."
+          },
+          {
+            "part": "segment",
+            "slot": "segment",
+            "notes": "Segmented only: a step not finished yet. bg-sunken, radius-sm, 2px from its neighbour."
           }
         ],
-        "composition": "Progress\n├─ value          number (required) — clamped into 0…max\n├─ max?           default 100\n├─ label          string (required) — the accessible name\n├─ isLabelHidden? / hasValueText?\n└─ size?          md (16px) | sm (8px) | xs (6px)",
+        "composition": "Progress\n├─ value          number (required) — clamped into 0…max\n├─ max?           default 100; required when segmented, where it is the number of steps\n├─ label          string (required) — the accessible name\n├─ isLabelHidden? / hasValueText?\n├─ variant?       solid | gradient | segmented\n└─ size?          md (16px) | sm (8px) | xs (6px)",
         "props": {
           "value": {
             "type": "number",
@@ -23357,7 +23386,7 @@
           "max": {
             "type": "number",
             "default": "100",
-            "notes": "Reported as aria-valuemax rather than rescaled away, so '3 of 4' is announced as 3 of 4."
+            "notes": "Reported as aria-valuemax rather than rescaled away, so '3 of 4' is announced as 3 of 4. When segmented it is the number of steps and the type requires it: the default would draw a hundred slivers. Rounded to a whole number there, and the value is floored, because a step is done or it is not."
           },
           "label": {
             "type": "string",
@@ -23367,7 +23396,7 @@
           "hasValueText": {
             "type": "boolean",
             "default": "false",
-            "notes": "Shows the rounded percentage beside the label, as the sheet draws it."
+            "notes": "Shows the rounded percentage beside the label, or \"4/6\" when segmented."
           },
           "size": {
             "type": "\"md\" | \"sm\" | \"xs\"",
@@ -23375,14 +23404,15 @@
             "notes": "16px, 8px and 6px tracks. xs is the track the Image Upload sheet draws inside a file row; it exists so that row reuses Progress instead of hand-rolling a bar. RENAMED from lg|sm and the large track resized from 20px: the sheet draws --ui-space-lg (16), and Slider's own scale calls 16px `md`. A `lg` that meant 20px here and 24px there is exactly the shared-vocabulary problem CONVENTIONS §2 exists to prevent."
           },
           "variant": {
-            "type": "\"solid\" | \"gradient\"",
+            "type": "\"solid\" | \"gradient\" | \"segmented\"",
             "default": "\"solid\"",
-            "notes": "gradient paints --ui-gradient-brand, the sheet's three-stop spectrum. solid is the default because the fill is a meaningful graphic that must clear 3:1, which the accent role guarantees and a sweep cannot along its whole length. The gradient is BRANDABLE — a client's portal derives its own spectrum from its accent rather than inheriting Diorama's."
+            "notes": "gradient paints --ui-gradient-brand, the sheet's three-stop spectrum. solid is the default because the fill is a meaningful graphic that must clear 3:1, which the accent role guarantees and a sweep cannot along its whole length. The gradient is BRANDABLE — a client's portal derives its own spectrum from its accent rather than inheriting Diorama's. segmented draws one segment per step of max, for a task counted in steps. It is a variant rather than a flag so that it cannot be combined with the gradient, which would restart its sweep in every segment."
           }
         },
         "do": [
           "Give every bar a label, even when hidden; it is the accessible name.",
           "Use max for counts ('3 of 4 files') rather than converting to a percentage yourself.",
+          "Use segmented when the steps are few and countable, such as a form's pages or a set of files; about a dozen is the most that still reads as steps.",
           "Use sm inline in dense lists and md where progress is the point of the screen."
         ],
         "dont": [
@@ -23391,7 +23421,7 @@
           "Do not put the percentage inside the track — the sheet puts it in the label row, where it stays legible at 8px."
         ],
         "a11y": {
-          "role": "progressbar, with aria-valuenow / -valuemin / -valuemax, all asserted in Chromium.",
+          "role": "progressbar, with aria-valuenow / -valuemin / -valuemax, all asserted in Chromium. Segmented adds aria-valuetext (\"4/6\"), since a screen reader otherwise turns four of six steps into 67 percent.",
           "name": "The `label` prop via aria-labelledby. Hidden labels are sr-only, so they stay in the accessibility tree.",
           "keyboard": [
             {
@@ -23425,7 +23455,7 @@
           "No indeterminate state. Not drawn, and the commonest real need after this one.",
           "No intent colouring (a bar that turns danger near its limit) — not drawn."
         ],
-        "motion": "The bar's `width` transitions at --ui-duration-base with --ui-ease-out. Width rather than a transform on purpose: scaling the fill would squash its rounded ends into ellipses. The transition names `width` alone, so a value arriving in steps reads as a fill advancing rather than as a series of jumps.",
+        "motion": "The bar's `width` transitions at --ui-duration-base with --ui-ease-out. Width rather than a transform on purpose: scaling the fill would squash its rounded ends into ellipses. The transition names `width` alone, so a value arriving in steps reads as a fill advancing rather than as a series of jumps. A segment does not change size, so a finished step changes `background-color` over the same duration.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/D8Q-0"
       },
       "files": [
@@ -23471,6 +23501,28 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-progress-segmented",
+          "date": "2026-12-15",
+          "item": "progress",
+          "kind": "addition",
+          "summary": "Progress takes `variant=\"segmented\"` for a task counted in steps, as the sheet draws it: one segment per step of `max`, 2px apart, at all three heights. The value text and `aria-valuetext` read \"4/6\" instead of a percentage. The type requires `max` with it, because the default of 100 would draw a hundred slivers, and it cannot be combined with the gradient. Finished steps use the legible accent, not the sheet's pale blue, which is under 3:1 against the track.",
+          "affects": [
+            "component:progress",
+            "prop:variant",
+            "prop:max",
+            "slot:segment",
+            "type:ProgressProps",
+            "type:ProgressVariant"
+          ],
+          "migration": {
+            "manual": "`ProgressProps` is a type now, not an interface, and `ProgressVariant` has a third value. Only if you build on the types: change `interface X extends ProgressProps` to `type X = ProgressProps & {…}`, and where you forward a `ProgressVariant`, pass `max` too or exclude \"segmented\"."
+          },
+          "provenance": {
+            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/D8Q-0"
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-progress-doc-names-xs-size",

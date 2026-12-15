@@ -20,7 +20,7 @@ import type { BadgeIntent, BadgeProps } from "@/ui/badge/badge.tsx";
 import type { ButtonProps, ButtonShape } from "@/ui/button/button.tsx";
 import type { CheckboxProps } from "@/ui/checkbox/checkbox.tsx";
 import type { MeterIntent, MeterProps } from "@/ui/meter/meter.tsx";
-import type { ProgressProps } from "@/ui/progress/progress.tsx";
+import type { ProgressProps, ProgressVariant } from "@/ui/progress/progress.tsx";
 import type { SkeletonProps } from "@/ui/skeleton/skeleton.tsx";
 import type { SwitchProps } from "@/ui/switch/switch.tsx";
 import type { TabsListProps, TabsProps, TabsTabProps } from "@/ui/tabs/tabs.tsx";
@@ -139,7 +139,8 @@ export type Checks = [
   >,
 
   // Paper holds no gradient token, so a drawn gradient would ignore the file's brand.
-  Nothing<Undeclared<ProgressProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperProgress>, { omitted: "variant" }>>,
+  Nothing<Undeclared<ProgressProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperProgress>, { retyped: "variant" }>>,
+  Nothing<Equal<NonNullable<ComponentProps<typeof PaperProgress>["variant"]>, Exclude<ProgressVariant, "gradient">> extends true ? never : "variant">,
 
   Nothing<Undeclared<MeterProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperMeter>, { omitted: "status"; retyped: "intent" }>>,
   Nothing<WithNone<ComponentProps<typeof PaperMeter>["intent"], MeterIntent>>,

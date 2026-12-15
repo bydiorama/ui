@@ -20,7 +20,7 @@
  */
 import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { Building, Check, ChevronDown, Colors, Copy, ExpandSidebar, FileText, Home, Image, Inbox, InfoCircle, LocationPin, Search, User, UsersGroup } from "griddy-icons";
+import { ArrowUpRight, Building, Check, ChevronDown, Colors, Copy, ExpandSidebar, FileText, Home, Image, Inbox, InfoCircle, LocationPin, Search, User, UsersGroup } from "griddy-icons";
 
 import { chromeControl } from "@/lib/chrome-control";
 import { createRoot, type Root } from "react-dom/client";
@@ -558,6 +558,14 @@ const CASES: Array<{
             ))}
           </div>
         ))}
+        <div className="flex items-center gap-md">
+          {(["sm", "md"] as const).map((size) => (
+            <Badge key={size} intent="neutral" size={size} icon={<ArrowUpRight />}>leading</Badge>
+          ))}
+          {(["sm", "md"] as const).map((size) => (
+            <Badge key={size} size={size} shape="soft" iconEnd={<ArrowUpRight />}>trailing</Badge>
+          ))}
+        </div>
       </div>
     ),
   },
@@ -913,6 +921,8 @@ const CASES: Array<{
         <Progress label="Usage" value={62} isLabelHidden />
         <Progress label="Usage" value={62} size="sm" hasValueText />
         <Progress label="Complete" value={100} size="sm" isLabelHidden />
+        <Progress label="Steps" value={4} max={6} variant="segmented" hasValueText />
+        <Progress label="Steps" value={4} max={6} variant="segmented" size="sm" isLabelHidden />
       </div>
     ),
   },

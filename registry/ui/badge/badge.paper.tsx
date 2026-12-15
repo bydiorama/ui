@@ -43,6 +43,7 @@ export default function Badge({
   size = 'sm',
   shape = 'full',
   scheme = 'light',
+  icon,
   iconEnd,
 }: {
   /** @label Label */
@@ -55,6 +56,8 @@ export default function Badge({
   shape?: 'soft' | 'full';
   /** Paper only. In code this comes from the page. */
   scheme?: 'light' | 'dark';
+  /** Before the label. 16px at md, 12px at sm. */
+  icon?: JSX.Element;
   /** 16px at md, 12px at sm. */
   iconEnd?: JSX.Element;
 }) {
@@ -85,6 +88,7 @@ export default function Badge({
         backgroundColor: look.fill,
       }}
     >
+      {icon}
       <span
         layer-name="Label"
         style={{

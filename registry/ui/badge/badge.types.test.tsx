@@ -13,6 +13,7 @@ export function Valid() {
       <Badge variant="selected">Selected</Badge>
       <Badge intent={Math.random() > 0.5 ? "success" : undefined}>Maybe</Badge>
       <Badge iconEnd={<svg aria-hidden="true" />}>Selected</Badge>
+      <Badge intent="neutral" icon={<svg aria-hidden="true" />}>Growing trend</Badge>
       <Badge
         iconEnd={
           <button type="button" aria-label="Remove Brand Guidelines">

@@ -26,6 +26,7 @@ export default function Progress({
   value = 62,
   max = 100,
   size = 'md',
+  variant = 'solid',
   hasValueText = false,
   isLabelHidden = false,
   scheme = 'light',
@@ -33,16 +34,23 @@ export default function Progress({
   label?: string;
   /** @min 0 */
   value?: number;
+  /** The number of steps when segmented. In code it is required there. */
   max?: number;
   size?: 'md' | 'sm' | 'xs';
+  /** Segmented draws one segment per step of Max. Code also has gradient. */
+  variant?: 'solid' | 'segmented';
   hasValueText?: boolean;
   isLabelHidden?: boolean;
   /** Paper only. In code this comes from the page. */
   scheme?: 'light' | 'dark';
 }) {
   const c = COLOR[scheme];
-  const safeMax = max > 0 ? max : 100;
-  const percent = (Math.min(Math.max(value, 0), safeMax) / safeMax) * 100;
+  const isSegmented = variant === 'segmented';
+  const rawMax = max > 0 ? max : 100;
+  const safeMax = isSegmented ? Math.max(1, Math.round(rawMax)) : rawMax;
+  const inRange = Math.min(Math.max(value, 0), safeMax);
+  const clamped = isSegmented ? Math.floor(inRange) : inRange;
+  const percent = (clamped / safeMax) * 100;
 
   return (
     <div layer-name="Progress" style={{ display: 'flex', flexDirection: 'column', width: '100%', gap: 'var(--ui-space-sm)' }}>
@@ -55,17 +63,29 @@ export default function Progress({
           )}
           {hasValueText && (
             <span layer-name="Value" style={{ ...TEXT, color: c.value }}>
-              {Math.round(percent) + '%'}
+              {isSegmented ? clamped + '/' + safeMax : Math.round(percent) + '%'}
             </span>
           )}
         </div>
       )}
-      <div
-        layer-name="Track"
-        style={{ width: '100%', height: HEIGHT[size], overflow: 'hidden', borderRadius: 'var(--ui-radius-full)', backgroundColor: c.track }}
-      >
-        <div layer-name="Fill" style={{ width: percent + '%', height: '100%', borderRadius: 'var(--ui-radius-full)', backgroundColor: c.fill }} />
-      </div>
+      {isSegmented ? (
+        <div layer-name="Segments" style={{ display: 'flex', width: '100%', height: HEIGHT[size], gap: 2 }}>
+          {Array.from({ length: safeMax }, (_, step) => (
+            <div
+              key={step}
+              layer-name="Segment"
+              style={{ flex: '1 1 0%', minWidth: 0, height: '100%', borderRadius: 'var(--ui-radius-sm)', backgroundColor: step < clamped ? c.fill : c.track }}
+            />
+          ))}
+        </div>
+      ) : (
+        <div
+          layer-name="Track"
+          style={{ width: '100%', height: HEIGHT[size], overflow: 'hidden', borderRadius: 'var(--ui-radius-full)', backgroundColor: c.track }}
+        >
+          <div layer-name="Fill" style={{ width: percent + '%', height: '100%', borderRadius: 'var(--ui-radius-full)', backgroundColor: c.fill }} />
+        </div>
+      )}
     </div>
   );
 }

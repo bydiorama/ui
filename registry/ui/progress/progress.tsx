@@ -11,8 +11,11 @@ export type ProgressSize = "md" | "sm" | "xs";
  * brand: the fill is a meaningful graphic and must clear 3:1, which the accent
  * role guarantees and a three-stop sweep cannot. `gradient` is the sheet's
  * brand expression, for the hero case where progress IS the screen.
+ *
+ * `segmented` is for a task counted in steps: one segment per step of `max`,
+ * and the value text reads "4/6" instead of a percentage.
  */
-export type ProgressVariant = "solid" | "gradient";
+export type ProgressVariant = "solid" | "gradient" | "segmented";
 
 /**
  * Track heights from the sheet: 20px and 8px, plus the 6px the Image Upload
@@ -34,25 +37,35 @@ const SIZE = {
 interface ProgressOwnProps {
   /** Current value, clamped into 0…max. */
   value: number;
-  max?: number;
   /**
    * Required — a bar with no name announces only a number (§10). Use
    * `isLabelHidden` when the design shows none.
    */
   label: string;
   isLabelHidden?: boolean;
-  /** Shows the percentage beside the label, as the sheet draws it. */
+  /** Shows the percentage beside the label, or "4/6" when segmented. */
   hasValueText?: boolean;
   size?: ProgressSize;
-  variant?: ProgressVariant;
 }
 
-export interface ProgressProps
-  extends ProgressOwnProps,
-    Omit<HTMLAttributes<HTMLDivElement>, keyof ProgressOwnProps>,
-    // A composition seam (ADR 0014 §5): ChatProgress and ImageUpload render
-    // a Progress as their own part and give it that part's name.
-    SlotSeam {}
+/**
+ * `max` is the number of segments, so `segmented` requires it: the default of
+ * 100 would draw a hundred slivers.
+ */
+type ProgressLook =
+  | { variant?: Exclude<ProgressVariant, "segmented">; max?: number }
+  | {
+      variant: "segmented";
+      /** The number of steps, and of segments. A whole number; keep it to about a dozen. */
+      max: number;
+    };
+
+export type ProgressProps = ProgressOwnProps &
+  ProgressLook &
+  Omit<HTMLAttributes<HTMLDivElement>, keyof ProgressOwnProps> &
+  // A composition seam (ADR 0014 §5): ChatProgress and ImageUpload render
+  // a Progress as their own part and give it that part's name.
+  SlotSeam;
 
 /**
  * A determinate progress bar.
@@ -81,9 +94,15 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
   const labelId = useId();
   // Clamped rather than trusted: a fill wider than its track is a layout bug
   // that only shows up with real data.
-  const safeMax = max > 0 ? max : 100;
-  const clamped = Math.min(Math.max(value, 0), safeMax);
+  const isSegmented = variant === "segmented";
+  const rawMax = max > 0 ? max : 100;
+  // A step is done or it is not, so both numbers are whole when segmented and
+  // the bar, the text and the announcement cannot disagree.
+  const safeMax = isSegmented ? Math.max(1, Math.round(rawMax)) : rawMax;
+  const inRange = Math.min(Math.max(value, 0), safeMax);
+  const clamped = isSegmented ? Math.floor(inRange) : inRange;
   const percent = (clamped / safeMax) * 100;
+  const valueText = isSegmented ? `${clamped}/${safeMax}` : `${Math.round(percent)}%`;
 
   return (
     <div
@@ -117,7 +136,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
             data-slot="progress-value"
             className="text-body-sm font-body text-ink-secondary"
           >
-            {`${Math.round(percent)}%`}
+            {valueText}
           </span>
         )}
       </div>
@@ -129,22 +148,47 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
         aria-valuenow={clamped}
         aria-valuemin={0}
         aria-valuemax={safeMax}
-        className={cn("relative w-full overflow-hidden rounded-full bg-sunken", SIZE[size])}
+        // Without it a screen reader turns 4 of 6 into "67 percent".
+        aria-valuetext={isSegmented ? valueText : undefined}
+        className={cn(
+          "relative w-full",
+          isSegmented ? "flex gap-0.5" : "overflow-hidden rounded-full bg-sunken",
+          SIZE[size],
+        )}
       >
-        <div
-          data-slot="fill"
-          // Width, not transform: scaling would squash the rounded ends into
-          // ellipses. The transition enumerates its property (§8).
-          style={{ width: `${percent}%` }}
-          className={cn(
-            "h-full rounded-full",
-            // The gradient is a background-IMAGE, so it needs the image type
-            // hint — `bg-(--ui-gradient-brand)` would set a background-COLOUR
-            // to a gradient string and paint nothing at all.
-            variant === "gradient" ? "bg-(image:--ui-gradient-brand)" : "bg-accent-legible",
-            "transition-[width]", motionStandard,
-          )}
-        />
+        {isSegmented ? (
+          Array.from({ length: safeMax }, (_, step) => {
+            const isDone = step < clamped;
+            return (
+              <div
+                key={step}
+                // A finished step is the `fill` slot, so an effect that paints
+                // the fill paints the finished steps and leaves the rest.
+                data-slot={isDone ? "fill" : "segment"}
+                className={cn(
+                  "h-full min-w-0 flex-1 rounded-sm",
+                  isDone ? "bg-accent-legible" : "bg-sunken",
+                  "transition-[background-color]", motionStandard,
+                )}
+              />
+            );
+          })
+        ) : (
+          <div
+            data-slot="fill"
+            // Width, not transform: scaling would squash the rounded ends into
+            // ellipses. The transition enumerates its property (§8).
+            style={{ width: `${percent}%` }}
+            className={cn(
+              "h-full rounded-full",
+              // The gradient is a background-IMAGE, so it needs the image type
+              // hint — `bg-(--ui-gradient-brand)` would set a background-COLOUR
+              // to a gradient string and paint nothing at all.
+              variant === "gradient" ? "bg-(image:--ui-gradient-brand)" : "bg-accent-legible",
+              "transition-[width]", motionStandard,
+            )}
+          />
+        )}
       </div>
     </div>
   );

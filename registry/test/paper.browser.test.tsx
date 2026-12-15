@@ -476,7 +476,7 @@ describe.each(SCHEMES)("Badge in %s", (scheme) => {
     const cases = LOOKS.flatMap((look) =>
       (["md", "sm"] as const).flatMap((size) =>
         (["soft", "full"] as const).flatMap((shape) =>
-          [{}, { iconEnd: <Plus size={size === "md" ? 16 : 12} /> }].map((slot): Case => {
+          [{}, { iconEnd: <Plus size={size === "md" ? 16 : 12} /> }, { icon: <Plus size={size === "md" ? 16 : 12} /> }].map((slot): Case => {
             const shared = { size, shape, ...slot };
             return {
               name: `Badge ${scheme} ${JSON.stringify(look)} ${size} ${shape} ${Object.keys(slot)}`,
@@ -656,6 +656,33 @@ describe.each(SCHEMES)("Progress in %s", (scheme) => {
         const text = real.querySelector(`[data-slot="${slot}"]`);
         compareText(report, `${name} ${slot}`, text?.closest(".sr-only") ? null : text, layer(paper, part), pair);
       }
+    }
+    report.done(cases.length * 22);
+  });
+
+  test("segmented: every size, label and number of steps", async () => {
+    const report = new Report();
+    const VALUES = [{ value: 0, max: 3 }, { value: 4, max: 6 }, { value: 3.9, max: 6 }, { value: 20, max: 12 }, { value: 1, max: 2.6 }];
+    const cases = (["md", "sm", "xs"] as const).flatMap((size) =>
+      VALUES.flatMap((value) =>
+        [{ hasValueText: true }, { isLabelHidden: true }].map((text): Case => {
+          const props = { label: "Steps", variant: "segmented" as const, size, ...value, ...text };
+          return { name: `Progress ${scheme} ${JSON.stringify(props)}`, real: <Progress {...props} />, paper: <PaperProgress {...props} scheme={scheme} /> };
+        }),
+      ),
+    );
+    for (const pair of await mount(scheme, cases)) {
+      const { name, real, paper } = pair;
+      report.rect(name, real, paper, real, paper);
+      const shown = Array.from(real.querySelector('[data-slot="track"]')!.children);
+      const drawn = Array.from(layer(paper, "Segments")!.children);
+      report.value(`${name} segments`, String(shown.length), String(drawn.length));
+      shown.forEach((segment, step) => {
+        report.styles(`${name} segment ${step}`, segment, drawn[step]!, BOX);
+        report.rect(`${name} segment ${step}`, segment, drawn[step]!, real, paper);
+      });
+      const text = real.querySelector('[data-slot="progress-value"]');
+      compareText(report, `${name} value`, text, layer(paper, "Value"), pair);
     }
     report.done(cases.length * 22);
   });

@@ -319,7 +319,9 @@ describe.each(SCHEMES)("Site header in %s", (scheme) => {
       report.value(`${name} ${part}`, String(isShown), String(match !== null));
       if (!band || !isShown || !match) continue;
       report.rect(`${name} ${part}`, band, match, real, paper);
-      report.value(`${name} ${part} ramp`, getComputedStyle(band).backgroundImage, getComputedStyle(match).backgroundImage);
+      // Code stops the scrim in pixels. Paper drops a gradient with those, so it takes shares of the height.
+      const ramp = (element: Element) => getComputedStyle(element).backgroundImage.replace(/([\d.]+)px/g, (_, px: string) => `${(Number(px) / element.clientHeight) * 100}%`);
+      report.value(`${name} ${part} ramp`, ramp(band), ramp(match));
     }
     report.done(isCollapsed ? 35 : 60);
   });

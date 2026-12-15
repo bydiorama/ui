@@ -46,6 +46,7 @@ const RAMP = {
   dark: [0, 1, 2.8, 6, 10.8, 17.7, 26.7, 37.3, 48.8, 60.4, 71, 80.1, 87.3, 92.6, 96.3, 98.6, 100],
 };
 // The scrim's 72%, held for the bar's 48px and then let go along the dark curve.
+// The stops are shares of the 80px: Paper drops a gradient with stops in pixels.
 const SCRIM = [72, 71.3, 70, 67.7, 64.2, 59.3, 52.8, 45.1, 36.9, 28.5, 20.9, 14.3, 9.1, 5.3, 2.7, 1, 0];
 
 export default function SiteHeader({
@@ -95,7 +96,7 @@ export default function SiteHeader({
   const ink = isOnMedia ? 'var(--ui-text-on-media)' : c.ink;
   const resting = isOnMedia ? 'transparent' : c.fill;
   const fade = RAMP[scheme].map((percent, i) => 'color-mix(in srgb, ' + c.affix + ' ' + percent + '%, transparent) ' + i * 6.25 + '%');
-  const shade = SCRIM.map((percent, i) => 'color-mix(in srgb, var(--ui-bg-media) ' + percent + '%, transparent) ' + (48 + i * 2) + 'px');
+  const shade = SCRIM.map((percent, i) => 'color-mix(in srgb, var(--ui-bg-media) ' + percent + '%, transparent) ' + (60 + i * 2.5) + '%');
 
   return (
     <div
@@ -123,7 +124,7 @@ export default function SiteHeader({
       {isOnMedia && scrim && (
         <div
           layer-name="Scrim"
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 80, backgroundImage: 'linear-gradient(to bottom, color-mix(in srgb, var(--ui-bg-media) 72%, transparent) 0px, ' + shade.join(', ') + ')' }}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 80, backgroundImage: 'linear-gradient(to bottom, color-mix(in srgb, var(--ui-bg-media) 72%, transparent) 0%, ' + shade.join(', ') + ')' }}
         />
       )}
       <div layer-name="Start" style={{ position: 'relative', display: 'flex', alignItems: 'center', flexShrink: 0, minHeight: 32 }}>

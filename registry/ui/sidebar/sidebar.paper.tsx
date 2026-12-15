@@ -3,7 +3,7 @@
 // Three parts are layout, so they are frames and not components: Sidebar.Group is
 // a row of controls with --ui-space-sm padding, Sidebar.Slot a frame with
 // --ui-space-xs padding around one control, and Sidebar.Spacer an empty frame that
-// fills. In a Sheet, put the parts in the Sheet's content and not a Sidebar.
+// fills. In a Sheet, set the instance to fill it, with its corners at 0.
 import SidebarItem from './sidebar-item.paper.tsx';
 
 const COLOR = {

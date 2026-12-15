@@ -98,6 +98,12 @@ export function lintPaperSource(text, tokenType) {
       if (type && type !== "color") errors.push(`${match[1]}: ${name} is a ${type}; Paper drops a line whose width is a token`);
     }
   }
+  // Shadows are measured in pixels too, and Paper draws those.
+  for (const line of code.split("\n")) {
+    if (/gradient\(|color-mix\(/.test(line) && !/shadow/i.test(line) && /\dpx|'px'/.test(line)) {
+      errors.push(`${line.trim().slice(0, 60)}: Paper drops a gradient with stops in pixels; write them as shares, in %`);
+    }
+  }
   // A shadow is mixed from a different role in each scheme, so a `shadow…:` line has no twin.
   const shadows = code.match(/^\s*shadow\w*: '.*',$/gm)?.join("\n") ?? "";
   for (const name of colours) {

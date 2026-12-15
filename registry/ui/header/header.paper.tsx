@@ -1,7 +1,6 @@
 // Header with its Start, Nav and End, as a Paper component: a view of header.tsx
 // (ADR 0034), not distributed. Code places the parts and the spacers between them;
 // here a spacer sits on each side of the nav, which centres it.
-// The affixed bar also blurs what is behind it, which Paper does not draw.
 // The shadow is --ui-shadow-lg, which Paper cannot hold as a token.
 import HeaderItem from './header-item.paper.tsx';
 
@@ -72,6 +71,7 @@ export default function Header({
         paddingInline: 'var(--ui-space-lg)',
         paddingBlock: 'var(--ui-space-sm)',
         backgroundColor: isAffixed ? c.affix : c.fill,
+        ...(isAffixed ? { backdropFilter: 'blur(8px)' } : {}),
         ...(isAffixed && !isFade
           ? { boxShadow: 'inset 0 -1px 0 ' + c.edge + ', 0 8px 24px -4px ' + c.shadowFar + ', 0 2px 8px ' + c.shadowNear }
           : {}),

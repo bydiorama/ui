@@ -118,6 +118,7 @@ describe.each(SCHEMES)("Header in %s", (scheme) => {
       const { name, real, paper } = pair;
       report.value(`${name} affixed`, String(real.hasAttribute("data-affixed")), String(state === "affixed"));
       comparePart(report, name, real, paper, pair);
+      report.value(`${name} blur`, getComputedStyle(real).backdropFilter, getComputedStyle(paper).backdropFilter);
       comparePart(report, `${name} start`, real.querySelector('[data-slot="header-start"]'), layer(paper, "Start"), pair);
       comparePart(report, `${name} end`, real.querySelector('[data-slot="header-end"]'), layer(paper, "End"), pair);
       if (hasNav) comparePart(report, `${name} nav`, real.querySelector('[data-slot="header-nav-list"]'), layer(paper, "Nav"), pair);

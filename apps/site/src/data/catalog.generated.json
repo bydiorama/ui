@@ -1,5 +1,5 @@
 {
-  "sourceHash": "41b75b5409ef66449ac398c073ee12c4205459a2cc1a1781403e938cd7bd3088",
+  "sourceHash": "303d976678a7b0fc4245afd708d50bb806a36b3ed9d22251b1e8506e1f36e8f9",
   "categories": [
     "Actions",
     "Forms",
@@ -14729,6 +14729,20 @@
             "notes": "p-lg, gap-sm, and a COLUMN — buttons stack full width, unlike Modal's row."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-base panel with a --ui-border-subtle hairline, --ui-shadow-md and all four corners round; the handle bar is --ui-bg-sunken"
+          },
+          {
+            "state": "focus",
+            "draw": "the handle has the --ui-focus-ring; a drawer opens with it"
+          },
+          {
+            "state": "snap point",
+            "draw": "the panel takes a share of the window's height, the body scrolls and the footer stays in place"
+          }
+        ],
         "composition": "Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Drawer.Trigger          render={<Button>…</Button>}\n└─ Drawer.Content            label (required) / handleLabel? / container? / initialFocus? / finalFocus?\n   ├─ (drag handle)        drawn by Panel, not composed\n   ├─ Drawer.Header?        the 48px chrome band — chromeControls, never a Title\n   │  └─ Drawer.Close       render={<button className={chromeControl()} …/>} — chromeControl from \"@/lib/chrome-control\"\n   ├─ Drawer.Body\n   │  ├─ Drawer.Title?      first child of the Body, not of the band\n   │  └─ <your content>    Inputs, a form, anything\n   └─ Drawer.Footer\n      ├─ <primary action>  <Button isFullWidth shape=\"full\">\n      └─ Drawer.Close      render={<Button variant=\"secondary\" isFullWidth shape=\"full\">Cancel</Button>}",
         "props": {
           "Content.label": {
@@ -15939,6 +15953,28 @@
             "part": "end",
             "slot": "header-end",
             "notes": "Trailing controls — a menu toggle, an Avatar."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-base bar, no shadow and no hairline; an item has no fill, label in --ui-text-primary"
+          },
+          {
+            "state": "hover",
+            "draw": "an item has a --ui-bg-elevated fill, the menu button --ui-bg-hover; a quiet item has no fill and its label turns --ui-text-primary"
+          },
+          {
+            "state": "current",
+            "draw": "label in --ui-text-muted, no fill; a quiet item is the reverse, muted at rest and --ui-text-primary when current"
+          },
+          {
+            "state": "focus",
+            "draw": "an item or the menu button has the --ui-focus-ring"
+          },
+          {
+            "state": "affixed",
+            "draw": "--ui-bg-affix over a blur, with --ui-shadow-lg and a --ui-border-subtle hairline; with fade, a ramp under the bar replaces the shadow and hairline"
           }
         ],
         "composition": "Header\n├─ Header.Start?         <a href=\"/\" aria-label=\"… home\">  <button aria-label=\"Back\">\n├─ Header.Spacer\n├─ Header.Nav            label (required)\n│  └─ Header.Item        href? isCurrent? icon? trailing?\n├─ Header.Spacer\n└─ Header.End            <Menu.Trigger render={<Header.MenuButton label=\"…\" />} />  <Avatar …/>\n\nHeader.MenuButton opens ONE of two surfaces, and which one is a layout\ndecision rather than a prop:\n\n  desktop  <Menu.Trigger  render={<Header.MenuButton …/>} />   the sections\n  mobile   <Sheet.Trigger render={<Header.MenuButton …/>} />   the whole rail\n\nBelow the breakpoint the Sidebar is REMOVED rather than narrowed and the Sheet\ncarries it. NavRail is the OTHER answer to that question — a sibling component\nat 48px, not a mode of Sidebar — and a layout picks one (ADR 0015).",
@@ -25536,6 +25572,20 @@
             "part": "close",
             "slot": "sheet-close",
             "notes": "Any control that dismisses. Takes an element via `render`. Never rendered for you."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-base panel with --ui-shadow-md and no border; only the two inner corners are round, and none on side='top'"
+          },
+          {
+            "state": "scrolled from the top",
+            "draw": "a --ui-border-subtle hairline under the header"
+          },
+          {
+            "state": "more below",
+            "draw": "a --ui-border-subtle hairline over the footer"
           }
         ],
         "composition": "Sheet                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Sheet.Trigger          render={<Button isIconOnly aria-label=\"Open menu\" icon={<Menu />} />}\n└─ Sheet.Content            label (required) / side? / size? / container? / initialFocus? / finalFocus?\n   ├─ Sheet.Header        the 48px chrome band — chromeControls, never a Title\n   │  └─ Sheet.Close      render={<button type=\"button\" aria-label=\"Close\" className={chromeControl()}><Close /></button>} — chromeControl from \"@/lib/chrome-control\"\n   ├─ Sheet.Body          the only region that scrolls\n   │  └─ Sheet.Title      first child of the Body, not of the band\n   └─ Sheet.Footer        actions, stacked full width\n\nOr, for the navigation composition, no regions at all:\n\nSheet\n├─ Sheet.Trigger\n└─ Sheet.Content            label (required) — size defaults to sm, the rail's width\n   └─ Sidebar             className=\"h-full w-full rounded-none\"\n      └─ Sheet.Close      inside Sidebar.Group, which IS the 48px band",

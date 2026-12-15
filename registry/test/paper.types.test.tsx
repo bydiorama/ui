@@ -13,7 +13,7 @@
  * Defaults are not types. `paper.browser.test.tsx` renders each component with
  * no optional props beside its Paper source with none.
  */
-import type { Attributes, ButtonHTMLAttributes, ComponentProps, HTMLAttributes, InputHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, Attributes, ButtonHTMLAttributes, ComponentProps, HTMLAttributes, InputHTMLAttributes } from "react";
 
 import type { AccordionItemProps, AccordionProps, AccordionTriggerProps } from "@/ui/accordion/accordion.tsx";
 import type { AvatarGroupProps, AvatarIntent, AvatarProps } from "@/ui/avatar/avatar.tsx";
@@ -22,12 +22,15 @@ import type { BannerActionProps, BannerProps } from "@/ui/banner/banner.tsx";
 import type { ButtonProps, ButtonShape } from "@/ui/button/button.tsx";
 import type { CardHeaderProps, CardProps } from "@/ui/card/card.tsx";
 import type { CheckboxProps } from "@/ui/checkbox/checkbox.tsx";
+import type { DrawerContentProps } from "@/ui/drawer/drawer.tsx";
 import type { EmptyStateProps } from "@/ui/empty-state/empty-state.tsx";
+import type { HeaderItemProps, HeaderProps } from "@/ui/header/header.tsx";
 import type { MenuContentProps, MenuGroupProps, MenuItemProps, MenuSeparatorProps, MenuSubTriggerProps } from "@/ui/menu/menu.tsx";
 import type { MeterIntent, MeterProps } from "@/ui/meter/meter.tsx";
 import type { ModalContentProps } from "@/ui/modal/modal.tsx";
 import type { PopoverContentProps, PopoverListProps, PopoverRowProps } from "@/ui/popover/popover.tsx";
 import type { ProgressProps, ProgressVariant } from "@/ui/progress/progress.tsx";
+import type { SheetContentProps } from "@/ui/sheet/sheet.tsx";
 import type { SkeletonProps } from "@/ui/skeleton/skeleton.tsx";
 import type { SwitchProps } from "@/ui/switch/switch.tsx";
 import type { TabsListProps, TabsProps, TabsTabProps } from "@/ui/tabs/tabs.tsx";
@@ -45,7 +48,11 @@ import type PaperBanner from "../ui/banner/banner.paper.tsx";
 import type PaperButton from "../ui/button/button.paper.tsx";
 import type PaperCard from "../ui/card/card.paper.tsx";
 import type PaperCheckbox from "../ui/checkbox/checkbox.paper.tsx";
+import type PaperDrawer from "../ui/drawer/drawer.paper.tsx";
 import type PaperEmptyState from "../ui/empty-state/empty-state.paper.tsx";
+import type PaperChromeControl from "../ui/header/chrome-control.paper.tsx";
+import type PaperHeaderItem from "../ui/header/header-item.paper.tsx";
+import type PaperHeader from "../ui/header/header.paper.tsx";
 import type PaperMenuGroup from "../ui/menu/menu-group.paper.tsx";
 import type PaperMenuItem from "../ui/menu/menu-item.paper.tsx";
 import type PaperMenuSeparator from "../ui/menu/menu-separator.paper.tsx";
@@ -57,6 +64,7 @@ import type PaperPopoverList from "../ui/popover/popover-list.paper.tsx";
 import type PaperPopoverRow from "../ui/popover/popover-row.paper.tsx";
 import type PaperPopover from "../ui/popover/popover.paper.tsx";
 import type PaperProgress from "../ui/progress/progress.paper.tsx";
+import type PaperSheet from "../ui/sheet/sheet.paper.tsx";
 import type PaperSkeleton from "../ui/skeleton/skeleton.paper.tsx";
 import type PaperSwitch from "../ui/switch/switch.paper.tsx";
 import type PaperTabsList from "../ui/tabs/tabs-list.paper.tsx";
@@ -271,4 +279,26 @@ export type Checks = [
     >
   >,
   Nothing<Undeclared<PopoverRowProps, HTMLAttributes<HTMLElement>, ComponentProps<typeof PaperPopoverRow>, { omitted: "render" }>>,
+
+  Nothing<
+    Undeclared<
+      DrawerContentProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperDrawer>,
+      { omitted: "label" | "handleLabel" | "container" | "snapPoints" | "snapPoint" | "defaultSnapPoint" | "onSnapPointChange" | "initialFocus" | "finalFocus"; fromPart: "title" | "header" | "footer" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      SheetContentProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperSheet>,
+      { omitted: "label" | "container" | "initialFocus" | "finalFocus"; fromPart: "title" | "header" | "footer" | "content" }
+    >
+  >,
+  // Code has a class recipe for a <button>, so the button's own attribute is its only prop.
+  Nothing<Undeclared<Pick<ButtonHTMLAttributes<HTMLButtonElement>, "disabled">, object, ComponentProps<typeof PaperChromeControl>, object>>,
+  // `affix` is true or an object in code, and Paper's panel has one list for both.
+  Nothing<Undeclared<HeaderProps, HTMLAttributes<HTMLElement>, ComponentProps<typeof PaperHeader>, { retyped: "affix"; fromPart: "start" | "end" }>>,
+  Nothing<Undeclared<HeaderItemProps, AnchorHTMLAttributes<HTMLElement>, ComponentProps<typeof PaperHeaderItem>, { omitted: "render" }>>,
 ];

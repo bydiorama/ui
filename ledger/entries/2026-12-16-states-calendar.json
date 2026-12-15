@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-states-calendar",
+  "date": "2026-12-16",
+  "item": "system",
+  "kind": "decision",
+  "summary": "Calendar lists its states in its doc (CONVENTIONS § 11): what a resting, hovered, selected, current and disabled day paints, where the focus ring goes, and the open month and year triggers, by token. No component changed.",
+  "affects": [
+    "docs:calendar"
+  ]
+}

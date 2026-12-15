@@ -20,11 +20,13 @@ import type { AvatarGroupProps, AvatarIntent, AvatarProps } from "@/ui/avatar/av
 import type { BadgeIntent, BadgeProps } from "@/ui/badge/badge.tsx";
 import type { BannerActionProps, BannerProps } from "@/ui/banner/banner.tsx";
 import type { ButtonProps, ButtonShape } from "@/ui/button/button.tsx";
+import type { CalendarProps } from "@/ui/calendar/calendar.tsx";
 import type { CardHeaderProps, CardProps } from "@/ui/card/card.tsx";
 import type { CheckboxProps } from "@/ui/checkbox/checkbox.tsx";
 import type { DrawerContentProps } from "@/ui/drawer/drawer.tsx";
 import type { EmptyStateProps } from "@/ui/empty-state/empty-state.tsx";
 import type { HeaderItemProps, HeaderProps } from "@/ui/header/header.tsx";
+import type { ImageOverlayProps } from "@/ui/image-overlay/image-overlay.tsx";
 import type { MenuContentProps, MenuGroupProps, MenuItemProps, MenuSeparatorProps, MenuSubTriggerProps } from "@/ui/menu/menu.tsx";
 import type { MeterIntent, MeterProps } from "@/ui/meter/meter.tsx";
 import type { ModalContentProps } from "@/ui/modal/modal.tsx";
@@ -49,6 +51,9 @@ import type PaperBadge from "../ui/badge/badge.paper.tsx";
 import type PaperBannerAction from "../ui/banner/banner-action.paper.tsx";
 import type PaperBanner from "../ui/banner/banner.paper.tsx";
 import type PaperButton from "../ui/button/button.paper.tsx";
+import type PaperCalendarDay from "../ui/calendar/calendar-day.paper.tsx";
+import type PaperCalendarOption from "../ui/calendar/calendar-option.paper.tsx";
+import type PaperCalendar from "../ui/calendar/calendar.paper.tsx";
 import type PaperCard from "../ui/card/card.paper.tsx";
 import type PaperCheckbox from "../ui/checkbox/checkbox.paper.tsx";
 import type PaperDrawer from "../ui/drawer/drawer.paper.tsx";
@@ -56,6 +61,7 @@ import type PaperEmptyState from "../ui/empty-state/empty-state.paper.tsx";
 import type PaperChromeControl from "../ui/header/chrome-control.paper.tsx";
 import type PaperHeaderItem from "../ui/header/header-item.paper.tsx";
 import type PaperHeader from "../ui/header/header.paper.tsx";
+import type PaperImageOverlay from "../ui/image-overlay/image-overlay.paper.tsx";
 import type PaperMenuGroup from "../ui/menu/menu-group.paper.tsx";
 import type PaperMenuItem from "../ui/menu/menu-item.paper.tsx";
 import type PaperMenuSeparator from "../ui/menu/menu-separator.paper.tsx";
@@ -350,4 +356,18 @@ export type Checks = [
     >
   >,
   Nothing<Undeclared<SiteHeaderItem, object, ComponentProps<typeof PaperSiteHeaderMenuItem>, { omitted: "href" }>>,
+
+  // Dates are text in Paper's panel, and the days that cannot be chosen are a list.
+  Nothing<
+    Undeclared<
+      CalendarProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperCalendar>,
+      { omitted: "label" | "onValueChange" | "defaultMonth" | "onMonthChange"; retyped: "value" | "month" | "today" | "isDateDisabled" }
+    >
+  >,
+  // Code draws these two from the props above, so every prop comes from the calendar.
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperCalendarDay>, { fromParent: "children" | "isSelected" | "isToday" | "isDisabled" }>>,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperCalendarOption>, { fromParent: "children" | "isSelected" | "isCurrent" }>>,
+  Nothing<Undeclared<ImageOverlayProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperImageOverlay>, { omitted: "alt"; fromPart: "title" | "description" }>>,
 ];

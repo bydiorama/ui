@@ -164,7 +164,8 @@ export function comparePart(report: Report, at: string, shown: Element | null | 
 
 /** Every icon in order: its place, its shape, and its colour where the component picks it. */
 export function compareIcons(report: Report, at: string, { real, paper }: Pair) {
-  const [icons, drawn] = [real, paper].map((side) => [...side.querySelectorAll('svg:not([layer-name="Spinner"])')]) as [Element[], Element[]];
+  // An IconSwap keeps both of its icons rendered, and shows one.
+  const [icons, drawn] = [real, paper].map((side) => [...side.querySelectorAll('svg:not([layer-name="Spinner"])')].filter((icon) => icon.checkVisibility({ opacityProperty: true }))) as [Element[], Element[]];
   report.value(`${at} icons`, String(icons.length), String(drawn.length));
   icons.forEach((icon, i) => {
     const match = drawn[i];

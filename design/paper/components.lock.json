@@ -6,18 +6,18 @@
       "components": {
         "badge": {
           "id": "Ca1",
-          "hash": "596122292522aef7",
-          "commit": "5de5c4a"
+          "hash": "4d41dd68c94b7da2",
+          "commit": "0304493"
         },
         "skeleton": {
           "id": "Ca2",
           "hash": "ecff1cd0c5db4e85",
-          "commit": "5de5c4a"
+          "commit": "8f68d0e"
         },
         "progress": {
           "id": "Ca3",
-          "hash": "4bb0acdc98c6e55a",
-          "commit": "5de5c4a"
+          "hash": "283ff9e4efb6ffd9",
+          "commit": "0304493"
         },
         "button": {
           "id": "Ca4",
@@ -32,32 +32,32 @@
         "switch": {
           "id": "Ca6",
           "hash": "9d8303a0c9fe7351",
-          "commit": "5de5c4a"
+          "commit": "8f68d0e"
         },
         "meter": {
           "id": "Ca7",
           "hash": "a0accfcf3715f7ba",
-          "commit": "5de5c4a"
+          "commit": "8f68d0e"
         },
         "avatar": {
           "id": "Ca8",
           "hash": "ddb8fa01bb47e615",
-          "commit": "5de5c4a"
+          "commit": "8f68d0e"
         },
         "thumbnail": {
           "id": "Ca9",
           "hash": "59e26b0cd91eac1d",
-          "commit": "5de5c4a"
+          "commit": "8f68d0e"
         },
         "avatar-group": {
           "id": "CaA",
           "hash": "8f32ee27d4128a5a",
-          "commit": "5de5c4a"
+          "commit": "8f68d0e"
         },
         "thumbnail-group": {
           "id": "CaB",
           "hash": "4dd27f225be369ad",
-          "commit": "5de5c4a"
+          "commit": "8f68d0e"
         }
       }
     }

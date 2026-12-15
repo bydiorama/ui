@@ -58,6 +58,56 @@
           "id": "CaB",
           "hash": "4dd27f225be369ad",
           "commit": "8f68d0e"
+        },
+        "banner-action": {
+          "id": "CaC",
+          "hash": "3298e16bb54cc064",
+          "commit": "00a95ee"
+        },
+        "menu-separator": {
+          "id": "CaD",
+          "hash": "92c0e9ef21a98507",
+          "commit": "00a95ee"
+        },
+        "banner": {
+          "id": "CaE",
+          "hash": "c0304a3d9a6c9568",
+          "commit": "00a95ee"
+        },
+        "empty-state": {
+          "id": "CaF",
+          "hash": "8945767d5438c621",
+          "commit": "00a95ee"
+        },
+        "tooltip": {
+          "id": "CaG",
+          "hash": "1338d239b1360534",
+          "commit": "00a95ee"
+        },
+        "toast": {
+          "id": "CaH",
+          "hash": "f66c36882e97babf",
+          "commit": "00a95ee"
+        },
+        "menu-item": {
+          "id": "CaI",
+          "hash": "56d50e3f7f7066c4",
+          "commit": "00a95ee"
+        },
+        "menu-sub-trigger": {
+          "id": "CaJ",
+          "hash": "540b8fc84e1e7aff",
+          "commit": "00a95ee"
+        },
+        "menu-group": {
+          "id": "CaK",
+          "hash": "b8f1e50adb05c494",
+          "commit": "00a95ee"
+        },
+        "menu": {
+          "id": "CaL",
+          "hash": "b7e822a861d574e8",
+          "commit": "00a95ee"
         }
       }
     }

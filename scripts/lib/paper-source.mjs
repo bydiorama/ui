@@ -101,6 +101,8 @@ export function lintPaperSource(text, tokenType) {
   // A shadow is mixed from a different role in each scheme, so a `shadow…:` line has no twin.
   const shadows = code.match(/^\s*shadow\w*: '.*',$/gm)?.join("\n") ?? "";
   for (const name of colours) {
+    // The media family is the same ink in both schemes: a photograph does not flip with the page.
+    if (/^--ui-(?:bg|text-on)-media\b/.test(name)) continue;
     if (shadows.includes(`var(${name})`) && !code.split("\n").some((line) => line.includes(`var(${name})`) && !/^\s*shadow\w*: /.test(line))) continue;
     const twin = name.startsWith("--ui-dark-") ? name.replace("--ui-dark-", "--ui-") : name.replace("--ui-", "--ui-dark-");
     if (!colours.has(twin)) errors.push(`${name}: ${twin} is never used, so one scheme draws the other's colour`);

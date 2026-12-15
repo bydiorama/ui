@@ -146,7 +146,7 @@ export function words(element: Element) {
 export type Pair = { name: string; real: HTMLElement; paper: HTMLElement };
 
 /** One piece of text that both sides show, or neither does. */
-export function compareText(report: Report, at: string, shown: Element | null | undefined, match: Element | null, { real, paper }: Pair) {
+export function compareText(report: Report, at: string, shown: Element | null | undefined, match: Element | null | undefined, { real, paper }: Pair) {
   report.value(at, String(Boolean(shown)), String(Boolean(match)));
   if (!shown || !match) return;
   report.styles(at, shown, match, TEXT);
@@ -155,7 +155,7 @@ export function compareText(report: Report, at: string, shown: Element | null | 
 }
 
 /** One part both sides draw, or neither: its box, and its place in the whole. */
-export function comparePart(report: Report, at: string, shown: Element | null | undefined, match: Element | null, { real, paper }: Pair, props: Parameters<Report["styles"]>[3] = [...BOX, ...PADDING]) {
+export function comparePart(report: Report, at: string, shown: Element | null | undefined, match: Element | null | undefined, { real, paper }: Pair, props: Parameters<Report["styles"]>[3] = [...BOX, ...PADDING]) {
   report.value(`${at} drawn`, String(Boolean(shown)), String(Boolean(match)));
   if (!shown || !match) return;
   report.rect(at, shown, match, real, paper);

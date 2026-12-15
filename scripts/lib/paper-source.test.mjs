@@ -45,6 +45,10 @@ test("a source that follows the rules passes", () => {
   assert.deepEqual(lintPaperSource(CHIP, typeOf), []);
 });
 
+test("a media colour needs no dark twin, because it has one value", () => {
+  assert.deepEqual(lintWith("const COLOR =", "const OVER_MEDIA = { ink: 'var(--ui-text-on-media)', fill: 'var(--ui-bg-media)' };\nconst COLOR ="), []);
+});
+
 test("markup inside a data URL is not a layer", () => {
   assert.deepEqual(lintWith("const COLOR =", "const PICTURE = 'data:image/svg+xml,' + encodeURIComponent('<svg width=\"9\"><g/></svg>');\nconst COLOR ="), []);
 });

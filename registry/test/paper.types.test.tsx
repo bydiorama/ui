@@ -28,9 +28,12 @@ import type { HeaderItemProps, HeaderProps } from "@/ui/header/header.tsx";
 import type { MenuContentProps, MenuGroupProps, MenuItemProps, MenuSeparatorProps, MenuSubTriggerProps } from "@/ui/menu/menu.tsx";
 import type { MeterIntent, MeterProps } from "@/ui/meter/meter.tsx";
 import type { ModalContentProps } from "@/ui/modal/modal.tsx";
+import type { NavRailItemProps, NavRailProps } from "@/ui/nav-rail/nav-rail.tsx";
 import type { PopoverContentProps, PopoverListProps, PopoverRowProps } from "@/ui/popover/popover.tsx";
 import type { ProgressProps, ProgressVariant } from "@/ui/progress/progress.tsx";
 import type { SheetContentProps } from "@/ui/sheet/sheet.tsx";
+import type { SidebarHeadingProps, SidebarItemProps, SidebarLayerProps, SidebarProfileProps, SidebarProps, SidebarSearchProps, SidebarSectionProps } from "@/ui/sidebar/sidebar.tsx";
+import type { SiteHeaderItem, SiteHeaderProps } from "@/ui/site-header/site-header.tsx";
 import type { SkeletonProps } from "@/ui/skeleton/skeleton.tsx";
 import type { SwitchProps } from "@/ui/switch/switch.tsx";
 import type { TabsListProps, TabsProps, TabsTabProps } from "@/ui/tabs/tabs.tsx";
@@ -60,11 +63,23 @@ import type PaperMenuSubTrigger from "../ui/menu/menu-sub-trigger.paper.tsx";
 import type PaperMenu from "../ui/menu/menu.paper.tsx";
 import type PaperMeter from "../ui/meter/meter.paper.tsx";
 import type PaperModal from "../ui/modal/modal.paper.tsx";
+import type PaperNavRailItem from "../ui/nav-rail/nav-rail-item.paper.tsx";
+import type PaperNavRail from "../ui/nav-rail/nav-rail.paper.tsx";
 import type PaperPopoverList from "../ui/popover/popover-list.paper.tsx";
 import type PaperPopoverRow from "../ui/popover/popover-row.paper.tsx";
 import type PaperPopover from "../ui/popover/popover.paper.tsx";
 import type PaperProgress from "../ui/progress/progress.paper.tsx";
 import type PaperSheet from "../ui/sheet/sheet.paper.tsx";
+import type PaperSidebarHeading from "../ui/sidebar/sidebar-heading.paper.tsx";
+import type PaperSidebarItem from "../ui/sidebar/sidebar-item.paper.tsx";
+import type PaperSidebarLayer from "../ui/sidebar/sidebar-layer.paper.tsx";
+import type PaperSidebarProfile from "../ui/sidebar/sidebar-profile.paper.tsx";
+import type PaperSidebarSearch from "../ui/sidebar/sidebar-search.paper.tsx";
+import type PaperSidebarSection from "../ui/sidebar/sidebar-section.paper.tsx";
+import type PaperSidebar from "../ui/sidebar/sidebar.paper.tsx";
+import type PaperSiteHeaderMenuItem from "../ui/site-header/site-header-menu-item.paper.tsx";
+import type PaperSiteHeaderMenu from "../ui/site-header/site-header-menu.paper.tsx";
+import type PaperSiteHeader from "../ui/site-header/site-header.paper.tsx";
 import type PaperSkeleton from "../ui/skeleton/skeleton.paper.tsx";
 import type PaperSwitch from "../ui/switch/switch.paper.tsx";
 import type PaperTabsList from "../ui/tabs/tabs-list.paper.tsx";
@@ -300,5 +315,39 @@ export type Checks = [
   Nothing<Undeclared<Pick<ButtonHTMLAttributes<HTMLButtonElement>, "disabled">, object, ComponentProps<typeof PaperChromeControl>, object>>,
   // `affix` is true or an object in code, and Paper's panel has one list for both.
   Nothing<Undeclared<HeaderProps, HTMLAttributes<HTMLElement>, ComponentProps<typeof PaperHeader>, { retyped: "affix"; fromPart: "start" | "end" }>>,
-  Nothing<Undeclared<HeaderItemProps, AnchorHTMLAttributes<HTMLElement>, ComponentProps<typeof PaperHeaderItem>, { omitted: "render" }>>,
+  Nothing<Undeclared<HeaderItemProps, AnchorHTMLAttributes<HTMLElement>, ComponentProps<typeof PaperHeaderItem>, { omitted: "render"; fromParent: "isOverMedia" }>>,
+
+  Nothing<Undeclared<SidebarProps, HTMLAttributes<HTMLElement>, ComponentProps<typeof PaperSidebar>, { omitted: "layer" | "defaultLayer" | "onLayerChange" }>>,
+  Nothing<Undeclared<SidebarSectionProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperSidebarSection>, { omitted: "defaultIsOpen" | "onOpenChange" }>>,
+  Nothing<Undeclared<SidebarItemProps, HTMLAttributes<HTMLElement>, ComponentProps<typeof PaperSidebarItem>, { omitted: "href" | "render"; fromParent: "isInSection" }>>,
+  Nothing<Undeclared<SidebarHeadingProps, HTMLAttributes<HTMLParagraphElement>, ComponentProps<typeof PaperSidebarHeading>, object>>,
+  // An input's own attributes, which are what a designer fills in here.
+  Nothing<
+    Undeclared<SidebarSearchProps & Pick<InputHTMLAttributes<HTMLInputElement>, "value" | "placeholder">, Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "placeholder">, ComponentProps<typeof PaperSidebarSearch>, { omitted: "label" | "ref"; retyped: "value" }>
+  >,
+  Nothing<Undeclared<SidebarProfileProps, HTMLAttributes<HTMLButtonElement>, ComponentProps<typeof PaperSidebarProfile>, { omitted: "layer" }>>,
+  Nothing<Undeclared<SidebarLayerProps, Omit<HTMLAttributes<HTMLDivElement>, "title">, ComponentProps<typeof PaperSidebarLayer>, { omitted: "backLabel" }>>,
+
+  // The rail shows no names at all.
+  Nothing<Undeclared<NavRailProps, HTMLAttributes<HTMLElement>, ComponentProps<typeof PaperNavRail>, { omitted: "label" }>>,
+  Nothing<Undeclared<NavRailItemProps, HTMLAttributes<HTMLElement>, ComponentProps<typeof PaperNavRailItem>, { omitted: "label" | "href" | "render" }>>,
+
+  // Code takes data and draws the parts. Paper takes the parts, and the open menu is a second component.
+  Nothing<
+    Undeclared<
+      SiteHeaderProps,
+      HTMLAttributes<HTMLElement>,
+      ComponentProps<typeof PaperSiteHeader>,
+      { omitted: "collapseBelow" | "navLabel" | "menuLabel" | "closeText" | "closeLabel" | "menuFooter"; retyped: "brand" | "items" | "cta" | "affix"; fromParent: "isCollapsed"; fromPart: "wordmark" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      SiteHeaderProps,
+      HTMLAttributes<HTMLElement>,
+      ComponentProps<typeof PaperSiteHeaderMenu>,
+      { omitted: "collapseBelow" | "isOverMedia" | "scrim" | "affix" | "navLabel" | "menuText" | "menuLabel" | "closeLabel"; retyped: "brand" | "items" | "cta" | "menuFooter"; fromPart: "wordmark" }
+    >
+  >,
+  Nothing<Undeclared<SiteHeaderItem, object, ComponentProps<typeof PaperSiteHeaderMenuItem>, { omitted: "href" }>>,
 ];

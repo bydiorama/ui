@@ -1,5 +1,5 @@
 {
-  "sourceHash": "303d976678a7b0fc4245afd708d50bb806a36b3ed9d22251b1e8506e1f36e8f9",
+  "sourceHash": "db37257b37e4356cf7584c9dcb57c787be3908feed106c62b65d26c3c73dc399",
   "categories": [
     "Actions",
     "Forms",
@@ -21343,6 +21343,28 @@
         "name": "NavRail",
         "status": "stable",
         "summary": "The navigation rail at its narrow width: 48px, one icon per row. A SIBLING of Sidebar rather than a mode of it, because six of Sidebar's ten parts change what they MEAN at this width rather than what they measure — CONVENTIONS §7a already splits Sheet from Drawer on that test. The one-line difference: at full width a row is a slot, at rail width a row is a control. Shares the --ui-nav-* family and the row lane with Sidebar, so a layout can swap one for the other without the navigation changing colour.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "no fill, glyph in --ui-nav-ink-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "--ui-nav-hover-bg; the glyph does not change"
+          },
+          {
+            "state": "current",
+            "draw": "--ui-nav-active-bg; the glyph does not change, and hover adds nothing"
+          },
+          {
+            "state": "focus",
+            "draw": "the row has the --ui-focus-ring"
+          },
+          {
+            "state": "disabled",
+            "draw": "glyph in --ui-nav-ink-disabled, and no fill, current or not"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",
@@ -26065,6 +26087,32 @@
         "name": "Sidebar",
         "status": "stable",
         "summary": "The primary navigation rail: a named <nav> built from ROWS, not links. A row becomes a link when given an href and is otherwise a plain slot, because the sheet puts a search field in one and a progress bar in another. First consumer of the --ui-nav-* role family, which had existed in the contract since Phase 1 without ever being rendered.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "a row has no fill; its label is --ui-nav-ink, and --ui-nav-ink-muted in a section"
+          },
+          {
+            "state": "hover",
+            "draw": "--ui-nav-hover-bg on a link, a collapsible section label and the profile row; the ink does not move"
+          },
+          {
+            "state": "current",
+            "draw": "--ui-nav-active-bg with the label in --ui-nav-ink-muted; hover does not change it"
+          },
+          {
+            "state": "focus",
+            "draw": "the row has the --ui-focus-ring; the search field has it too, with its outline in --ui-border-focus"
+          },
+          {
+            "state": "disabled",
+            "draw": "label and icon in --ui-nav-ink-disabled, and no fill, current or not"
+          },
+          {
+            "state": "open",
+            "draw": "a collapsible section shows its rows and its chevron points up; closed, it points down"
+          }
+        ],
         "anatomy": [
           {
             "part": "main",
@@ -26824,6 +26872,36 @@
         "name": "SiteHeader",
         "status": "experimental",
         "summary": "The SITE header (#33): a wordmark, a short row of quiet links and one call to action, composed from Header — which stays app chrome. Data-driven rather than compound, because every marketing site here is Astro and an .astro file cannot compose Header's parts across the island boundary. Below the caller's collapse point the bar keeps two words, the wordmark and Menu; the menu is a full-screen Sheet from the top.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-base bar, no shadow and no hairline; items in --ui-text-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "an item or a menu row turns --ui-text-primary, with no fill; --ui-text-on-media over media"
+          },
+          {
+            "state": "current",
+            "draw": "--ui-text-primary, or --ui-text-on-media over media"
+          },
+          {
+            "state": "focus",
+            "draw": "the wordmark, an item, Menu or a menu row has the --ui-focus-ring"
+          },
+          {
+            "state": "over media",
+            "draw": "no fill, inks from --ui-text-on-media and --ui-text-on-media-muted, and the --ui-bg-media scrim behind the bar"
+          },
+          {
+            "state": "affixed",
+            "draw": "Header's: --ui-bg-affix over a blur, with --ui-shadow-lg and a --ui-border-subtle hairline; over media the bar returns to the page's inks"
+          },
+          {
+            "state": "open",
+            "draw": "below the collapse point, a full-screen Sheet with the items in rows and the CTA at the foot"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",

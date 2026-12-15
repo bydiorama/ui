@@ -35,6 +35,7 @@ export default function HeaderItem({
   children = 'Projects',
   variant = 'default',
   isCurrent = false,
+  isOverMedia = false,
   state = 'rest',
   scheme = 'light',
   icon,
@@ -46,6 +47,8 @@ export default function HeaderItem({
   variant?: 'default' | 'quiet';
   /** The page the reader is on. */
   isCurrent?: boolean;
+  /** Over a photograph, in a Site Header. In code the bar says so. Quiet only. */
+  isOverMedia?: boolean;
   /** Paper only. In code this comes from the pointer and keyboard. */
   state?: 'rest' | 'hover' | 'focus';
   /** Paper only. In code this comes from the page. */
@@ -59,6 +62,8 @@ export default function HeaderItem({
   const isQuiet = variant === 'quiet';
   // The default item steps back when it is current. The quiet one is already back, and steps up.
   const isMuted = isQuiet ? !isCurrent && state !== 'hover' : isCurrent;
+  // The media inks are the same in both schemes.
+  const ink = isQuiet && isOverMedia ? { ink: 'var(--ui-text-on-media)', muted: 'var(--ui-text-on-media-muted)' } : c;
 
   return (
     <div
@@ -79,7 +84,7 @@ export default function HeaderItem({
       }}
     >
       {icon}
-      <span layer-name="Label" style={{ ...(isQuiet ? LABEL_MD : BUTTON_SM), whiteSpace: 'nowrap', color: isMuted ? c.muted : c.ink }}>
+      <span layer-name="Label" style={{ ...(isQuiet ? LABEL_MD : BUTTON_SM), whiteSpace: 'nowrap', color: isMuted ? ink.muted : ink.ink }}>
         {children}
       </span>
       {trailing}

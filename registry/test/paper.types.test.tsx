@@ -15,14 +15,30 @@
  */
 import type { ButtonHTMLAttributes, ComponentProps, HTMLAttributes, InputHTMLAttributes } from "react";
 
+import type { AvatarGroupProps, AvatarIntent, AvatarProps } from "@/ui/avatar/avatar.tsx";
+import type { BadgeIntent, BadgeProps } from "@/ui/badge/badge.tsx";
 import type { ButtonProps, ButtonShape } from "@/ui/button/button.tsx";
 import type { CheckboxProps } from "@/ui/checkbox/checkbox.tsx";
+import type { MeterIntent, MeterProps } from "@/ui/meter/meter.tsx";
+import type { ProgressProps } from "@/ui/progress/progress.tsx";
+import type { SkeletonProps } from "@/ui/skeleton/skeleton.tsx";
+import type { SwitchProps } from "@/ui/switch/switch.tsx";
 import type { TabsListProps, TabsProps, TabsTabProps } from "@/ui/tabs/tabs.tsx";
+import type { ThumbnailGroupProps, ThumbnailProps } from "@/ui/thumbnail/thumbnail.tsx";
 
+import type PaperAvatarGroup from "../ui/avatar/avatar-group.paper.tsx";
+import type PaperAvatar from "../ui/avatar/avatar.paper.tsx";
+import type PaperBadge from "../ui/badge/badge.paper.tsx";
 import type PaperButton from "../ui/button/button.paper.tsx";
 import type PaperCheckbox from "../ui/checkbox/checkbox.paper.tsx";
+import type PaperMeter from "../ui/meter/meter.paper.tsx";
+import type PaperProgress from "../ui/progress/progress.paper.tsx";
+import type PaperSkeleton from "../ui/skeleton/skeleton.paper.tsx";
+import type PaperSwitch from "../ui/switch/switch.paper.tsx";
 import type PaperTabsList from "../ui/tabs/tabs-list.paper.tsx";
 import type PaperTab from "../ui/tabs/tabs-tab.paper.tsx";
+import type PaperThumbnailGroup from "../ui/thumbnail/thumbnail-group.paper.tsx";
+import type PaperThumbnail from "../ui/thumbnail/thumbnail.paper.tsx";
 
 /** The only two props every Paper component may add: states and schemes are the browser's in code. */
 type PaperOnly = "state" | "scheme";
@@ -60,6 +76,9 @@ type Undeclared<Real, Native, Paper, D extends Differences | object> =
     }[Exclude<keyof Paper & Own<Real, Native>, Listed<D, "retyped">>];
 
 type Nothing<T extends never> = T;
+
+/** An optional enum: Paper needs a value for leaving it out, and `none` is that value. */
+type WithNone<Paper, Real extends string> = Equal<NonNullable<Paper>, Real | "none"> extends true ? never : [Paper, Real];
 
 export type Checks = [
   Nothing<
@@ -99,4 +118,37 @@ export type Checks = [
       object
     >
   >,
+
+  // `variant` is Badge's deprecated alias, and `status` Avatar's and Meter's (#96).
+  Nothing<Undeclared<BadgeProps, HTMLAttributes<HTMLSpanElement>, ComponentProps<typeof PaperBadge>, { omitted: "variant"; retyped: "intent" }>>,
+  Nothing<WithNone<ComponentProps<typeof PaperBadge>["intent"], BadgeIntent>>,
+
+  Nothing<
+    Undeclared<AvatarProps, HTMLAttributes<HTMLSpanElement>, ComponentProps<typeof PaperAvatar>, { omitted: "status" | "statusLabel"; retyped: "intent" }>
+  >,
+  Nothing<WithNone<ComponentProps<typeof PaperAvatar>["intent"], AvatarIntent>>,
+  Nothing<Undeclared<AvatarGroupProps, HTMLAttributes<HTMLSpanElement>, ComponentProps<typeof PaperAvatarGroup>, { omitted: "overflowLabel" }>>,
+
+  Nothing<
+    Undeclared<
+      SwitchProps,
+      InputHTMLAttributes<HTMLInputElement>,
+      ComponentProps<typeof PaperSwitch>,
+      { omitted: "defaultIsChecked" | "onCheckedChange"; retyped: "description" }
+    >
+  >,
+
+  // Paper holds no gradient token, so a drawn gradient would ignore the file's brand.
+  Nothing<Undeclared<ProgressProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperProgress>, { omitted: "variant" }>>,
+
+  Nothing<Undeclared<MeterProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperMeter>, { omitted: "status"; retyped: "intent" }>>,
+  Nothing<WithNone<ComponentProps<typeof PaperMeter>["intent"], MeterIntent>>,
+
+  Nothing<Undeclared<SkeletonProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperSkeleton>, object>>,
+
+  // The remove control is drawn by `state`, since code shows it on hover and focus only.
+  Nothing<
+    Undeclared<ThumbnailProps, HTMLAttributes<HTMLSpanElement>, ComponentProps<typeof PaperThumbnail>, { omitted: "alt" | "onRemove" | "removeLabel" }>
+  >,
+  Nothing<Undeclared<ThumbnailGroupProps, HTMLAttributes<HTMLSpanElement>, ComponentProps<typeof PaperThumbnailGroup>, { omitted: "overflowLabel" }>>,
 ];

@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { stripComments } from "./classes.mjs";
 import { hashSource, isUnedited, lintLock, lintPaperSource, paperSources, publishSource } from "./paper-source.mjs";
 import { paperToken, readTokens } from "./paper-tokens.mjs";
 
@@ -42,6 +43,10 @@ function lintWith(from, to) {
 
 test("a source that follows the rules passes", () => {
   assert.deepEqual(lintPaperSource(CHIP, typeOf), []);
+});
+
+test("markup inside a data URL is not a layer", () => {
+  assert.deepEqual(lintWith("const COLOR =", "const PICTURE = 'data:image/svg+xml,' + encodeURIComponent('<svg width=\"9\"><g/></svg>');\nconst COLOR ="), []);
 });
 
 test("each rule fails on the mistake it names", () => {
@@ -139,6 +144,6 @@ test("Paper can hold every token the sources name", () => {
   const sources = paperSources();
   assert.ok(sources.length >= 4);
   for (const { name, text } of sources) {
-    for (const token of text.match(/--ui-[\w-]+/g)) assert.ok(paperToken(token, tokens), `${name}: ${token}`);
+    for (const token of stripComments(text).match(/--ui-[\w-]+/g)) assert.ok(paperToken(token, tokens), `${name}: ${token}`);
   }
 });

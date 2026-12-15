@@ -133,9 +133,9 @@ export function lintPaperSource(text, tokenType) {
 
 const SHAPES = new Set(["path", "circle", "rect", "line", "g", "polyline", "polygon", "ellipse"]);
 
-/** Opening tags in order: the tag, its attributes, and where the tag name ends. A `<` after a word is a type argument. */
+/** Opening tags in order: the tag, its attributes, and where the tag name ends. A `<` after a word is a type argument, and after a quote it is markup in a data URL. */
 function elementsOf(code) {
-  return [...code.matchAll(/(?<![\w.])<([A-Za-z]\w*)/g)].map((match) => {
+  return [...code.matchAll(/(?<![\w.'"])<([A-Za-z]\w*)/g)].map((match) => {
     const end = match.index + match[0].length;
     let depth = 0;
     let close = end;

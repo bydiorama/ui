@@ -248,6 +248,51 @@
           "id": "Ca1D",
           "hash": "3bd8af1cab53e172",
           "commit": "22358d3"
+        },
+        "card-sorting-item": {
+          "id": "Ca1E",
+          "hash": "f3813bdea0d049c9",
+          "commit": "521f975"
+        },
+        "image-upload": {
+          "id": "Ca1F",
+          "hash": "d8a386f7b259fa61",
+          "commit": "521f975"
+        },
+        "image-upload-add": {
+          "id": "Ca1G",
+          "hash": "b066800cda4ff7b3",
+          "commit": "521f975"
+        },
+        "image-upload-file": {
+          "id": "Ca1H",
+          "hash": "f4ef67c7fb931588",
+          "commit": "521f975"
+        },
+        "multiselect-option": {
+          "id": "Ca1I",
+          "hash": "92642ed27983a2f9",
+          "commit": "521f975"
+        },
+        "date-picker": {
+          "id": "Ca1J",
+          "hash": "b741c8c84122681c",
+          "commit": "521f975"
+        },
+        "card-sorting": {
+          "id": "Ca1K",
+          "hash": "74110a013f3a0298",
+          "commit": "521f975"
+        },
+        "image-upload-grid": {
+          "id": "Ca1L",
+          "hash": "44c85ced315618f1",
+          "commit": "521f975"
+        },
+        "multiselect": {
+          "id": "Ca1M",
+          "hash": "1e7698d162917c4c",
+          "commit": "521f975"
         }
       }
     }

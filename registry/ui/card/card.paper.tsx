@@ -52,7 +52,7 @@ export default function Card({
   scheme = 'light',
   actions,
   children = [
-    <p key="text" layer-name="Body text" style={{ ...BODY_SM, margin: 0, color: COLOR[scheme].secondary }}>
+    <p key="text" layer-name="Body text" style={{ ...BODY_SM, margin: 0, paddingInline: 'var(--ui-space-sm)', color: COLOR[scheme].secondary }}>
       What this section shows, and who can see it.
     </p>,
   ],

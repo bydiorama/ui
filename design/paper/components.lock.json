@@ -108,6 +108,41 @@
           "id": "CaL",
           "hash": "b7e822a861d574e8",
           "commit": "00a95ee"
+        },
+        "accordion-item": {
+          "id": "CaM",
+          "hash": "f043bae6babb27b9",
+          "commit": "baecb5c"
+        },
+        "popover-row": {
+          "id": "CaN",
+          "hash": "833643bb7417eb22",
+          "commit": "baecb5c"
+        },
+        "accordion": {
+          "id": "CaO",
+          "hash": "2c9ee67e54ac85c0",
+          "commit": "baecb5c"
+        },
+        "card": {
+          "id": "CaP",
+          "hash": "4ac53cec8bd7c406",
+          "commit": "cb6f7b5"
+        },
+        "modal": {
+          "id": "CaQ",
+          "hash": "ee62d9bc86b2caa5",
+          "commit": "baecb5c"
+        },
+        "popover": {
+          "id": "CaR",
+          "hash": "f9451bab63750ead",
+          "commit": "baecb5c"
+        },
+        "popover-list": {
+          "id": "CaS",
+          "hash": "32ece85ac05961d1",
+          "commit": "baecb5c"
         }
       }
     }

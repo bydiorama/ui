@@ -3,7 +3,63 @@
     {
       "id": "01KZ39A2BC286MT85M658NRR4R",
       "name": "Diorama UI",
-      "components": {}
+      "components": {
+        "badge": {
+          "id": "Ca1",
+          "hash": "596122292522aef7",
+          "commit": "5de5c4a"
+        },
+        "skeleton": {
+          "id": "Ca2",
+          "hash": "ecff1cd0c5db4e85",
+          "commit": "5de5c4a"
+        },
+        "progress": {
+          "id": "Ca3",
+          "hash": "4bb0acdc98c6e55a",
+          "commit": "5de5c4a"
+        },
+        "button": {
+          "id": "Ca4",
+          "hash": "749f000546bfdd18",
+          "commit": "2f51b7c"
+        },
+        "checkbox": {
+          "id": "Ca5",
+          "hash": "424a063293e18804",
+          "commit": "2f51b7c"
+        },
+        "switch": {
+          "id": "Ca6",
+          "hash": "9d8303a0c9fe7351",
+          "commit": "5de5c4a"
+        },
+        "meter": {
+          "id": "Ca7",
+          "hash": "a0accfcf3715f7ba",
+          "commit": "5de5c4a"
+        },
+        "avatar": {
+          "id": "Ca8",
+          "hash": "ddb8fa01bb47e615",
+          "commit": "5de5c4a"
+        },
+        "thumbnail": {
+          "id": "Ca9",
+          "hash": "59e26b0cd91eac1d",
+          "commit": "5de5c4a"
+        },
+        "avatar-group": {
+          "id": "CaA",
+          "hash": "8f32ee27d4128a5a",
+          "commit": "5de5c4a"
+        },
+        "thumbnail-group": {
+          "id": "CaB",
+          "hash": "4dd27f225be369ad",
+          "commit": "5de5c4a"
+        }
+      }
     }
   ]
 }

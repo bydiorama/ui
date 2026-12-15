@@ -103,8 +103,13 @@ same change.** `get_basic_info` with a `pageId` prints a page's sheets.
 ## Components
 
 A Paper component is drawn from `registry/<kind>/<item>/<item>.paper.tsx`, never
-by hand in Paper (ADR 0034). None is published yet; Button, Checkbox and Tabs
-have a source.
+by hand in Paper (ADR 0034). `components.lock.json` lists the published ones:
+Avatar and its group, Badge, Button, Checkbox, Meter, Progress, Skeleton, Switch,
+Thumbnail and its group. Tabs has a source and is not published yet.
+
+Their sheets use instances wherever the code can draw the specimen. A drawing
+that stays by hand is one the Paper component has no prop for, a frame of motion,
+or another brand's colours.
 
 To change one, edit the component and its Paper source together, then run
 `pnpm check:paper`, `pnpm type-check` and `pnpm test:browser`.
@@ -123,6 +128,11 @@ To push one, an agent with Paper's MCP server:
    `components.lock.json`.
 
 Until Paper has token modes, set `scheme` on each instance to draw dark.
+The dark values are the `--ui-dark-*` tokens in the library file.
+
+To put an instance where a drawing was, move the drawing into a hidden frame
+instead of hiding the drawing itself: `display: none` on a node erases its own
+flex styles, so it does not come back as it was.
 
 ## The Style Guide sheet
 

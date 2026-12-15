@@ -21,16 +21,20 @@ import type { BadgeIntent, BadgeProps } from "@/ui/badge/badge.tsx";
 import type { BannerActionProps, BannerProps } from "@/ui/banner/banner.tsx";
 import type { ButtonProps, ButtonShape } from "@/ui/button/button.tsx";
 import type { CalendarProps } from "@/ui/calendar/calendar.tsx";
+import type { CardSortingItemProps } from "@/ui/card-sorting/card-sorting.tsx";
 import type { CardHeaderProps, CardProps } from "@/ui/card/card.tsx";
 import type { CheckboxProps } from "@/ui/checkbox/checkbox.tsx";
 import type { DrawerContentProps } from "@/ui/drawer/drawer.tsx";
+import type { DatePickerProps } from "@/ui/date-picker/date-picker.tsx";
 import type { EmptyStateProps } from "@/ui/empty-state/empty-state.tsx";
 import type { HeaderItemProps, HeaderProps } from "@/ui/header/header.tsx";
 import type { ImageOverlayProps } from "@/ui/image-overlay/image-overlay.tsx";
+import type { ImageUploadAddProps, ImageUploadFileProps, ImageUploadProps } from "@/ui/image-upload/image-upload.tsx";
 import type { MenuContentProps, MenuGroupProps, MenuItemProps, MenuSeparatorProps, MenuSubTriggerProps } from "@/ui/menu/menu.tsx";
 import type { MeterIntent, MeterProps } from "@/ui/meter/meter.tsx";
 import type { ModalContentProps } from "@/ui/modal/modal.tsx";
 import type { NavRailItemProps, NavRailProps } from "@/ui/nav-rail/nav-rail.tsx";
+import type { MultiselectProps } from "@/ui/multiselect/multiselect.tsx";
 import type { PopoverContentProps, PopoverListProps, PopoverRowProps } from "@/ui/popover/popover.tsx";
 import type { ProgressProps, ProgressVariant } from "@/ui/progress/progress.tsx";
 import type { SheetContentProps } from "@/ui/sheet/sheet.tsx";
@@ -54,6 +58,9 @@ import type PaperButton from "../ui/button/button.paper.tsx";
 import type PaperCalendarDay from "../ui/calendar/calendar-day.paper.tsx";
 import type PaperCalendarOption from "../ui/calendar/calendar-option.paper.tsx";
 import type PaperCalendar from "../ui/calendar/calendar.paper.tsx";
+import type PaperCardSortingItem from "../ui/card-sorting/card-sorting-item.paper.tsx";
+import type PaperCardSorting from "../ui/card-sorting/card-sorting.paper.tsx";
+import type PaperDatePicker from "../ui/date-picker/date-picker.paper.tsx";
 import type PaperCard from "../ui/card/card.paper.tsx";
 import type PaperCheckbox from "../ui/checkbox/checkbox.paper.tsx";
 import type PaperDrawer from "../ui/drawer/drawer.paper.tsx";
@@ -62,6 +69,10 @@ import type PaperChromeControl from "../ui/header/chrome-control.paper.tsx";
 import type PaperHeaderItem from "../ui/header/header-item.paper.tsx";
 import type PaperHeader from "../ui/header/header.paper.tsx";
 import type PaperImageOverlay from "../ui/image-overlay/image-overlay.paper.tsx";
+import type PaperImageUploadAdd from "../ui/image-upload/image-upload-add.paper.tsx";
+import type PaperImageUploadFile from "../ui/image-upload/image-upload-file.paper.tsx";
+import type PaperImageUploadGrid from "../ui/image-upload/image-upload-grid.paper.tsx";
+import type PaperImageUpload from "../ui/image-upload/image-upload.paper.tsx";
 import type PaperMenuGroup from "../ui/menu/menu-group.paper.tsx";
 import type PaperMenuItem from "../ui/menu/menu-item.paper.tsx";
 import type PaperMenuSeparator from "../ui/menu/menu-separator.paper.tsx";
@@ -88,6 +99,8 @@ import type PaperSiteHeaderMenu from "../ui/site-header/site-header-menu.paper.t
 import type PaperSiteHeader from "../ui/site-header/site-header.paper.tsx";
 import type PaperSkeleton from "../ui/skeleton/skeleton.paper.tsx";
 import type PaperSwitch from "../ui/switch/switch.paper.tsx";
+import type PaperMultiselectOption from "../ui/multiselect/multiselect-option.paper.tsx";
+import type PaperMultiselect from "../ui/multiselect/multiselect.paper.tsx";
 import type PaperTabsList from "../ui/tabs/tabs-list.paper.tsx";
 import type PaperTab from "../ui/tabs/tabs-tab.paper.tsx";
 import type PaperThumbnailGroup from "../ui/thumbnail/thumbnail-group.paper.tsx";
@@ -370,4 +383,44 @@ export type Checks = [
   Nothing<Undeclared<object, object, ComponentProps<typeof PaperCalendarDay>, { fromParent: "children" | "isSelected" | "isToday" | "isDisabled" }>>,
   Nothing<Undeclared<object, object, ComponentProps<typeof PaperCalendarOption>, { fromParent: "children" | "isSelected" | "isCurrent" }>>,
   Nothing<Undeclared<ImageOverlayProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperImageOverlay>, { omitted: "alt"; fromPart: "title" | "description" }>>,
+
+  Nothing<
+    Undeclared<CardSortingItemProps, HTMLAttributes<HTMLLIElement>, ComponentProps<typeof PaperCardSortingItem>, { fromPart: "trailing" }>
+  >,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperCardSorting>, object>>,
+
+  // Options and choices are text in Paper's panel, with commas between.
+  Nothing<
+    Undeclared<
+      MultiselectProps,
+      object,
+      ComponentProps<typeof PaperMultiselect>,
+      { omitted: "defaultValue" | "onValueChange" | "emptyMessage" | "className"; retyped: "items" | "value" }
+    >
+  >,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperMultiselectOption>, { fromParent: "isSelected" | "isDisabled" }>>,
+
+  Nothing<
+    Undeclared<
+      DatePickerProps,
+      object,
+      ComponentProps<typeof PaperDatePicker>,
+      {
+        omitted: "defaultValue" | "onValueChange" | "defaultIsOpen" | "onOpenChange" | "formatValue" | "defaultMonth" | "onMonthChange" | "container" | "className";
+        retyped: "value" | "month" | "today" | "isDateDisabled";
+      }
+    >
+  >,
+
+  Nothing<
+    Undeclared<
+      ImageUploadProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperImageUpload>,
+      { omitted: "accept" | "isMultiple"; retyped: "preview" | "actions" }
+    >
+  >,
+  Nothing<Undeclared<ImageUploadFileProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperImageUploadFile>, { omitted: "onCancel"; retyped: "icon" }>>,
+  Nothing<Undeclared<ImageUploadAddProps, HTMLAttributes<HTMLButtonElement>, ComponentProps<typeof PaperImageUploadAdd>, { omitted: "label" }>>,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperImageUploadGrid>, object>>,
 ];

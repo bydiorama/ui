@@ -162,10 +162,10 @@ export function comparePart(report: Report, at: string, shown: Element | null | 
   report.styles(at, shown, match, props);
 }
 
-/** Every icon in order: its place, its shape, and its colour where the component picks it. */
-export function compareIcons(report: Report, at: string, { real, paper }: Pair) {
+/** Every icon in order: its place, its shape, and its colour where the component picks it. `except` leaves out what is inside a part compared by itself. */
+export function compareIcons(report: Report, at: string, { real, paper }: Pair, except = "") {
   // An IconSwap keeps both of its icons rendered, and shows one.
-  const [icons, drawn] = [real, paper].map((side) => [...side.querySelectorAll('svg:not([layer-name="Spinner"])')].filter((icon) => icon.checkVisibility({ opacityProperty: true }))) as [Element[], Element[]];
+  const [icons, drawn] = [real, paper].map((side) => [...side.querySelectorAll('svg:not([layer-name="Spinner"])')].filter((icon) => icon.checkVisibility({ opacityProperty: true }) && !(except && icon.closest(except)))) as [Element[], Element[]];
   report.value(`${at} icons`, String(icons.length), String(drawn.length));
   icons.forEach((icon, i) => {
     const match = drawn[i];

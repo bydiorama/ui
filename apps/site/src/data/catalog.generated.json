@@ -1,5 +1,5 @@
 {
-  "sourceHash": "5557fc9c70c36b0c9aade6a5fe93c64b058d6e5fe56df23cd09d1233fa3d51c1",
+  "sourceHash": "111be1a836ef1794759b25b3fe23ed0f2730b2a3badd5b6a78b5eff780f54b6a",
   "categories": [
     "Actions",
     "Forms",
@@ -4535,6 +4535,28 @@
         "name": "CardSorting",
         "status": "stable",
         "summary": "A reorderable list of cards, with a grip on each row. Reordering works three ways and all three are first-class: a pointer drag, a keyboard lift-and-move, and a no-drag pointer path of click-to-lift then click-to-place. Built here rather than on a drag library (ADR 0012) — the accessible half of this pattern is the half a drag library does not solve, and it is most of the work.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "the row is --ui-bg-elevated with no edge; its grip is --ui-text-muted on nothing"
+          },
+          {
+            "state": "hover",
+            "draw": "the grip alone: --ui-bg-hover behind it"
+          },
+          {
+            "state": "focus",
+            "draw": "the grip alone: a 2px outline in --ui-border-focus, 2px out"
+          },
+          {
+            "state": "lifted",
+            "draw": "a 1px outline in --ui-border-focus around the row, for the arrow keys and the click path"
+          },
+          {
+            "state": "dragging",
+            "draw": "the lifted outline, and --ui-shadow-md"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",
@@ -13291,6 +13313,32 @@
         "name": "DatePicker",
         "status": "stable",
         "summary": "A date field that opens a Calendar. Two things this system already owns, composed: the field is Input's control surface — a field is a field — and the panel is the Calendar card itself rather than a second surface wrapped around one. Anchoring, dismissal and focus restoration come from Base UI (ADR 0012); the grid, its ARIA and its keyboard contract are ours.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "trigger --ui-bg-field, edge --ui-border-subtle. An empty one shows its placeholder in --ui-text-placeholder"
+          },
+          {
+            "state": "hover",
+            "draw": "trigger edge --ui-border-default"
+          },
+          {
+            "state": "focus",
+            "draw": "trigger edge --ui-border-focus with the --ui-focus-ring, over the invalid edge"
+          },
+          {
+            "state": "open",
+            "draw": "the chevron points up and the Calendar card lies 8px under the trigger"
+          },
+          {
+            "state": "invalid",
+            "draw": "trigger edge --ui-intent-danger-fg, and the message in the same ink"
+          },
+          {
+            "state": "disabled",
+            "draw": "trigger --ui-bg-field-disabled, value --ui-text-disabled"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",
@@ -17657,6 +17705,40 @@
         "name": "ImageUpload",
         "status": "stable",
         "summary": "A form field whose control is a drop target. Four states — empty, busy, attached, rejected — plus a drag-over state the component owns itself. Built on a real <input type=\"file\">, so the keyboard path is the native picker rather than a re-implementation. ImageUpload.File is one row mid-upload; ImageUpload.Grid and .Add are the multiple-image layout.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "drop target --ui-bg-surface, edge --ui-border-subtle; its well --ui-bg-elevated"
+          },
+          {
+            "state": "dragging",
+            "draw": "edge --ui-border-focus, and the well --ui-bg-accent-subtle"
+          },
+          {
+            "state": "busy",
+            "draw": "the spinner and the busy text take the prompt's place"
+          },
+          {
+            "state": "attached",
+            "draw": "the preview takes the well's place"
+          },
+          {
+            "state": "rejected",
+            "draw": "edge --ui-intent-danger-fg, well --ui-intent-danger-bg, message --ui-text-on-danger-subtle"
+          },
+          {
+            "state": "focus",
+            "draw": "the --ui-focus-ring on the browse control, the add tile or a file's cancel button, whichever has focus"
+          },
+          {
+            "state": "hover",
+            "draw": "the add tile and a file's cancel button: --ui-bg-hover, ink --ui-text-primary"
+          },
+          {
+            "state": "disabled",
+            "draw": "the browse control and the add tile take --ui-text-disabled"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",
@@ -20905,6 +20987,32 @@
         "name": "Multiselect",
         "status": "stable",
         "summary": "A filterable list of options where more than one can be chosen, with the selection shown as removable chips. The hardest ARIA pattern in the library — none of it is written here; it comes from the Base UI behaviour layer (ADR 0012).",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "trigger --ui-bg-field, edge --ui-border-subtle. An empty one shows its placeholder in --ui-text-placeholder"
+          },
+          {
+            "state": "hover",
+            "draw": "trigger edge --ui-border-default. An option is --ui-bg-hover, and so is the one the arrow keys are on"
+          },
+          {
+            "state": "focus",
+            "draw": "trigger edge --ui-border-focus with the --ui-focus-ring"
+          },
+          {
+            "state": "open",
+            "draw": "the panel: --ui-bg-surface, edge --ui-border-subtle, --ui-shadow-md. The trigger keeps its resting paint"
+          },
+          {
+            "state": "selected",
+            "draw": "option --ui-bg-elevated, over hover too; its box --ui-bg-accent with the check in --ui-text-on-accent"
+          },
+          {
+            "state": "disabled",
+            "draw": "trigger --ui-bg-field-disabled, value --ui-text-disabled. A disabled option takes only the ink"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",

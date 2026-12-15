@@ -143,6 +143,12 @@ jobs:
       - name: Design links open the right sheet
         run: node scripts/check-design-links.mjs
 
+      # Paper accepts some styles and draws nothing for them, so the rules are
+      # checked before a push. The props and the drawing are checked by the
+      # type-check and the browser tests below (ADR 0034).
+      - name: Paper component sources
+        run: node scripts/check-paper.mjs && node --test scripts/lib/paper-source.test.mjs
+
       - name: Design gaps
         run: node scripts/report-design-gaps.mjs
 

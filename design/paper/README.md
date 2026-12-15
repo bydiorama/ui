@@ -100,6 +100,30 @@ same change.** `get_basic_info` with a `pageId` prints a page's sheets.
 - `retired` are deleted sheets that a geometry contract was measured from. Its
   provenance keeps naming them, because that is where the numbers came from.
 
+## Components
+
+A Paper component is drawn from `registry/<kind>/<item>/<item>.paper.tsx`, never
+by hand in Paper (ADR 0034). None is published yet; Button, Checkbox and Tabs
+have a source.
+
+To change one, edit the component and its Paper source together, then run
+`pnpm check:paper`, `pnpm type-check` and `pnpm test:browser`.
+
+To push one, an agent with Paper's MCP server:
+
+1. Adds missing tokens: `node scripts/paper-tokens.mjs --components` prints every
+   token the sources use, dark ones included, for `create_tokens`.
+2. For an update, saves what `get_jsx_component` returns to a file.
+3. Runs `node scripts/paper-component.mjs button --file <file id>`, with
+   `--current <that file>` for an update, and passes the output to
+   `write_jsx_component`. Push a part before the component that renders it
+   (`tabs-tab`, then `tabs-list`).
+4. Looks at an instance in both schemes. Paper drops some styles without an error.
+5. Runs the same command with `--record <component id>` and commits
+   `components.lock.json`.
+
+Until Paper has token modes, set `scheme` on each instance to draw dark.
+
 ## The Style Guide sheet
 
 `Components - Design` (page `4-0`), artboard

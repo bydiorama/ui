@@ -44,6 +44,7 @@ to be read, owned and modified downstream.
 | `pnpm check:motion` | Fail on a literal duration, an unguarded keyframe, or undocumented motion |
 | `pnpm check:design-spec` | Fail if a design geometry spec breaks its own laws, or nothing renders it |
 | `pnpm check:design-links` | Fail if a Paper link opens a missing sheet, another component's sheet, or a whole page, going by `design/paper/sheets.json` |
+| `pnpm check:paper` | Fail if a `*.paper.tsx` breaks a rule of Paper's, is not covered by the prop and render tests, or changed since it was pushed (ADR 0034) |
 | `pnpm check:strokes` | Fail on a literal stroke width (`border-2`, `ring-[1.5px]` …) — use the scale (ADR 0020 §2) |
 | `pnpm check:type-roles` | Fail on a declared type-role exception naming a part that no longer exists; the roles themselves are enforced in every story at runtime (ADR 0020 §3) |
 | `pnpm check:fx` | Fail if the effects layer drifts from `EFFECTS`, breaks the shader admission rule, leaves `@layer fx`, runs a keyframe under reduced motion, or paints more light under glass text than the resolver's floor counts (ADR 0022) |

@@ -106,7 +106,9 @@ export function walk(dir, out = [], only = null) {
     // reported green. `.doc.ts` is excluded because it is prose: a doc that
     // says "p-lg, gap-sm" is describing the component, not styling anything,
     // and the same rule that keeps comments out keeps documentation out.
-    else if (/\.tsx?$/.test(entry) && !/\.(test|doc|d)\.tsx?$/.test(entry)) out.push(full);
+    // `.paper.tsx` is out too: inline styles drawn for Paper, not shipped, so a
+    // token only they read has no consumer (`check:paper` reads them).
+    else if (/\.tsx?$/.test(entry) && !/\.(test|doc|paper|d)\.tsx?$/.test(entry)) out.push(full);
   }
   return out;
 }

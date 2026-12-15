@@ -1,6 +1,6 @@
 # 0032 — Contracts live in code; design tools are views of them
 
-**Status:** proposed · 2026-12-01 · amends ADR 0019 (where a geometry spec
+**Status:** accepted · 2026-12-15, proposed 2026-12-01 · amends ADR 0019 (where a geometry spec
 comes from) and the `design-component` and `add-component` workflows;
 extends ADR 0031 (the agent context names no design tool as a source).
 

@@ -59,7 +59,7 @@ showed what that gives us and what it does not:
   controls are pills.
 - **An optional `intent` has the value `none`,** for the same reason: in Badge,
   Avatar and Meter, leaving it out means no status.
-- **Progress has no `variant`.** Paper holds no gradient token, so a drawn
+- **Progress has no `gradient` variant.** Paper holds no gradient token, so a drawn
   gradient would keep Diorama's colours in a file with another brand.
 - **An icon in a slot keeps its own colour.** Paper passes no `currentColor`
   into a slot, so whoever places the icon colours it.

@@ -128,7 +128,7 @@ Slider
   motion:
     "Transitions only, at --ui-duration-fast with --ui-ease-out: the thumb's box-shadow (the hover/drag lift and the focus ring settling), the inline handle's border-color and the inline wash's background-color. POSITIONS are never transitioned — the thumb, handle and fill track the pointer and the arrow keys directly, because interpolating there would put the control behind the input driving it. The leaning pole is a colour swap with no transition: a static cue, not motion.",
 
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-Z-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-Z-0/3RBQ-0",
 } as const;
 
 export type SliderDoc = typeof sliderDoc;

@@ -150,7 +150,7 @@ EmptyState
     "The action is a single slot. A primary/secondary pair goes in as one element containing both buttons, which means the caller owns the gap between them.",
   ],
 
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/2B7F-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2CIH-0",
 } as const;
 
 export type EmptyStateDoc = typeof emptyStateDoc;

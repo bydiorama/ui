@@ -160,7 +160,7 @@ Button          isIconOnly? = false: boolean — true requires aria-label and ta
     "Press feedback is scale(--ui-press-scale); colour and ring transitions use --ui-duration-fast with --ui-ease-out. Scale is excluded from the transition list so the press snaps. The press is kept at every motion level — full, reduced and off (ADR 0028 §1): it is an instant snap tied to the reader's own press, not movement across the screen, so there is nothing for a level to remove. staticTap is the opt-out, and a busy button never scales. The levels shorten only the colour and ring durations, at the token layer.",
 
   designInverse: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3QET-0",
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/XK7-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/29UU-0",
 } as const;
 
 export type ButtonDoc = typeof buttonDoc;

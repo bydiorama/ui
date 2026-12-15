@@ -99,7 +99,7 @@ RangeSlider
   motion:
     "Each thumb transitions box-shadow at --ui-duration-fast with --ui-ease-out — the hover/drag lift and the focus ring settling. Positions are never transitioned; the thumbs and the span track the pointer and the keys directly.",
 
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-Z-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-Z-0/3RJD-0",
 } as const;
 
 export type RangeSliderDoc = typeof rangeSliderDoc;

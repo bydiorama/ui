@@ -69,6 +69,37 @@ The Table sheet got the body clip the code has (radius 11 = radius-lg − paddin
 and `registry/ui/table/table.geometry.json` was measured from it rather than
 from a site page.
 
+## The file's pages
+
+| Page | Holds |
+|---|---|
+| `Components - Design` (`4-0`) | The Style Guide and one sheet per component. New sheets go here |
+| `Components - Handoff` (`8-0`) | Combobox, Color Picker, Presence, the chat sheets, and additions to Card, Header and Button |
+| `Components - Additions` (`p-14-0`) | The motion primitives, Skeleton, and additions to Sidebar, Popover and the type roles |
+| `Components - Slider` (`p-Z-0`) | Slider and Range Slider |
+| `Effects & Shaders` (`p-12-0`), `Charts & Graphs` (`p-13-0`) | Those families |
+| `Pages - Patterns` (`B-0`) | The pattern sheets, below |
+
+Leave a linked sheet on its page. A Paper link contains the page, and published
+versions of the docs already carry these links.
+
+The drafts, the dark-direction boards and their `--dk-*` tokens were removed on
+2026-12-15. They are kept in the archive file `[Archive] Diorama UI - before
+tidy-up, 2026-12-15`, in the same Paper folder.
+
+### The sheet list
+
+`sheets.json` lists every sheet with its page. `pnpm check:design-links` compares
+each Paper link in the docs, the geometry contracts, the ADRs and this folder
+with it. CI cannot read Paper, so the list is the only thing it can check
+against: **when you add, rename, move or delete a sheet, update the list in the
+same change.** `get_basic_info` with a `pageId` prints a page's sheets.
+
+- `items` names the components a sheet belongs to when its name does not say so.
+- `frames` are the few frames inside a sheet that a doc links directly.
+- `retired` are deleted sheets that a geometry contract was measured from. Its
+  provenance keeps naming them, because that is where the numbers came from.
+
 ## The Style Guide sheet
 
 `Components - Design` (page `4-0`), artboard
@@ -147,7 +178,7 @@ sheet look 1px out.
 
 ## Pattern sheets
 
-Page-level contracts live on the **Patterns** page, one artboard per pattern.
+Page-level contracts live on the **Pages - Patterns** page, one artboard per pattern.
 They do not redraw components — the component sheets win on anything they
 specify — they fix what falls *between* components: which region sits where,
 which control size belongs to which placement, and which states the page frame
@@ -158,9 +189,9 @@ must keep.
 | Index page — the contract | [Patterns page](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0), artboard `Patterns --- Index Page` |
 | App header — the contract | same page, artboard `Patterns --- App Header` |
 | Index page — specimen | same page, artboard `Patterns --- Index Page Specimen` · `exports/pattern-index-page-specimen.pdf` |
-| Index page — Gallery body (Brand Library) | [File Management drafts page](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/D-0), artboard `Brand Library --- Redesign` · `exports/pattern-index-page-gallery-brand-library.pdf` |
-| Index page in the sidebar shell (Brand Profile · Logos) | [Brand Profile drafts page](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/F-0), artboard `Brand Profile --- Handoff` · `exports/pattern-index-page-brand-profile-logos.pdf` |
-| Open decisions | [Open Decisions page](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/E-0), artboard `Decisions --- Open items, drawn as proposed` · `exports/decisions-open-items.pdf` |
+| Index page — Gallery body (Brand Library) | removed from Paper · `exports/pattern-index-page-gallery-brand-library.pdf` |
+| Index page in the sidebar shell (Brand Profile · Logos) | removed from Paper · `exports/pattern-index-page-brand-profile-logos.pdf` |
+| Open decisions | in the archive file, artboard `Decisions --- Open items, drawn as proposed` · `exports/decisions-open-items.pdf` |
 
 The specimen renders the index-page contract at shipping width (Contacts, 1152)
 in both schemes, adds the two regions the contract names but nothing had drawn
@@ -169,32 +200,27 @@ carries the measured spec, token map and Gaps. Where it departs from the
 contract sheet the difference is a **correction against `registry/ui`**, and
 every one is listed in its Gaps section rather than left to be noticed.
 
-**Open Decisions** collects what is still unsettled across all three sheets and
-**draws each answer** rather than describing it — where two readings are live,
-both are drawn at the same width so the choice is made by looking. It splits
-them: items an existing rule already answers (applied, needing confirmation
-rather than a decision) and items that need a person. Approve a row and it
-becomes canon on its own sheet and leaves this one, so the page should only
-ever shrink.
+**Open decisions** collected what was unsettled across the three sheets and drew
+each answer rather than describing it. It is no longer maintained: an open
+question belongs in the component's `needsDesign`, which `pnpm design:gaps`
+prints.
 
 ## Component handoff sheets
 
-`Components - Handoff` (page `8-0`) carries the sheets drawn with
-`design-component`. Each is 1280 wide, both schemes, with a token map and a
-Gaps section that mirrors the component's `needsDesign` / `knownGaps`. The
-`Draft --- *` artboards beside them are the designer's originals, kept as
-provenance and never edited.
+Sheets drawn with `design-component` are 1280 wide, in both schemes, with a token
+map and a Gaps section that mirrors the component's `needsDesign` / `knownGaps`.
+The first three were drawn on `Components - Handoff` and later replaced by the
+sheets linked here.
 
 | Sheet | Where | Export |
 |---|---|---|
-| Radio — the draft, finalised | [artboard `2AIX-0`](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/2AIX-0) | `exports/component-radio.pdf` |
-| Tooltip — drawn from scratch | [artboard `2AV2-0`](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/2AV2-0) | `exports/component-tooltip.pdf` |
-| Empty State — validated against the shipped component | [artboard `2B7F-0`](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/2B7F-0) | `exports/component-empty-state.pdf` |
+| Radio — the draft, finalised | [artboard `2BVA-0`](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2BVA-0) | `exports/component-radio.pdf` |
+| Tooltip — drawn from scratch | [artboard `2C6X-0`](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2C6X-0) | `exports/component-tooltip.pdf` |
+| Empty State — validated against the shipped component | [artboard `2CIH-0`](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2CIH-0) | `exports/component-empty-state.pdf` |
 
-**Later sheets live on `Components - Design` (page `4-0`)**, beside the
-component's own draft artboard rather than on a separate page — Sidebar,
-Header, Table, Toast, Tooltip and the Chat family are all there, in the same
-1280 format. New sheets go there.
+**Later sheets live on `Components - Design` (page `4-0`)** as well, beside the
+component's own draft artboard: Sidebar, Header, Table, Toast and the Chat
+family, in the same 1280 format.
 
 | Sheet | Where | Export |
 |---|---|---|
@@ -283,8 +309,8 @@ records which icon it means.
 - `caption` renders 11px in the specimen; the contract says 12px (floor).
 - Modal panel ("Section options") uses a 12px radius — off the approved
   4/8/16/24/32 scale; queued for designer fine-tune.
-- The Drafts-page Share-Link modal still wears pre-redesign fonts/colours; its
-  *shadow geometry* is what was adopted (`--ui-shadow-xl`).
+- The shadow geometry of `--ui-shadow-xl` was adopted from the Share-Link modal,
+  a draft in the portal's old fonts and colours that is now in the archive file.
 - Dark-scheme borders in the portal are raw rgba literals — expected; a flat
   Paper file cannot hold `light-dark()` pairs. The resolver owns dark values.
 

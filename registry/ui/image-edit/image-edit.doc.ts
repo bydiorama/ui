@@ -146,7 +146,7 @@ Modal
   motion:
     "One transition: the rule-of-thirds guide fades in on `opacity` at --ui-duration-fast with --ui-ease-out while the stage is being dragged. The image itself is direct manipulation — it follows the pointer with nothing interpolating between positions, because a transition there would lag the drag.",
 
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/P1P-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/SMU-0",
 } as const;
 
 export type ImageEditDoc = typeof imageEditDoc;

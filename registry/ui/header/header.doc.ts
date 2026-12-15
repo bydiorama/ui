@@ -132,7 +132,7 @@ at 48px, not a mode of Sidebar — and a layout picks one (ADR 0015).
   motion:
     "Nav items transition `background-color` and `color` at --ui-duration-fast with --ui-ease-out; the 32px menu toggle and avatar frame take theirs from `@/lib/chrome-control` rather than declaring their own, which is why this file carries only one transition for several moving parts. The BAR itself transitions `background-color`, `border-color` and `box-shadow` at --ui-duration-base (`motionStandard`, whose own comment names 'a bar's fill' as its case) — a surface arriving is not interaction feedback and should not move at interaction speed. `border-color` is animatable only because the hairline is present-but-transparent at rest; declaring the border in the affix state alone would make it a discrete swap AND jog the content lane by a pixel.",
 
-  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/ZBB-0",
+  design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/26ZM-0",
 } as const;
 
 export type HeaderDoc = typeof headerDoc;

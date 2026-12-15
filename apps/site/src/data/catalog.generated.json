@@ -1,5 +1,5 @@
 {
-  "sourceHash": "e829941a92f980000a55d961330770f18c246d627aa340c50d6f41502950ecb1",
+  "sourceHash": "e1bf498fc21c9d8a15acafe505a4042768412e15c99f73ade11362871514c188",
   "categories": [
     "Actions",
     "Forms",
@@ -960,7 +960,7 @@
           "Stacking order is DOM order, so a later avatar paints over an earlier one. The sheet draws the reverse (earlier on top). At a 4px overlap with the hairline the difference is one seam's direction; reproducing it would mean cloning children to assign z-index, which §3 rules out.",
           "outline-width AND outline-offset both snap to whole device pixels, so the 1.5px hairline computes to 1px inset 1px at dPR 1 and is exact at dPR 2. Pinned in border-hairline.browser.test.tsx rather than re-investigated."
         ],
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/19YU-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/26RE-0"
       },
       "files": [
         {
@@ -1019,6 +1019,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -1377,7 +1404,7 @@
           "No dedicated removable-tag component. The sheet draws a `×` variant; today that is composed by passing a button into iconEnd, which keeps the accessible name at the call site where it belongs.",
           "No hover or focus treatment — Badge is not interactive, so it has neither by design."
         ],
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/GPU-0"
       },
       "files": [
         {
@@ -1461,6 +1488,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-states-button-badge-tabs-select",
@@ -2535,7 +2589,7 @@
         ],
         "motion": "Press feedback is scale(--ui-press-scale); colour and ring transitions use --ui-duration-fast with --ui-ease-out. Scale is excluded from the transition list so the press snaps. The press is kept at every motion level — full, reduced and off (ADR 0028 §1): it is an instant snap tied to the reader's own press, not movement across the screen, so there is nothing for a level to remove. staticTap is the opt-out, and a busy button never scales. The levels shorten only the colour and ring durations, at the token layer.",
         "designInverse": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3QET-0",
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/XK7-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/29UU-0"
       },
       "files": [
         {
@@ -2685,6 +2739,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-states-button-badge-tabs-select",
@@ -12629,7 +12710,7 @@
           "No checkbox or radio items, though Base UI provides both. The sheet draws neither."
         ],
         "motion": "All of it comes from `@/lib/menu-surface`, so it is identical to Menu by construction: the panel fades on `opacity` through `data-[starting-style]`/`data-[ending-style]`, and rows transition `background-color` and `color`, everything at --ui-duration-fast with --ui-ease-out. The panel deliberately does not scale — Base UI points `--transform-origin` at the anchor, which for a menu sits inside the panel, so scaling about it slid the panel's edge while it grew.",
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/KN4-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/SRQ-0"
       },
       "files": [
         {
@@ -12677,6 +12758,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-menu-option-sidebar-rows-and-field",
@@ -14305,7 +14413,7 @@
           "The layer needs a positioned ancestor. Inside a static container, absolute inset-0 resolves against the nearest positioned ancestor instead — the grid silently paints somewhere else. The browser test pins the intended composition; the doc cannot stop a static container.",
           "Sub-pixel dot edges are the browser's to rasterise. A 2px circle on a 16px pitch renders crisply at 1x and 2x, but a fractional dotSize lands on antialiasing — the sheet only draws integer diameters (1, 2, 4)."
         ],
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2EKF-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2F6X-0"
       },
       "files": [
         {
@@ -14339,6 +14447,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -15040,7 +15175,7 @@
           "No loading variant, and none is wanted. An empty state and a not-yet-arrived state are different claims and this only makes the first; Skeleton makes the second.",
           "The action is a single slot. A primary/secondary pair goes in as one element containing both buttons, which means the caller owns the gap between them."
         ],
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/2B7F-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2CIH-0"
       },
       "files": [
         {
@@ -15091,6 +15226,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -15824,7 +15986,7 @@
           "A `position: fixed` bar is not supported — only `sticky`, which is what `affix` applies. Fixed removes the bar from flow, so nothing scrolls under it in the observer's terms and the state cannot be derived from geometry at all."
         ],
         "motion": "Nav items transition `background-color` and `color` at --ui-duration-fast with --ui-ease-out; the 32px menu toggle and avatar frame take theirs from `@/lib/chrome-control` rather than declaring their own, which is why this file carries only one transition for several moving parts. The BAR itself transitions `background-color`, `border-color` and `box-shadow` at --ui-duration-base (`motionStandard`, whose own comment names 'a bar's fill' as its case) — a surface arriving is not interaction feedback and should not move at interaction speed. `border-color` is animatable only because the hairline is present-but-transparent at rest; declaring the border in the affix state alone would make it a discrete swap AND jog the content lane by a pixel.",
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/ZBB-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/26ZM-0"
       },
       "files": [
         {
@@ -15915,6 +16077,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-data-slot-is-component-owned-at",
@@ -16728,7 +16917,7 @@
           "The two copies of the picture mean the image is fetched once but decoded twice; at these sizes that is cheaper than a canvas and it is what the sheet's own layer tree does."
         ],
         "motion": "One transition: the rule-of-thirds guide fades in on `opacity` at --ui-duration-fast with --ui-ease-out while the stage is being dragged. The image itself is direct manipulation — it follows the pointer with nothing interpolating between positions, because a transition there would lag the drag.",
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/P1P-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/SMU-0"
       },
       "files": [
         {
@@ -16784,6 +16973,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -18079,7 +18295,7 @@
           "A round submit at sm (Button sm in a 32px field) sits 4px from the edge, and the control clips its overflow — so the outermost pixel of that Button's 2px focus outline (offset 2px) is clipped. The field's own focus-within ring still shows. At lg and md the 8px gap holds the whole outline."
         ],
         "motion": "The field transitions `border-color`, `box-shadow` and `background-color` at --ui-duration-fast with --ui-ease-out, so focus and a validity change arrive as a settle rather than a flash. The message rows — error and helper — open and fold through Presence (kind collapse), so validation appearing or clearing never shoves what sits below the field: the row's whole box, height and its 8px of room above it, opens on --ui-duration-base with --ui-ease-out, and on the way out its fade runs on --ui-duration-fast while the fold closes on base. A message that changes text ('Required' to 'Too short') updates in place rather than replaying. A leaving row stays rendered — inert and aria-hidden — until its fold has finished, and aria-describedby drops it the moment it is cleared. Messages present on the first render do not animate. Levels (ADR 0028): the fold is change in place, so it still eases at reduced; at off every duration is 1ms. No shake: the library keeps that for a rejected action, and a validation message is not one.",
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/CLH-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/NSB-0"
       },
       "files": [
         {
@@ -18166,6 +18382,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-02-input-concentric-end-button",
@@ -20172,7 +20415,7 @@
           "The redraw annotates the title inset as py-xs px-sm. Card.Header carries px-sm only, and this matches Card literally, so the title has no vertical inset of its own. If the drawing's py-xs is wanted, it belongs on Card.Header too, or the two headers stop matching."
         ],
         "motion": "The scrim fades and the panel fades and scales from 98%, both at --ui-duration-fast with --ui-ease-out, driven by `data-[starting-style]` and `data-[ending-style]`. `scale` is named explicitly in the transition list: Tailwind v4 writes `scale-*` as the standalone `scale` property, so the original list naming `transform` animated nothing and the modal snapped open at full size. Measured with getAnimations() in Chromium, which is how that became a fact rather than a theory. Motion levels (ADR 0028): the scale starts at --ui-enter-scale, which is 1 at `reduced` and `off`, so below `full` the panel only fades — and at `off` the fade is 1ms.",
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/GA9-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/MYN-0"
       },
       "files": [
         {
@@ -20219,6 +20462,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-modal-title-is-a-fixed-16px",
@@ -21072,7 +21342,7 @@
           "check:controls does not see this component's <button>. The gate matches a literal `<button` in JSX and NavRail chooses its tag dynamically, exactly as Header and Sidebar do — the gate documents the limitation, and this is the third component to land in it."
         ],
         "motion": "Rows transition `background-color` and `color` at --ui-duration-fast with --ui-ease-out. There is no travelling indicator: the current row is marked by its fill alone (ledger 2026-08-10-nav-current-row-is-fill-only), so nothing moves between rows and the rail never animates position.",
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/12HF-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2A8M-0"
       },
       "files": [
         {
@@ -21128,6 +21398,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-23-menu-option-sidebar-rows-and-field",
@@ -23666,7 +23963,7 @@
           "No indeterminate equivalent, and there should not be one: a set where nothing is chosen is the resting state of every radio group, not a third value.",
           "The group cannot be cleared once a choice is made, which is the platform's behaviour and not a decision made here. An optional question needs an explicit option that means 'none'."
         ],
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/2AIX-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2BVA-0"
       },
       "files": [
         {
@@ -23745,6 +24042,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-mcp-states-pairing-and-field-edge",
@@ -24151,7 +24475,7 @@
           "The sheet draws 'From' / 'To' prefixes INSIDE the two fields. Input has no text-prefix slot (only an icon), so the composed fields are named by visually-hidden labels instead. A prefix slot is Input's gap, not this component's."
         ],
         "motion": "Each thumb transitions box-shadow at --ui-duration-fast with --ui-ease-out — the hover/drag lift and the focus ring settling. Positions are never transitioned; the thumbs and the span track the pointer and the keys directly.",
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-Z-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-Z-0/3RJD-0"
       },
       "files": [
         {
@@ -24214,6 +24538,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -25773,7 +26124,7 @@
           "No section dividers. An Avatar and account menu are drawn in the mobile examples but belong to the composition around the rail, not to it."
         ],
         "motion": "Rows and the section trigger transition `background-color` and `color`, the section chevron rotates, and the search field transitions `outline-color` and `box-shadow` — all `motionMicro` (--ui-duration-fast, --ui-ease-out). A collapsible SECTION animates its height through `motionCollapsiblePanel` (--ui-duration-base, --ui-ease-out; the library's one panel-height recipe, shared with Card, ChatSources, ChatProgress and ChatTasks) against `--collapsible-panel-height`, the measurement Base UI publishes: `height: auto` cannot be transitioned and a constant would clip a section with more rows than the artboard drew. It used to snap, shown and hidden with the `hidden` attribute, while Accordion animated the identical interaction one component over — the divergence is closed by taking the behaviour layer's answer rather than writing a third. The hard part is not the height but the ORDERING: `hidden` must stay off until the closing animation finishes, or the rows blank before the space closes, and must go back on afterwards, or a collapsed section is flat but still in the tab order. Both halves are asserted. A non-collapsible section has none of this — it is a heading and a list.",
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/ZCP-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/27BT-0"
       },
       "files": [
         {
@@ -25831,6 +26182,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-02-sidebar-heading-normal-case",
@@ -27265,7 +27643,7 @@
           "RTL: positions use inline-start, but the gradient fill and its mirroring are drawn left-to-right; nothing has been checked in an RTL layout."
         ],
         "motion": "Transitions only, at --ui-duration-fast with --ui-ease-out: the thumb's box-shadow (the hover/drag lift and the focus ring settling), the inline handle's border-color and the inline wash's background-color. POSITIONS are never transitioned — the thumb, handle and fill track the pointer and the arrow keys directly, because interpolating there would put the control behind the input driving it. The leaning pole is a colour swap with no transition: a static cue, not motion.",
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-Z-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-Z-0/3RBQ-0"
       },
       "files": [
         {
@@ -27408,6 +27786,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-geometry-contracts-beside-components",
@@ -32440,7 +32845,7 @@
           "Exit-while-expanded uses the collapsed exit transform (the Base UI demo duplicates every ending transform under data-expanded; this component does not) — visible only when a toast times out at the exact moment the pointer is over the stack.",
           "swipeDirection is fixed to Base UI's default (down, right), matching the bottom-right placement; a viewport placement prop would need the sheet's Custom position pass first."
         ],
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2D9X-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2DU4-0"
       },
       "files": [
         {
@@ -32522,6 +32927,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-typed-docs-name-alternatives",
@@ -32843,7 +33275,7 @@
           "The trigger's own `data-slot` is REPLACED, not added to. A part composed through `render` produces one element and `data-slot=\"tooltip-trigger\"` wins, so `<Tooltip.Trigger render={<Button/>} />` is no longer selectable as `[data-slot=\"button\"]`. True of every render slot in this library (Popover.Trigger, Modal.Trigger, Sheet.Close), and it is the quiet kind of breakage: a consumer selector written against the wrapped part matches nothing, which reads as the component not having rendered.",
           "Only ONE tooltip is open at a time, across the whole document — the behaviour layer keeps a single open surface. Two `defaultIsOpen` tooltips render one chip, which is invisible in the source and cost a visual baseline that photographed a button with an empty gap beneath it."
         ],
-        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/2AV2-0"
+        "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/2C6X-0"
       },
       "files": [
         {
@@ -32881,6 +33313,33 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-design-links-open-the-right-sheet",
+          "date": "2026-12-15",
+          "item": "system",
+          "kind": "fix",
+          "summary": "Seventeen docs' `design` links open the component's own Paper sheet again. Thirteen opened a sheet that had since been deleted, Modal's opened Number Field, and Badge, Slider and Range Slider opened a whole page. The site, the MCP server and every installed `*.doc.ts` carry these links, so an installed copy keeps the old one until it is updated. `pnpm check:design-links` now fails on a link that opens a missing sheet, another component's sheet or a page, going by the list in `design/paper/sheets.json`. Components themselves are unchanged.",
+          "affects": [
+            "item:avatar",
+            "item:badge",
+            "item:button",
+            "item:context-menu",
+            "item:dot-pattern",
+            "item:empty-state",
+            "item:header",
+            "item:image-edit",
+            "item:input",
+            "item:modal",
+            "item:nav-rail",
+            "item:radio",
+            "item:range-slider",
+            "item:sidebar",
+            "item:slider",
+            "item:toast",
+            "item:tooltip"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-typed-docs-name-alternatives",

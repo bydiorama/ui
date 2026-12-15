@@ -1,5 +1,5 @@
 {
-  "sourceHash": "870926c391a7142bb6026d369dd3284e8f4f5fe317843eb552222741b4d5dbf3",
+  "sourceHash": "41b75b5409ef66449ac398c073ee12c4205459a2cc1a1781403e938cd7bd3088",
   "categories": [
     "Actions",
     "Forms",
@@ -65,6 +65,28 @@
             "part": "panel inner",
             "slot": "accordion-panel-inner",
             "notes": "Carries the padding. Padding on the animating element would be added to every intermediate height and the content would jump at the end."
+          }
+        ],
+        "states": [
+          {
+            "state": "closed",
+            "draw": "title in --ui-text-primary, chevron in --ui-text-muted pointing down; a card item has a --ui-bg-elevated tile"
+          },
+          {
+            "state": "open",
+            "draw": "the chevron turns 180° and the panel shows under the title"
+          },
+          {
+            "state": "hover",
+            "draw": "--ui-bg-hover fill, on the trigger in the plain variant and on the whole tile in the card variant"
+          },
+          {
+            "state": "focus",
+            "draw": "2px --ui-border-focus outline at 2px, on the trigger"
+          },
+          {
+            "state": "disabled",
+            "draw": "title and icon in --ui-text-disabled, no hover fill; the chevron stays --ui-text-muted"
           }
         ],
         "composition": "Accordion                       variant, headingLevel, value/defaultValue, isMultiple\n└─ Accordion.Item               value, isDisabled\n   ├─ Accordion.Trigger         icon? — renders the heading AND the button\n   └─ Accordion.Panel           any content, including form controls",
@@ -4020,6 +4042,24 @@
             "part": "footer",
             "slot": "card-footer",
             "notes": "The action row, justify-between, inset on all sides. No rule above it — long content is separated by Card.Body's Fade (#10, decided in review). Stays visible when collapsed."
+          }
+        ],
+        "states": [
+          {
+            "state": "raised",
+            "draw": "--ui-bg-elevated fill, --ui-border-subtle hairline, --ui-shadow-md"
+          },
+          {
+            "state": "outlined",
+            "draw": "the same fill and hairline, no shadow"
+          },
+          {
+            "state": "open",
+            "draw": "collapsible only: the header chevron points up and the body shows"
+          },
+          {
+            "state": "closed",
+            "draw": "collapsible only: the chevron points down and the body is hidden; the footer stays"
           }
         ],
         "composition": "Card\nCard  surface? collapsible? isOpen? onOpenChange?\n├─ Card.Header  subtitle? actions? headingLevel?   (+ trigger, when collapsible)\n├─ Card.Body    optional; capped → scrolls under a Fade; collapses\n│  └─ <boxed children>   flush at p-lg — an Input, a Banner\n└─ Card.Footer",
@@ -22675,6 +22715,24 @@
             "part": "footer",
             "slot": "popover-footer",
             "notes": "p-xs under a top hairline. Holds rows (\"Create tag\") or a button pair."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "a row has no fill, label in --ui-text-primary"
+          },
+          {
+            "state": "highlighted",
+            "draw": "a row has a --ui-bg-hover fill, by the pointer or by isHighlighted"
+          },
+          {
+            "state": "focus",
+            "draw": "a row has the --ui-focus-ring; the search field turns its bottom hairline --ui-border-focus"
+          },
+          {
+            "state": "disabled",
+            "draw": "a row has no fill, label in --ui-text-disabled"
           }
         ],
         "composition": "Popover                      isOpen? / defaultIsOpen? / onOpenChange? / isModal?\n├─ Popover.Trigger           render={<Button>…</Button>}\n└─ Popover.Content             side? align? sideOffset? alignOffset?\n   ├─ Popover.Title          inset — bare text\n   ├─ Popover.Description    inset — bare text\n   ├─ Banner                 flush — the sheet's info well IS the Banner component\n   ├─ <any boxed child>      flush — an Input, a card\n   └─ Popover.Close          render={<Button>…</Button>}\n\nPopover.Content variant=\"list\"  (#55)\n├─ Popover.Search            label (required, visually hidden)\n├─ Popover.List              maxRows?\n│  └─ Popover.Row            icon? trailing? isHighlighted? isDisabled? render?\n└─ Popover.Footer\n   └─ Popover.Row            e.g. \"Create tag\"",

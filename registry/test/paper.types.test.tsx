@@ -15,14 +15,18 @@
  */
 import type { Attributes, ButtonHTMLAttributes, ComponentProps, HTMLAttributes, InputHTMLAttributes } from "react";
 
+import type { AccordionItemProps, AccordionProps, AccordionTriggerProps } from "@/ui/accordion/accordion.tsx";
 import type { AvatarGroupProps, AvatarIntent, AvatarProps } from "@/ui/avatar/avatar.tsx";
 import type { BadgeIntent, BadgeProps } from "@/ui/badge/badge.tsx";
 import type { BannerActionProps, BannerProps } from "@/ui/banner/banner.tsx";
 import type { ButtonProps, ButtonShape } from "@/ui/button/button.tsx";
+import type { CardHeaderProps, CardProps } from "@/ui/card/card.tsx";
 import type { CheckboxProps } from "@/ui/checkbox/checkbox.tsx";
 import type { EmptyStateProps } from "@/ui/empty-state/empty-state.tsx";
 import type { MenuContentProps, MenuGroupProps, MenuItemProps, MenuSeparatorProps, MenuSubTriggerProps } from "@/ui/menu/menu.tsx";
 import type { MeterIntent, MeterProps } from "@/ui/meter/meter.tsx";
+import type { ModalContentProps } from "@/ui/modal/modal.tsx";
+import type { PopoverContentProps, PopoverListProps, PopoverRowProps } from "@/ui/popover/popover.tsx";
 import type { ProgressProps, ProgressVariant } from "@/ui/progress/progress.tsx";
 import type { SkeletonProps } from "@/ui/skeleton/skeleton.tsx";
 import type { SwitchProps } from "@/ui/switch/switch.tsx";
@@ -31,12 +35,15 @@ import type { ThumbnailGroupProps, ThumbnailProps } from "@/ui/thumbnail/thumbna
 import type { ToastIntent, ToastOptions } from "@/ui/toast/toast.tsx";
 import type { TooltipContentProps } from "@/ui/tooltip/tooltip.tsx";
 
+import type PaperAccordionItem from "../ui/accordion/accordion-item.paper.tsx";
+import type PaperAccordion from "../ui/accordion/accordion.paper.tsx";
 import type PaperAvatarGroup from "../ui/avatar/avatar-group.paper.tsx";
 import type PaperAvatar from "../ui/avatar/avatar.paper.tsx";
 import type PaperBadge from "../ui/badge/badge.paper.tsx";
 import type PaperBannerAction from "../ui/banner/banner-action.paper.tsx";
 import type PaperBanner from "../ui/banner/banner.paper.tsx";
 import type PaperButton from "../ui/button/button.paper.tsx";
+import type PaperCard from "../ui/card/card.paper.tsx";
 import type PaperCheckbox from "../ui/checkbox/checkbox.paper.tsx";
 import type PaperEmptyState from "../ui/empty-state/empty-state.paper.tsx";
 import type PaperMenuGroup from "../ui/menu/menu-group.paper.tsx";
@@ -45,6 +52,10 @@ import type PaperMenuSeparator from "../ui/menu/menu-separator.paper.tsx";
 import type PaperMenuSubTrigger from "../ui/menu/menu-sub-trigger.paper.tsx";
 import type PaperMenu from "../ui/menu/menu.paper.tsx";
 import type PaperMeter from "../ui/meter/meter.paper.tsx";
+import type PaperModal from "../ui/modal/modal.paper.tsx";
+import type PaperPopoverList from "../ui/popover/popover-list.paper.tsx";
+import type PaperPopoverRow from "../ui/popover/popover-row.paper.tsx";
+import type PaperPopover from "../ui/popover/popover.paper.tsx";
 import type PaperProgress from "../ui/progress/progress.paper.tsx";
 import type PaperSkeleton from "../ui/skeleton/skeleton.paper.tsx";
 import type PaperSwitch from "../ui/switch/switch.paper.tsx";
@@ -69,6 +80,8 @@ interface Differences {
   retyped?: string;
   /** Values the component reads from its parent, which a Paper component cannot. */
   fromParent?: string;
+  /** Content that code passes to a part, and a Paper component takes itself. */
+  fromPart?: string;
 }
 type Listed<D, K extends keyof Differences> = K extends unknown ? (D extends Record<K, infer Names> ? Names : never) : never;
 
@@ -78,7 +91,7 @@ type Own<Real, Native> = Exclude<KeyOf<Real>, keyof Native | "children" | "data-
 /** Every undeclared difference, and every declared one that is no longer true. `never` when the two agree. */
 type Undeclared<Real, Native, Paper, D extends Differences | object> =
   | Exclude<Own<Real, Native>, keyof Paper | Listed<D, "omitted">>
-  | Exclude<keyof Paper, Own<Real, Native> | PaperOnly | "children" | Listed<D, "fromParent">>
+  | Exclude<keyof Paper, Own<Real, Native> | PaperOnly | "children" | Listed<D, "fromParent" | "fromPart">>
   | Extract<keyof Paper, Listed<D, "omitted">>
   | Exclude<Listed<D, "omitted" | "retyped">, Own<Real, Native>>
   | {
@@ -206,4 +219,56 @@ export type Checks = [
     >
   >,
   Nothing<WithNone<ComponentProps<typeof PaperToast>["intent"], ToastIntent>>,
+
+  Nothing<
+    Undeclared<
+      AccordionItemProps & AccordionTriggerProps & Pick<AccordionProps, "variant">,
+      object,
+      ComponentProps<typeof PaperAccordionItem>,
+      { omitted: "value" | "className"; fromParent: "isOpen"; fromPart: "title" }
+    >
+  >,
+  // Its settings reach the items through context, so in Paper they are on each item.
+  Nothing<
+    Undeclared<
+      AccordionProps,
+      object,
+      ComponentProps<typeof PaperAccordion>,
+      { omitted: "variant" | "headingLevel" | "value" | "defaultValue" | "onValueChange" | "isMultiple" | "isDisabled" | "className" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      CardProps & Pick<CardHeaderProps, "subtitle" | "actions">,
+      HTMLAttributes<HTMLElement>,
+      ComponentProps<typeof PaperCard>,
+      { omitted: "onOpenChange"; retyped: "subtitle" | "actions" | "collapsible"; fromPart: "title" | "footer" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      ModalContentProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperModal>,
+      { omitted: "container" | "initialFocus" | "finalFocus"; fromPart: "title" | "description" | "footer" }
+    >
+  >,
+  // Two Paper components, because the two variants take different parts.
+  Nothing<
+    Undeclared<
+      PopoverContentProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperPopover>,
+      { omitted: "variant" | "side" | "align" | "sideOffset" | "alignOffset" | "container"; fromPart: "title" | "description" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      PopoverContentProps & PopoverListProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperPopoverList>,
+      { omitted: "variant" | "side" | "align" | "sideOffset" | "alignOffset" | "container" | "maxRows"; fromPart: "placeholder" | "value" | "footer" }
+    >
+  >,
+  Nothing<Undeclared<PopoverRowProps, HTMLAttributes<HTMLElement>, ComponentProps<typeof PaperPopoverRow>, { omitted: "render" }>>,
 ];

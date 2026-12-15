@@ -5,7 +5,7 @@
  */
 import { afterEach, expect } from "vitest";
 import { createRoot, type Root } from "react-dom/client";
-import { act, type ReactElement } from "react";
+import { act, useState, type ReactElement } from "react";
 
 import dark from "../../packages/tokens/dtcg/theme-zero/dark.tokens.json";
 import { darkName, paperColors } from "../../scripts/lib/paper-color.mjs";
@@ -48,7 +48,7 @@ export async function mount(scheme: (typeof SCHEMES)[number], cases: Case[]) {
       <>
         <style>{STYLE}</style>
         {cases.map(({ name, real, paper }) => (
-          <section key={name}>
+          <section key={name} data-case="">
             {half("real", scheme, real)}
             {half("paper", "light", paper)}
           </section>
@@ -59,7 +59,7 @@ export async function mount(scheme: (typeof SCHEMES)[number], cases: Case[]) {
   await Promise.all([document.fonts.load("600 12px Aspekta"), document.fonts.load("500 13px Aspekta")]);
   await document.fonts.ready;
   return cases.map(({ name }, i) => {
-    const section = host!.querySelectorAll("section")[i]!;
+    const section = host!.querySelectorAll("[data-case]")[i]!;
     const first = (side: string) => section.querySelector<HTMLElement>(`[data-half="${side}"]`)!.firstElementChild as HTMLElement;
     return { name, real: first("real"), paper: first("paper") };
   });
@@ -83,6 +83,8 @@ function normal(value: string) {
     .split(/,\s*(?![^(]*\))/)
     .filter((part) => !/^rgba\(0, 0, 0, 0\) .*px/.test(part) && !/ 0px 0px 0px 0px( inset)?$/.test(part))
     .join(", ")
+    // Nothing left to paint is the same as no shadow.
+    .replace(/^$/, "none")
     .replace(/-?\d+\.\d+/g, (n) => String(Math.round(Number(n) * 100) / 100));
 }
 
@@ -150,4 +152,45 @@ export function compareText(report: Report, at: string, shown: Element | null | 
   report.styles(at, shown, match, TEXT);
   report.value(`${at} text`, words(shown).toString(), words(match).toString());
   report.rect(`${at} words`, words(shown), words(match), real, paper);
+}
+
+/** One part both sides draw, or neither: its box, and its place in the whole. */
+export function comparePart(report: Report, at: string, shown: Element | null | undefined, match: Element | null, { real, paper }: Pair, props: Parameters<Report["styles"]>[3] = [...BOX, ...PADDING]) {
+  report.value(`${at} drawn`, String(Boolean(shown)), String(Boolean(match)));
+  if (!shown || !match) return;
+  report.rect(at, shown, match, real, paper);
+  report.styles(at, shown, match, props);
+}
+
+/** Every icon in order: its place, its shape, and its colour where the component picks it. */
+export function compareIcons(report: Report, at: string, { real, paper }: Pair) {
+  const [icons, drawn] = [real, paper].map((side) => [...side.querySelectorAll('svg:not([layer-name="Spinner"])')]) as [Element[], Element[]];
+  report.value(`${at} icons`, String(icons.length), String(drawn.length));
+  icons.forEach((icon, i) => {
+    const match = drawn[i];
+    if (!match) return;
+    report.rect(`${at} icon ${i}`, icon, match, real, paper);
+    report.value(`${at} icon ${i} shape`, icon.querySelector("path")!.getAttribute("d")!, match.querySelector("path")!.getAttribute("d")!);
+    // A slot's icon keeps its own colour in Paper; only the component's own are compared.
+    if (match.hasAttribute("layer-name")) report.value(`${at} icon ${i} colour`, getComputedStyle(icon.querySelector("path")!).fill, getComputedStyle(match.querySelector("path")!).fill);
+  });
+}
+
+/** Renders a panel whose portal lands in this element instead of the body. */
+export function Inside({ children }: { children: (container: HTMLElement) => ReactElement }) {
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  return <div ref={setElement} style={{ width: "100%" }}>{element && children(element)}</div>;
+}
+
+/** Opens the panels one by one and hands each to `compare` with the panel itself as the real side. */
+export async function eachPanel(scheme: (typeof SCHEMES)[number], slot: string, cases: Case[], compare: (pair: Pair) => Promise<void> | void) {
+  for (const one of cases) {
+    const [pair] = await mount(scheme, [one]);
+    const find = () => pair!.real.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+    for (let i = 0; i < 40 && !find(); i++) await act(async () => new Promise((done) => setTimeout(done, 25)));
+    const real = find();
+    if (!real) throw new Error(`${one.name}: the panel never opened`);
+    await compare({ ...pair!, real });
+    await unmount();
+  }
 }

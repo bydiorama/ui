@@ -7,7 +7,7 @@
  */
 import { beforeAll, describe, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { act, useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, type ReactElement } from "react";
 import { Plus } from "griddy-icons";
 
 import { Banner, type BannerProps } from "@/ui/banner/banner.tsx";
@@ -28,53 +28,12 @@ import PaperMenuSubTrigger from "../ui/menu/menu-sub-trigger.paper.tsx";
 import PaperMenu from "../ui/menu/menu.paper.tsx";
 import PaperToast from "../ui/toast/toast.paper.tsx";
 import PaperTooltip from "../ui/tooltip/tooltip.paper.tsx";
-import { BOX, compareText, layer, mount, OUTLINE, PADDING, Report, SCHEMES, unmount, type Case, type Pair } from "./paper-harness.tsx";
+import { BOX, compareIcons, comparePart, compareText, eachPanel, Inside, layer, mount, OUTLINE, Report, SCHEMES, type Case, type Pair } from "./paper-harness.tsx";
 
 // A panel is never wider than the window, and Paper has no window.
 beforeAll(() => page.viewport(1280, 900));
 
 const LONG = "Your changes are saved, and everyone on the team can see them from now on.";
-
-/** One part both sides draw, or neither: its box, and its place in the whole. */
-function comparePart(report: Report, at: string, shown: Element | null | undefined, match: Element | null, { real, paper }: Pair, props: Parameters<Report["styles"]>[3] = [...BOX, ...PADDING]) {
-  report.value(`${at} drawn`, String(Boolean(shown)), String(Boolean(match)));
-  if (!shown || !match) return;
-  report.rect(at, shown, match, real, paper);
-  report.styles(at, shown, match, props);
-}
-
-/** Every icon in order: its place, its shape, and its colour where the component picks it. */
-function compareIcons(report: Report, at: string, { real, paper }: Pair) {
-  const [icons, drawn] = [real, paper].map((side) => [...side.querySelectorAll('svg:not([layer-name="Spinner"])')]) as [Element[], Element[]];
-  report.value(`${at} icons`, String(icons.length), String(drawn.length));
-  icons.forEach((icon, i) => {
-    const match = drawn[i];
-    if (!match) return;
-    report.rect(`${at} icon ${i}`, icon, match, real, paper);
-    report.value(`${at} icon ${i} shape`, icon.querySelector("path")!.getAttribute("d")!, match.querySelector("path")!.getAttribute("d")!);
-    // A slot's icon keeps its own colour in Paper; only the component's own are compared.
-    if (match.hasAttribute("layer-name")) report.value(`${at} icon ${i} colour`, getComputedStyle(icon.querySelector("path")!).fill, getComputedStyle(match.querySelector("path")!).fill);
-  });
-}
-
-/** Renders a panel whose portal lands in this element instead of the body. */
-function Inside({ children }: { children: (container: HTMLElement) => ReactElement }) {
-  const [element, setElement] = useState<HTMLElement | null>(null);
-  return <div ref={setElement} style={{ width: "100%" }}>{element && children(element)}</div>;
-}
-
-/** Opens the panels one by one and hands each to `compare` with the panel itself as the real side. */
-async function eachPanel(scheme: (typeof SCHEMES)[number], slot: string, cases: Case[], compare: (pair: Pair) => Promise<void> | void) {
-  for (const one of cases) {
-    const [pair] = await mount(scheme, [one]);
-    const find = () => pair!.real.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
-    for (let i = 0; i < 40 && !find(); i++) await act(async () => new Promise((done) => setTimeout(done, 25)));
-    const real = find();
-    if (!real) throw new Error(`${one.name}: the panel never opened`);
-    await compare({ ...pair!, real });
-    await unmount();
-  }
-}
 
 // ── Banner ──────────────────────────────────────────────────────────────────
 

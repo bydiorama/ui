@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-15-states-accordion-card-popover",
+  "date": "2026-12-15",
+  "item": "system",
+  "kind": "decision",
+  "summary": "Accordion, Card and Popover list their states in their docs (CONVENTIONS § 11): what an open, hovered, focused and disabled row paints, and what each card surface has, by token. No component changed.",
+  "affects": [
+    "docs:accordion",
+    "docs:card",
+    "docs:popover"
+  ]
+}

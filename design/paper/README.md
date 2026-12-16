@@ -104,7 +104,7 @@ same change.** `get_basic_info` with a `pageId` prints a page's sheets.
 
 A Paper component is drawn from `registry/<kind>/<item>/<item>.paper.tsx`, never
 by hand in Paper (ADR 0034). `components.lock.json` lists the published ones.
-Tabs has a source and is not published yet.
+Every source is published.
 
 Their sheets use instances wherever the code can draw the specimen. A drawing
 that stays by hand is one the Paper component has no prop for, a frame of motion,

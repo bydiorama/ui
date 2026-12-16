@@ -353,6 +353,46 @@
           "id": "Ca1Y",
           "hash": "5aae79958140a9b3",
           "commit": "103c8dd"
+        },
+        "tabs-tab": {
+          "id": "Ca1Z",
+          "hash": "e2b9f43cf8a1e069",
+          "commit": "2f51b7c"
+        },
+        "radio": {
+          "id": "Ca20",
+          "hash": "d0b028c1a1c37b9e",
+          "commit": "10af456"
+        },
+        "media-toggle": {
+          "id": "Ca21",
+          "hash": "e4efd3561866bc62",
+          "commit": "10af456"
+        },
+        "slider": {
+          "id": "Ca22",
+          "hash": "a848668cf3257189",
+          "commit": "10af456"
+        },
+        "range-slider": {
+          "id": "Ca23",
+          "hash": "9a60201cd40fd5d2",
+          "commit": "10af456"
+        },
+        "tabs-list": {
+          "id": "Ca24",
+          "hash": "2b88a51be2918618",
+          "commit": "2f51b7c"
+        },
+        "radio-group": {
+          "id": "Ca25",
+          "hash": "f71116371798f5e3",
+          "commit": "10af456"
+        },
+        "image-edit": {
+          "id": "Ca26",
+          "hash": "5d4c8adeb543a778",
+          "commit": "1fb059f"
         }
       }
     }

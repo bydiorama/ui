@@ -1,5 +1,5 @@
 {
-  "sourceHash": "b2424a76f3404d1a800bf25d0af919678ea7694e7f5e394252d2196ed9bd17b1",
+  "sourceHash": "b3d5deb509ca87215fa0561bc437d13f4140faaf9247cfa8c038b381ab24c275",
   "categories": [
     "Actions",
     "Forms",
@@ -25105,7 +25105,7 @@
           "No histogram over the track (the price-filter pattern) and no tick marks. Neither is drawn.",
           "No steppers: two pairs of −/+ beside one track has no drawn layout.",
           "No inline variant — the bar has room for one value.",
-          "The sheet draws 'From' / 'To' prefixes INSIDE the two fields. Input has no text-prefix slot (only an icon), so the composed fields are named by visually-hidden labels instead. A prefix slot is Input's gap, not this component's."
+          "The two composed fields show no 'From' / 'To' text: Input has no text-prefix slot (only an icon), so visually-hidden labels name them. A prefix slot is Input's gap, not this component's."
         ],
         "motion": "Each thumb transitions box-shadow at --ui-duration-fast with --ui-ease-out — the hover/drag lift and the focus ring settling. Positions are never transitioned; the thumbs and the span track the pointer and the keys directly.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-Z-0/3RJD-0"

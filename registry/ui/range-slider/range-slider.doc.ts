@@ -101,7 +101,7 @@ RangeSlider
     "No histogram over the track (the price-filter pattern) and no tick marks. Neither is drawn.",
     "No steppers: two pairs of −/+ beside one track has no drawn layout.",
     "No inline variant — the bar has room for one value.",
-    "The sheet draws 'From' / 'To' prefixes INSIDE the two fields. Input has no text-prefix slot (only an icon), so the composed fields are named by visually-hidden labels instead. A prefix slot is Input's gap, not this component's.",
+    "The two composed fields show no 'From' / 'To' text: Input has no text-prefix slot (only an icon), so visually-hidden labels name them. A prefix slot is Input's gap, not this component's.",
   ],
 
   motion:

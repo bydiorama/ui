@@ -287,7 +287,9 @@ export function Multiselect({
                         // Highlight and selection fills ease at micro, as
                         // Menu's and Combobox's rows do.
                         "transition-[background-color]", motionMicro,
-                        "data-[highlighted]:bg-hover data-[selected]:bg-elevated",
+                        // The highlight wins over the selected fill: for the
+                        // arrow keys it is the only sign of where they are.
+                        "data-[selected]:bg-elevated not-data-[disabled]:data-[highlighted]:bg-hover",
                         "data-[disabled]:cursor-not-allowed data-[disabled]:text-ink-disabled",
                       ),
                     })}
@@ -301,11 +303,13 @@ export function Multiselect({
                       data-slot="multiselect-option-box"
                       className={cn(
                         "flex size-4.5 shrink-0 items-center justify-center rounded-sm border",
-                        "bg-surface border-edge-control",
                         // Checkbox's box eases its fill and edge the same way.
                         "transition-[background-color,border-color]", motionMicro,
-                        "group-data-[disabled]:bg-sunken",
-                        "in-data-[selected]:bg-accent in-data-[selected]:border-accent in-data-[selected]:text-ink-on-accent",
+                        // Disabled says so whether or not it is selected, as
+                        // Checkbox's box does.
+                        item.isDisabled
+                          ? "bg-sunken border-edge-subtle text-ink-disabled"
+                          : "bg-surface border-edge-control in-data-[selected]:bg-accent in-data-[selected]:border-accent in-data-[selected]:text-ink-on-accent",
                       )}
                     >
                       <BaseCombobox.ItemIndicator>

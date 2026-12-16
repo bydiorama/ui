@@ -43,7 +43,7 @@ RangeSlider
     onValueChange: { type: "(value: readonly [number, number]) => void", notes: "Always the pair, in order." },
     minStepsBetweenValues: { type: "number", default: "0", notes: "How close the thumbs may get, in steps. They may meet but never cross: a dragged thumb stops at the other rather than pushing it (Base UI's default) or swapping. Pushing moves a value the user was not touching." },
     formatValue: { type: "(value: number) => string", notes: "One END as text, applied to each. The readout joins them with ' – '; each thumb's aria-valuetext is its own end. Without it the ends use the locale's number format — pass String for years, or 1925 reads '1,925'." },
-    hasValueText: { type: "boolean", default: "true", notes: "On by default, unlike Slider: a range with no readout cannot be read without dragging both ends. Turn it off only when a valueControl shows the ends." },
+    hasValueText: { type: "boolean", default: "true", notes: "On by default, as on Slider: a range with no readout cannot be read without dragging both ends. Turn it off only when a valueControl shows the ends." },
     size: { type: '"sm" | "md" | "lg" | "xl"', default: '"md"', notes: "Slider's track ladder (8/16/24/32), read from the same table." },
     valueControl: { type: "ReactElement", notes: "Slot under the track, never wrapped (§3). The sheet composes two Input sm fields with an en dash between, sharing the slider's state both ways (story: WithFields)." },
     isDisabled: { type: "boolean", default: "false", notes: "As Slider: --ui-text-disabled, the fill --ui-bg-field-chrome-disabled, both rings --ui-border-subtle with no shadow." },

@@ -12,13 +12,13 @@ export const radioDoc = {
       part: "group",
       slot: "radio-group",
       notes:
-        "The <fieldset>. Owns className and the ref. A flex column with no gap of its own: each message carries its 12px inside its own box, so the room folds with the message. `min-w-0` is not decoration: a fieldset defaults to min-width:min-content, so without it a group of long labels overflows a flex column instead of wrapping.",
+        "The <fieldset>. Owns className and the ref. A flex column with no gap of its own: the options carry the 12px under the legend, and each message carries its 12px inside its own box, so the room folds with the message. `min-w-0` is not decoration: a fieldset defaults to min-width:min-content, so without it a group of long labels overflows a flex column instead of wrapping.",
     },
     {
       part: "legend",
       slot: "radio-group-label",
       notes:
-        "The <legend>. label-md 13 / 600. It names the question the set answers, which is the one thing no individual option can carry — and the platform prepends it to every option's accessible name for free.",
+        "The <legend>. label-md 13 / 600, 12px above the options; hidden, it leaves no room. It names the question the set answers, which is the one thing no individual option can carry — and the platform prepends it to every option's accessible name for free.",
     },
     {
       part: "options",
@@ -225,7 +225,6 @@ Radio.Group        (RadioGroup is the same component)
   ],
 
   knownGaps: [
-    "The legend sits flush on the options, 0px apart, not on the group's old 12px column. Measured 2026-11-30: a fieldset's rendered <legend> is laid out OUTSIDE the fieldset's flex content box, so the column's gap never reached it — the source comment claimed it did. Kept as it renders, because moving the gap into per-message room promised an identical resting layout. Whether the legend wants 8 or 12px above the options is a design call; it would be `mt-*` on the options when the legend is in flow.",
     "A wrapped label centres against the circle instead of aligning to its first line — unless the option has a description, which switches the row to top alignment and fixes it. Checkbox records the identical defect and has no equivalent escape. Two components asking for one fix.",
     "No indeterminate equivalent, and there should not be one: a set where nothing is chosen is the resting state of every radio group, not a third value.",
     "The group cannot be cleared once a choice is made, which is the platform's behaviour and not a decision made here. An optional question needs an explicit option that means 'none'.",

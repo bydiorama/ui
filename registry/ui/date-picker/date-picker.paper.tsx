@@ -2,7 +2,6 @@
 // distributed. Dates are written 2026-08-03 and months 2026-08, where code takes
 // a Date, and are shown in English; in code they follow the reader's language.
 // Open, the calendar lies over what is below the field, as it does in code.
-// Not the same: the chevron is centred here, and about 3px higher in code.
 import Calendar from '../calendar/calendar.paper.tsx';
 
 const COLOR = {
@@ -119,8 +118,8 @@ export default function DatePicker({
   const isFocused = state === 'focus' && !isDisabled;
 
   let edge = c.edge;
-  if (isInvalid || errorText !== '') edge = c.danger;
   if (state === 'hover' && !isDisabled) edge = c.edgeHover;
+  if (isInvalid || errorText !== '') edge = c.danger;
   if (isFocused) edge = c.edgeFocus;
 
   return (

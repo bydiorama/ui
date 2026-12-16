@@ -177,9 +177,9 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
           "text-label-md font-body text-ink-primary",
           // A legend is not in the flow the way a heading is. Measured: the
           // fieldset's rendered legend sits OUTSIDE the flex content box, so
-          // the group's old gap never reached it and the options start flush
-          // under it (radio.doc knownGaps). `float-none` is what keeps it the
-          // rendered legend in every browser.
+          // no gap on the group can reach it — the options carry the room
+          // instead (below). `float-none` is what keeps it the rendered legend
+          // in every browser.
           "float-none p-0",
           isLabelHidden && "sr-only",
         )}
@@ -191,6 +191,9 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(funct
         data-slot="radio-group-options"
         className={cn(
           "flex min-w-0",
+          // 12px under the legend (#65), the same room the messages keep below
+          // the options. A hidden legend takes no line, so it leaves no room.
+          !isLabelHidden && "mt-md",
           orientation === "vertical" ? "flex-col" : "flex-wrap items-center gap-xl",
           // The gap steps from 8 to 12 the moment any option carries a
           // description, because two-line options need the extra separation to

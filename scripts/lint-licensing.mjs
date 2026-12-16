@@ -84,7 +84,14 @@ const PAID_SPECIFIERS = new Map([
  * UI kit is a trademark question nobody asked, which is exactly the class of
  * problem this gate exists for. `Close` is the cross glyph; the logos are for
  * consumers to reach for deliberately, in their own code.
+ *
+ * A few fixed-fill glyphs are plain symbols rather than marks, which leaves
+ * only the first problem — and CSS `fill` beats the SVG attribute. Those are
+ * named in RECOLOURED, and pass when every use carries the class that gives
+ * the path the ink back.
  */
+const RECOLOURED = new Set(["Pause"]);
+const INK_CLASS = "[&_path]:fill-current";
 const ICON_DIR = join(ROOT, "node_modules/griddy-icons/dist/icons");
 
 function checkIcons(file, source) {
@@ -97,7 +104,16 @@ function checkIcons(file, source) {
       if (!existsSync(glyph)) continue;
       const fills = [...readFileSync(glyph, "utf8").matchAll(/fill:\s*"([^"]+)"/g)].map((m) => m[1]);
       const fixed = fills.filter((f) => f !== "currentColor" && f !== "none");
-      if (fixed.length) {
+      if (fixed.length && RECOLOURED.has(name)) {
+        const local = raw.trim().split(/\s+as\s+/).at(-1).trim();
+        const uses = [...source.matchAll(new RegExp(`<${local}\\b[^>]*>`, "g"))].map((m) => m[0]);
+        if (!uses.length || uses.some((tag) => !tag.includes(INK_CLASS))) {
+          errors.push(
+            `${relative(ROOT, file)}: icon "${name}" hard-codes fill "${fixed[0]}". Give every <${local}> ` +
+              `className="${INK_CLASS}" so its path takes the ink.`,
+          );
+        }
+      } else if (fixed.length) {
         errors.push(
           `${relative(ROOT, file)}: icon "${name}" hard-codes fill "${fixed[0]}" instead of currentColor ` +
             `— it cannot take the ink colour, and a fixed-fill griddy glyph is almost always a brand mark. ` +

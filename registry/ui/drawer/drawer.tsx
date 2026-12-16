@@ -430,7 +430,9 @@ function DrawerTitle({ className, ...rest }: DrawerTitleProps) {
         // body-lg, NOT title-sm: both peak at 16px but the title roles are
         // fluid, and a drawer is at its narrowest on the phone where the sheet
         // draws this at 16. The same trap Sidebar hit.
-        "line-clamp-1 text-body-lg font-body text-ink-primary",
+        // shrink-0: line-clamp clips, so a flex column may squeeze this to
+        // nothing. With a body taller than the panel, it did.
+        "line-clamp-1 shrink-0 text-body-lg font-body text-ink-primary",
         className,
       )}
     />

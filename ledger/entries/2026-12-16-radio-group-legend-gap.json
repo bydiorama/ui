@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-radio-group-legend-gap",
+  "date": "2026-12-16",
+  "item": "radio",
+  "kind": "visual",
+  "summary": "Radio.Group keeps 12px between its label and the first option, in both orientations and at every density (#65). The options sat flush under the label: a fieldset lays its legend out apart from the column, so the group's gap never reached it. A hidden label leaves no room, as before. The Radio sheet draws the same 12px.",
+  "affects": [
+    "slot:radio-group-options"
+  ],
+  "migration": {
+    "manual": "Every group with a visible label is 12px taller. Remove any spacing you added between the label and the options yourself."
+  }
+}

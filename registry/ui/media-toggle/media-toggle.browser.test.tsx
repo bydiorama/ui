@@ -101,6 +101,50 @@ describe("MediaToggle", () => {
     expect(style.cursor).toBe("pointer");
     expect(button.getBoundingClientRect().width).toBe(32);
   });
+
+  /** The shown glyph's outline, as points measured from the disc's centre. */
+  const outline = (button: HTMLElement) => {
+    const disc = button.getBoundingClientRect();
+    const path = button.querySelector<SVGPathElement>('[data-slot="icon-swap-glyph"][data-state="shown"] path')!;
+    const matrix = path.getScreenCTM()!;
+    return Array.from({ length: 400 }, (_, i) => {
+      const p = path.getPointAtLength((path.getTotalLength() * i) / 400).matrixTransform(matrix);
+      return { x: p.x - (disc.left + disc.width / 2), y: p.y - (disc.top + disc.height / 2) };
+    });
+  };
+  const reach = (points: { x: number; y: number }[]) => Math.max(...points.map((p) => Math.hypot(p.x, p.y)));
+
+  describe.each(["md", "lg"] as const)("at %s the disc is the only circle (#67)", (size) => {
+    test("Pause is centred, and both glyphs stay a bare symbol inside 16px", () => {
+      const pause = outline(mount(<MediaToggle {...LABELS} size={size} defaultIsPaused={false} />));
+      const xs = pause.map((p) => p.x), ys = pause.map((p) => p.y);
+      expect(Math.min(...xs) + Math.max(...xs)).toBeCloseTo(0, 0);
+      expect(Math.min(...ys) + Math.max(...ys)).toBeCloseTo(0, 0);
+      // A ring would reach the same distance in every direction. Two bars are
+      // taller than they are wide, and nothing crosses the middle.
+      expect(Math.max(...ys)).toBeGreaterThan(Math.max(...xs));
+      expect(pause.some((p) => Math.abs(p.x) < 0.5)).toBe(false);
+    });
+
+    test("Play is centred by eye: its corners are equally far from the disc's centre, to a pixel", () => {
+      const play = outline(mount(<MediaToggle {...LABELS} size={size} defaultIsPaused />));
+      const left = reach(play.filter((p) => p.x < 0)), right = reach(play.filter((p) => p.x > 0));
+      expect(Math.abs(left - right)).toBeLessThan(1);
+      // Which puts the triangle's BOX right of centre, not on it.
+      const xs = play.map((p) => p.x), ys = play.map((p) => p.y);
+      expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeGreaterThan(0.5);
+      expect(Math.min(...ys) + Math.max(...ys)).toBeCloseTo(0, 0);
+    });
+
+    test.each([false, true])("the glyph takes the ink (paused: %s)", (paused) => {
+      const button = mount(<MediaToggle {...LABELS} size={size} defaultIsPaused={paused} />);
+      const path = button.querySelector('[data-slot="icon-swap-glyph"][data-state="shown"] path')!;
+      const ink = getComputedStyle(button).color;
+      expect(ink).not.toBe("rgb(0, 0, 0)");
+      expect(getComputedStyle(path).fill).toBe(ink);
+    });
+  });
+
   test("the glyph cross-fades through IconSwap, and only the label names the state", async () => {
     const button = mount(<MediaToggle {...LABELS} defaultIsPaused={false} />);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));

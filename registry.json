@@ -837,7 +837,8 @@
         "@bydiorama/button",
         "@bydiorama/input",
         "@bydiorama/icon-swap",
-        "@bydiorama/data-slot"
+        "@bydiorama/data-slot",
+        "@bydiorama/field-lane"
       ],
       "files": [
         {

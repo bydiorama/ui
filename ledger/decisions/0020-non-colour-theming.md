@@ -162,6 +162,13 @@ Utilities come from the spacing namespace: `h-control-md`, `px-field-inset-lg`.
 - Type size, icon size, radius and layout spacing **do not** change with
   density. Avatars and badges are content rather than controls, so they
   stay out of it too.
+- **Tabs stays out** (added 2026-12-16, #62). An enclosed track is 32px in
+  every mode: a 24px tab, the 3px inset and the 1.5px edge on both sides (the
+  edge paints 1px on a 1x screen; on a 2x screen the track is 33). The tab is
+  already at the 24px floor, so a compact track could only shrink through the
+  inset or the edge, and ADR 0025 fixes both. In a compact panel the track is
+  therefore taller than the 28px field beside it, and a drawing should show
+  that rather than shrink it.
 - **Scoping and portals.** The attribute re-binds its subtree, so a dense
   inspector can sit inside a default page. A portalled surface leaves that
   subtree (the same limit ADR 0017 §4 met), so the attribute has to be passed

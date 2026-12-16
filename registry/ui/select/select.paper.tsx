@@ -1,7 +1,6 @@
 // Select as a Paper component: a view of select.tsx (ADR 0034), not distributed.
 // Items is a list with commas between, where code takes objects. A disabled
 // option is drawn by Select option alone. Open, the panel lies over what is below.
-// Not the same: the chevron is centred here, and about 3px higher in code.
 // The shadow is --ui-shadow-md, which Paper cannot hold as a token.
 import SelectOption from './select-option.paper.tsx';
 
@@ -122,8 +121,8 @@ export default function Select({
   const isFocused = state === 'focus' && !isDisabled;
 
   let edge = c.edge;
-  if (isInvalid || errorText !== '') edge = c.danger;
   if (state === 'hover' && !isDisabled) edge = c.edgeHover;
+  if (isInvalid || errorText !== '') edge = c.danger;
   if (isFocused) edge = c.edgeFocus;
 
   return (

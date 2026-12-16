@@ -21,11 +21,14 @@ function Fixture({
   offset = 0,
   isHidden = false,
   isDetached = false,
+  lead = 120,
 }: {
   offset?: number;
   isHidden?: boolean;
   /** Mirrors Header's `isAffixEnabled ? node : null` off-switch. */
   isDetached?: boolean;
+  /** What comes before the bar. 0 is a bar that starts its page. */
+  lead?: number;
 }) {
   const [node, setNode] = useState<HTMLElement | null>(null);
   const isStuck = useIsStuck(isDetached ? null : node, offset);
@@ -35,7 +38,7 @@ function Fixture({
     <div data-testid="scroller" style={{ height: "200px", overflowY: "auto" }}>
       {/* Lead-in taller than any offset under test: with a 60px sticky
           offset and only 40px above it, the bar starts ALREADY parked. */}
-      <div style={{ height: "120px" }} />
+      <div style={{ height: `${lead}px` }} />
       <div
         ref={attach}
         data-testid="bar"
@@ -88,6 +91,22 @@ describe("useIsStuck", () => {
     expect(stuck(), "a bar the page has not reached is not stuck").toBe(false);
 
     await scrollTo(300);
+    await vi.waitFor(() => expect(stuck()).toBe(true));
+
+    await scrollTo(0);
+    await vi.waitFor(() => expect(stuck()).toBe(false));
+  });
+
+  test("a bar that STARTS the page waits for a scroll, and lets go at the top again", async () => {
+    // Flush with its parking line from the first frame, so the observer alone
+    // answers "stuck" before anyone has scrolled and never fires again.
+    mount(<Fixture lead={0} />);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    expect(stuck(), "nothing has scrolled under it yet").toBe(false);
+
+    await scrollTo(5);
     await vi.waitFor(() => expect(stuck()).toBe(true));
 
     await scrollTo(0);

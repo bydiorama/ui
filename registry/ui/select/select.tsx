@@ -177,8 +177,10 @@ export function Select({
               SIZE[size],
               "border-hairline bg-field border-edge-subtle font-body text-ink-primary",
               "transition-[border-color,box-shadow]", motionMicro,
-              "enabled:hover:border-edge-default enabled:cursor-pointer",
-              invalid && "border-danger",
+              "enabled:cursor-pointer",
+              // One or the other: a hover edge outranks a plain one, so an
+              // invalid field would lose its red under the pointer.
+              invalid ? "border-danger" : "enabled:hover:border-edge-default",
               "focus-visible:border-edge-focus focus-visible:shadow-(--ui-focus-ring) focus-visible:forced-colors:outline focus-visible:forced-colors:outline-focus focus-visible:outline-none",
               "disabled:cursor-not-allowed disabled:bg-field-disabled disabled:text-ink-disabled",
             ),

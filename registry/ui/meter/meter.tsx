@@ -228,7 +228,13 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(props
       className={cn("flex w-full flex-col gap-sm", className)}
       {...rest}
     >
-      <div className={cn("flex items-baseline justify-between gap-sm", isLabelHidden && reading === null && value !== null && "sr-only")}>
+      {/* Out of the flow when it prints nothing, so its gap goes with it. */}
+      <div
+        className={cn(
+          "flex items-baseline justify-between gap-sm",
+          isLabelHidden && reading === null && (value !== null || isLoading) && "sr-only",
+        )}
+      >
         {labelEl}
         {spoken !== null && (
           // aria-hidden: the meter announces this through aria-valuetext, and

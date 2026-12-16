@@ -453,6 +453,7 @@ export const ImageEdit = forwardRef<HTMLDivElement, ImageEditProps>(function Ima
           <Slider
             label={zoomLabel}
             isLabelHidden
+            hasValueText={false}
             size="sm"
             min={minZoom}
             max={maxZoom}
@@ -475,6 +476,7 @@ export const ImageEdit = forwardRef<HTMLDivElement, ImageEditProps>(function Ima
             <Slider
               label={rotationLabel}
               isLabelHidden
+              hasValueText={false}
               size="sm"
               min={-maxRotation}
               max={maxRotation}
@@ -499,9 +501,9 @@ export const ImageEdit = forwardRef<HTMLDivElement, ImageEditProps>(function Ima
  * Drawn here rather than through Slider's own `label` + `hasValueText`,
  * because the sheet's row is a DIFFERENT pair of type roles — label-md at 550
  * over caption at 500, against Slider's body-sm muted — and because the value
- * carries a unit (`128%`, `−12°`) that Slider renders as a bare number. The
- * slider keeps its accessible name through `label` + `isLabelHidden`, so
- * nothing is lost by drawing the visible row separately.
+ * carries a unit (`128%`, `−12°`) that Slider renders as a bare number. So the
+ * slider turns its own row off (`isLabelHidden`, `hasValueText={false}`) and
+ * keeps its accessible name through `label`.
  */
 function ImageEditControl({
   label,

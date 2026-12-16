@@ -538,6 +538,7 @@ const CASES: Array<{
         <MediaToggle pauseLabel="Pause background video" playLabel="Play background video" defaultIsPaused={false} />
         <MediaToggle pauseLabel="Pause background video" playLabel="Play background video" defaultIsPaused />
         <MediaToggle pauseLabel="Pause background video" playLabel="Play background video" defaultIsPaused={false} size="lg" />
+        <MediaToggle pauseLabel="Pause background video" playLabel="Play background video" defaultIsPaused size="lg" />
       </div>
     ),
   },
@@ -978,13 +979,14 @@ const CASES: Array<{
       <div className="flex flex-col gap-lg">
         <Slider label="Logo size" defaultValue={62} hasValueText />
         {(["sm", "lg", "xl"] as const).map((size) => (
-          <Slider key={size} label={size} defaultValue={62} size={size} isLabelHidden />
+          <Slider key={size} label={size} defaultValue={62} size={size} isLabelHidden hasValueText={false} />
         ))}
         <Slider
           label="With steppers"
           defaultValue={62}
           size="xl"
           isLabelHidden
+          hasValueText={false}
           hasSteppers
           decrementLabel="Smaller"
           incrementLabel="Larger"

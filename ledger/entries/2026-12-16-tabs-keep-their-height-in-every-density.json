@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-tabs-keep-their-height-in-every-density",
+  "date": "2026-12-16",
+  "item": "tabs",
+  "kind": "decision",
+  "summary": "Tabs keeps its 32px track under compact and comfortable density, on the record (ADR 0020 § 4, #62). Its tabs already sit at the 24px target floor, and the inset and edge belong to its shape (ADR 0025). The component is unchanged; its doc now says so.",
+  "affects": [
+    "docs:tabs"
+  ]
+}

@@ -430,3 +430,25 @@ describe("Select option descriptions", () => {
     expect(viewer.description.color).not.toBe(editor.description.color);
   });
 });
+
+describe("The trigger's edge and chevron", () => {
+  const box = () => document.querySelector<HTMLElement>('[data-slot="select-trigger"]')!;
+
+  test("an invalid field keeps its danger edge under the pointer", async () => {
+    mount(<Select label="Service" items={ITEMS} errorText="Choose one." />);
+    await settled(box());
+    const danger = getComputedStyle(document.querySelector('[data-slot="select-error"]')!).color;
+    expect(getComputedStyle(box()).borderTopColor).toBe(danger);
+    await userEvent.hover(box());
+    await settled(box());
+    expect(box().matches(":hover")).toBe(true);
+    expect(getComputedStyle(box()).borderTopColor).toBe(danger);
+  });
+
+  test("the chevron is centred in the trigger", () => {
+    mount(<Select label="Service" items={ITEMS} />);
+    const t = box().getBoundingClientRect();
+    const glyph = box().querySelector('[data-slot="select-icon"] svg')!.getBoundingClientRect();
+    expect(Math.abs(glyph.top + glyph.height / 2 - (t.top + t.height / 2))).toBeLessThanOrEqual(0.5);
+  });
+});

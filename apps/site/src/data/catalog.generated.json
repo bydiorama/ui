@@ -1,5 +1,5 @@
 {
-  "sourceHash": "86256191691ef4f977a661f1ab6c0859a069e78560f8c369abdd4b04bb007329",
+  "sourceHash": "120319a27548fcabcb811bae6af2aa4667345e4ee92a83c0f6751f42544516f6",
   "categories": [
     "Actions",
     "Forms",
@@ -3750,6 +3750,18 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-calendar-month-list-is-not-clipped",
+          "date": "2026-12-16",
+          "item": "calendar",
+          "kind": "fix",
+          "summary": "Calendar's month and year lists no longer clip the outline of today or the focus ring of the options at their edges.",
+          "affects": [
+            "slot:calendar-month-list",
+            "slot:calendar-year-list"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-07-keep-weekday-headings-aligned-with-date",
@@ -11773,7 +11785,8 @@
         "button",
         "input",
         "icon-swap",
-        "data-slot"
+        "data-slot",
+        "field-lane"
       ],
       "contrast": [
         {
@@ -11874,6 +11887,19 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-color-picker-field-lane-edge-and-icon",
+          "date": "2026-12-16",
+          "item": "color-picker",
+          "kind": "fix",
+          "summary": "ColorPicker's field variant lines its label, helper and error up with the text inside the field, as Input does. An invalid field keeps its danger edge under the pointer, and the trigger's icon is drawn at its full 16px. The item now installs `lib/field-lane`.",
+          "affects": [
+            "prop:variant",
+            "prop:isInvalid",
+            "slot:color-picker-icon"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-picker-chevrons-cross-fade-through-iconswap",
@@ -12520,6 +12546,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-combobox-open-keeps-the-field-height",
+          "date": "2026-12-16",
+          "item": "combobox",
+          "kind": "fix",
+          "summary": "Opening a Combobox no longer adds 8px below its field. The popup's container took a place in the field's column.",
+          "affects": [
+            "slot:combobox"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-02-combobox-command-names",
@@ -13739,6 +13776,18 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-date-picker-invalid-edge-and-icon",
+          "date": "2026-12-16",
+          "item": "date-picker",
+          "kind": "fix",
+          "summary": "An invalid DatePicker keeps its danger edge under the pointer, and the trigger's icon is drawn at its full 16px. The icon's box had collapsed to about 3px high.",
+          "affects": [
+            "prop:isInvalid",
+            "slot:date-picker-icon"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-picker-chevrons-cross-fade-through-iconswap",
@@ -15067,6 +15116,17 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-drawer-title-keeps-its-height",
+          "date": "2026-12-16",
+          "item": "drawer",
+          "kind": "fix",
+          "summary": "Drawer.Title keeps its height when the content is taller than the panel. The clamped title could be squeezed to nothing by the column.",
+          "affects": [
+            "slot:drawer-title"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-typed-docs-name-alternatives",
           "date": "2026-12-01",
           "item": "system",
@@ -16373,6 +16433,19 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-use-is-stuck-not-stuck-at-the-top",
+          "date": "2026-12-16",
+          "item": "use-is-stuck",
+          "kind": "fix",
+          "summary": "A bar that starts the page is not affixed until the page has scrolled. The hook reported it as stuck at scroll 0, so Header and SiteHeader drew their affixed ground on load. It now also needs the scroll root to have moved.",
+          "affects": [
+            "hook:useIsStuck",
+            "item:header",
+            "item:site-header"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-15-design-links-open-the-right-sheet",
           "date": "2026-12-15",
           "item": "system",
@@ -16884,7 +16957,7 @@
         "needsDesign": [],
         "knownGaps": [
           "The timing borrowed from TextSwap is still badged Derived on the sheet; the dip (×0.8) and blur (2px) were decided in review.",
-          "MediaToggle, the site's install pill and the code stage's copy buttons still swap their glyphs by hand, with no motion."
+          "The site's install pill and the code stage's copy buttons still swap their glyphs by hand, with no motion."
         ],
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-14-0/490N-1"
       },
@@ -17269,6 +17342,17 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-image-edit-slider-value-off",
+          "date": "2026-12-16",
+          "item": "image-edit",
+          "kind": "fix",
+          "summary": "ImageEdit turns its two Sliders' own value off, because it prints the zoom and the rotation itself. It looks the same as before; update it together with Slider, or both values show.",
+          "affects": [
+            "item:slider"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-15-design-links-open-the-right-sheet",
           "date": "2026-12-15",
           "item": "system",
@@ -17546,7 +17630,7 @@
             "notes": "The second line. Same inset, quieter ink, still AA."
           }
         ],
-        "composition": "ImageOverlay\n├─ src        string (required)\n├─ alt        string (required) — \"\" for a decorative picture\n├─ ratio?     AspectRatio's six named ratios\n├─ variant?   \"scrim\" | \"full\"\n└─ children   what sits on the veil\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"Abstract gradient\" ratio=\"square\">\n  <Badge intent=\"success\">Approved</Badge>\n  <ImageOverlay.Title>Abstract background</ImageOverlay.Title>\n  <ImageOverlay.Description>Photo Library</ImageOverlay.Description>\n</ImageOverlay>\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"\" variant=\"full\">\n  <Button variant=\"secondary\">Download</Button>\n</ImageOverlay>",
+        "composition": "ImageOverlay\n├─ src        string (required)\n├─ alt        string (required) — \"\" for a decorative picture\n├─ ratio?     AspectRatio's six named ratios\n├─ variant?   \"scrim\" | \"full\"\n└─ children   what sits on the veil\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"Abstract gradient\" ratio=\"square\">\n  <Badge intent=\"success\">Approved</Badge>\n  <ImageOverlay.Title>Abstract background</ImageOverlay.Title>\n  <ImageOverlay.Description>Photo Library</ImageOverlay.Description>\n</ImageOverlay>\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"\" variant=\"full\">\n  <Button shape=\"full\">Download</Button>\n</ImageOverlay>",
         "props": {
           "src": {
             "type": "string",
@@ -17661,6 +17745,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-image-overlay-example-action-is-readable",
+          "date": "2026-12-16",
+          "item": "image-overlay",
+          "kind": "fix",
+          "summary": "The doc's example puts a primary Button on the overlay. The secondary it showed has dark ink, which cannot be read on the veil. The component is unchanged.",
+          "affects": [
+            "docs:example"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -19527,7 +19622,29 @@
           {
             "part": "glyph",
             "slot": null,
-            "notes": "griddy PauseCircle while playing, PlayCircle while paused, 16px at both sizes — the glyph shows the ACTION. Not the bare Pause: it hard-codes fill=\"black\" in griddy-icons 0.2 and cannot take the ink."
+            "notes": "griddy's solid Pause while playing and solid Play while paused, 16px at both sizes — the glyph shows the ACTION. The bare symbol: the disc is the only circle. Solid, because an outlined Pause is four thin lines at 16px. Pause hard-codes fill=\"black\" in griddy-icons 0.2, so its path takes the ink from CSS."
+          }
+        ],
+        "states": [
+          {
+            "state": "playing",
+            "draw": "--ui-bg-media disc at --ui-radius-full, 32px (md) or 44px (lg), with the solid Pause in --ui-text-on-media"
+          },
+          {
+            "state": "paused",
+            "draw": "the same disc with the solid Play"
+          },
+          {
+            "state": "hover",
+            "draw": "the disc lifts to --ui-bg-media-floor; pressed holds it"
+          },
+          {
+            "state": "focus",
+            "draw": "the 2px focus ring (--ui-focus-ring) around the disc"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-sunken disc, glyph in --ui-text-disabled"
           }
         ],
         "composition": "<div className=\"relative\">        the caller owns placement — bottom-end, inset space-lg\n├─ <video ref={videoRef} autoPlay muted loop playsInline />\n└─ MediaToggle  target={videoRef} pauseLabel playLabel size?\n\nWithout a target, the caller drives the media itself:\nMediaToggle     isPaused onPausedChange pauseLabel playLabel",
@@ -19659,6 +19776,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-media-toggle-bare-symbols",
+          "date": "2026-12-16",
+          "item": "media-toggle",
+          "kind": "visual",
+          "summary": "MediaToggle draws a bare Pause and Play, solid, with no ring inside its disc (#67). The circled glyphs made it a circle in a circle. Size, colours and behaviour are unchanged.",
+          "affects": [
+            "slot:icon-swap-glyph"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-27-mediatoggle-the-glyph-cross-fades-through",
@@ -20496,6 +20624,18 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-meter-hidden-label-takes-no-row",
+          "date": "2026-12-16",
+          "item": "meter",
+          "kind": "fix",
+          "summary": "A Meter with a hidden label and no printed value takes no row above its track, also while it is loading or has no value. It kept an empty one and stood 16px tall instead of 8.",
+          "affects": [
+            "prop:isLabelHidden",
+            "slot:meter"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
           "date": "2026-11-12",
           "item": "system",
@@ -21281,6 +21421,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-multiselect-disabled-option",
+          "date": "2026-12-16",
+          "item": "multiselect",
+          "kind": "fix",
+          "summary": "A disabled Multiselect option no longer lights under the pointer, and its box is drawn disabled, as Checkbox draws it. The highlight now also shows on an option that is already selected, so the keyboard position stays visible there.",
+          "affects": [
+            "slot:multiselect-option-box"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-multiselect-count-rolls-and-rows-ease",
@@ -24183,12 +24334,12 @@
           {
             "part": "group",
             "slot": "radio-group",
-            "notes": "The <fieldset>. Owns className and the ref. A flex column with no gap of its own: each message carries its 12px inside its own box, so the room folds with the message. `min-w-0` is not decoration: a fieldset defaults to min-width:min-content, so without it a group of long labels overflows a flex column instead of wrapping."
+            "notes": "The <fieldset>. Owns className and the ref. A flex column with no gap of its own: the options carry the 12px under the legend, and each message carries its 12px inside its own box, so the room folds with the message. `min-w-0` is not decoration: a fieldset defaults to min-width:min-content, so without it a group of long labels overflows a flex column instead of wrapping."
           },
           {
             "part": "legend",
             "slot": "radio-group-label",
-            "notes": "The <legend>. label-md 13 / 600. It names the question the set answers, which is the one thing no individual option can carry — and the platform prepends it to every option's accessible name for free."
+            "notes": "The <legend>. label-md 13 / 600, 12px above the options; hidden, it leaves no room. It names the question the set answers, which is the one thing no individual option can carry — and the platform prepends it to every option's accessible name for free."
           },
           {
             "part": "options",
@@ -24394,7 +24545,6 @@
           "The label-to-description gap is `space-xs` 4, where the sheet drew 2px. 2 is off the 4px scale and the scale has no step below xs; 4 is the nearest legal value and reads the same at 13/12. Confirm, or add a 2px step."
         ],
         "knownGaps": [
-          "The legend sits flush on the options, 0px apart, not on the group's old 12px column. Measured 2026-11-30: a fieldset's rendered <legend> is laid out OUTSIDE the fieldset's flex content box, so the column's gap never reached it — the source comment claimed it did. Kept as it renders, because moving the gap into per-message room promised an identical resting layout. Whether the legend wants 8 or 12px above the options is a design call; it would be `mt-*` on the options when the legend is in flow.",
           "A wrapped label centres against the circle instead of aligning to its first line — unless the option has a description, which switches the row to top alignment and fixes it. Checkbox records the identical defect and has no equivalent escape. Two components asking for one fix.",
           "No indeterminate equivalent, and there should not be one: a set where nothing is chosen is the resting state of every radio group, not a third value.",
           "The group cannot be cleared once a choice is made, which is the platform's behaviour and not a decision made here. An optional question needs an explicit option that means 'none'."
@@ -24478,6 +24628,20 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-radio-group-legend-gap",
+          "date": "2026-12-16",
+          "item": "radio",
+          "kind": "visual",
+          "summary": "Radio.Group keeps 12px between its label and the first option, in both orientations and at every density (#65). The options sat flush under the label: a fieldset lays its legend out apart from the column, so the group's gap never reached it. A hidden label leaves no room, as before. The Radio sheet draws the same 12px.",
+          "affects": [
+            "slot:radio-group-options"
+          ],
+          "migration": {
+            "manual": "Every group with a visible label is 12px taller. Remove any spacing you added between the label and the options yourself."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-15-design-links-open-the-right-sheet",
@@ -24815,7 +24979,7 @@
           "hasValueText": {
             "type": "boolean",
             "default": "true",
-            "notes": "On by default, unlike Slider: a range with no readout cannot be read without dragging both ends. Turn it off only when a valueControl shows the ends."
+            "notes": "On by default, as on Slider: a range with no readout cannot be read without dragging both ends. Turn it off only when a valueControl shows the ends."
           },
           "size": {
             "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
@@ -25443,6 +25607,17 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-select-invalid-edge-holds-on-hover",
+          "date": "2026-12-16",
+          "item": "select",
+          "kind": "fix",
+          "summary": "An invalid Select keeps its danger edge under the pointer. Hover replaced it with the default edge.",
+          "affects": [
+            "prop:isInvalid"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-typed-docs-name-alternatives",
           "date": "2026-12-01",
           "item": "system",
@@ -25991,6 +26166,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-sheet-title-keeps-its-height",
+          "date": "2026-12-16",
+          "item": "sheet",
+          "kind": "fix",
+          "summary": "Sheet.Title keeps its height when tall content sits directly in the popup, outside Sheet.Body. The clamped title could be squeezed to nothing by the column.",
+          "affects": [
+            "slot:sheet-title"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-typed-docs-name-alternatives",
@@ -27393,6 +27579,19 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-use-is-stuck-not-stuck-at-the-top",
+          "date": "2026-12-16",
+          "item": "use-is-stuck",
+          "kind": "fix",
+          "summary": "A bar that starts the page is not affixed until the page has scrolled. The hook reported it as stuck at scroll 0, so Header and SiteHeader drew their affixed ground on load. It now also needs the scroll root to have moved.",
+          "affects": [
+            "hook:useIsStuck",
+            "item:header",
+            "item:site-header"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-29-rename-skills-by-task-and-consolidate",
           "date": "2026-11-29",
           "item": "system",
@@ -27863,7 +28062,7 @@
           {
             "part": "header",
             "slot": "slider-header",
-            "notes": "Track only. The row above the track holding the label and, with hasValueText, the value; carries data-size."
+            "notes": "Track only. The row above the track holding the label and the value; carries data-size."
           },
           {
             "part": "label",
@@ -27873,7 +28072,7 @@
           {
             "part": "value",
             "slot": "slider-value",
-            "notes": "The current value — formatValue's text when given. Tabular figures, so it does not shimmer under a drag. Track: shown with hasValueText. Inline: always shown, at the bar's end; it never truncates."
+            "notes": "The current value — formatValue's text when given. Tabular figures, so it does not shimmer under a drag. Track: shown unless hasValueText is false. Inline: always shown, at the bar's end; it never truncates."
           },
           {
             "part": "control",
@@ -27978,8 +28177,8 @@
           },
           "hasValueText": {
             "type": "boolean",
-            "default": "false",
-            "notes": "Track only — inline always shows its value, because with no thumb the number is the readout."
+            "default": "true",
+            "notes": "On by default, as on RangeSlider (#99). Turn it off when the value is printed elsewhere — a valueControl, a readout of your own. isLabelHidden hides the label only: to take the whole row away, pass both. Track only — inline always shows its value, because with no thumb the number is the readout."
           },
           "hasSteppers": {
             "type": "boolean",
@@ -28007,7 +28206,7 @@
         "do": [
           "Give every slider a label; it becomes the accessible name.",
           "Set a step that matches the quantity — a slider that reports 62.4718 is worse than one that reports 62.",
-          "Use hasValueText whenever the value is not visible elsewhere; a track alone does not say where it is.",
+          "Leave hasValueText on unless the value is visible elsewhere; a track alone does not say where it is.",
           "Use variant=\"inline\" for a panel of many numeric settings, stacked 4px apart (space-xs).",
           "Give a balance slider an origin, both poles and a formatValue — the poles name the axis, the words say where on it the value sits."
         ],
@@ -28292,6 +28491,31 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-slider-shows-its-value-by-default",
+          "date": "2026-12-16",
+          "item": "slider",
+          "kind": "visual",
+          "summary": "Slider shows its value beside the label by default, as RangeSlider does (#99). The inline variant always did, and is unchanged.",
+          "affects": [
+            "prop:hasValueText"
+          ],
+          "migration": {
+            "manual": "A Slider that relied on the old default now prints its value. Pass `hasValueText={false}` where the value is shown elsewhere. With `isLabelHidden` too, pass it to take the whole row away."
+          }
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-image-edit-slider-value-off",
+          "date": "2026-12-16",
+          "item": "image-edit",
+          "kind": "fix",
+          "summary": "ImageEdit turns its two Sliders' own value off, because it prints the zoom and the rotation itself. It looks the same as before; update it together with Slider, or both values show.",
+          "affects": [
+            "item:slider"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-15-design-links-open-the-right-sheet",
@@ -31537,7 +31761,7 @@
           {
             "part": "list",
             "slot": "tabs-list",
-            "notes": "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 3px inset on every side and no height of its own — the 24px tabs, the inset and the edge set it; ghost drops fill and edge entirely."
+            "notes": "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 3px inset on every side and no height of its own — the 24px tabs, the inset and the edge set it: 32px, at every density (see knownGaps); ghost drops fill and edge entirely."
           },
           {
             "part": "tab",
@@ -31683,10 +31907,9 @@
           "The vertical strip has no fixed height and no fixed width in the sheet, so it stretches to its container."
         ],
         "knownGaps": [
-          "One size. The sheet draws a single scale for both orientations.",
+          "One size, and density does not move it (ADR 0020 §4, #62). The enclosed track is 32px under compact and comfortable too: its tabs already sit at the 24px target floor, and the inset and edge belong to the shape (ADR 0025). Beside 28px fields in a compact panel it is the tallest control in the row — expect that, and do not draw or force a shorter one.",
           "No overflow handling — a strip with many tabs squeezes rather than scrolling. Not drawn.",
-          "The sheet gives the count only to the selected tab; the component allows it on any, which is the more useful behaviour but is not what is drawn.",
-          "No Base UI Indicator (the sliding highlight); the sheet fills the selected tab instead."
+          "The sheet gives the count only to the selected tab; the component allows it on any, which is the more useful behaviour but is not what is drawn."
         ],
         "motion": "Choosing a tab moves something (the Tabs motion sheet). One indicator per list carries the selected fill and slides to the new tab — translate and width on --ui-duration-base with --ui-ease-out, no overshoot — placed from Base UI's --active-tab-* variables, so there is no measuring of ours. It slides only for a choice: a change of selection (click, keyboard or a controlled value) opens the transition and the slide's end closes it, so a resize, a reflow or a web font arriving is simply followed, and its first placement never animates (Base UI keeps it hidden until the layout is measured). While it is shown the tabs stop painting their own fill, and the hand-over is instant; only their ink changes, at --ui-duration-fast. The new panel enters --ui-space-sm × --ui-motion-travel from the side of the tab picked (data-activation-direction) and fades in on base; the first panel on load is simply there, and the old panel leaves at once. No blur. At Reduced the indicator steps aside and each tab paints its own fill again, crossing on fast, and panels only fade; at Off both are instant. A count that changes moves only its changed digits through Count (ADR 0028) — the new digit rises in on --ui-duration-base as the old fades — and its text stays the plain number.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/LHB-0"
@@ -31745,6 +31968,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-tabs-keep-their-height-in-every-density",
+          "date": "2026-12-16",
+          "item": "tabs",
+          "kind": "decision",
+          "summary": "Tabs keeps its 32px track under compact and comfortable density, on the record (ADR 0020 § 4, #62). Its tabs already sit at the 24px target floor, and the inset and edge belong to its shape (ADR 0025). The component is unchanged; its doc now says so.",
+          "affects": [
+            "docs:tabs"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-states-button-badge-tabs-select",

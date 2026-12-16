@@ -550,8 +550,8 @@ function Group({ errorText, helperText, isLabelHidden }: { errorText?: string; h
 describe("RadioGroup messages fold in and out", () => {
   afterEach(() => document.documentElement.removeAttribute("data-ui-motion"));
 
-  test.each(["default", "compact"])(
-    "at rest (%s density) the options, error and helper sit --ui-space-md apart, under a flush legend",
+  test.each(["default", "compact", "comfortable"])(
+    "at rest (%s density) the legend, options, error and helper sit --ui-space-md apart",
     (density) => {
       render(
         <div data-ui-density={density}>
@@ -560,12 +560,25 @@ describe("RadioGroup messages fold in and out", () => {
       );
       const md = tokenPx("--ui-space-md");
       expect(md).toBe(12);
-      expect(box("radio-group-options").top).toBeCloseTo(box("radio-group-label").bottom, 1);
+      expect(box("radio-group-options").top - box("radio-group-label").bottom).toBeCloseTo(md, 1);
       expect(lineTop("radio-group-error") - box("radio-group-options").bottom).toBeCloseTo(md, 1);
       expect(lineTop("radio-group-helper") - box("radio-group-error").bottom).toBeCloseTo(md, 1);
       expect(box("radio-group").bottom).toBeCloseTo(box("radio-group-helper").bottom, 1);
     },
   );
+
+  test.each([
+    ["a horizontal group", { orientation: "horizontal" as const }, undefined],
+    ["options with a description", {}, "What it costs."],
+  ])("%s keeps the same 12px under its legend (#65)", (_, props, description) => {
+    render(
+      <Radio.Group label="Licence" {...props}>
+        <Radio value="ofl" {...(description ? { description } : {})}>Open Font Licence</Radio>
+        <Radio value="proprietary">Proprietary</Radio>
+      </Radio.Group>,
+    );
+    expect(box("radio-group-options").top - box("radio-group-label").bottom).toBeCloseTo(tokenPx("--ui-space-md"), 1);
+  });
 
   test("with no message the group ends at its options", () => {
     render(<Group />);

@@ -114,6 +114,12 @@ describe.each(SCHEMES)("Multiselect in %s", (scheme) => {
   const NAMES = ["Brand concept", "Brand development", "Brand guidelines", "Brand strategy"];
   const items = NAMES.map((label) => ({ value: label, label }));
 
+  /** Opening puts the highlight on the chosen option. Rest is an option without it. */
+  async function unlight(real: HTMLElement) {
+    real.querySelectorAll('[data-slot="multiselect-option"]').forEach((option) => option.removeAttribute("data-highlighted"));
+    await settle();
+  }
+
   function compareField(report: Report, pair: Pair) {
     const { name, real, paper } = pair;
     comparePart(report, name, real, paper, pair);
@@ -161,7 +167,7 @@ describe.each(SCHEMES)("Multiselect in %s", (scheme) => {
           await act(async () => slotted(real, "multiselect-trigger")!.click());
           await settle();
           await userEvent.unhover(document.body);
-          await settle();
+          await unlight(real);
         },
         (pair) => {
           const { name, real, paper } = pair;
@@ -199,6 +205,7 @@ describe.each(SCHEMES)("Multiselect in %s", (scheme) => {
             await act(async () => slotted(real, "multiselect-trigger")!.click());
             await settle();
             await userEvent.unhover(document.body);
+            if (state === "rest") await unlight(real);
             if (state === "hover") await userEvent.hover(slotted(real, "multiselect-option")!);
             await settle();
           },

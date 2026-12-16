@@ -868,7 +868,8 @@
         "button",
         "input",
         "icon-swap",
-        "data-slot"
+        "data-slot",
+        "field-lane"
       ],
       "status": "experimental",
       "category": "Forms",

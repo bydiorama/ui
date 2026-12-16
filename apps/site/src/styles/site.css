@@ -110,6 +110,10 @@ html[data-appearance-changing] :where(:not(.selection-fill)), html[data-appearan
 .specimen-well:has([data-slot="calendar"]) { padding-inline: var(--ui-space-xs); }
 .specimen-row { display: flex; align-items: center; justify-content: center; gap: var(--ui-space-sm); flex-wrap: wrap; }
 .specimen-field { width: min(100%, 240px); }
+/* The Media Toggle example's stand-in for a background video: the site's two gradient colours, drifting. The toggle is what starts and stops it. */
+.specimen-loop { background: linear-gradient(120deg, var(--ui-bg-base), var(--ui-bg-accent), var(--ui-bg-base)) 0 0 / 300% 100%; animation: specimen-drift 12s linear infinite; }
+.specimen-loop[data-paused] { animation-play-state: paused; }
+@keyframes specimen-drift { to { background-position: -300% 0; } }
 .specimen-tabs { width: auto; gap: 0; }
 .specimen-tabs [role="tabpanel"] { position: absolute; width: 1px; height: 1px; overflow: hidden; }
 .browse-link:hover, .reference-link:hover { text-decoration: underline; text-underline-offset: 4px; }

@@ -9,7 +9,7 @@ export const tabsDoc = {
 
   anatomy: [
     { part: "root", slot: "tabs", notes: "The wrapper. className lands here (§5)." },
-    { part: "list", slot: "tabs-list", notes: "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 3px inset on every side and no height of its own — the 24px tabs, the inset and the edge set it; ghost drops fill and edge entirely." },
+    { part: "list", slot: "tabs-list", notes: "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 3px inset on every side and no height of its own — the 24px tabs, the inset and the edge set it: 32px, at every density (see knownGaps); ghost drops fill and edge entirely." },
     { part: "tab", slot: "tabs-tab", notes: "role=tab. min-h-6 for the target floor. Enclosed is flex-1, with its radius derived from the track radius minus padding and stroke, so brand corners remain concentric; ghost sizes to its label at radius-md, because there is no track to divide." },
     { part: "count", slot: "tabs-count", notes: "Optional number beside the label. A 16px circle — min-h as well as min-w, or one digit renders as a lozenge. 12px type, not the sheet's 11px." },
     { part: "panel", slot: "tabs-panel", notes: "role=tabpanel, paired with its tab both ways." },
@@ -89,10 +89,9 @@ Tabs                     value? / defaultValue? / onValueChange?
   ],
 
   knownGaps: [
-    "One size. The sheet draws a single scale for both orientations.",
+    "One size, and density does not move it (ADR 0020 §4, #62). The enclosed track is 32px under compact and comfortable too: its tabs already sit at the 24px target floor, and the inset and edge belong to the shape (ADR 0025). Beside 28px fields in a compact panel it is the tallest control in the row — expect that, and do not draw or force a shorter one.",
     "No overflow handling — a strip with many tabs squeezes rather than scrolling. Not drawn.",
     "The sheet gives the count only to the selected tab; the component allows it on any, which is the more useful behaviour but is not what is drawn.",
-    "No Base UI Indicator (the sliding highlight); the sheet fills the selected tab instead.",
   ],
 
   motion:

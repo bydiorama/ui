@@ -132,7 +132,7 @@ export default function Meter({
   const goal = getRatio(target, min, max);
   return (
     <div layer-name="Meter" style={{ display: 'flex', flexDirection: 'column', width: '100%', gap: 'var(--ui-space-sm)' }}>
-      {(!isLabelHidden || hasReading || isEmpty) && (
+      {(!isLabelHidden || hasReading || empty) && (
         <div layer-name="Text" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--ui-space-sm)' }}>
           {!isLabelHidden && (
             <span layer-name="Label" style={{ ...SMALL, color: c.label }}>

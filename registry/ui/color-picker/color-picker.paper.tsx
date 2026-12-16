@@ -81,9 +81,9 @@ const LABEL_SM = {
 };
 
 const SIZE = {
-  lg: { height: 'var(--ui-field-lg-height)', gap: 'var(--ui-space-sm)', inset: 'var(--ui-field-lg-inset)', block: 'var(--ui-space-sm)', text: BODY_MD, chip: 20, start: 0, swatch: 24 },
-  md: { height: 'var(--ui-field-md-height)', gap: 'var(--ui-space-xs)', inset: 'var(--ui-field-md-inset)', block: 'var(--ui-space-sm)', text: BODY_MD, chip: 20, start: 'var(--ui-space-xs)', swatch: 20 },
-  sm: { height: 'var(--ui-field-sm-height)', gap: 'var(--ui-space-xs)', inset: 'var(--ui-field-sm-inset)', block: 'var(--ui-space-xs)', text: CAPTION, chip: 16, start: 'var(--ui-space-xs)', swatch: 16 },
+  lg: { height: 'var(--ui-field-lg-height)', gap: 'var(--ui-space-sm)', inset: 'var(--ui-field-lg-inset)', lane: 'calc(1.5px + var(--ui-field-lg-inset))', block: 'var(--ui-space-sm)', text: BODY_MD, chip: 20, start: 0, swatch: 24 },
+  md: { height: 'var(--ui-field-md-height)', gap: 'var(--ui-space-xs)', inset: 'var(--ui-field-md-inset)', lane: 'calc(1.5px + var(--ui-field-md-inset))', block: 'var(--ui-space-sm)', text: BODY_MD, chip: 20, start: 'var(--ui-space-xs)', swatch: 20 },
+  sm: { height: 'var(--ui-field-sm-height)', gap: 'var(--ui-space-xs)', inset: 'var(--ui-field-sm-inset)', lane: 'calc(1.5px + var(--ui-field-sm-inset))', block: 'var(--ui-space-xs)', text: CAPTION, chip: 16, start: 'var(--ui-space-xs)', swatch: 16 },
 };
 
 // Griddy Chevron Up and Down.
@@ -164,11 +164,12 @@ export default function ColorPicker({
   const shown = digits === '' ? 'FFFFFFFF' : hasAlpha ? digits : digits.slice(0, 6) + 'FF';
   const isFocused = state === 'focus' && !isDisabled;
   const isWrong = isInvalid || errorText !== '';
+  // The label and the messages start where the field's content does. A swatch has no text to line up with.
+  const lane = variant === 'field' ? s.lane : 'var(--ui-space-sm)';
 
   let edge = c.edge;
-  if (isOpen) edge = c.edgeHover;
+  if (isOpen || (state === 'hover' && !isDisabled)) edge = c.edgeHover;
   if (isWrong) edge = c.danger;
-  if (state === 'hover' && !isDisabled && !(isOpen && isWrong)) edge = c.edgeHover;
   if (isFocused) edge = c.edgeFocus;
 
   const chipSize = variant === 'swatch' ? s.swatch : s.chip;
@@ -188,7 +189,7 @@ export default function ColorPicker({
   return (
     <div layer-name="Color picker" style={{ display: 'flex', flexDirection: 'column', flexShrink: 0, gap: 'var(--ui-space-sm)', ...(variant === 'field' ? { width: '100%', minWidth: 224 } : {}) }}>
       {!isLabelHidden && variant === 'field' && (
-        <span layer-name="Label" style={{ ...LABEL_MD, paddingInline: 'var(--ui-space-sm)', color: c.label }}>
+        <span layer-name="Label" style={{ ...LABEL_MD, paddingInline: lane, color: c.label }}>
           {label}
         </span>
       )}
@@ -289,12 +290,12 @@ export default function ColorPicker({
         )}
       </div>
       {errorText !== '' && (
-        <span layer-name="Error" style={{ ...CAPTION, paddingInline: 'var(--ui-space-sm)', color: c.danger }}>
+        <span layer-name="Error" style={{ ...CAPTION, paddingInline: lane, color: c.danger }}>
           {errorText}
         </span>
       )}
       {helperText !== '' && (
-        <span layer-name="Helper" style={{ ...CAPTION, paddingInline: 'var(--ui-space-sm)', color: c.muted }}>
+        <span layer-name="Helper" style={{ ...CAPTION, paddingInline: lane, color: c.muted }}>
           {helperText}
         </span>
       )}

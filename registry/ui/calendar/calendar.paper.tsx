@@ -164,26 +164,29 @@ export default function Calendar({
         </div>
       )}
       {state !== 'days' && (
-        <div layer-name="List" style={{ position: 'relative', flexShrink: 0, height: 292, overflow: 'clip', borderRadius: 'var(--ui-radius-sm)' }}>
-          <div layer-name="Options" style={{ position: 'absolute', top: -scroll, left: 0, right: 0, display: 'flex', flexDirection: 'column', gap: 'var(--ui-space-sm)' }}>
-            {state === 'months' &&
-              MONTHS.map((name, i) => (
-                <div key={name} layer-name="Month" style={{ display: 'flex' }}>
-                  <CalendarOption scheme={scheme} isSelected={i === shown.month - 1} isCurrent={i === now.month - 1 && now.year === shown.year}>
-                    {name}
-                  </CalendarOption>
-                </div>
-              ))}
-            {state === 'years' &&
-              years.map((row) => (
-                <div key={row[0]} layer-name="Years" style={{ display: 'flex', gap: 'var(--ui-space-sm)' }}>
-                  {row.map((year) => (
-                    <CalendarOption key={year} scheme={scheme} isSelected={year === shown.year} isCurrent={year === now.year}>
-                      {String(year)}
+        // The view is 4px larger on every side, so it does not clip today's outline or the focus ring.
+        <div layer-name="List" style={{ position: 'relative', flexShrink: 0, height: 292 }}>
+          <div layer-name="View" style={{ position: 'absolute', top: -4, left: -4, right: -4, height: 300, overflow: 'clip' }}>
+            <div layer-name="Options" style={{ position: 'absolute', top: 4 - scroll, left: 4, right: 4, display: 'flex', flexDirection: 'column', gap: 'var(--ui-space-sm)' }}>
+              {state === 'months' &&
+                MONTHS.map((name, i) => (
+                  <div key={name} layer-name="Month" style={{ display: 'flex' }}>
+                    <CalendarOption scheme={scheme} isSelected={i === shown.month - 1} isCurrent={i === now.month - 1 && now.year === shown.year}>
+                      {name}
                     </CalendarOption>
-                  ))}
-                </div>
-              ))}
+                  </div>
+                ))}
+              {state === 'years' &&
+                years.map((row) => (
+                  <div key={row[0]} layer-name="Years" style={{ display: 'flex', gap: 'var(--ui-space-sm)' }}>
+                    {row.map((year) => (
+                      <CalendarOption key={year} scheme={scheme} isSelected={year === shown.year} isCurrent={year === now.year}>
+                        {String(year)}
+                      </CalendarOption>
+                    ))}
+                  </div>
+                ))}
+            </div>
           </div>
         </div>
       )}

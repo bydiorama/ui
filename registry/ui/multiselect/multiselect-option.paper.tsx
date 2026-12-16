@@ -8,6 +8,8 @@ const COLOR = {
     disabled: 'var(--ui-text-disabled)',
     box: 'var(--ui-bg-surface)',
     edge: 'var(--ui-border-control)',
+    boxOff: 'var(--ui-bg-sunken)',
+    edgeOff: 'var(--ui-border-subtle)',
     accent: 'var(--ui-bg-accent)',
     check: 'var(--ui-text-on-accent)',
   },
@@ -18,6 +20,8 @@ const COLOR = {
     disabled: 'var(--ui-dark-text-disabled)',
     box: 'var(--ui-dark-bg-surface)',
     edge: 'var(--ui-dark-border-control)',
+    boxOff: 'var(--ui-dark-bg-sunken)',
+    edgeOff: 'var(--ui-dark-border-subtle)',
     accent: 'var(--ui-dark-bg-accent)',
     check: 'var(--ui-dark-text-on-accent)',
   },
@@ -43,6 +47,11 @@ export default function MultiselectOption({
   scheme?: 'light' | 'dark';
 }) {
   const c = COLOR[scheme];
+  const box = isDisabled
+    ? { fill: c.boxOff, edge: c.edgeOff, check: c.disabled }
+    : isSelected
+      ? { fill: c.accent, edge: c.accent, check: c.check }
+      : { fill: c.box, edge: c.edge, check: c.check };
 
   return (
     <div
@@ -58,7 +67,7 @@ export default function MultiselectOption({
         paddingInline: 'var(--ui-row-inset)',
         paddingBlock: 'var(--ui-row-block-inset)',
         borderRadius: 'var(--ui-radius-sm)',
-        ...(isSelected ? { backgroundColor: c.selected } : state === 'hover' ? { backgroundColor: c.hover } : {}),
+        ...(state === 'hover' && !isDisabled ? { backgroundColor: c.hover } : isSelected ? { backgroundColor: c.selected } : {}),
       }}
     >
       <span
@@ -71,14 +80,14 @@ export default function MultiselectOption({
           boxSizing: 'border-box',
           width: 18,
           height: 18,
-          border: '1px solid ' + (isSelected ? c.accent : c.edge),
+          border: '1px solid ' + box.edge,
           borderRadius: 'var(--ui-radius-sm)',
-          backgroundColor: isSelected ? c.accent : c.box,
+          backgroundColor: box.fill,
         }}
       >
         {isSelected && (
           <svg layer-name="Check" width="14" height="14" viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
-            <path d={CHECK} style={{ fill: c.check }} />
+            <path d={CHECK} style={{ fill: box.check }} />
           </svg>
         )}
       </span>

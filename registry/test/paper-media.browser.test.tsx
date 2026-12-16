@@ -94,7 +94,9 @@ describe.each(SCHEMES)("Calendar in %s", (scheme) => {
     const { name, real, paper } = pair;
     comparePart(report, name, real, paper, pair);
     compareIcons(report, name, pair);
-    comparePart(report, `${name} list`, real.querySelector(`[data-slot="${stem}-list"]`), layer(paper, "List"), pair);
+    // Code makes the room around the options with padding and a negative margin,
+    // which Paper has not. What shows and where the options sit are compared.
+    report.rect(`${name} list`, real.querySelector(`[data-slot="${stem}-list"]`)!, layer(paper, "View")!, real, paper);
     const [options, drawn] = [real.querySelectorAll(`[data-slot="${stem}-option"]`), paper.querySelectorAll('[layer-name="Calendar option"]')];
     report.value(`${name} options`, String(options.length), String(drawn.length));
     options.forEach((option, i) => compareCell(report, `${name} option ${i}`, option, drawn[i], pair, "Name"));

@@ -403,6 +403,13 @@ describe("Brand geometry retains density", () => {
     expect(outer.paddingTop).toBe("3px");
     expect(list.getBoundingClientRect().height).toBe(32);
   });
+
+  // ADR 0020 §4: Tabs stays out of density, on the record (#62).
+  test.each(["compact", "default", "comfortable"])("the enclosed track is 32px under %s density", (density) => {
+    const host = mount(<div data-ui-density={density}><Basic /></div>);
+    expect(host.querySelector('[data-slot="tabs-list"]')!.getBoundingClientRect().height).toBe(32);
+    expect(host.querySelector('[data-slot="tabs-tab"]')!.getBoundingClientRect().height).toBe(24);
+  });
 });
 
 describe("Choosing a tab moves something (Tabs motion sheet)", () => {

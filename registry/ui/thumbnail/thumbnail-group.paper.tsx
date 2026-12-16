@@ -24,8 +24,10 @@ export default function ThumbnailGroup({
   children?: JSX.Element[];
 }) {
   const c = COLOR[scheme];
-  const shown = max > 0 ? children.slice(0, max) : children;
-  const hidden = children.length - shown.length;
+  // Paper hands over an emptied slot as null.
+  const all = children ?? [];
+  const shown = max > 0 ? all.slice(0, max) : all;
+  const hidden = all.length - shown.length;
   const overlap = isStacked && state === 'rest' ? -4 : 0;
 
   return (

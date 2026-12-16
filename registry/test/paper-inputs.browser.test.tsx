@@ -32,6 +32,8 @@ import { BOX, compareIcons, comparePart, compareText, Inside, layer, mount, PADD
 
 beforeAll(() => page.viewport(1280, 900));
 
+/** What Paper passes for a list slot someone emptied: null, not an empty list. */
+const EMPTIED = null as unknown as ReactElement[];
 type Scheme = (typeof SCHEMES)[number];
 const SIZES = ["lg", "md", "sm"] as const;
 const box = (ui: ReactElement, width = 300) => <div style={{ flexShrink: 0, width }}>{ui}</div>;
@@ -446,8 +448,8 @@ describe.each(SCHEMES)("Combobox in %s", (scheme) => {
   test("open, with no options", async () => {
     const report = new Report();
     const action = <ComboboxAction onAction={() => {}}>Add a person</ComboboxAction>;
-    await opened(report, "loading", { items: [], isLoading: true }, { children: [], isLoading: true });
-    await opened(report, "empty", { items: [], action }, { children: [], action: <PaperComboboxAction scheme={scheme}>Add a person</PaperComboboxAction> });
+    await opened(report, "loading", { items: [], isLoading: true }, { children: EMPTIED, isLoading: true });
+    await opened(report, "empty", { items: [], action }, { children: EMPTIED, action: <PaperComboboxAction scheme={scheme}>Add a person</PaperComboboxAction> });
     await opened(report, "error", { items: [], listError: "People did not load", onRetryAction: () => {} }, { listError: "People did not load" });
     await opened(report, "error alone", { items: [], listError: "People did not load" }, { listError: "People did not load", retryLabel: "" });
     report.done(100);

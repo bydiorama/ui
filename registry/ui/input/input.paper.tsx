@@ -73,9 +73,10 @@ const SIZE = {
       full: 'calc(1.5px + var(--ui-field-lg-inset) + var(--ui-space-xs))',
     },
     // Around a Button: its corner plus the gap, and the same gap at the end as above it.
+    // Halved with * 0.5, as Paper reads a slash in a radius as two radii.
     wrap: {
-      brand: 'calc(var(--ui-control-radius-md) + (var(--ui-field-lg-height) - var(--ui-control-md-height)) / 2)',
-      soft: 'calc(var(--ui-radius-md) + (var(--ui-field-lg-height) - var(--ui-control-md-height)) / 2)',
+      brand: 'calc(var(--ui-control-radius-md) + (var(--ui-field-lg-height) - var(--ui-control-md-height)) * 0.5)',
+      soft: 'calc(var(--ui-radius-md) + (var(--ui-field-lg-height) - var(--ui-control-md-height)) * 0.5)',
       full: 'var(--ui-radius-full)',
     },
     end: 'calc((var(--ui-field-lg-height) - var(--ui-control-md-height)) / 2 - 1.5px)',
@@ -92,8 +93,8 @@ const SIZE = {
       full: 'calc(1.5px + var(--ui-field-md-inset) + var(--ui-space-xs))',
     },
     wrap: {
-      brand: 'calc(var(--ui-control-radius-sm) + (var(--ui-field-md-height) - var(--ui-control-sm-height)) / 2)',
-      soft: 'calc(var(--ui-radius-sm) + (var(--ui-field-md-height) - var(--ui-control-sm-height)) / 2)',
+      brand: 'calc(var(--ui-control-radius-sm) + (var(--ui-field-md-height) - var(--ui-control-sm-height)) * 0.5)',
+      soft: 'calc(var(--ui-radius-sm) + (var(--ui-field-md-height) - var(--ui-control-sm-height)) * 0.5)',
       full: 'var(--ui-radius-full)',
     },
     end: 'calc((var(--ui-field-md-height) - var(--ui-control-sm-height)) / 2 - 1.5px)',
@@ -110,8 +111,8 @@ const SIZE = {
       full: 'calc(1.5px + var(--ui-field-sm-inset) + var(--ui-space-xs))',
     },
     wrap: {
-      brand: 'calc(var(--ui-control-radius-sm) + (var(--ui-field-sm-height) - var(--ui-control-sm-height)) / 2)',
-      soft: 'calc(var(--ui-radius-sm) + (var(--ui-field-sm-height) - var(--ui-control-sm-height)) / 2)',
+      brand: 'calc(var(--ui-control-radius-sm) + (var(--ui-field-sm-height) - var(--ui-control-sm-height)) * 0.5)',
+      soft: 'calc(var(--ui-radius-sm) + (var(--ui-field-sm-height) - var(--ui-control-sm-height)) * 0.5)',
       full: 'var(--ui-radius-full)',
     },
     end: 'calc((var(--ui-field-sm-height) - var(--ui-control-sm-height)) / 2 - 1.5px)',

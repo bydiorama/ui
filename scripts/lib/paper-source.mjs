@@ -106,6 +106,9 @@ export function lintPaperSource(text, tokenType) {
       errors.push(`${line.trim().slice(0, 60)}: Paper drops a gradient with stops in pixels; write them as shares, in %`);
     }
   }
+  for (const [, radius] of code.matchAll(/'([^'\n]*radius-[^'\n]*)'/g)) {
+    if (/\s\/\s/.test(radius)) errors.push(`${radius.slice(0, 60)}: Paper reads a slash in a radius as two radii and drops it; write * 0.5`);
+  }
   // A shadow is mixed from a different role in each scheme, so a `shadow…:` line has no twin.
   const shadows = code.match(/^\s*shadow\w*: '.*',$/gm)?.join("\n") ?? "";
   for (const name of colours) {
@@ -132,6 +135,7 @@ export function lintPaperSource(text, tokenType) {
       const value = values.find((candidate) => candidate.name === name);
       if (!optional) errors.push(`${name}: every prop is optional in Paper`);
       if (!SLOT.test(type) && !VALUE_TYPE.test(type)) errors.push(`${name}: ${type} is not a type Paper's panel can edit`);
+      if (type === "JSX.Element[]" && new RegExp(`\\b${name}\\.\\w`).test(code)) errors.push(`${name}: Paper hands over an emptied slot as null; read (${name} ?? [])`);
       if (value && !value.hasDefault && (name === "children" || !SLOT.test(type))) {
         errors.push(`${name}: ${name === "children" ? "the main content" : "a value prop"} needs a default`);
       }

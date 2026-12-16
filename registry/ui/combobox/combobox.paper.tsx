@@ -180,8 +180,10 @@ export default function Combobox({
   const isOpen = state === 'open' && !isDisabled;
   const isFocused = (state === 'focus' || isOpen) && !isDisabled;
   const isClearHovered = state === 'clear';
-  const isLayered = children.length > 0 && listError === '';
-  const status = listError !== '' ? listError : children.length > 0 ? '' : isLoading ? loadingMessage : emptyMessage;
+  // Paper hands over an emptied slot as null.
+  const hasOptions = (children ?? []).length > 0;
+  const isLayered = hasOptions && listError === '';
+  const status = listError !== '' ? listError : hasOptions ? '' : isLoading ? loadingMessage : emptyMessage;
   const fill = surface === 'chrome' ? (isDisabled ? c.chromeOff : c.chrome) : isDisabled ? c.fieldOff : c.field;
 
   let edge = c.edge;

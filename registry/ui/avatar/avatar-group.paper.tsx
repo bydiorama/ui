@@ -49,8 +49,10 @@ export default function AvatarGroup({
   const c = COLOR[scheme];
   const box = SIZE[size];
   const radius = shape === 'full' ? 'var(--ui-radius-full)' : box.radius;
-  const shown = max > 0 ? children.slice(0, max) : children;
-  const hidden = children.length - shown.length;
+  // Paper hands over an emptied slot as null.
+  const all = children ?? [];
+  const shown = max > 0 ? all.slice(0, max) : all;
+  const hidden = all.length - shown.length;
   const getSeam = (isFirst: boolean) => ({
     borderRadius: radius,
     marginLeft: isFirst ? 0 : -4,

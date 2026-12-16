@@ -203,3 +203,132 @@ export async function eachPanel(scheme: (typeof SCHEMES)[number], slot: string, 
     await unmount();
   }
 }
+
+const isShown = (element: Element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !element.closest(".sr-only");
+// Count sets each figure in a box of its own, side by side. Together they are one stretch of words.
+const isInline = (element: Element) => element.closest('[data-slot="count"]') !== null || /^(inline|contents)$/.test(getComputedStyle(element).display);
+
+interface Run {
+  range: Range;
+  element: Element;
+  block: Element;
+  styles: string;
+  text: string;
+}
+
+/** Every stretch of words in one style, in order. Where one side has two nodes and the other has one, they are the same stretch. */
+function runsOf(side: Element): Run[] {
+  const runs: Run[] = [];
+  const walker = document.createTreeWalker(side, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const element = node.parentElement!;
+    const text = node.textContent ?? "";
+    if (!text || element.closest("svg, textarea, style") || !isShown(element)) continue;
+    let block = element;
+    while (block !== side && isInline(block)) block = block.parentElement!;
+    const computed = getComputedStyle(element);
+    const styles = TEXT.map((prop) => computed[prop]).join("|");
+    const last = runs.at(-1);
+    if (last && last.block === block && last.styles === styles) {
+      last.range.setEnd(node, text.length);
+      last.text += text;
+      continue;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    runs.push({ range, element, block, styles, text });
+  }
+  return runs.filter((run) => run.text.trim());
+}
+
+const CORNERS = ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"] as const;
+const EDGES = ["Top", "Right", "Bottom", "Left"] as const;
+const CLEAR = /^(rgba\(0, 0, 0, 0\)|transparent)$/;
+
+/** What a box paints, as text, or nothing when it paints nothing. */
+function paintOf(element: Element): string {
+  const s = getComputedStyle(element);
+  const paint: string[] = [];
+  if (!CLEAR.test(s.backgroundColor)) paint.push(`fill ${normal(s.backgroundColor)}`);
+  if (s.backgroundImage !== "none") paint.push(`image ${normal(s.backgroundImage.replace(/([\d.]+)px/g, (_, px: string) => `${(Number(px) / element.clientHeight) * 100}%`))}`);
+  // A ring inside the box in the colour of its own fill cannot be seen.
+  const fill = normal(s.backgroundColor);
+  const shadow = normal(s.boxShadow).split(/,\s*(?![^(]*\))/).filter((part) => !(part.startsWith(`${fill} 0px 0px 0px `) && part.endsWith("inset"))).join(", ");
+  if (shadow && shadow !== "none") paint.push(`shadow ${shadow}`);
+  for (const edge of EDGES) {
+    if (s[`border${edge}Style`] !== "none" && s[`border${edge}Width`] !== "0px" && !CLEAR.test(s[`border${edge}Color`])) paint.push(`${edge.toLowerCase()} edge ${normal(`${s[`border${edge}Width`]} ${s[`border${edge}Style`]} ${s[`border${edge}Color`]}`)}`);
+  }
+  if (s.outlineStyle !== "none" && s.outlineWidth !== "0px" && !CLEAR.test(s.outlineColor)) paint.push(`outline ${s.outlineStyle} ${s.outlineWidth} ${s.outlineOffset} ${normal(s.outlineColor)}`);
+  if (paint.length) paint.push(`corners ${normal(CORNERS.map((corner) => s[corner]).join(" "))}`);
+  return paint.join("; ");
+}
+
+/** Every shape of an icon: where it is in the icon, and its paint when the component picks it. */
+function shapesOf(icon: Element, hasPaint: boolean): string {
+  return [...icon.querySelectorAll("path, circle")]
+    .map((shape) => {
+      const s = getComputedStyle(shape);
+      const place = shape.tagName === "path" ? shape.getAttribute("d") : ["cx", "cy", "r"].map((name) => Math.round(Number(shape.getAttribute(name)) * 100) / 100).join(" ");
+      const opacity = Math.round(Number(s.opacity) * 100) / 100;
+      const line = s.stroke === "none" ? "" : ` line ${normal(s.stroke)} ${parseFloat(s.strokeWidth)}`;
+      return hasPaint ? `${place} fill ${normal(s.fill)}${line} at ${opacity}` : place;
+    })
+    .join(" | ");
+}
+
+/** The same shapes, when every number is the same to the rounding of the last decimal. */
+function isSameShape(shown: string, match: string): boolean {
+  const NUMBER = /-?\d*\.?\d+/g;
+  if (shown.replace(NUMBER, "#") !== match.replace(NUMBER, "#")) return false;
+  const matches = match.match(NUMBER) ?? [];
+  return (shown.match(NUMBER) ?? []).every((number, i) => Math.abs(Number(number) - Number(matches[i])) < 0.015);
+}
+
+/**
+ * Everything both sides draw, found by walking them: the words, the painted
+ * boxes, the icons and the pictures, in order. Nothing has to be listed, so
+ * nothing can be left out. `except` is for boxes the two sides build differently,
+ * such as a row that code paints cell by cell, and `exceptWords` for words inside a
+ * real field, which are not text on the page. The test compares those itself.
+ */
+export function compareDrawing(report: Report, { name, real, paper }: Pair, { except = "", exceptWords = "" }: { except?: string; exceptWords?: string } = {}) {
+  report.rect(name, real, paper, real, paper);
+  const each = <T,>(what: string, find: (side: Element) => T[], compare: (at: string, shown: T, match: T) => void) => {
+    const [shown, match] = [find(real), find(paper)];
+    report.value(`${name} ${what}s`, String(shown.length), String(match.length));
+    shown.forEach((one, i) => match[i] && compare(`${name} ${what} ${i}`, one, match[i]!));
+  };
+  each("word", (side) => runsOf(side).filter((run) => !(exceptWords && run.element.closest(exceptWords))), (at, shown, match) => {
+    const label = `${at} "${shown.text.slice(0, 24)}"`;
+    report.value(label, shown.text, match.text);
+    report.rect(label, shown.range, match.range, real, paper);
+    report.styles(label, shown.element, match.element, TEXT);
+  });
+  const within = (side: Element, selector: string) => [side, ...side.querySelectorAll(selector)].filter((element) => (element !== side || side.matches(selector)) && isShown(element));
+  each(
+    "box",
+    (side) => within(side, "*").filter((element) => !element.closest("svg") && !(except && element.matches(except)) && element.getBoundingClientRect().width > 0 && paintOf(element) !== ""),
+    (at, shown, match) => {
+      const label = `${at} (${shown.getAttribute("data-slot") ?? shown.tagName.toLowerCase()} | ${match.getAttribute("layer-name")})`;
+      report.rect(label, shown, match, real, paper);
+      report.value(`${label} paint`, paintOf(shown), paintOf(match));
+    },
+  );
+  each("icon", (side) => within(side, "svg"), (at, shown, match) => {
+    report.rect(at, shown, match, real, paper);
+    const isOwn = match.hasAttribute("layer-name");
+    const [shapes, matches] = [shapesOf(shown, isOwn), shapesOf(match, isOwn)];
+    report.value(`${at} shapes`, shapes, isSameShape(shapes, matches) ? shapes : matches);
+  });
+  each("picture", (side) => within(side, "img"), (at, shown, match) => report.rect(at, shown, match, real, paper));
+}
+
+/** Both halves in a box of the same width, when 320px is too narrow. */
+export const wide = (ui: ReactElement, width = 640) => <div style={{ flexShrink: 0, width }}>{ui}</div>;
+
+/** Mounts the cases and compares everything each one draws. */
+export async function compareCases(scheme: (typeof SCHEMES)[number], cases: Case[], atLeast: number, options?: Parameters<typeof compareDrawing>[2]) {
+  const report = new Report();
+  for (const pair of await mount(scheme, cases)) compareDrawing(report, pair, options);
+  report.done(atLeast);
+}

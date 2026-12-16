@@ -21,6 +21,16 @@ export const chatComposerDoc = {
     { part: "disclaimer", slot: "chat-composer-disclaimer", notes: "The centred caption below the frame — \"Diorama Agent can make mistakes…\". Outside the frame; omitted (not hidden) in the sidebar context." },
   ],
 
+  states: [
+    { state: "rest", draw: "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-full; stacked at --ui-radius-xl. Placeholder in --ui-text-placeholder, Send off in --ui-bg-sunken with its glyph in --ui-text-disabled" },
+    { state: "typed", draw: "text in --ui-text-primary, Send in --ui-bg-accent with its glyph in --ui-text-on-accent" },
+    { state: "focus", draw: "edge to --ui-border-focus and the 2px focus ring (--ui-focus-ring)" },
+    { state: "generating", draw: "Send becomes Stop: --ui-bg-inverse, glyph in --ui-text-inverse" },
+    { state: "drop", draw: "--ui-bg-accent-subtle fill, edge to --ui-border-focus, the drop label in --ui-text-secondary at medium weight" },
+    { state: "error", draw: "edge to --ui-intent-danger-fg, the message under the field in the same colour. Focus keeps its own edge" },
+    { state: "disabled", draw: "--ui-bg-field-disabled fill, every text and glyph in --ui-text-disabled" },
+  ],
+
   composition: `
 ChatComposer                 label! sendLabel! stopLabel! value onValueChange onSubmitAction
 ├─ attachments?              <Thumbnail.Group>…</Thumbnail.Group>

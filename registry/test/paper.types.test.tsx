@@ -13,8 +13,9 @@
  * Defaults are not types. `paper.browser.test.tsx` renders each component with
  * no optional props beside its Paper source with none.
  */
-import type { AnchorHTMLAttributes, Attributes, ButtonHTMLAttributes, ComponentProps, FieldsetHTMLAttributes, HTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, Attributes, ButtonHTMLAttributes, ComponentProps, FieldsetHTMLAttributes, HTMLAttributes, InputHTMLAttributes, SVGAttributes, TextareaHTMLAttributes } from "react";
 
+import type { StatDeltaProps, StatFigureProps, StatTileProps } from "@/blocks/stat-tiles/stat-tiles.tsx";
 import type { AccordionItemProps, AccordionProps, AccordionTriggerProps } from "@/ui/accordion/accordion.tsx";
 import type { AvatarGroupProps, AvatarIntent, AvatarProps } from "@/ui/avatar/avatar.tsx";
 import type { BadgeIntent, BadgeProps } from "@/ui/badge/badge.tsx";
@@ -25,6 +26,14 @@ import type { CardSortingItemProps } from "@/ui/card-sorting/card-sorting.tsx";
 import type { ColorPickerProps } from "@/ui/color-picker/color-picker.tsx";
 import type { ComboboxActionProps, ComboboxProps } from "@/ui/combobox/combobox.tsx";
 import type { CardHeaderProps, CardProps } from "@/ui/card/card.tsx";
+import type { ChatComposerProps } from "@/ui/chat-composer/chat-composer.tsx";
+import type { ChatMessageReceiverProps, ChatMessageSenderProps } from "@/ui/chat-message/chat-message.tsx";
+import type { ChatProgressActivity, ChatProgressChip, ChatProgressLane, ChatProgressNode, ChatProgressProps, ChatProgressStep } from "@/ui/chat-progress/chat-progress.tsx";
+import type { ChatQuestionnaireOption, ChatQuestionnaireProps, ChatQuestionnaireTile } from "@/ui/chat-questionnaire/chat-questionnaire.tsx";
+import type { ChatRun, ChatRunDockProps, ChatRunMarkProps } from "@/ui/chat-run-dock/chat-run-dock.tsx";
+import type { ChatSource, ChatSourcesCitationProps, ChatSourcesProps } from "@/ui/chat-sources/chat-sources.tsx";
+import type { ChatProposedTask, ChatTask, ChatTasksProps } from "@/ui/chat-tasks/chat-tasks.tsx";
+import type { ChatWidgetActionsProps, ChatWidgetBodyProps, ChatWidgetHeaderProps, ChatWidgetMediaProps, ChatWidgetRailProps } from "@/ui/chat-widget/chat-widget.tsx";
 import type { CheckboxProps } from "@/ui/checkbox/checkbox.tsx";
 import type { DrawerContentProps } from "@/ui/drawer/drawer.tsx";
 import type { DatePickerProps } from "@/ui/date-picker/date-picker.tsx";
@@ -51,7 +60,10 @@ import type { SidebarHeadingProps, SidebarItemProps, SidebarLayerProps, SidebarP
 import type { SiteHeaderItem, SiteHeaderProps } from "@/ui/site-header/site-header.tsx";
 import type { SkeletonProps } from "@/ui/skeleton/skeleton.tsx";
 import type { SliderProps } from "@/ui/slider/slider.tsx";
+import type { SparklineProps } from "@/ui/sparkline/sparkline.tsx";
+import type { StatusMatrixProps } from "@/ui/status-matrix/status-matrix.tsx";
 import type { SwitchProps } from "@/ui/switch/switch.tsx";
+import type { TableColumn, TableProps } from "@/ui/table/table.tsx";
 import type { TabsListProps, TabsProps, TabsTabProps } from "@/ui/tabs/tabs.tsx";
 import type { ThumbnailGroupProps, ThumbnailProps } from "@/ui/thumbnail/thumbnail.tsx";
 import type { ToastIntent, ToastOptions } from "@/ui/toast/toast.tsx";
@@ -133,6 +145,47 @@ import type PaperTabsList from "../ui/tabs/tabs-list.paper.tsx";
 import type PaperTab from "../ui/tabs/tabs-tab.paper.tsx";
 import type PaperThumbnailGroup from "../ui/thumbnail/thumbnail-group.paper.tsx";
 import type PaperThumbnail from "../ui/thumbnail/thumbnail.paper.tsx";
+import type PaperStatDelta from "../blocks/stat-tiles/stat-delta.paper.tsx";
+import type PaperStatFigure from "../blocks/stat-tiles/stat-figure.paper.tsx";
+import type PaperStatTile from "../blocks/stat-tiles/stat-tile.paper.tsx";
+import type PaperStatTiles from "../blocks/stat-tiles/stat-tiles.paper.tsx";
+import type PaperChatComposer from "../ui/chat-composer/chat-composer.paper.tsx";
+import type PaperChatMessageReceiver from "../ui/chat-message/chat-message-receiver.paper.tsx";
+import type PaperChatMessageSender from "../ui/chat-message/chat-message-sender.paper.tsx";
+import type PaperChatProgressActivity from "../ui/chat-progress/chat-progress-activity.paper.tsx";
+import type PaperChatProgressBranch from "../ui/chat-progress/chat-progress-branch.paper.tsx";
+import type PaperChatProgressChip from "../ui/chat-progress/chat-progress-chip.paper.tsx";
+import type PaperChatProgressLane from "../ui/chat-progress/chat-progress-lane.paper.tsx";
+import type PaperChatProgressStep from "../ui/chat-progress/chat-progress-step.paper.tsx";
+import type PaperChatProgress from "../ui/chat-progress/chat-progress.paper.tsx";
+import type PaperChatQuestionnaireOption from "../ui/chat-questionnaire/chat-questionnaire-option.paper.tsx";
+import type PaperChatQuestionnaireTile from "../ui/chat-questionnaire/chat-questionnaire-tile.paper.tsx";
+import type PaperChatQuestionnaire from "../ui/chat-questionnaire/chat-questionnaire.paper.tsx";
+import type PaperChatRunDockRun from "../ui/chat-run-dock/chat-run-dock-run.paper.tsx";
+import type PaperChatRunDock from "../ui/chat-run-dock/chat-run-dock.paper.tsx";
+import type PaperChatRunMark from "../ui/chat-run-dock/chat-run-mark.paper.tsx";
+import type PaperChatSourcesCard from "../ui/chat-sources/chat-sources-card.paper.tsx";
+import type PaperChatSourcesCitation from "../ui/chat-sources/chat-sources-citation.paper.tsx";
+import type PaperChatSourcesPreview from "../ui/chat-sources/chat-sources-preview.paper.tsx";
+import type PaperChatSourcesRow from "../ui/chat-sources/chat-sources-row.paper.tsx";
+import type PaperChatSources from "../ui/chat-sources/chat-sources.paper.tsx";
+import type PaperChatTasksProposedTask from "../ui/chat-tasks/chat-tasks-proposed-task.paper.tsx";
+import type PaperChatTasksTask from "../ui/chat-tasks/chat-tasks-task.paper.tsx";
+import type PaperChatTasks from "../ui/chat-tasks/chat-tasks.paper.tsx";
+import type PaperChatWidgetActions from "../ui/chat-widget/chat-widget-actions.paper.tsx";
+import type PaperChatWidgetBody from "../ui/chat-widget/chat-widget-body.paper.tsx";
+import type PaperChatWidgetCaption from "../ui/chat-widget/chat-widget-caption.paper.tsx";
+import type PaperChatWidgetHeader from "../ui/chat-widget/chat-widget-header.paper.tsx";
+import type PaperChatWidgetMedia from "../ui/chat-widget/chat-widget-media.paper.tsx";
+import type PaperChatWidgetRail from "../ui/chat-widget/chat-widget-rail.paper.tsx";
+import type PaperChatWidget from "../ui/chat-widget/chat-widget.paper.tsx";
+import type PaperSparkline from "../ui/sparkline/sparkline.paper.tsx";
+import type PaperStatusMatrix from "../ui/status-matrix/status-matrix.paper.tsx";
+import type PaperTableCell from "../ui/table/table-cell.paper.tsx";
+import type PaperTableHeaderCell from "../ui/table/table-header-cell.paper.tsx";
+import type PaperTableHeaderRow from "../ui/table/table-header-row.paper.tsx";
+import type PaperTableRow from "../ui/table/table-row.paper.tsx";
+import type PaperTable from "../ui/table/table.paper.tsx";
 import type PaperToast from "../ui/toast/toast.paper.tsx";
 import type PaperTooltip from "../ui/tooltip/tooltip.paper.tsx";
 
@@ -569,4 +622,218 @@ export type Checks = [
   Nothing<Undeclared<object, object, ComponentProps<typeof PaperColorPickerArea>, { fromParent: "value" }>>,
   Nothing<Undeclared<object, object, ComponentProps<typeof PaperColorPickerTrack>, { fromParent: "value" | "kind" }>>,
   Nothing<Undeclared<object, object, ComponentProps<typeof PaperColorPickerSwatch>, { fromParent: "value" | "isSelected" }>>,
+
+  // Status and data.
+  Nothing<Undeclared<StatusMatrixProps, Omit<SVGAttributes<SVGSVGElement>, "max">, ComponentProps<typeof PaperStatusMatrix>, { omitted: "isHeld" | "label" }>>,
+  // Code takes numbers. Paper edits them as text, with commas between.
+  Nothing<
+    Undeclared<
+      SparklineProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperSparkline>,
+      { omitted: "label" | "description"; retyped: "data" | "domain" }
+    >
+  >,
+  // Code formats the change, and its sign is the direction.
+  Nothing<
+    Undeclared<
+      StatDeltaProps,
+      object,
+      ComponentProps<typeof PaperStatDelta>,
+      { omitted: "unit" | "format" | "pointsSuffix" | "pointsLabel" | "locale" | "upLabel" | "downLabel"; retyped: "change"; fromPart: "direction" }
+    >
+  >,
+  // The row decides a tile's share and its lines, from how many there are.
+  Nothing<
+    Undeclared<
+      StatTileProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperStatTile>,
+      { omitted: "ref"; retyped: "delta" | "trend"; fromParent: "share" | "hasStartLine" | "hasTopLine" }
+    >
+  >,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperStatTiles>, object>>,
+  Nothing<Undeclared<StatFigureProps, object, ComponentProps<typeof PaperStatFigure>, { retyped: "delta" }>>,
+  // The rows and columns are layers in Paper, so what reads the data stays in code.
+  Nothing<
+    Undeclared<
+      TableProps<unknown>,
+      object,
+      ComponentProps<typeof PaperTable>,
+      { omitted: "caption" | "columns" | "getRowId" | "rowDetails" | "size" | "sort" | "defaultSort" | "onSortChange" | "isRowDisabled" | "isLoading" | "loadingRowCount" | "layout" | "minWidth" | "isSelectable" | "getRowLabel" | "selectAllLabel" | "selectedIds" | "defaultSelectedIds" | "onSelectionChange" | "className" | "ref"; retyped: "rows" | "empty"; fromPart: "head" }
+    >
+  >,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperTableHeaderRow>, { fromParent: "size" | "isSelectable" | "selection" | "cells" }>>,
+  Nothing<
+    Undeclared<
+      TableColumn<unknown>,
+      object,
+      ComponentProps<typeof PaperTableHeaderCell>,
+      { omitted: "key" | "isNumeric" | "isPrimary" | "cell"; fromParent: "sort" | "isFirst" | "size" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      object,
+      object,
+      ComponentProps<typeof PaperTableRow>,
+      { fromParent: "size" | "isSelectable" | "isSelected" | "isDisabled" | "isLoading" | "isFirst" | "isLast" | "cells" | "details" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      TableColumn<unknown>,
+      object,
+      ComponentProps<typeof PaperTableCell>,
+      { omitted: "key" | "header" | "isHeaderHidden" | "isSortable" | "cell"; fromParent: "isDisabled" | "isLoading" | "loadingLength" | "isFirst" | "size"; fromPart: "content" }
+    >
+  >,
+
+  // The chat thread.
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperChatWidget>, object>>,
+  Nothing<Undeclared<ChatWidgetHeaderProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperChatWidgetHeader>, object>>,
+  Nothing<Undeclared<ChatWidgetBodyProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperChatWidgetBody>, { omitted: "scrollLabel" }>>,
+  // The picture is a layer in code.
+  Nothing<Undeclared<ChatWidgetMediaProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperChatWidgetMedia>, { retyped: "overlay"; fromPart: "src" }>>,
+  Nothing<Undeclared<ChatWidgetRailProps, HTMLAttributes<HTMLUListElement>, ComponentProps<typeof PaperChatWidgetRail>, { omitted: "label" }>>,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperChatWidgetCaption>, object>>,
+  Nothing<Undeclared<ChatWidgetActionsProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperChatWidgetActions>, { retyped: "end" }>>,
+  // The value decides which answers are chosen.
+  Nothing<
+    Undeclared<
+      ChatQuestionnaireProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperChatQuestionnaire>,
+      { omitted: "value" | "onValueChange" | "onSubmitAction" | "onSkipAction"; retyped: "options" }
+    >
+  >,
+  Nothing<Undeclared<ChatQuestionnaireOption, object, ComponentProps<typeof PaperChatQuestionnaireOption>, { omitted: "id"; fromParent: "isSelected" | "isMuted" }>>,
+  Nothing<
+    Undeclared<
+      ChatQuestionnaireTile,
+      object,
+      ComponentProps<typeof PaperChatQuestionnaireTile>,
+      { omitted: "id" | "alt" | "isHandoff"; fromParent: "isSelected" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      ChatMessageSenderProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperChatMessageSender>,
+      { omitted: "onRetryAction"; retyped: "attachments" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      ChatMessageReceiverProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperChatMessageReceiver>,
+      { omitted: "onRetryAction"; retyped: "actions" | "meta" }
+    >
+  >,
+  // Code stacks the field when the text needs a second line.
+  Nothing<
+    Undeclared<
+      ChatComposerProps,
+      Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "placeholder">,
+      ComponentProps<typeof PaperChatComposer>,
+      { omitted: "label" | "onValueChange" | "onSubmitAction" | "onStopAction" | "sendLabel" | "stopLabel" | "maxRows"; retyped: "value" | "layout" | "endActions" | "attachments" }
+    >
+  >,
+  // The parts of these are arrays of objects in code, and layers in Paper.
+  Nothing<
+    Undeclared<
+      ChatRunDockProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperChatRunDock>,
+      { omitted: "isHeld" | "onStopAction" | "stopLabel"; retyped: "runs" }
+    >
+  >,
+  Nothing<Undeclared<ChatRun, object, ComponentProps<typeof PaperChatRunDockRun>, { omitted: "id"; retyped: "value"; fromParent: "hasStop" }>>,
+  Nothing<Undeclared<ChatRunMarkProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperChatRunMark>, { omitted: "onAction" | "onRetryAction" }>>,
+  Nothing<
+    Undeclared<
+      ChatTasksProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperChatTasks>,
+      { omitted: "statusLabels" | "onRunAction" | "onChangeAction" | "onDropAction" | "getDropLabel" | "defaultIsOpen" | "onOpenChange"; retyped: "tasks"; fromPart: "currentLabel" }
+    >
+  >,
+  Nothing<Undeclared<ChatTask, object, ComponentProps<typeof PaperChatTasksTask>, { omitted: "id" | "onRetryAction" }>>,
+  Nothing<Undeclared<ChatProposedTask, object, ComponentProps<typeof PaperChatTasksProposedTask>, { omitted: "id"; fromParent: "number" | "isDroppable" }>>,
+  Nothing<
+    Undeclared<
+      ChatProgressProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperChatProgress>,
+      { omitted: "isHeld" | "expandLabel" | "onRetryAction" | "onStopAction" | "defaultIsOpen" | "onOpenChange"; retyped: "steps" | "lanes" | "activities" | "reasoning"; fromPart: "hasFailure" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      ChatProgressStep,
+      object,
+      ComponentProps<typeof PaperChatProgressStep>,
+      { omitted: "id" | "onRetryAction"; retyped: "chips" | "steps"; fromParent: "isLast" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      ChatProgressNode,
+      object,
+      ComponentProps<typeof PaperChatProgressBranch>,
+      { omitted: "id" | "onRetryAction"; retyped: "chips"; fromParent: "isLast" | "isLastStep" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      ChatProgressLane,
+      object,
+      ComponentProps<typeof PaperChatProgressLane>,
+      { omitted: "id" | "onRetryAction"; retyped: "steps"; fromParent: "isLast"; fromPart: "hasSteps" | "isOpen" }
+    >
+  >,
+  Nothing<Undeclared<ChatProgressChip, object, ComponentProps<typeof PaperChatProgressChip>, object>>,
+  Nothing<Undeclared<ChatProgressActivity, object, ComponentProps<typeof PaperChatProgressActivity>, object>>,
+  Nothing<
+    Undeclared<
+      ChatSourcesProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperChatSources>,
+      { omitted: "isHeld" | "defaultIsOpen" | "onOpenChange" | "cardCount"; retyped: "moreLabel"; fromParent: "kinds" | "sources" | "cards" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      ChatSource,
+      object,
+      ComponentProps<typeof PaperChatSourcesRow>,
+      { omitted: "id" | "excerpt" | "href" | "actionLabel" | "render"; fromParent: "number" | "isCited"; fromPart: "isLinked" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      ChatSource,
+      object,
+      ComponentProps<typeof PaperChatSourcesCard>,
+      { omitted: "id" | "excerpt" | "href" | "isExternal" | "actionLabel" | "render"; fromParent: "number" | "isCited"; fromPart: "isLinked" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      ChatSource,
+      object,
+      ComponentProps<typeof PaperChatSourcesPreview>,
+      { omitted: "id" | "href" | "render"; fromParent: "number" | "page" | "count"; fromPart: "isLinked" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      ChatSourcesCitationProps,
+      ButtonHTMLAttributes<HTMLButtonElement>,
+      ComponentProps<typeof PaperChatSourcesCitation>,
+      { omitted: "sourceIds"; fromParent: "isStreaming" }
+    >
+  >,
 ];

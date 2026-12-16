@@ -1,5 +1,5 @@
 {
-  "sourceHash": "307537b59b81926ba040a520836ccfe4a76ee5b06c4a516c5ffd0d911ad5a7de",
+  "sourceHash": "7c693d19e6ff308378ebdf45bb4a6b1d111f1aa66196d62bbea2a2a626d0f55e",
   "categories": [
     "Actions",
     "Forms",
@@ -6370,6 +6370,36 @@
             "notes": "The centred caption below the frame — \"Diorama Agent can make mistakes…\". Outside the frame; omitted (not hidden) in the sidebar context."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-full; stacked at --ui-radius-xl. Placeholder in --ui-text-placeholder, Send off in --ui-bg-sunken with its glyph in --ui-text-disabled"
+          },
+          {
+            "state": "typed",
+            "draw": "text in --ui-text-primary, Send in --ui-bg-accent with its glyph in --ui-text-on-accent"
+          },
+          {
+            "state": "focus",
+            "draw": "edge to --ui-border-focus and the 2px focus ring (--ui-focus-ring)"
+          },
+          {
+            "state": "generating",
+            "draw": "Send becomes Stop: --ui-bg-inverse, glyph in --ui-text-inverse"
+          },
+          {
+            "state": "drop",
+            "draw": "--ui-bg-accent-subtle fill, edge to --ui-border-focus, the drop label in --ui-text-secondary at medium weight"
+          },
+          {
+            "state": "error",
+            "draw": "edge to --ui-intent-danger-fg, the message under the field in the same colour. Focus keeps its own edge"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-field-disabled fill, every text and glyph in --ui-text-disabled"
+          }
+        ],
         "composition": "ChatComposer                 label! sendLabel! stopLabel! value onValueChange onSubmitAction\n├─ attachments?              <Thumbnail.Group>…</Thumbnail.Group>\n├─ (frame)\n│  ├─ startAction?           <Button variant=\"ghost\" shape=\"full\" size=\"md\" isIconOnly icon={<Plus/>} aria-label=\"Add\"/>\n│  ├─ (text region)          the textarea — auto-grows to maxRows, then scrolls\n│  └─ (actions)\n│     ├─ endActions?         <Button variant=\"ghost\" shape=\"full\" size=\"md\" isIconOnly icon={<Microphone/>} aria-label=\"Dictate\"/>\n│     └─ (Send | Stop)       owned by the component; isGenerating chooses\n├─ errorText?\n└─ disclaimer?",
         "props": {
           "label": {
@@ -6966,6 +6996,36 @@
             "notes": "Caption in text-ink-muted at the trailing end of the actions row — agent name and relative time. Appears with the row."
           }
         ],
+        "states": [
+          {
+            "state": "sent",
+            "draw": "--ui-bg-elevated bubble at --ui-radius-lg, no edge, text in --ui-text-primary"
+          },
+          {
+            "state": "sending",
+            "draw": "the same bubble with the status under it in caption --ui-text-muted; queued draws the same"
+          },
+          {
+            "state": "failed",
+            "draw": "the status in --ui-intent-danger-fg, with a ghost sm Button beside it when it can be sent again"
+          },
+          {
+            "state": "received",
+            "draw": "text in --ui-text-primary straight on the page, no bubble. The actions are at opacity 0"
+          },
+          {
+            "state": "hover",
+            "draw": "anywhere on a received message, or focus inside it: the actions show. isActionsVisible keeps them"
+          },
+          {
+            "state": "streaming",
+            "draw": "the received text alone; the actions are not drawn"
+          },
+          {
+            "state": "stopped early",
+            "draw": "a --ui-intent-danger-bg line at --ui-radius-md under the text, in --ui-text-on-danger-subtle, with a danger sm Button"
+          }
+        ],
         "composition": "ChatMessage.Sender     size? attachments? status? statusText? onRetryAction? retryLabel?\n└─ (bubble)            attachments above the text, both inside\n\nChatMessage.Receiver   size? isStreaming? actions? meta? isActionsVisible? errorText? onRetryAction? retryLabel?\n├─ (body)              children\n│  └─ while streaming:  <ChatProgress form=\"streaming\" label=\"Writing\"/> as the last child — the turn's one mark\n├─ (error)             errorText + a danger·sm Retry\n└─ (actions)           actions … meta\n   └─ actions:         <Button variant=\"ghost\" size=\"sm\" isIconOnly aria-label=\"Copy\" icon={<Copy/>}/> x N",
         "props": {
           "size": {
@@ -7418,6 +7478,48 @@
             "part": "body",
             "slot": "chat-progress-body",
             "notes": "The Collapsible panel under the root row."
+          }
+        ],
+        "states": [
+          {
+            "state": "running",
+            "draw": "the StatusMatrix of its form, label in --ui-text-secondary (steps, parallel, reasoning) or --ui-text-muted (one line), the time in --ui-text-muted"
+          },
+          {
+            "state": "step done",
+            "draw": "14px check in --ui-intent-success-fg or the step's own icon, label in --ui-text-muted"
+          },
+          {
+            "state": "step current",
+            "draw": "the sm Working matrix, label in --ui-text-secondary at medium weight"
+          },
+          {
+            "state": "step pending",
+            "draw": "an empty 14px ring, 1.5px --ui-border-default, label in --ui-text-muted"
+          },
+          {
+            "state": "step failed",
+            "draw": "14px cross in --ui-intent-danger-fg, label in the same at medium weight; a ghost sm Button takes the time's place"
+          },
+          {
+            "state": "finished",
+            "draw": "the receipt: 16px CheckCircle in --ui-intent-success-fg, or AlertTriangle in --ui-intent-warning-fg when a step failed, text in --ui-text-muted"
+          },
+          {
+            "state": "stopped",
+            "draw": "one line: the Stopped matrix. With a body: the receipt with MinusCircle in --ui-text-muted"
+          },
+          {
+            "state": "failed",
+            "draw": "the Failed matrix, the message in --ui-intent-danger-fg at medium weight"
+          },
+          {
+            "state": "hover",
+            "draw": "the receipt's text to --ui-text-secondary"
+          },
+          {
+            "state": "focus",
+            "draw": "a 2px --ui-border-focus ring 2px out, around the first line or a lane's name"
           }
         ],
         "composition": "ChatProgress  form=\"typing\"     who!  label!  isHeld?                 — presence, on the composer's top edge\nChatProgress  form=\"waiting\" | \"streaming\"  label!                      duration?\nChatProgress  form=\"thinking\"   label!  reasoning?: string[]          duration?  icon?\nChatProgress  form=\"activity\"   activities!  [{ verb, detail }]\nChatProgress  form=\"steps\"      label!  steps!                        duration?\n  step        { id, label, status: done | current | pending | failed,\n                icon? (kind glyph), duration?, chips?, detail?,\n                retryLabel + onRetryAction (failed only),\n                steps?: branch[] }            — branches one level deep\nChatProgress  form=\"parallel\"   label!  lanes!  meta?                 duration?\n  lane        { id, name, activity, status, duration?, steps?, retry (failed only) }\nChatProgress  form=\"measured\"   label!  value!  max?\n   + isHeld?                                   — the live edge is elsewhere in the turn\n   + isComplete? receiptText! expandLabel!     — fold to the receipt\n   + errorText?  retryLabel? onRetryAction?    — the failure line, drawn in place\n   + stoppedText?                              — the user stopped it\n   + stopLabel? onStopAction?                  — Stop, offered on a long wait\n   + isOpen? defaultIsOpen? onOpenChange?      — the disclosure, controlled or not",
@@ -8134,6 +8236,32 @@
             "notes": "The receipt's Badge, selected. The filled accent marks the commit and its record — Send, Confirm and this Badge — and, at small size, the 20px check badge on a chosen tile. An option itself never fills."
           }
         ],
+        "states": [
+          {
+            "state": "option",
+            "draw": "--ui-bg-base fill, 1.5px --ui-border-subtle edge at --ui-radius-md, label in --ui-text-secondary; a handoff is in --ui-text-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "an option that is not chosen: fill to --ui-bg-hover. A tile does not change"
+          },
+          {
+            "state": "selected",
+            "draw": "option: edge to --ui-border-focus, label in --ui-text-primary, a 14px Check in --ui-border-focus; the other labels go to --ui-text-muted. Tile: a 2px --ui-text-primary ring 2px out, label in --ui-text-primary, and a Check in --ui-text-on-accent on a 20px --ui-bg-accent disc"
+          },
+          {
+            "state": "focus",
+            "draw": "a 2px --ui-border-focus ring 2px out. On a chosen tile it replaces the ink ring, and the check stays"
+          },
+          {
+            "state": "unanswered",
+            "draw": "the confirm button is Button's disabled state"
+          },
+          {
+            "state": "answered",
+            "draw": "one line: the question in body-sm --ui-text-muted, the answer as a selected Badge"
+          }
+        ],
         "composition": "ChatQuestionnaire  question! options! mode? variant?\n                   value? defaultValue? onValueChange? onSubmitAction?\n                   confirmLabel? skipLabel? onSkipAction?     — multi-select\n                   answer?                                    — collapses to the receipt\n\noptions (list):    [{ id, label, isHandoff? }]\noptions (tiles):   [{ id, label, src, alt }]",
         "props": {
           "mode": {
@@ -8329,6 +8457,22 @@
           "light": 5.96,
           "dark": 12.13,
           "role": "the chosen option's edge and its check — the only channel saying which answer was given (SC 1.4.11)"
+        },
+        {
+          "fg": "--ui-text-primary",
+          "bg": "--ui-bg-base",
+          "floor": "non-text",
+          "light": 17.17,
+          "dark": 17.18,
+          "role": "a chosen tile's ring"
+        },
+        {
+          "fg": "--ui-border-focus",
+          "bg": "--ui-bg-base",
+          "floor": "non-text",
+          "light": 5.96,
+          "dark": 12.13,
+          "role": "the focus ring, on a row and on a tile"
         },
         {
           "fg": "--ui-text-on-accent",
@@ -8593,6 +8737,28 @@
             "part": "mark retry",
             "slot": "chat-run-mark-retry",
             "notes": "Failed only: Button ghost · sm — Chat Progress's failure-line Retry."
+          }
+        ],
+        "states": [
+          {
+            "state": "running",
+            "draw": "the sm Working matrix, or the Progress one when it has a value; name in --ui-text-secondary, activity and time in --ui-text-muted. Only the first row moves"
+          },
+          {
+            "state": "started",
+            "draw": "the mark: 16px arrow and text in --ui-text-muted"
+          },
+          {
+            "state": "finished",
+            "draw": "the mark: check in --ui-intent-success-fg, text in --ui-text-secondary with the label bold"
+          },
+          {
+            "state": "failed",
+            "draw": "the mark: cross and text in --ui-intent-danger-fg, with a ghost sm Button when it can run again"
+          },
+          {
+            "state": "stopped",
+            "draw": "the mark: MinusCircle and text in --ui-text-muted"
           }
         ],
         "composition": "Composer block (caller-owned)      flex flex-col gap-xs\n├─ ChatRunDock                     runs! aria-label! isHeld? onStopAction?+stopLabel?\n│  └─ row × runs                   matrix · name · activity · clock · Stop\n└─ ChatComposer\n\nThread (caller-owned)\n├─ …the turn that launched it\n├─ ChatRunMark  kind=\"started\"     label!\n├─ …the conversation carries on\n└─ ChatRunMark  kind=\"finished\"    label! detail? actionLabel?+onAction?\n   ChatRunMark  kind=\"failed\"      label! detail? retryLabel?+onRetryAction?\n   ChatRunMark  kind=\"stopped\"     label! detail?\n\nA run ending: drop it from `runs` and append its ending mark to the thread, in the same update.",
@@ -9080,6 +9246,40 @@
             "part": "preview-footer",
             "slot": "chat-sources-preview-footer",
             "notes": "The action link (chat-sources-preview-link: label-sm, text-ink-link, LinkExternal or ArrowRight 12) and, for a grouped marker, the pager (chat-sources-preview-pager): Button ghost·sm icon-only ChevronLeftSmall, \"2 / 2\" caption tabular, ChevronRightSmall — disabled at the ends."
+          }
+        ],
+        "states": [
+          {
+            "state": "folded",
+            "draw": "up to three 20px kind discs in --ui-bg-elevated, each with a 2px --ui-bg-base ring, the count in --ui-text-secondary and a 12px chevron"
+          },
+          {
+            "state": "gathering",
+            "draw": "the sm Working matrix in place of the discs, no chevron"
+          },
+          {
+            "state": "row",
+            "draw": "title in --ui-text-primary, number, kind and origin in --ui-text-muted, no fill. Hover: --ui-bg-elevated fill and the link glyph in --ui-text-link"
+          },
+          {
+            "state": "card",
+            "draw": "--ui-bg-elevated fill at --ui-radius-md. Hover: --ui-bg-hover"
+          },
+          {
+            "state": "cited",
+            "draw": "the row or card of an open marker: --ui-bg-accent-subtle fill, the row's number in --ui-text-link"
+          },
+          {
+            "state": "unavailable",
+            "draw": "the LinkBroken glyph, everything in --ui-text-disabled; not a link"
+          },
+          {
+            "state": "marker",
+            "draw": "--ui-bg-elevated pill, number in --ui-text-muted. Hover, focus and open: --ui-bg-accent-subtle, number in --ui-text-link. Pressed: --ui-bg-accent-subtle-hover and --ui-text-link-hover. While streaming: number in --ui-text-disabled"
+          },
+          {
+            "state": "focus",
+            "draw": "a 2px --ui-border-focus ring, 2px out; inside the edge on a row"
           }
         ],
         "composition": "ChatSources.Provider  sources! labels! isStreaming? container?\n├─ answer text … <ChatSources.Citation sourceIds={[\"s1\"]} /> …\n│                 └─ preview (Popover) — origin · title · excerpt? · link? · pager?\n└─ ChatSources    label!  isGathering? isHeld?  isOpen? defaultIsOpen? onOpenChange?\n   ├─ layout=\"list\"  (default)          — folded summary ⇄ numbered rows\n   └─ layout=\"cards\" moreLabel! cardCount?  — cards + \"+N more\" ⇄ numbered rows\n\nChatSource  { id, kind, title, origin, excerpt?, href?, isExternal?, actionLabel?, isUnavailable?, render? }\nkind        web (Globe) · file (Image) · brandAsset (FileText) · libraryItem (PdfFile)",
@@ -9827,6 +10027,48 @@
             "notes": "Proposed only: px-sm pt-sm pb-xs, gap-sm. Button primary·md (runLabel), Button secondary·md (changeLabel, optional), and a muted caption pushed to the trailing edge (footnote, optional)."
           }
         ],
+        "states": [
+          {
+            "state": "proposed",
+            "draw": "always open, no chevron: numbered tasks in --ui-text-secondary, then the run button. Hover on a task that can go: --ui-bg-hover fill and its cross"
+          },
+          {
+            "state": "folded",
+            "draw": "running: the held Working matrix and the current task as the title. Complete: CheckCircle in --ui-intent-success-fg. Stopped: MinusCircle in --ui-text-muted"
+          },
+          {
+            "state": "done",
+            "draw": "16px check in --ui-intent-success-fg, label in --ui-text-muted"
+          },
+          {
+            "state": "current",
+            "draw": "the held Working matrix, label in --ui-text-primary"
+          },
+          {
+            "state": "pending",
+            "draw": "an empty 16px ring, 1.5px --ui-border-default, label in --ui-text-secondary"
+          },
+          {
+            "state": "needs you",
+            "draw": "the ring in --ui-intent-warning-fg, label-md in --ui-text-primary, a warning Badge"
+          },
+          {
+            "state": "failed",
+            "draw": "16px cross and the reason in --ui-intent-danger-fg, on one line, with a ghost sm Button"
+          },
+          {
+            "state": "skipped",
+            "draw": "MinusCircle, label and note in --ui-text-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "the header: --ui-bg-hover fill"
+          },
+          {
+            "state": "focus",
+            "draw": "the header: a 2px --ui-border-focus ring 2px out"
+          }
+        ],
         "composition": "ChatTasks  status=\"proposed\"                    label! count! tasks! [{ id, label }]\n   runLabel! onRunAction!                       — the footer's one filled action\n   + changeLabel? onChangeAction?               — together or not at all\n   + getDropLabel? onDropAction?                — hover-revealed Close per row, together or not at all\n   + footnote?\n\nChatTasks  status=\"running\" | \"complete\" | \"stopped\"\n   label! count! statusLabels! { done, current, pending }\n   tasks! [{ id, label, status, …words the status needs, isNew? newLabel? }]\n     status=\"done\"\n     status=\"current\"   activity?\n     status=\"pending\"\n     status=\"needsYou\"  needsYouLabel!\n     status=\"failed\"    reason!   + retryLabel? onRetryAction?\n     status=\"skipped\"   skippedLabel!\n   + isOpen? defaultIsOpen? onOpenChange?       — the disclosure, controlled or not",
         "props": {
           "status": {
@@ -10454,6 +10696,24 @@
             "part": "actions",
             "slot": "chat-widget-actions",
             "notes": "The bar, in both families with the verbs swapped. Leading verbs are Button secondary·md; the `end` slot takes the trailing Button ghost·md icon buttons. Pushed apart by a spacer, not by justify-between, so a bar with one verb still puts its icons on the trailing edge."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-elevated card at --ui-radius-lg, --ui-space-sm inside. Name and text in --ui-text-primary, caption in --ui-text-muted"
+          },
+          {
+            "state": "long",
+            "draw": "a body over 320px stops there and scrolls, under a 48px fade into --ui-bg-elevated"
+          },
+          {
+            "state": "focus",
+            "draw": "only a body that scrolls takes it: a 2px --ui-border-focus ring 2px out"
+          },
+          {
+            "state": "picture loading",
+            "draw": "the picture's place in --ui-bg-media-floor at --ui-radius-md"
           }
         ],
         "composition": "ChatWidget                                    — the shared container\n├─ ChatWidget.Header   name! icon? chip?      — text family\n├─ ChatWidget.Body     scrollLabel!           — text family\n├─ ChatWidget.Media    ratio? overlay?        — media family\n├─ ChatWidget.Rail     label!                 — media family, carousel\n├─ ChatWidget.Caption                         — media family\n└─ ChatWidget.Actions  end?\n   children: <Button variant=\"secondary\" size=\"md\" icon={<Copy/>}>Copy</Button>\n   end:      <Button variant=\"ghost\" size=\"md\" isIconOnly aria-label=\"Save\" icon={<Bookmark/>}/>",
@@ -29048,6 +29308,28 @@
             "notes": "isLoading. A composed Skeleton filling the box at radius-sm — it sweeps in the page's one phase, and height is reserved so a row of tiles never jumps. When loading ends the line fades in; a first render never fades."
           }
         ],
+        "states": [
+          {
+            "state": "line",
+            "draw": "a 2px round line in the series colour, --ui-data-cat-1-solid for the first. The last value has an r 4 dot in the same colour over an r 6 ring in --ui-bg-surface"
+          },
+          {
+            "state": "area",
+            "draw": "the line over a fill of the series wash (--ui-data-cat-1-bg) down to the bottom edge"
+          },
+          {
+            "state": "column",
+            "draw": "bars in the series colour (--ui-data-cat-1-solid) from the zero line, 8px wide at most with 2px between, rounded 4px at the value end. No marker"
+          },
+          {
+            "state": "gap",
+            "draw": "the line stops and starts again; a reading with gaps on both sides is an r 4 dot"
+          },
+          {
+            "state": "loading",
+            "draw": "the same box in --ui-bg-sunken at --ui-radius-sm"
+          }
+        ],
         "composition": "Sparkline\n├─ data           number[] (required) — oldest first; missing readings leave gaps\n├─ label          string (required) — the accessible name: what is measured\n├─ description    string (required) — the takeaway, in words\n├─ variant?       line | area | column\n├─ series?        1…8 — the categorical slot\n├─ size?          md (160×40) | sm (120×32) | xs (64×20)\n├─ domain?        [min, max] — share one across a column of sparklines\n├─ hasEndMarker?  default true (line, area)\n└─ isLoading?",
         "props": {
           "data": {
@@ -29596,6 +29878,32 @@
             "notes": "value: null. The figure becomes a muted em dash and the change line becomes `emptyText` (\"No reading yet\"). Never a zero."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "no fill; 1px --ui-border-subtle lines between tiles and rows. Label in footnote --ui-text-muted, value in --ui-text-primary, comparison in footnote --ui-text-muted"
+          },
+          {
+            "state": "good",
+            "draw": "the arrow and the change in --ui-intent-success-fg; which way is good comes from polarity"
+          },
+          {
+            "state": "bad",
+            "draw": "the arrow and the change in --ui-intent-danger-fg"
+          },
+          {
+            "state": "flat",
+            "draw": "a Minus, no figure, the flat label and the comparison in --ui-text-muted"
+          },
+          {
+            "state": "loading",
+            "draw": "Skeletons in the places of the value and the delta; the label stays"
+          },
+          {
+            "state": "no reading",
+            "draw": "an em dash in place of the value and the empty text under it, both in --ui-text-muted; no delta or trend"
+          }
+        ],
         "composition": "StatTiles                     <dl> · two to four tiles\n└─ StatTiles.Tile             label · value · delta? · trend? · isLoading?\n     delta = { change, comparison, polarity?, format? }\n     trend = <Sparkline size=\"sm\" … />\n\nStatDelta / StatFigure        the change line, and figure + change in a row (ChartCard's head)",
         "props": {
           "label": {
@@ -30077,6 +30385,24 @@
             "part": "dot",
             "slot": "status-matrix-dot",
             "notes": "25 circles, r=1, centres at 2 + 3n. data-level 0–3 maps to opacity 0.1 / 0.15 / 0.35 / 1. Fill is the ink of the signal that last lit the dot; an unlit dot takes the current status's ink."
+          }
+        ],
+        "states": [
+          {
+            "state": "signal",
+            "draw": "5 × 5 dots, r 1 on a 16-unit grid, 16px (md) or 14px (sm). A dot is drawn at opacity 1, 0.35, 0.15 or 0.1"
+          },
+          {
+            "state": "live",
+            "draw": "waiting, thinking, working, streaming and progress in --ui-bg-accent-legible; typing in --ui-text-muted"
+          },
+          {
+            "state": "ended",
+            "draw": "done in --ui-intent-success-fg, failed in --ui-intent-danger-fg, stopped in --ui-text-muted; still"
+          },
+          {
+            "state": "held",
+            "draw": "the key frame of its status, still. Reduced motion draws the same"
           }
         ],
         "composition": "StatusMatrix\n├─ status           waiting | typing | thinking | working | streaming | progress | done | failed | stopped\n├─ value / max      progress only — value required there, refused elsewhere; max default 100\n├─ size?            md (16px) | sm (14px)\n├─ isHeld?          draw the key frame and keep still — every matrix but the live edge\n└─ label?           an accessible name; omit when a status line sits beside it\n\nStatus line (caller-owned)\n├─ StatusMatrix     status=\"thinking\"\n└─ text             \"Thinking\" — body-sm, muted",
@@ -31077,6 +31403,40 @@
             "notes": "One cell spanning every lane, marked aria-live=\"polite\". Renders whatever `empty` was given."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-elevated frame with a 1px --ui-border-subtle edge at --ui-radius-lg; rows in --ui-bg-surface with a 1px --ui-bg-elevated line between. The primary column in --ui-text-primary at medium weight, the others in --ui-text-secondary, headers in --ui-text-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "a row that can be selected: --ui-bg-hover. A sortable header: --ui-bg-hover, label in --ui-text-primary, the chevron at opacity 0.4"
+          },
+          {
+            "state": "selected",
+            "draw": "--ui-bg-accent-subtle fill; hover --ui-bg-accent-subtle-hover"
+          },
+          {
+            "state": "sorted",
+            "draw": "header label bold in --ui-text-primary, its chevron up for ascending and down for descending"
+          },
+          {
+            "state": "focus",
+            "draw": "the 2px focus ring (--ui-focus-ring) inside the edge: the header, or the row whose control has it"
+          },
+          {
+            "state": "disabled",
+            "draw": "every text in --ui-text-muted, the Checkbox off, no hover"
+          },
+          {
+            "state": "loading",
+            "draw": "10px --ui-bg-sunken bars at --ui-radius-sm, 40, 60 and 80% long in turn; the header stays"
+          },
+          {
+            "state": "empty",
+            "draw": "the empty slot on --ui-bg-surface, under the header"
+          }
+        ],
         "composition": "Table<Row>\n├─ caption        string (required) — the sr-only accessible name\n├─ columns        TableColumn<Row>[]\n│   ├─ key          string\n│   ├─ header       string          isHeaderHidden?  boolean\n│   ├─ width?       number          — omit on ONE column and it flexes\n│   ├─ align?       \"start\" | \"end\" isNumeric?  boolean\n│   ├─ isSortable?  boolean         isPrimary?  boolean\n│   └─ cell         (row: Row) => ReactNode\n├─ rows           Row[]             getRowId  (row: Row) => string\n├─ size?          \"sm\" | \"md\" | \"lg\"   — md is the drawn default\n├─ sort? / defaultSort?   TableSort | null      onSortChange?  (sort) => void\n├─ isSelectable?  true — then getRowLabel AND selectAllLabel are REQUIRED\n│   ├─ selectedIds? / defaultSelectedIds?   string[]\n│   └─ onSelectionChange?  (ids: string[]) => void\n├─ rowDetails?    (row: Row) => ReactNode — null when absent or collapsed\n├─ isRowDisabled? (row: Row) => boolean\n├─ isLoading?     boolean           loadingRowCount?  number\n└─ empty?         ReactNode — an EmptyState, typically",
         "props": {
           "caption": {
@@ -32048,6 +32408,14 @@
           "light": 15.53,
           "dark": 13.9,
           "role": "count ink on its pill"
+        },
+        {
+          "fg": "--ui-text-primary",
+          "bg": "--ui-bg-base",
+          "floor": "text",
+          "light": 17.17,
+          "dark": 17.18,
+          "role": "count ink on its pill in the selected tab"
         },
         {
           "fg": "--ui-border-subtle",

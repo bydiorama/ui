@@ -19,6 +19,16 @@ export const chatMessageDoc = {
     { part: "meta", slot: "chat-message-meta", notes: "Caption in text-ink-muted at the trailing end of the actions row — agent name and relative time. Appears with the row." },
   ],
 
+  states: [
+    { state: "sent", draw: "--ui-bg-elevated bubble at --ui-radius-lg, no edge, text in --ui-text-primary" },
+    { state: "sending", draw: "the same bubble with the status under it in caption --ui-text-muted; queued draws the same" },
+    { state: "failed", draw: "the status in --ui-intent-danger-fg, with a ghost sm Button beside it when it can be sent again" },
+    { state: "received", draw: "text in --ui-text-primary straight on the page, no bubble. The actions are at opacity 0" },
+    { state: "hover", draw: "anywhere on a received message, or focus inside it: the actions show. isActionsVisible keeps them" },
+    { state: "streaming", draw: "the received text alone; the actions are not drawn" },
+    { state: "stopped early", draw: "a --ui-intent-danger-bg line at --ui-radius-md under the text, in --ui-text-on-danger-subtle, with a danger sm Button" },
+  ],
+
   composition: `
 ChatMessage.Sender     size? attachments? status? statusText? onRetryAction? retryLabel?
 └─ (bubble)            attachments above the text, both inside

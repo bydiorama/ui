@@ -18,6 +18,15 @@ export const chatQuestionnaireDoc = {
     { part: "answer", slot: "chat-questionnaire-answer", notes: "The receipt's Badge, selected. The filled accent marks the commit and its record — Send, Confirm and this Badge — and, at small size, the 20px check badge on a chosen tile. An option itself never fills." },
   ],
 
+  states: [
+    { state: "option", draw: "--ui-bg-base fill, 1.5px --ui-border-subtle edge at --ui-radius-md, label in --ui-text-secondary; a handoff is in --ui-text-muted" },
+    { state: "hover", draw: "an option that is not chosen: fill to --ui-bg-hover. A tile does not change" },
+    { state: "selected", draw: "option: edge to --ui-border-focus, label in --ui-text-primary, a 14px Check in --ui-border-focus; the other labels go to --ui-text-muted. Tile: a 2px --ui-text-primary ring 2px out, label in --ui-text-primary, and a Check in --ui-text-on-accent on a 20px --ui-bg-accent disc" },
+    { state: "focus", draw: "a 2px --ui-border-focus ring 2px out. On a chosen tile it replaces the ink ring, and the check stays" },
+    { state: "unanswered", draw: "the confirm button is Button's disabled state" },
+    { state: "answered", draw: "one line: the question in body-sm --ui-text-muted, the answer as a selected Badge" },
+  ],
+
   composition: `
 ChatQuestionnaire  question! options! mode? variant?
                    value? defaultValue? onValueChange? onSubmitAction?

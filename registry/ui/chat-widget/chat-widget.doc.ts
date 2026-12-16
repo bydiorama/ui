@@ -20,6 +20,13 @@ export const chatWidgetDoc = {
     { part: "actions", slot: "chat-widget-actions", notes: "The bar, in both families with the verbs swapped. Leading verbs are Button secondary·md; the `end` slot takes the trailing Button ghost·md icon buttons. Pushed apart by a spacer, not by justify-between, so a bar with one verb still puts its icons on the trailing edge." },
   ],
 
+  states: [
+    { state: "rest", draw: "--ui-bg-elevated card at --ui-radius-lg, --ui-space-sm inside. Name and text in --ui-text-primary, caption in --ui-text-muted" },
+    { state: "long", draw: "a body over 320px stops there and scrolls, under a 48px fade into --ui-bg-elevated" },
+    { state: "focus", draw: "only a body that scrolls takes it: a 2px --ui-border-focus ring 2px out" },
+    { state: "picture loading", draw: "the picture's place in --ui-bg-media-floor at --ui-radius-md" },
+  ],
+
   composition: `
 ChatWidget                                    — the shared container
 ├─ ChatWidget.Header   name! icon? chip?      — text family

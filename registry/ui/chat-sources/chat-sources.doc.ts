@@ -28,6 +28,17 @@ export const chatSourcesDoc = {
     { part: "preview-footer", slot: "chat-sources-preview-footer", notes: "The action link (chat-sources-preview-link: label-sm, text-ink-link, LinkExternal or ArrowRight 12) and, for a grouped marker, the pager (chat-sources-preview-pager): Button ghost·sm icon-only ChevronLeftSmall, \"2 / 2\" caption tabular, ChevronRightSmall — disabled at the ends." },
   ],
 
+  states: [
+    { state: "folded", draw: "up to three 20px kind discs in --ui-bg-elevated, each with a 2px --ui-bg-base ring, the count in --ui-text-secondary and a 12px chevron" },
+    { state: "gathering", draw: "the sm Working matrix in place of the discs, no chevron" },
+    { state: "row", draw: "title in --ui-text-primary, number, kind and origin in --ui-text-muted, no fill. Hover: --ui-bg-elevated fill and the link glyph in --ui-text-link" },
+    { state: "card", draw: "--ui-bg-elevated fill at --ui-radius-md. Hover: --ui-bg-hover" },
+    { state: "cited", draw: "the row or card of an open marker: --ui-bg-accent-subtle fill, the row's number in --ui-text-link" },
+    { state: "unavailable", draw: "the LinkBroken glyph, everything in --ui-text-disabled; not a link" },
+    { state: "marker", draw: "--ui-bg-elevated pill, number in --ui-text-muted. Hover, focus and open: --ui-bg-accent-subtle, number in --ui-text-link. Pressed: --ui-bg-accent-subtle-hover and --ui-text-link-hover. While streaming: number in --ui-text-disabled" },
+    { state: "focus", draw: "a 2px --ui-border-focus ring, 2px out; inside the edge on a row" },
+  ],
+
   composition: `
 ChatSources.Provider  sources! labels! isStreaming? container?
 ├─ answer text … <ChatSources.Citation sourceIds={["s1"]} /> …

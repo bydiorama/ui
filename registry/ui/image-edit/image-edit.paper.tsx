@@ -156,6 +156,8 @@ export default function ImageEdit({
               maxWidth: 'none',
               objectFit: 'contain',
               transform: 'rotate(' + rotation + 'deg)',
+              // Paper turns a layer around its top left corner unless told otherwise.
+              transformOrigin: 'center',
             }}
           />
         )}

@@ -143,23 +143,35 @@ export default function ImageEdit({
         }}
       >
         {src && (
-          <img
-            layer-name="Picture"
-            src={src}
-            alt=""
+          // Paper turns a layer around its top left corner and nothing else, so
+          // that corner sits at the stage's centre and the picture around it.
+          <div
+            layer-name="Turn"
             style={{
               position: 'absolute',
-              top: 50 - scale * 50 + '%',
-              left: 50 - scale * 50 + '%',
-              width: scale * 100 + '%',
-              height: scale * 100 + '%',
-              maxWidth: 'none',
-              objectFit: 'contain',
+              top: '50%',
+              left: '50%',
+              width: '100%',
+              height: '100%',
               transform: 'rotate(' + rotation + 'deg)',
-              // Paper turns a layer around its top left corner unless told otherwise.
-              transformOrigin: 'center',
+              transformOrigin: '0% 0%',
             }}
-          />
+          >
+            <img
+              layer-name="Picture"
+              src={src}
+              alt=""
+              style={{
+                position: 'absolute',
+                top: scale * -50 + '%',
+                left: scale * -50 + '%',
+                width: scale * 100 + '%',
+                height: scale * 100 + '%',
+                maxWidth: 'none',
+                objectFit: 'contain',
+              }}
+            />
+          </div>
         )}
         <div
           layer-name="Window"

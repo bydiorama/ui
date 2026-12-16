@@ -1,5 +1,5 @@
 {
-  "sourceHash": "b3d5deb509ca87215fa0561bc437d13f4140faaf9247cfa8c038b381ab24c275",
+  "sourceHash": "307537b59b81926ba040a520836ccfe4a76ee5b06c4a516c5ffd0d911ad5a7de",
   "categories": [
     "Actions",
     "Forms",
@@ -8116,7 +8116,7 @@
           {
             "part": "tile",
             "slot": "chat-questionnaire-tile",
-            "notes": "The library's AspectRatio at ratio=square over bg-media-floor, with its caption beneath — not a hand-rolled aspect box, so the frame clips, sizes its image from the outside and keeps a well behind it without the call site remembering to. Selection is a 2px outline on the TILE, outside the frame, so the photograph keeps its own edge; a 20px accent check badge sits in the corner."
+            "notes": "The library's AspectRatio at ratio=square over bg-media-floor, with its caption beneath — not a hand-rolled aspect box, so the frame clips, sizes its image from the outside and keeps a well behind it without the call site remembering to. Selection is a 2px --ui-text-primary outline on the TILE, outside the frame, so the photograph keeps its own edge; a 20px accent check badge sits in the corner. Keyboard focus draws the same ring in --ui-border-focus, so the two are told apart by colour, and a chosen tile keeps its badge while it has focus."
           },
           {
             "part": "check",
@@ -8144,7 +8144,7 @@
           "variant": {
             "type": "\"list\" | \"tiles\"",
             "default": "\"list\"",
-            "notes": "A discriminated union with `options`: a tile is a picture and `alt` is not optional on a picture. Both pickers use one selection language, which is the point of the pair."
+            "notes": "A discriminated union with `options`: a tile is a picture and `alt` is not optional on a picture. A chosen row and a chosen tile each take an edge and a check, and neither changes its fill."
           },
           "value": {
             "type": "string[]",
@@ -8222,6 +8222,18 @@
               "role": "the chosen option's edge and its check — the only channel saying which answer was given (SC 1.4.11)"
             },
             {
+              "fg": "--ui-text-primary",
+              "bg": "--ui-bg-base",
+              "floor": "non-text",
+              "role": "a chosen tile's ring"
+            },
+            {
+              "fg": "--ui-border-focus",
+              "bg": "--ui-bg-base",
+              "floor": "non-text",
+              "role": "the focus ring, on a row and on a tile"
+            },
+            {
               "fg": "--ui-text-on-accent",
               "bg": "--ui-bg-accent",
               "floor": "text",
@@ -8254,7 +8266,6 @@
           "The 400px option cap, tap-to-commit on single select, and the collapse-to-receipt behaviour are the sheet's readings of the references — confirm with product.",
           "Five or more tiles wrap to a second row and are not drawn. The grid is four across at any count today.",
           "Disabled options are not drawn and not built.",
-          "The sheet names --ui-canvas-selection for the tile outline. That token exists in Paper and NOT in the contract, and it resolves to the same value as --ui-border-focus — so the tile picker uses border-focus, which is also what makes the two pickers one selection language. Either the token is minted or the sheet should name border-focus.",
           "RTL is not drawn. The component uses logical properties throughout, so it should mirror; nothing has confirmed it."
         ],
         "knownGaps": [
@@ -8345,6 +8356,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-questionnaire-tile-focus",
+          "date": "2026-12-16",
+          "item": "chat-questionnaire",
+          "kind": "a11y",
+          "summary": "A tile in ChatQuestionnaire shows keyboard focus, and it no longer looks like the choice. Focus draws the 2px ring in --ui-border-focus; a chosen tile's ring is now --ui-text-primary, and its check badge stays through both. In forced colours the ring means focus only. Text rows are unchanged.",
+          "affects": [
+            "item:chat-questionnaire"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-geometry-contracts-beside-components",
@@ -17271,13 +17293,10 @@
           "The corner marks read as resize handles but the window does not resize in any drawn state. Either they should go, or the crop should be resizable — which is a much larger interaction and would need its own keyboard contract.",
           "No hover, focus, disabled or loading state is drawn for the stage. It takes the system focus ring.",
           "The 'Dragging' row shows the thirds grid and says the surround lifts, but gives the dimming outside the crop no value. Shipped as the media ground at 64% over the picture. Confirm.",
-          "Zoom's baseline. The sheet labels the resting state 100% but does not say what it is 100% OF. Shipped as the COVER FIT against the crop at the current rotation, so 100% is a true floor and the crop is always full; the visible consequence is that rotating at 100% grows the picture. The alternative reading — 100% of the stage fit — leaves a hole in the crop for any portrait or panoramic picture, and opens the corners past about ±20° of rotation. Confirm.",
-          "The rotation track is drawn BIPOLAR — fill from the centre out, plus a 2x12 centre tick in --ui-border-strong marking 0°. Slider has one fill origin, so it is shipped filling from the minimum and without the tick; see knownGaps. If bipolar sliders are going to recur (a straighten, a balance, an offset), that is an `origin` prop on Slider rather than a local workaround here."
+          "Zoom's baseline. The sheet labels the resting state 100% but does not say what it is 100% OF. Shipped as the COVER FIT against the crop at the current rotation, so 100% is a true floor and the crop is always full; the visible consequence is that rotating at 100% grows the picture. The alternative reading — 100% of the stage fit — leaves a hole in the crop for any portrait or panoramic picture, and opens the corners past about ±20° of rotation. Confirm."
         ],
         "knownGaps": [
           "The cover fit is computed from the picture's fitted box, which is only known once it has loaded. Between mount and load the scale is 1 and the crop may briefly show the stage — one frame for a cached image, longer for a slow one. There is no loading state drawn to cover it.",
-          "The rotation slider fills from its MINIMUM, not from zero. The sheet draws a bipolar track — the fill runs from the centre out to the thumb — and Slider has one origin. The thumb sits in the right place and the value announces correctly, so this is cosmetic, but it makes −12° look like 'a third of the way along' rather than 'a little to the left of straight'. Fixing it properly means an `origin` prop on Slider, which is a second API change and is not worth making blind.",
-          "The sheet's centre tick on the rotation track — a 2x12 mark in --ui-border-strong at 0° — is not drawn, for the same reason. It is the thing that shows where 'straight' is, so it is the more useful half of the bipolar treatment.",
           "The pan offset is not exposed. A caller gets zoom and rotation on Apply and must render the result itself; producing the cropped bitmap is the app's job, since it involves a canvas and this library has no data layer (§9).",
           "Rotation is straightening only (±45° by default). A 90° turn or a flip is a different action and neither is drawn.",
           "The thirds grid appears on pointer press only. A keyboard user panning with the arrows does not see it, because there is no drawn state that says they should.",
@@ -17349,6 +17368,17 @@
           "summary": "ImageEdit turns its two Sliders' own value off, because it prints the zoom and the rotation itself. It looks the same as before; update it together with Slider, or both values show.",
           "affects": [
             "item:slider"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-image-edit-rotation-fills-from-straight",
+          "date": "2026-12-16",
+          "item": "image-edit",
+          "kind": "visual",
+          "summary": "ImageEdit's rotation slider fills from 0° toward the thumb, with a mark at 0°, instead of from its left end. Releasing a drag within one degree of 0° lands on it. Needs the Slider that has `origin`.",
+          "affects": [
+            "item:image-edit"
           ]
         },
         {
@@ -31826,7 +31856,7 @@
           {
             "part": "count",
             "slot": "tabs-count",
-            "notes": "Optional number beside the label. A 16px circle — min-h as well as min-w, or one digit renders as a lozenge. 12px type, not the sheet's 11px."
+            "notes": "Optional number beside the label. A 16px circle — min-h as well as min-w, or one digit renders as a lozenge. 12px type, not the sheet's 11px. On --ui-bg-elevated, and on --ui-bg-base in the selected tab, whose own fill is too close to elevated in dark."
           },
           {
             "part": "panel",
@@ -31845,7 +31875,7 @@
           },
           {
             "state": "selected",
-            "draw": "--ui-bg-selected fill, label in --ui-text-primary. Enclosed radius is the track's 8px minus the 3px inset and the 1.5px stroke (3.5px); ghost uses --ui-radius-md"
+            "draw": "--ui-bg-selected fill, label in --ui-text-primary. Enclosed radius is the track's 8px minus the 3px inset and the 1.5px stroke (3.5px); ghost uses --ui-radius-md. A count's chip is --ui-bg-base here and --ui-bg-elevated elsewhere"
           },
           {
             "state": "focus",
@@ -31947,6 +31977,12 @@
               "role": "count ink on its pill"
             },
             {
+              "fg": "--ui-text-primary",
+              "bg": "--ui-bg-base",
+              "floor": "text",
+              "role": "count ink on its pill in the selected tab"
+            },
+            {
               "fg": "--ui-border-subtle",
               "bg": "--ui-bg-base",
               "floor": "decorative",
@@ -32032,6 +32068,17 @@
           "summary": "Tabs keeps its 32px track under compact and comfortable density, on the record (ADR 0020 § 4, #62). Its tabs already sit at the 24px target floor, and the inset and edge belong to its shape (ADR 0025). The component is unchanged; its doc now says so.",
           "affects": [
             "docs:tabs"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-tabs-count-on-the-selected-tab",
+          "date": "2026-12-16",
+          "item": "tabs",
+          "kind": "visual",
+          "summary": "The count on a selected tab sits on --ui-bg-base instead of --ui-bg-elevated. In dark the old chip was 1.03:1 against the selected tab and could not be seen; it is now 1.27:1, and 1.22:1 in light. Counts on other tabs are unchanged.",
+          "affects": [
+            "item:tabs"
           ]
         },
         {

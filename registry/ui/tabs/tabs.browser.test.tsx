@@ -253,6 +253,25 @@ describe("Tabs paint the designed strip", () => {
     expect(count.textContent).toBe("1");
   });
 
+  test.each(["light", "dark"] as const)("the count's chip stands apart from its tab, selected or not — %s", (scheme) => {
+    mount(
+      <div className="bg-base text-ink-primary" data-ui-scheme={scheme} style={{ colorScheme: scheme }}>
+        <Tabs defaultValue="a">
+          <Tabs.List>
+            <Tabs.Tab value="a" count={3}>Open</Tabs.Tab>
+            <Tabs.Tab value="b" count={3}>Closed</Tabs.Tab>
+          </Tabs.List>
+        </Tabs>
+      </div>,
+    );
+    const [selected, other] = [...document.querySelectorAll<HTMLElement>('[data-slot="tabs-count"]')];
+    const page = getComputedStyle(document.querySelector('[data-ui-scheme]')!).backgroundColor;
+    // Elevated and selected are 1.03:1 apart in dark, so the selected tab's
+    // chip was there and could not be seen.
+    expect(getComputedStyle(selected!).backgroundColor).toBe(page);
+    expect(getComputedStyle(other!).backgroundColor).not.toBe(page);
+  });
+
   test("a changing count moves only its changed digit, and its text stays the number", async () => {
     const at = (n: number) => (
       <Tabs defaultValue="a">

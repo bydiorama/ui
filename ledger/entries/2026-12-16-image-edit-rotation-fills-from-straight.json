@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-image-edit-rotation-fills-from-straight",
+  "date": "2026-12-16",
+  "item": "image-edit",
+  "kind": "visual",
+  "summary": "ImageEdit's rotation slider fills from 0° toward the thumb, with a mark at 0°, instead of from its left end. Releasing a drag within one degree of 0° lands on it. Needs the Slider that has `origin`.",
+  "affects": [
+    "item:image-edit"
+  ]
+}

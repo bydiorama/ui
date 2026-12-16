@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 import { createRoot, type Root } from "react-dom/client";
 import { act, createRef } from "react";
 import type { ReactElement } from "react";
@@ -274,6 +274,61 @@ describe("ChatQuestionnaire tiles", () => {
     expect(parseFloat(getComputedStyle(chosenTile).outlineOffset)).toBeGreaterThan(0);
     expect(getComputedStyle(chosenTile).outlineColor).not.toBe(getComputedStyle(otherTile).outlineColor);
     expect(chosen!.querySelector('[data-slot="chat-questionnaire-check"]')).not.toBeNull();
+  });
+
+  test.each(["light", "dark"] as const)("a focused tile never looks like a chosen one — %s", async (scheme) => {
+    const { all } = mount(
+      <ChatQuestionnaire
+        question="Which direction?"
+        variant="tiles"
+        mode="multiple"
+        options={TILES}
+        defaultValue={["botanical"]}
+      />,
+      scheme,
+    );
+    const [chosen, other] = all("chat-questionnaire-option");
+    const ring = (option: HTMLElement) =>
+      getComputedStyle(option.querySelector<HTMLElement>('[data-slot="chat-questionnaire-tile"]')!);
+    const settle = (option: HTMLElement) => settled(option.querySelector('[data-slot="chat-questionnaire-tile"]')!);
+    const restingChosen = ring(chosen!).outlineColor;
+    const restingOther = ring(other!).outlineColor;
+
+    // The chosen tile first, then the other one, as Tab walks them.
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(chosen);
+    await settle(chosen!);
+    const focus = ring(chosen!).outlineColor;
+    expect(focus).not.toBe(restingChosen);
+
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(other);
+    await Promise.all([settle(chosen!), settle(other!)]);
+    expect(ring(other!).outlineColor).toBe(focus);
+    expect(ring(other!).outlineColor).not.toBe(restingOther);
+    expect(ring(other!).outlineStyle).toBe("solid");
+    expect(parseFloat(ring(other!).outlineWidth)).toBeGreaterThanOrEqual(2);
+    // …and what says "chosen" is the ink ring and the badge, not the blue.
+    expect(ring(chosen!).outlineColor).toBe(restingChosen);
+    expect(other!.querySelector('[data-slot="chat-questionnaire-check"]')).toBeNull();
+  });
+
+  test("in forced colours the ring means focus only", async () => {
+    const session = cdp() as unknown as { send(method: string, params: object): Promise<unknown> };
+    await session.send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+    try {
+      const { all } = mount(
+        <ChatQuestionnaire question="Which direction?" variant="tiles" mode="multiple" options={TILES} defaultValue={["botanical"]} />,
+      );
+      const style = (i: number) =>
+        getComputedStyle(all("chat-questionnaire-option")[i]!.querySelector('[data-slot="chat-questionnaire-tile"]')!).outlineStyle;
+      // Every outline is painted there, a transparent one too.
+      expect([style(0), style(1)]).toEqual(["none", "none"]);
+      await userEvent.keyboard("{Tab}{Tab}");
+      expect([style(0), style(1)]).toEqual(["none", "solid"]);
+    } finally {
+      await session.send("Emulation.setEmulatedMedia", { features: [] });
+    }
   });
 
   test("tiles lay out four across", () => {

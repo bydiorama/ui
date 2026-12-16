@@ -208,6 +208,7 @@ export default function ImageEdit({
             size="sm"
             min={-maxRotation}
             max={maxRotation}
+            origin="0"
             value={rotation}
             hasSteppers
             scheme={scheme}

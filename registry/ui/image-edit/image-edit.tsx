@@ -480,6 +480,7 @@ export const ImageEdit = forwardRef<HTMLDivElement, ImageEditProps>(function Ima
               size="sm"
               min={-maxRotation}
               max={maxRotation}
+              origin={0}
               value={rotationValue}
               onValueChange={setRotation}
               hasSteppers

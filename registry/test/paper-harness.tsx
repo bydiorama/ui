@@ -4,6 +4,7 @@
  * `paper.browser.test.tsx` for what a pass does and does not prove.
  */
 import { afterEach, expect } from "vitest";
+import { userEvent } from "vitest/browser";
 import { createRoot, type Root } from "react-dom/client";
 import { act, useState, type ReactElement } from "react";
 
@@ -37,6 +38,13 @@ afterEach(unmount);
 export async function mount(scheme: (typeof SCHEMES)[number], cases: Case[]) {
   host = document.createElement("div");
   document.body.append(host);
+  // The pointer stays where the last test file left it, and what is drawn under
+  // it paints hover. Park it in the far corner before anything is drawn.
+  const corner = document.createElement("div");
+  corner.style.cssText = "position:fixed;right:0;bottom:0;width:4px;height:4px";
+  host.append(corner);
+  await userEvent.hover(corner);
+  corner.remove();
   root = createRoot(host);
   const half = (side: string, colorScheme: string, ui: ReactElement) => (
     <div data-half={side} style={{ colorScheme, display: "flex", alignItems: "flex-start", width: 320, padding: 8 }}>

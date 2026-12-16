@@ -210,7 +210,7 @@ describe.each(SCHEMES)("Textarea in %s", (scheme) => {
 
 const PANEL = '[data-slot$="-panel"], [layer-name="Panel"]';
 /** An open panel against itself, and how far under the field it starts: Base UI puts it on a whole pixel. */
-function comparePanel(report: Report, { name, real, paper }: Pair, trigger: Element, shown: HTMLElement, field: string, except = ""): Pair {
+function comparePanel(report: Report, { name, paper }: Pair, trigger: Element, shown: HTMLElement, field: string, except = ""): Pair {
   const match = layer(paper, "Panel") as HTMLElement;
   const gap = (panel: Element, from: Element) => String(Math.round(panel.getBoundingClientRect().top - from.getBoundingClientRect().bottom));
   report.value(`${name} panel gap`, gap(shown, trigger), gap(match, layer(paper, field)!));

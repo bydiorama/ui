@@ -1,5 +1,5 @@
 {
-  "sourceHash": "120319a27548fcabcb811bae6af2aa4667345e4ee92a83c0f6751f42544516f6",
+  "sourceHash": "b2424a76f3404d1a800bf25d0af919678ea7694e7f5e394252d2196ed9bd17b1",
   "categories": [
     "Actions",
     "Forms",
@@ -24403,7 +24403,7 @@
           },
           {
             "state": "hover",
-            "draw": "unchecked: edge to --ui-border-strong. Checked: fill and edge to --ui-bg-accent-hover"
+            "draw": "unchecked: edge to --ui-border-strong. Checked: fill and edge to --ui-bg-accent-hover. In an invalid group an unchecked circle keeps its --ui-intent-danger-fg edge"
           },
           {
             "state": "focus",
@@ -24628,6 +24628,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-radio-invalid-edge-holds-on-hover",
+          "date": "2026-12-16",
+          "item": "radio",
+          "kind": "fix",
+          "summary": "An unchecked Radio in an invalid group keeps its danger edge under the pointer. Hover used to replace it with the strong grey edge, so the error left the option being pointed at. Select, Date Picker and Color Picker had the same fault and were fixed the same day.",
+          "affects": [
+            "slot:control"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-16-radio-group-legend-gap",
@@ -24935,6 +24946,28 @@
             "part": "range-slider",
             "slot": "range-slider",
             "notes": "The label row: label and readout."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "flat --ui-bg-accent between the thumbs on a --ui-bg-sunken track; each thumb as Slider's"
+          },
+          {
+            "state": "hover",
+            "draw": "the thumb under the pointer lifts to --ui-shadow-md; the other stays"
+          },
+          {
+            "state": "dragging",
+            "draw": "the moving thumb keeps --ui-shadow-md until release, even when the pointer leaves"
+          },
+          {
+            "state": "focus",
+            "draw": "the 2px focus ring (--ui-focus-ring) around the focused thumb, above its own shadow"
+          },
+          {
+            "state": "disabled",
+            "draw": "fill --ui-bg-field-chrome-disabled, label and readout --ui-text-disabled, both thumb rings --ui-border-subtle with no shadow"
           }
         ],
         "composition": "RangeSlider\n├─ label                 string (required) — names the group\n├─ startThumbLabel       string (required) — names thumb 1\n├─ endThumbLabel         string (required) — names thumb 2\n├─ value? / defaultValue?   readonly [number, number]\n├─ onValueChange?        (value: readonly [number, number]) => void\n├─ min? / max? / step?\n├─ minStepsBetweenValues? number, default 0\n├─ formatValue?          (value: number) => string — per end\n├─ hasValueText?         boolean, default true\n├─ size?                 sm | md | lg | xl — Slider's ladder\n└─ valueControl?         ReactElement — e.g. two Input sm",
@@ -28123,6 +28156,28 @@
             "part": "content",
             "slot": "slider-content",
             "notes": "Inline only. The row holding label and value, laid over the bar with pointer-events: none so every press reaches the bar. Inset 8 / 12 / 16 by size."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "track: --ui-gradient-accent fill on --ui-bg-sunken, thumb in --ui-bg-base with a 2px --ui-bg-accent-legible ring and --ui-shadow-sm. Inline: --ui-bg-accent-subtle fill on --ui-bg-elevated, 2px handle in --ui-border-strong"
+          },
+          {
+            "state": "hover",
+            "draw": "anywhere on the control. Track: the thumb lifts to --ui-shadow-md. Inline: fill to --ui-bg-accent-subtle-hover, handle to --ui-text-primary"
+          },
+          {
+            "state": "dragging",
+            "draw": "as hover, held until release even when the pointer leaves"
+          },
+          {
+            "state": "focus",
+            "draw": "the 2px focus ring (--ui-focus-ring): around the thumb, above its own shadow; inline, around the bar, with the handle in --ui-text-primary"
+          },
+          {
+            "state": "disabled",
+            "draw": "fill --ui-bg-field-chrome-disabled, every text --ui-text-disabled, thumb ring --ui-border-subtle with no shadow. Inline: bar --ui-bg-field-disabled, handle --ui-text-disabled"
           }
         ],
         "composition": "Slider\n├─ label            string (required) — the accessible name\n├─ value? / defaultValue?   number — one thumb, so a number, never an array\n├─ onValueChange?   (value: number) => void\n├─ min? / max? / step?\n├─ formatValue?     (value: number) => string — shown AND announced\n├─ getAriaValueText? (value: number) => string — overrides the announcement only\n├─ origin?          number — the fill grows from here; makes it bipolar\n├─ variant?         \"track\" (default)\n│  ├─ size?         sm (8) | md (16) | lg (24) | xl (32, squared)\n│  ├─ startLabel? / endLabel?  string — the poles, under the track\n│  ├─ hasSteppers?  boolean — requires decrementLabel AND incrementLabel\n│  └─ valueControl? ReactElement\n└─ variant=\"inline\"\n   └─ size?         sm (32) | md (40) | lg (48) — no steppers, poles or value control",

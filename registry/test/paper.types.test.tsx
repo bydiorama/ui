@@ -13,7 +13,7 @@
  * Defaults are not types. `paper.browser.test.tsx` renders each component with
  * no optional props beside its Paper source with none.
  */
-import type { AnchorHTMLAttributes, Attributes, ButtonHTMLAttributes, ComponentProps, HTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, Attributes, ButtonHTMLAttributes, ComponentProps, FieldsetHTMLAttributes, HTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 import type { AccordionItemProps, AccordionProps, AccordionTriggerProps } from "@/ui/accordion/accordion.tsx";
 import type { AvatarGroupProps, AvatarIntent, AvatarProps } from "@/ui/avatar/avatar.tsx";
@@ -32,7 +32,9 @@ import type { EmptyStateProps } from "@/ui/empty-state/empty-state.tsx";
 import type { HeaderItemProps, HeaderProps } from "@/ui/header/header.tsx";
 import type { ImageOverlayProps } from "@/ui/image-overlay/image-overlay.tsx";
 import type { ImageUploadAddProps, ImageUploadFileProps, ImageUploadProps } from "@/ui/image-upload/image-upload.tsx";
+import type { ImageEditProps } from "@/ui/image-edit/image-edit.tsx";
 import type { InputProps } from "@/ui/input/input.tsx";
+import type { MediaToggleProps } from "@/ui/media-toggle/media-toggle.tsx";
 import type { MenuContentProps, MenuGroupProps, MenuItemProps, MenuSeparatorProps, MenuSubTriggerProps } from "@/ui/menu/menu.tsx";
 import type { MeterIntent, MeterProps } from "@/ui/meter/meter.tsx";
 import type { ModalContentProps } from "@/ui/modal/modal.tsx";
@@ -42,10 +44,13 @@ import type { SelectProps } from "@/ui/select/select.tsx";
 import type { TextareaProps } from "@/ui/textarea/textarea.tsx";
 import type { PopoverContentProps, PopoverListProps, PopoverRowProps } from "@/ui/popover/popover.tsx";
 import type { ProgressProps, ProgressVariant } from "@/ui/progress/progress.tsx";
+import type { RadioGroupProps, RadioProps } from "@/ui/radio/radio.tsx";
+import type { RangeSliderProps } from "@/ui/range-slider/range-slider.tsx";
 import type { SheetContentProps } from "@/ui/sheet/sheet.tsx";
 import type { SidebarHeadingProps, SidebarItemProps, SidebarLayerProps, SidebarProfileProps, SidebarProps, SidebarSearchProps, SidebarSectionProps } from "@/ui/sidebar/sidebar.tsx";
 import type { SiteHeaderItem, SiteHeaderProps } from "@/ui/site-header/site-header.tsx";
 import type { SkeletonProps } from "@/ui/skeleton/skeleton.tsx";
+import type { SliderProps } from "@/ui/slider/slider.tsx";
 import type { SwitchProps } from "@/ui/switch/switch.tsx";
 import type { TabsListProps, TabsProps, TabsTabProps } from "@/ui/tabs/tabs.tsx";
 import type { ThumbnailGroupProps, ThumbnailProps } from "@/ui/thumbnail/thumbnail.tsx";
@@ -118,6 +123,12 @@ import type PaperInput from "../ui/input/input.paper.tsx";
 import type PaperSelectOption from "../ui/select/select-option.paper.tsx";
 import type PaperSelect from "../ui/select/select.paper.tsx";
 import type PaperTextarea from "../ui/textarea/textarea.paper.tsx";
+import type PaperImageEdit from "../ui/image-edit/image-edit.paper.tsx";
+import type PaperMediaToggle from "../ui/media-toggle/media-toggle.paper.tsx";
+import type PaperRadioGroup from "../ui/radio/radio-group.paper.tsx";
+import type PaperRadio from "../ui/radio/radio.paper.tsx";
+import type PaperRangeSlider from "../ui/range-slider/range-slider.paper.tsx";
+import type PaperSlider from "../ui/slider/slider.paper.tsx";
 import type PaperTabsList from "../ui/tabs/tabs-list.paper.tsx";
 import type PaperTab from "../ui/tabs/tabs-tab.paper.tsx";
 import type PaperThumbnailGroup from "../ui/thumbnail/thumbnail-group.paper.tsx";
@@ -203,6 +214,57 @@ export type Checks = [
       HTMLAttributes<HTMLDivElement>,
       ComponentProps<typeof PaperTabsList>,
       object
+    >
+  >,
+
+  Nothing<
+    Undeclared<RadioProps, InputHTMLAttributes<HTMLInputElement>, ComponentProps<typeof PaperRadio>, { fromParent: "isSelected" | "isInvalid" }>
+  >,
+  // Disabled and invalid are on each option. The gap follows the options' descriptions, which Paper cannot see.
+  Nothing<
+    Undeclared<
+      RadioGroupProps,
+      FieldsetHTMLAttributes<HTMLFieldSetElement>,
+      ComponentProps<typeof PaperRadioGroup>,
+      { omitted: "value" | "onValueChange" | "isDisabled" | "isInvalid"; fromPart: "hasDescriptions" }
+    >
+  >,
+
+  // A number that may be left out, a function and a pair have no control in Paper's panel, so they are text.
+  Nothing<
+    Undeclared<
+      SliderProps,
+      object,
+      ComponentProps<typeof PaperSlider>,
+      { omitted: "defaultValue" | "onValueChange" | "step" | "getAriaValueText" | "decrementLabel" | "incrementLabel" | "className"; retyped: "origin" | "formatValue" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      RangeSliderProps,
+      object,
+      ComponentProps<typeof PaperRangeSlider>,
+      { omitted: "defaultValue" | "onValueChange" | "step" | "minStepsBetweenValues" | "startThumbLabel" | "endThumbLabel" | "className"; retyped: "value" | "formatValue" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      MediaToggleProps,
+      ButtonHTMLAttributes<HTMLButtonElement>,
+      ComponentProps<typeof PaperMediaToggle>,
+      { omitted: "target" | "defaultIsPaused" | "onPausedChange" | "pauseLabel" | "playLabel" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      ImageEditProps,
+      HTMLAttributes<HTMLDivElement>,
+      ComponentProps<typeof PaperImageEdit>,
+      {
+        omitted:
+          | "alt" | "defaultZoom" | "onZoomChange" | "defaultRotation" | "onRotationChange" | "cropLabel"
+          | "zoomOutLabel" | "zoomInLabel" | "rotateLeftLabel" | "rotateRightLabel" | "keyboardHint";
+      }
     >
   >,
 

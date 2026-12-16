@@ -364,6 +364,22 @@ describe("states are drawn, and they DIFFER", () => {
     expect(el.querySelector('[data-slot="dot"]')).not.toBeNull();
   });
 
+  test("an invalid edge holds while the option is hovered", async () => {
+    const { controls, labels } = mount(
+      <Radio.Group label="Licence" errorText="Choose a licence.">
+        <Radio value="ofl">Open Font Licence</Radio>
+      </Radio.Group>,
+    );
+    const edge = () => getComputedStyle(controls[0]!).borderTopColor;
+    const resting = edge();
+
+    await userEvent.hover(labels[0]!);
+    await Promise.all(controls[0]!.getAnimations().map((one) => one.finished));
+    expect(labels[0]!.matches(":hover")).toBe(true);
+    expect(edge()).toBe(resting);
+    await userEvent.unhover(labels[0]!);
+  });
+
   test("invalid moves the resting edge and wires the message to every input", () => {
     const { el, inputs, controls } = mount(
       <Radio.Group label="Licence" errorText="Choose a licence.">

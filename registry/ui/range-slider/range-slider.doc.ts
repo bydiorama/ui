@@ -19,6 +19,14 @@ export const rangeSliderDoc = {
     { part: "range-slider", slot: "range-slider", notes: "The label row: label and readout." },
   ],
 
+  states: [
+    { state: "rest", draw: "flat --ui-bg-accent between the thumbs on a --ui-bg-sunken track; each thumb as Slider's" },
+    { state: "hover", draw: "the thumb under the pointer lifts to --ui-shadow-md; the other stays" },
+    { state: "dragging", draw: "the moving thumb keeps --ui-shadow-md until release, even when the pointer leaves" },
+    { state: "focus", draw: "the 2px focus ring (--ui-focus-ring) around the focused thumb, above its own shadow" },
+    { state: "disabled", draw: "fill --ui-bg-field-chrome-disabled, label and readout --ui-text-disabled, both thumb rings --ui-border-subtle with no shadow" },
+  ],
+
   composition: `
 RangeSlider
 ├─ label                 string (required) — names the group

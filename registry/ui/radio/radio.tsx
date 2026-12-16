@@ -391,7 +391,8 @@ const RadioItem = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           // Unselected deepens its edge; selected steps to the accent's hover
           // role, so both ramps move one direction. The selected hover
           // carries both variants and outranks the other by specificity.
-          !disabled && "group-hover:border-edge-strong",
+          // An invalid edge holds: it says more than the pointer does.
+          !disabled && !group.isInvalid && "group-hover:border-edge-strong",
           !disabled && "group-hover:peer-checked:bg-accent-hover group-hover:peer-checked:border-accent-hover",
 
           // Invalid replaces the resting edge rather than adding to it — a

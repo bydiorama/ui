@@ -24,6 +24,14 @@ export const sliderDoc = {
     { part: "content", slot: "slider-content", notes: "Inline only. The row holding label and value, laid over the bar with pointer-events: none so every press reaches the bar. Inset 8 / 12 / 16 by size." },
   ],
 
+  states: [
+    { state: "rest", draw: "track: --ui-gradient-accent fill on --ui-bg-sunken, thumb in --ui-bg-base with a 2px --ui-bg-accent-legible ring and --ui-shadow-sm. Inline: --ui-bg-accent-subtle fill on --ui-bg-elevated, 2px handle in --ui-border-strong" },
+    { state: "hover", draw: "anywhere on the control. Track: the thumb lifts to --ui-shadow-md. Inline: fill to --ui-bg-accent-subtle-hover, handle to --ui-text-primary" },
+    { state: "dragging", draw: "as hover, held until release even when the pointer leaves" },
+    { state: "focus", draw: "the 2px focus ring (--ui-focus-ring): around the thumb, above its own shadow; inline, around the bar, with the handle in --ui-text-primary" },
+    { state: "disabled", draw: "fill --ui-bg-field-chrome-disabled, every text --ui-text-disabled, thumb ring --ui-border-subtle with no shadow. Inline: bar --ui-bg-field-disabled, handle --ui-text-disabled" },
+  ],
+
   composition: `
 Slider
 ├─ label            string (required) — the accessible name

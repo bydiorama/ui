@@ -7,7 +7,7 @@ import { MediaToggle } from "@/ui/media-toggle";
 export function Example() {
   const [isPaused, setIsPaused] = useState(true);
   return (
-    <AspectRatio ratio="screen" className="w-full max-w-md">
+    <AspectRatio ratio="screen" className="w-full max-w-[28rem]">
       <div className="specimen-loop size-full" data-paused={isPaused || undefined} />
       <MediaToggle
         isPaused={isPaused}

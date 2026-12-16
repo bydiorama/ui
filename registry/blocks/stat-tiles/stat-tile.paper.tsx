@@ -33,7 +33,8 @@ const FOOTNOTE = {
   letterSpacing: 'var(--ui-text-footnote-tracking)',
 };
 
-const SHARE = { full: '100%', half: '50%', third: '33.3333%', quarter: '25%' };
+// A little under the share, then grown to fill the row: Paper rounds a tile up to a whole pixel, and the last one would wrap.
+const SHARE = { full: '100%', half: '49.5%', third: '33%', quarter: '24.5%' };
 
 export default function StatTile({
   label = 'Sign-ups',
@@ -77,6 +78,7 @@ export default function StatTile({
       layer-name="Stat tile"
       style={{
         display: 'flex',
+        flexGrow: share === 'full' ? 0 : 1,
         flexShrink: 0,
         flexDirection: isTrendUnder ? 'column' : 'row',
         alignItems: isTrendUnder ? 'flex-start' : 'flex-end',

@@ -840,6 +840,22 @@
       "role": "the chosen option's edge and its check — the only channel saying which answer was given (SC 1.4.11)"
     },
     {
+      "fg": "--ui-text-primary",
+      "bg": "--ui-bg-base",
+      "floor": "non-text",
+      "light": 17.17,
+      "dark": 17.18,
+      "role": "a chosen tile's ring"
+    },
+    {
+      "fg": "--ui-border-focus",
+      "bg": "--ui-bg-base",
+      "floor": "non-text",
+      "light": 5.96,
+      "dark": 12.13,
+      "role": "the focus ring, on a row and on a tile"
+    },
+    {
       "fg": "--ui-text-on-accent",
       "bg": "--ui-bg-accent",
       "floor": "text",
@@ -3029,6 +3045,14 @@
       "light": 15.53,
       "dark": 13.9,
       "role": "count ink on its pill"
+    },
+    {
+      "fg": "--ui-text-primary",
+      "bg": "--ui-bg-base",
+      "floor": "text",
+      "light": 17.17,
+      "dark": 17.18,
+      "role": "count ink on its pill in the selected tab"
     },
     {
       "fg": "--ui-border-subtle",

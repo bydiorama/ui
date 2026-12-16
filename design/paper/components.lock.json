@@ -51,13 +51,13 @@
         },
         "avatar-group": {
           "id": "CaA",
-          "hash": "8f32ee27d4128a5a",
-          "commit": "8f68d0e"
+          "hash": "3a508105ebf1afc4",
+          "commit": "de0277d"
         },
         "thumbnail-group": {
           "id": "CaB",
-          "hash": "4dd27f225be369ad",
-          "commit": "8f68d0e"
+          "hash": "b52146933d37d7fe",
+          "commit": "de0277d"
         },
         "banner-action": {
           "id": "CaC",
@@ -293,6 +293,66 @@
           "id": "Ca1M",
           "hash": "1e7698d162917c4c",
           "commit": "521f975"
+        },
+        "input": {
+          "id": "Ca1N",
+          "hash": "956a7a7f3c9c7e4b",
+          "commit": "de0277d"
+        },
+        "textarea": {
+          "id": "Ca1O",
+          "hash": "69177fb49497fdcb",
+          "commit": "6da177b"
+        },
+        "select-option": {
+          "id": "Ca1P",
+          "hash": "ec96ae4016cb0016",
+          "commit": "6da177b"
+        },
+        "combobox-option": {
+          "id": "Ca1Q",
+          "hash": "5094e8fff440761b",
+          "commit": "6da177b"
+        },
+        "combobox-action": {
+          "id": "Ca1R",
+          "hash": "6e2146d5fc1a57ca",
+          "commit": "6da177b"
+        },
+        "color-picker-area": {
+          "id": "Ca1S",
+          "hash": "defdbe2464f4cb1f",
+          "commit": "6da177b"
+        },
+        "color-picker-track": {
+          "id": "Ca1T",
+          "hash": "e73bbe9192142458",
+          "commit": "6da177b"
+        },
+        "color-picker-swatch": {
+          "id": "Ca1U",
+          "hash": "60a68387bc521c23",
+          "commit": "6da177b"
+        },
+        "select": {
+          "id": "Ca1V",
+          "hash": "2d2baf9d1b5033f9",
+          "commit": "6da177b"
+        },
+        "combobox-group": {
+          "id": "Ca1W",
+          "hash": "10a1d22833c39895",
+          "commit": "6da177b"
+        },
+        "combobox": {
+          "id": "Ca1X",
+          "hash": "3b36c254381238da",
+          "commit": "de0277d"
+        },
+        "color-picker": {
+          "id": "Ca1Y",
+          "hash": "e54eefdd6817ec94",
+          "commit": "6da177b"
         }
       }
     }

@@ -38,7 +38,7 @@ const SHARE = { full: '100%', half: '50%', third: '33.3333%', quarter: '25%' };
 export default function StatTile({
   label = 'Sign-ups',
   value = '1,284',
-  share = 'third',
+  share = 'full',
   hasStartLine = false,
   hasTopLine = false,
   emptyText = 'No reading yet',

@@ -17,9 +17,9 @@ const COLOR = {
 export default function StatTiles({
   scheme = 'light',
   children = [
-    <StatTile key="1" scheme={scheme} />,
-    <StatTile key="2" scheme={scheme} hasStartLine label="Orders" value="312" delta={<StatDelta scheme={scheme} change="4%" direction="down" />} />,
-    <StatTile key="3" scheme={scheme} hasStartLine label="Refunds" value="9" delta={<StatDelta scheme={scheme} direction="flat" />} />,
+    <StatTile key="1" scheme={scheme} share="third" />,
+    <StatTile key="2" scheme={scheme} share="third" hasStartLine label="Orders" value="312" delta={<StatDelta scheme={scheme} change="4%" direction="down" />} />,
+    <StatTile key="3" scheme={scheme} share="third" hasStartLine label="Refunds" value="9" delta={<StatDelta scheme={scheme} direction="flat" />} />,
   ],
 }: {
   /** Paper only. In code this comes from the page. */

@@ -356,8 +356,8 @@
         },
         "tabs-tab": {
           "id": "Ca1Z",
-          "hash": "e2b9f43cf8a1e069",
-          "commit": "2f51b7c"
+          "hash": "38d3b6ba1a3cae9c",
+          "commit": "96478bf"
         },
         "radio": {
           "id": "Ca20",
@@ -391,8 +391,8 @@
         },
         "image-edit": {
           "id": "Ca26",
-          "hash": "5d4c8adeb543a778",
-          "commit": "1fb059f"
+          "hash": "7afe313e9db981dd",
+          "commit": "96478bf"
         }
       }
     }

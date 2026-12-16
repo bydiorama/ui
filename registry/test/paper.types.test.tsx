@@ -649,7 +649,7 @@ export type Checks = [
       StatTileProps,
       HTMLAttributes<HTMLDivElement>,
       ComponentProps<typeof PaperStatTile>,
-      { omitted: "ref"; retyped: "delta" | "trend"; fromParent: "share" | "hasStartLine" | "hasTopLine" }
+      { omitted: "ref"; retyped: "delta" | "trend"; fromParent: "share" | "hasStartLine" | "hasTopLine" | "isTrendUnder" }
     >
   >,
   Nothing<Undeclared<object, object, ComponentProps<typeof PaperStatTiles>, object>>,

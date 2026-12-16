@@ -137,7 +137,7 @@ describe.each(SCHEMES)("Stat tiles in %s", (scheme) => {
     Array.from({ length: n }, (_, i) => (
       <StatTiles.Tile key={i} label={["Sign-ups", "Orders", "Refunds", "Reviews"][i]!} value={["1,284", "312", "9", "48"][i]!} delta={DELTAS[i]![0]} {...(i === 0 ? { trend } : {})} />
     ));
-  const paperTiles = (n: number, share: "full" | "half" | "third" | "quarter", perRow: number) =>
+  const paperTiles = (n: number, share: "full" | "half" | "third" | "quarter", perRow: number, isTrendUnder = false) =>
     Array.from({ length: n }, (_, i) => (
       <PaperStatTile
         key={i}
@@ -145,6 +145,7 @@ describe.each(SCHEMES)("Stat tiles in %s", (scheme) => {
         share={share === "third" || share === "quarter" || share === "full" ? share : n === 3 && i === 2 ? "full" : "half"}
         hasStartLine={i % perRow !== 0}
         hasTopLine={i >= perRow}
+        isTrendUnder={isTrendUnder}
         label={["Sign-ups", "Orders", "Refunds", "Reviews"][i]!}
         value={["1,284", "312", "9", "48"][i]!}
         delta={<PaperStatDelta scheme={scheme} {...DELTAS[i]![1]} />}
@@ -152,10 +153,10 @@ describe.each(SCHEMES)("Stat tiles in %s", (scheme) => {
       />
     ));
 
-  test.each([[1, 600, "full", 1], [2, 640, "half", 2], [3, 900, "third", 3], [3, 640, "half", 2], [4, 1200, "quarter", 4], [4, 700, "half", 2]] as const)("%i tiles in %ipx", async (n, width, share, perRow) => {
+  test.each([[1, 600, "full", 1], [2, 640, "half", 2], [3, 900, "third", 3], [3, 640, "half", 2], [4, 1200, "quarter", 4], [4, 700, "half", 2], [4, 343, "half", 2]] as const)("%i tiles in %ipx", async (n, width, share, perRow) => {
     await compareCases(
       scheme,
-      [{ name: `${n} in ${width}`, real: wide(<StatTiles>{tiles(n)}</StatTiles>, width), paper: wide(<PaperStatTiles scheme={scheme}>{paperTiles(n, share, perRow)}</PaperStatTiles>, width) }],
+      [{ name: `${n} in ${width}`, real: wide(<StatTiles>{tiles(n)}</StatTiles>, width), paper: wide(<PaperStatTiles scheme={scheme}>{paperTiles(n, share, perRow, width / perRow < 268)}</PaperStatTiles>, width) }],
       40,
     );
   });

@@ -41,6 +41,7 @@ export default function StatTile({
   share = 'full',
   hasStartLine = false,
   hasTopLine = false,
+  isTrendUnder = false,
   emptyText = 'No reading yet',
   isLoading = false,
   scheme = 'light',
@@ -56,6 +57,8 @@ export default function StatTile({
   hasStartLine?: boolean;
   /** Set it on every tile under another row. Code does it. */
   hasTopLine?: boolean;
+  /** Set it on a tile narrower than 268px. Code does it. */
+  isTrendUnder?: boolean;
   /** Only with no value. */
   emptyText?: string;
   isLoading?: boolean;
@@ -75,7 +78,8 @@ export default function StatTile({
       style={{
         display: 'flex',
         flexShrink: 0,
-        alignItems: 'flex-end',
+        flexDirection: isTrendUnder ? 'column' : 'row',
+        alignItems: isTrendUnder ? 'flex-start' : 'flex-end',
         boxSizing: 'border-box',
         width: SHARE[share],
         gap: 'var(--ui-space-lg)',
@@ -88,7 +92,7 @@ export default function StatTile({
         borderLeftWidth: hasStartLine ? 1 : 0,
       }}
     >
-      <div layer-name="Reading" style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexShrink: 1, flexBasis: 0, alignSelf: 'flex-start', minWidth: 0, gap: 'var(--ui-space-xs)' }}>
+      <div layer-name="Reading" style={{ display: 'flex', flexDirection: 'column', ...(isTrendUnder ? { width: '100%' } : { flexGrow: 1, flexShrink: 1, flexBasis: 0 }), alignSelf: 'flex-start', minWidth: 0, gap: 'var(--ui-space-xs)' }}>
         <span layer-name="Label" style={{ ...FOOTNOTE, color: c.muted }}>
           {label}
         </span>

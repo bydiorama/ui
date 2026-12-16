@@ -49,6 +49,11 @@ test("a media colour needs no dark twin, because it has one value", () => {
   assert.deepEqual(lintWith("const COLOR =", "const OVER_MEDIA = { ink: 'var(--ui-text-on-media)', fill: 'var(--ui-bg-media)' };\nconst COLOR ="), []);
 });
 
+test("a typed colour passes where its line says it is data", () => {
+  assert.deepEqual(lintWith("const COLOR =", "const RED = '#FF0000'; // data: where the hue starts\nconst COLOR ="), []);
+  assert.match(lintWith("const COLOR =", "const RED = '#FF0000'; // data:\nconst COLOR =")[0], /use a token/);
+});
+
 test("markup inside a data URL is not a layer", () => {
   assert.deepEqual(lintWith("const COLOR =", "const PICTURE = 'data:image/svg+xml,' + encodeURIComponent('<svg width=\"9\"><g/></svg>');\nconst COLOR ="), []);
 });

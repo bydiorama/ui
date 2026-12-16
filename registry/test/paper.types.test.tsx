@@ -13,7 +13,7 @@
  * Defaults are not types. `paper.browser.test.tsx` renders each component with
  * no optional props beside its Paper source with none.
  */
-import type { AnchorHTMLAttributes, Attributes, ButtonHTMLAttributes, ComponentProps, HTMLAttributes, InputHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, Attributes, ButtonHTMLAttributes, ComponentProps, HTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 import type { AccordionItemProps, AccordionProps, AccordionTriggerProps } from "@/ui/accordion/accordion.tsx";
 import type { AvatarGroupProps, AvatarIntent, AvatarProps } from "@/ui/avatar/avatar.tsx";
@@ -22,6 +22,8 @@ import type { BannerActionProps, BannerProps } from "@/ui/banner/banner.tsx";
 import type { ButtonProps, ButtonShape } from "@/ui/button/button.tsx";
 import type { CalendarProps } from "@/ui/calendar/calendar.tsx";
 import type { CardSortingItemProps } from "@/ui/card-sorting/card-sorting.tsx";
+import type { ColorPickerProps } from "@/ui/color-picker/color-picker.tsx";
+import type { ComboboxActionProps, ComboboxProps } from "@/ui/combobox/combobox.tsx";
 import type { CardHeaderProps, CardProps } from "@/ui/card/card.tsx";
 import type { CheckboxProps } from "@/ui/checkbox/checkbox.tsx";
 import type { DrawerContentProps } from "@/ui/drawer/drawer.tsx";
@@ -30,11 +32,14 @@ import type { EmptyStateProps } from "@/ui/empty-state/empty-state.tsx";
 import type { HeaderItemProps, HeaderProps } from "@/ui/header/header.tsx";
 import type { ImageOverlayProps } from "@/ui/image-overlay/image-overlay.tsx";
 import type { ImageUploadAddProps, ImageUploadFileProps, ImageUploadProps } from "@/ui/image-upload/image-upload.tsx";
+import type { InputProps } from "@/ui/input/input.tsx";
 import type { MenuContentProps, MenuGroupProps, MenuItemProps, MenuSeparatorProps, MenuSubTriggerProps } from "@/ui/menu/menu.tsx";
 import type { MeterIntent, MeterProps } from "@/ui/meter/meter.tsx";
 import type { ModalContentProps } from "@/ui/modal/modal.tsx";
 import type { NavRailItemProps, NavRailProps } from "@/ui/nav-rail/nav-rail.tsx";
 import type { MultiselectProps } from "@/ui/multiselect/multiselect.tsx";
+import type { SelectProps } from "@/ui/select/select.tsx";
+import type { TextareaProps } from "@/ui/textarea/textarea.tsx";
 import type { PopoverContentProps, PopoverListProps, PopoverRowProps } from "@/ui/popover/popover.tsx";
 import type { ProgressProps, ProgressVariant } from "@/ui/progress/progress.tsx";
 import type { SheetContentProps } from "@/ui/sheet/sheet.tsx";
@@ -101,6 +106,18 @@ import type PaperSkeleton from "../ui/skeleton/skeleton.paper.tsx";
 import type PaperSwitch from "../ui/switch/switch.paper.tsx";
 import type PaperMultiselectOption from "../ui/multiselect/multiselect-option.paper.tsx";
 import type PaperMultiselect from "../ui/multiselect/multiselect.paper.tsx";
+import type PaperColorPickerArea from "../ui/color-picker/color-picker-area.paper.tsx";
+import type PaperColorPickerSwatch from "../ui/color-picker/color-picker-swatch.paper.tsx";
+import type PaperColorPickerTrack from "../ui/color-picker/color-picker-track.paper.tsx";
+import type PaperColorPicker from "../ui/color-picker/color-picker.paper.tsx";
+import type PaperComboboxAction from "../ui/combobox/combobox-action.paper.tsx";
+import type PaperComboboxGroup from "../ui/combobox/combobox-group.paper.tsx";
+import type PaperComboboxOption from "../ui/combobox/combobox-option.paper.tsx";
+import type PaperCombobox from "../ui/combobox/combobox.paper.tsx";
+import type PaperInput from "../ui/input/input.paper.tsx";
+import type PaperSelectOption from "../ui/select/select-option.paper.tsx";
+import type PaperSelect from "../ui/select/select.paper.tsx";
+import type PaperTextarea from "../ui/textarea/textarea.paper.tsx";
 import type PaperTabsList from "../ui/tabs/tabs-list.paper.tsx";
 import type PaperTab from "../ui/tabs/tabs-tab.paper.tsx";
 import type PaperThumbnailGroup from "../ui/thumbnail/thumbnail-group.paper.tsx";
@@ -122,7 +139,7 @@ interface Differences {
   retyped?: string;
   /** Values the component reads from its parent, which a Paper component cannot. */
   fromParent?: string;
-  /** Content that code passes to a part, and a Paper component takes itself. */
+  /** Content that code passes to a part, or reads off one, and a Paper component takes itself. */
   fromPart?: string;
 }
 type Listed<D, K extends keyof Differences> = K extends unknown ? (D extends Record<K, infer Names> ? Names : never) : never;
@@ -342,7 +359,7 @@ export type Checks = [
   Nothing<Undeclared<SidebarHeadingProps, HTMLAttributes<HTMLParagraphElement>, ComponentProps<typeof PaperSidebarHeading>, object>>,
   // An input's own attributes, which are what a designer fills in here.
   Nothing<
-    Undeclared<SidebarSearchProps & Pick<InputHTMLAttributes<HTMLInputElement>, "value" | "placeholder">, Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "placeholder">, ComponentProps<typeof PaperSidebarSearch>, { omitted: "label" | "ref"; retyped: "value" }>
+    Undeclared<SidebarSearchProps & Pick<InputHTMLAttributes<HTMLInputElement>, "value" | "placeholder">, Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "placeholder" | "size">, ComponentProps<typeof PaperSidebarSearch>, { omitted: "label" | "ref"; retyped: "value" }>
   >,
   Nothing<Undeclared<SidebarProfileProps, HTMLAttributes<HTMLButtonElement>, ComponentProps<typeof PaperSidebarProfile>, { omitted: "layer" }>>,
   Nothing<Undeclared<SidebarLayerProps, Omit<HTMLAttributes<HTMLDivElement>, "title">, ComponentProps<typeof PaperSidebarLayer>, { omitted: "backLabel" }>>,
@@ -423,4 +440,71 @@ export type Checks = [
   Nothing<Undeclared<ImageUploadFileProps, HTMLAttributes<HTMLDivElement>, ComponentProps<typeof PaperImageUploadFile>, { omitted: "onCancel"; retyped: "icon" }>>,
   Nothing<Undeclared<ImageUploadAddProps, HTMLAttributes<HTMLButtonElement>, ComponentProps<typeof PaperImageUploadAdd>, { omitted: "label" }>>,
   Nothing<Undeclared<object, object, ComponentProps<typeof PaperImageUploadGrid>, object>>,
+
+  // A field's value and placeholder are the element's own, and Paper draws them.
+  Nothing<
+    Undeclared<
+      InputProps,
+      Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "placeholder" | "size">,
+      ComponentProps<typeof PaperInput>,
+      { omitted: "onValueChange"; retyped: "value" | "shape"; fromPart: "hasEndButton" }
+    >
+  >,
+  Nothing<
+    Undeclared<
+      TextareaProps,
+      Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "placeholder" | "rows">,
+      ComponentProps<typeof PaperTextarea>,
+      { omitted: "onValueChange" | "isResizable"; retyped: "value" }
+    >
+  >,
+  Nothing<
+    Undeclared<SelectProps, object, ComponentProps<typeof PaperSelect>, { omitted: "defaultValue" | "onValueChange" | "container" | "className"; retyped: "items" }>
+  >,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperSelectOption>, { fromParent: "description" | "isSelected" | "isDisabled" }>>,
+
+  // The options are layers in Paper, so the list and what searches it stay in code.
+  Nothing<
+    Undeclared<
+      ComboboxProps,
+      object,
+      ComponentProps<typeof PaperCombobox>,
+      {
+        omitted:
+          | "items"
+          | "value"
+          | "defaultValue"
+          | "onValueChange"
+          | "defaultInputValue"
+          | "onInputValueChange"
+          | "onSubmitAction"
+          | "onSubmitText"
+          | "filter"
+          | "onRetryAction"
+          | "onRetry"
+          | "resultsMessage"
+          | "triggerLabel"
+          | "clearLabel"
+          | "linkRender"
+          | "container"
+          | "className";
+        retyped: "emptyMessage";
+      }
+    >
+  >,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperComboboxOption>, { fromParent: "isSelected" | "isDisabled" | "isLink" }>>,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperComboboxGroup>, { fromParent: "label" }>>,
+  Nothing<Undeclared<ComboboxActionProps, object, ComponentProps<typeof PaperComboboxAction>, { omitted: "onAction" }>>,
+
+  Nothing<
+    Undeclared<
+      ColorPickerProps,
+      object,
+      ComponentProps<typeof PaperColorPicker>,
+      { omitted: "defaultValue" | "onValueChange" | "defaultIsOpen" | "onOpenChange" | "container" | "className"; retyped: "swatches" }
+    >
+  >,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperColorPickerArea>, { fromParent: "value" }>>,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperColorPickerTrack>, { fromParent: "value" | "kind" }>>,
+  Nothing<Undeclared<object, object, ComponentProps<typeof PaperColorPickerSwatch>, { fromParent: "value" | "isSelected" }>>,
 ];

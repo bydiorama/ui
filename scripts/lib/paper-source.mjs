@@ -50,7 +50,7 @@ function splitTop(text, separator) {
 /** Style and SVG names that draw a line. Paper drops the whole line when its width is a token. */
 const EDGE = /\b(border(?:Top|Right|Bottom|Left|Block|Inline)?(?:Width)?|outline(?:Width|Offset)?|boxShadow|strokeWidth)\s*[:=]/g;
 const SLOT = /^JSX\.Element(\[\])?$/;
-const VALUE_TYPE = /^(?:string|number|boolean|(?:\|?\s*(?:'[^']*'|\d+)\s*)+)$/;
+const VALUE_TYPE = /^(?:string(?:\[\])?|number|boolean|(?:\|?\s*(?:'[^']*'|\d+)\s*)+)$/;
 
 /**
  * What Paper would refuse or draw wrong, as messages.
@@ -71,7 +71,9 @@ export function lintPaperSource(text, tokenType) {
   ban(/\buse[A-Z]\w*\s*\(/, "Paper has no hooks; pass it as a prop");
   ban(/\blight-dark\(/, "Paper always draws its light side; use a --ui-dark-* token and the scheme prop");
   ban(/['"]--[\w-]+['"]\s*:/, "a variable set on an element does not reach its children in Paper");
-  ban(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/, "a typed colour; use a token");
+  // A colour picker's colours are what it edits, not its paint. Such a line says so: `// data: the hue's own colour`.
+  const typed = stripComments(text.split("\n").filter((line) => !/\/\/ data: \S/.test(line)).join("\n")).match(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/);
+  if (typed) errors.push(`${typed[0]}: a typed colour; use a token`);
   ban(/`/, "build no strings from templates; Paper reads token names from whole strings");
 
   for (const line of code.match(/^import .*$/gm) ?? []) {

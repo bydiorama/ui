@@ -36,8 +36,8 @@
         },
         "meter": {
           "id": "Ca7",
-          "hash": "a0accfcf3715f7ba",
-          "commit": "8f68d0e"
+          "hash": "6a0012a45e094a92",
+          "commit": "103c8dd"
         },
         "avatar": {
           "id": "Ca8",
@@ -246,8 +246,8 @@
         },
         "calendar": {
           "id": "Ca1D",
-          "hash": "3bd8af1cab53e172",
-          "commit": "22358d3"
+          "hash": "6ebfecf37109cd22",
+          "commit": "103c8dd"
         },
         "card-sorting-item": {
           "id": "Ca1E",
@@ -271,13 +271,13 @@
         },
         "multiselect-option": {
           "id": "Ca1I",
-          "hash": "92642ed27983a2f9",
-          "commit": "521f975"
+          "hash": "afd04ae5f84e8d2a",
+          "commit": "103c8dd"
         },
         "date-picker": {
           "id": "Ca1J",
-          "hash": "b741c8c84122681c",
-          "commit": "521f975"
+          "hash": "5d4ec2df9280ffeb",
+          "commit": "103c8dd"
         },
         "card-sorting": {
           "id": "Ca1K",
@@ -336,8 +336,8 @@
         },
         "select": {
           "id": "Ca1V",
-          "hash": "2d2baf9d1b5033f9",
-          "commit": "6da177b"
+          "hash": "4aa5df8e8f7b0f27",
+          "commit": "103c8dd"
         },
         "combobox-group": {
           "id": "Ca1W",
@@ -351,8 +351,8 @@
         },
         "color-picker": {
           "id": "Ca1Y",
-          "hash": "e54eefdd6817ec94",
-          "commit": "6da177b"
+          "hash": "5aae79958140a9b3",
+          "commit": "103c8dd"
         }
       }
     }

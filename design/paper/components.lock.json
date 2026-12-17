@@ -431,8 +431,8 @@
         },
         "chat-widget-rail": {
           "id": "Ca2E",
-          "hash": "3b53a7589739a5c2",
-          "commit": "a93a03e"
+          "hash": "6babe997cd55f975",
+          "commit": "db2cc81"
         },
         "chat-widget-caption": {
           "id": "Ca2F",
@@ -456,8 +456,8 @@
         },
         "chat-composer": {
           "id": "Ca2J",
-          "hash": "d1261a20f405316e",
-          "commit": "a93a03e"
+          "hash": "b457d43dd177a429",
+          "commit": "db2cc81"
         },
         "chat-run-dock-run": {
           "id": "Ca2K",

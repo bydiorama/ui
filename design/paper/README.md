@@ -40,7 +40,10 @@ for, what it is not for, and the ink that goes on it or the fill it goes on
 (`COLOUR_ROLES`); a type role or size token says what it is for (`TYPE_ROLE_USE`,
 `SIZE_USE`), all in `packages/tokens/src/roles.ts`. Last written 2026-12-03,
 token hash `8d0541df`. A model reads descriptions only through `get_tokens`, not
-`get_basic_info`. The library file's descriptions are unchanged.
+`get_basic_info`. The library file's descriptions were brought into line on
+2026-12-18: the 172 that code describes now carry its text, token hash
+`b69ad915`. 25 that code does not describe (scrim, selection, dialog and nav
+widths, the stack, inline and inset aliases) keep the text written in Paper.
 
 A file outside the library, such as a site or a product, is a consumer file: it
 copies the baseline tokens in and does not edit them. Values still flow repo →

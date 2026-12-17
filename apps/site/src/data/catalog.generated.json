@@ -1,5 +1,5 @@
 {
-  "sourceHash": "7c693d19e6ff308378ebdf45bb4a6b1d111f1aa66196d62bbea2a2a626d0f55e",
+  "sourceHash": "d962ff3cb8e068b598557496adc8fe6a29f385a894486866bf5c6d9864928f14",
   "categories": [
     "Actions",
     "Forms",
@@ -6322,7 +6322,7 @@
           {
             "part": "attachments",
             "slot": "chat-composer-attachments",
-            "notes": "The tray, ABOVE the frame — a Thumbnail.Group or the file chips beside it. It scrolls horizontally rather than growing the composer; the pill stays a pill however many files are attached."
+            "notes": "The tray, ABOVE the frame — a Thumbnail.Group or the file chips beside it. It scrolls horizontally rather than growing the composer; the pill stays a pill however many files are attached. It reaches 4px past the attachments on every side (an inset taken back by a negative margin), so a remove button's focus ring is not clipped."
           },
           {
             "part": "frame",
@@ -6714,6 +6714,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-17-chat-composer-tray-keeps-the-focus-ring",
+          "date": "2026-12-17",
+          "item": "chat-composer",
+          "kind": "fix",
+          "summary": "ChatComposer's attachment tray no longer clips a focus ring, such as a remove button's. The tray has 4px of room inside its scroll area on every side, taken back by a negative margin, so the attachments stay where they were.",
+          "affects": [
+            "slot:chat-composer-attachments"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-geometry-contracts-beside-components",
@@ -10685,7 +10696,7 @@
           {
             "part": "rail",
             "slot": "chat-widget-rail",
-            "notes": "The carousel's frame strip, a <ul> of Thumbnails so a screen reader is given the count. Named by a required `label`."
+            "notes": "The carousel's frame strip, a <ul> of Thumbnails so a screen reader is given the count. Named by a required `label`. It scrolls, and reaches 4px past its frames on every side (an inset taken back by a negative margin), so a frame's focus ring is not clipped."
           },
           {
             "part": "caption",
@@ -10880,6 +10891,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-17-chat-widget-rail-keeps-the-focus-ring",
+          "date": "2026-12-17",
+          "item": "chat-widget",
+          "kind": "fix",
+          "summary": "ChatWidget.Rail no longer clips a frame's focus ring. The rail has 4px of room inside its scroll area on every side, taken back by a negative margin, so the frames stay where they were.",
+          "affects": [
+            "slot:chat-widget-rail"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-geometry-contracts-beside-components",

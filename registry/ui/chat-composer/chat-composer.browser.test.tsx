@@ -523,6 +523,43 @@ describe("ChatComposer field sizing", () => {
   });
 });
 
+describe("ChatComposer attachment tray", () => {
+  test("the tray leaves a focus ring room on every side, and the attachments stay over the frame's edge", async () => {
+    const { container, frame, q } = mount(
+      <div style={{ width: "360px" }}>
+        <ChatComposer
+          {...BASE}
+          attachments={Array.from({ length: 10 }, (_, i) => (
+            <button key={i} type="button" className="block size-12 shrink-0">
+              File {i + 1}
+            </button>
+          ))}
+        />
+      </div>,
+      "light",
+    );
+    const tray = q<HTMLElement>("chat-composer-attachments")!;
+    const files = [...tray.querySelectorAll<HTMLElement>("button")];
+    const style = getComputedStyle(container);
+    const reach =
+      parseFloat(style.getPropertyValue("--ui-focus-ring-offset")) + parseFloat(style.getPropertyValue("--ui-focus-ring-width"));
+    expect(reach).toBeGreaterThan(0);
+
+    expect(tray.scrollWidth).toBeGreaterThan(tray.clientWidth);
+    const port = tray.getBoundingClientRect();
+    const first = files[0]!.getBoundingClientRect();
+    expect(first.left - port.left).toBeGreaterThanOrEqual(reach);
+    expect(first.top - port.top).toBeGreaterThanOrEqual(reach);
+    expect(port.top + tray.clientHeight - first.bottom).toBeGreaterThanOrEqual(reach);
+    // The inset is taken back: the first file starts at the frame's edge.
+    expect(first.left).toBe(frame.getBoundingClientRect().left);
+
+    act(() => files.at(-1)!.focus());
+    const last = files.at(-1)!.getBoundingClientRect();
+    expect(port.left + tray.clientWidth - last.right).toBeGreaterThanOrEqual(reach);
+  });
+});
+
 describe("ChatComposer states", () => {
   test("focus paints the ring on the frame, not on the field", async () => {
     const { frame, textarea } = mount(<ChatComposer {...BASE} />);

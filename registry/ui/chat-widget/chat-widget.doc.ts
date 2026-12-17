@@ -15,7 +15,7 @@ export const chatWidgetDoc = {
     { part: "fade", slot: "chat-widget-fade", notes: "A 48px gradient from the container's own fill to transparent, drawn ONLY while the body scrolls. `from-elevated to-transparent` — two stops the theme already has, which is the answer to the sheet's Conflict: it is not a colour, so no token can express it." },
     { part: "media", slot: "chat-widget-media", notes: "The stage: radius-md inside the container's radius-lg, which is concentric by construction (16 outer − 8 inset = 8 inner). bg-media-floor while empty, overflow-clip, a fixed ratio from AspectRatio's own six." },
     { part: "overlay", slot: "chat-widget-media-overlay", notes: "Slot: controls floating in the stage's trailing bottom corner — the sheet's paging arrows and frame counter." },
-    { part: "rail", slot: "chat-widget-rail", notes: "The carousel's frame strip, a <ul> of Thumbnails so a screen reader is given the count. Named by a required `label`." },
+    { part: "rail", slot: "chat-widget-rail", notes: "The carousel's frame strip, a <ul> of Thumbnails so a screen reader is given the count. Named by a required `label`. It scrolls, and reaches 4px past its frames on every side (an inset taken back by a negative margin), so a frame's focus ring is not clipped." },
     { part: "caption", slot: "chat-widget-caption", notes: "The provenance line between media and bar — caption size in text-ink-muted." },
     { part: "actions", slot: "chat-widget-actions", notes: "The bar, in both families with the verbs swapped. Leading verbs are Button secondary·md; the `end` slot takes the trailing Button ghost·md icon buttons. Pushed apart by a spacer, not by justify-between, so a bar with one verb still puts its icons on the trailing edge." },
   ],

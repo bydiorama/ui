@@ -9,7 +9,7 @@ export const chatComposerDoc = {
 
   anatomy: [
     { part: "root", slot: "chat-composer", notes: "Column, gap-sm. Carries className and data-layout (inline | stacked) so a consumer or a test can read which arrangement won without inspecting classes." },
-    { part: "attachments", slot: "chat-composer-attachments", notes: "The tray, ABOVE the frame — a Thumbnail.Group or the file chips beside it. It scrolls horizontally rather than growing the composer; the pill stays a pill however many files are attached." },
+    { part: "attachments", slot: "chat-composer-attachments", notes: "The tray, ABOVE the frame — a Thumbnail.Group or the file chips beside it. It scrolls horizontally rather than growing the composer; the pill stays a pill however many files are attached. It reaches 4px past the attachments on every side (an inset taken back by a negative margin), so a remove button's focus ring is not clipped." },
     { part: "frame", slot: "chat-composer-frame", notes: "bg-field on a 1.5px border-subtle hairline (1 device pixel at DPR 1). radius-full while inline, radius-xl while stacked. p-md, gap-sm, and NO declared height — 12 + 32 + 12 is the sheet's 56px compact height, and a height would be a second author of the inset." },
     { part: "start", slot: "chat-composer-start", notes: "The leading control slot — the sheet's Add button, Button ghost · md · full with a Plus glyph, opening the attach menu." },
     { part: "text", slot: "chat-composer-text", notes: "The text region. Flexes inline; spans the frame with the sheet's px-sm py-xs inset while stacked, via order-first rather than a different tree. Inline with no startAction it takes ps-sm, so the first letter sits 20 in (12 + 8) and clears the capsule's round end rather than crowding it." },

@@ -180,7 +180,7 @@ export default function ChatComposer({
   return (
     <div layer-name="Chat composer" style={{ display: 'flex', flexDirection: 'column', boxSizing: 'border-box', width: '100%', gap: 'var(--ui-space-sm)' }}>
       {attachments && (
-        <div layer-name="Attachments" style={{ display: 'flex', alignItems: 'center', minWidth: 0, gap: 'var(--ui-space-xs)', overflow: 'hidden' }}>
+        <div layer-name="Attachments" style={{ display: 'flex', alignItems: 'center', minWidth: 0, margin: -4, padding: 4, gap: 'var(--ui-space-xs)', overflow: 'hidden' }}>
           {attachments}
         </div>
       )}

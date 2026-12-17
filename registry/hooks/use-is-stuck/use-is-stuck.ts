@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 
 /**
- * Is a `position: sticky` element currently parked at its offset?
+ * Is a `position: sticky` element currently parked at its offset, with the
+ * page scrolled under it?
  *
  * The question every pinned bar asks in order to change appearance once the
  * page has moved under it — a shadow, a translucent ground, the `Fade` that
@@ -23,6 +24,13 @@ import { useEffect, useState } from "react";
  * margin an element pinned at `top: 0` is still 100% visible and the observer
  * never fires; without the threshold it fires when the element leaves the
  * screen entirely, which for a pinned bar is never.
+ *
+ * THE SECOND HALF OF THE QUESTION. A bar that starts its page is flush with its
+ * parking line before anyone scrolls, and the observer cannot tell that from a
+ * bar parked mid-page: the rects are the same, and they do not change as the
+ * page moves, so it never fires again. So while the element is parked, and only
+ * then, a passive listener compares the scroller's position with zero. That
+ * reads no rect, and React drops an answer that did not change.
  *
  * No sentinel node. An earlier draft of Header's copy of this put a
  * zero-height span before the bar, which works and adds a node to the banner
@@ -44,6 +52,11 @@ export function useIsStuck(node: HTMLElement | null, offset = 0): boolean {
     // moment it stops being observed. (Resetting in the effect body worked
     // too, but trips `react-hooks/set-state-in-effect`.)
     if (!node || typeof IntersectionObserver === "undefined") return;
+
+    const root = scrollParent(node);
+    const scroller = root ?? document.scrollingElement;
+    const source = root ?? document;
+    const answer = () => setIsStuck((scroller?.scrollTop ?? 0) > 0);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -68,7 +81,13 @@ export function useIsStuck(node: HTMLElement | null, offset = 0): boolean {
         const box = entry.boundingClientRect;
         const isRendered = box.width > 0 || box.height > 0;
 
-        setIsStuck(isRendered && entry.intersectionRatio < 1);
+        source.removeEventListener("scroll", answer);
+        if (isRendered && entry.intersectionRatio < 1) {
+          source.addEventListener("scroll", answer, { passive: true });
+          answer();
+        } else {
+          setIsStuck(false);
+        }
       },
       {
         // THE ROOT IS THE SCROLL CONTAINER, NOT THE VIEWPORT, and leaving
@@ -77,7 +96,7 @@ export function useIsStuck(node: HTMLElement | null, offset = 0): boolean {
         // viewport-rooted observer watches it never move and the state never
         // flips — while the identical code works on a page that scrolls as a
         // whole.
-        root: scrollParent(node),
+        root,
         threshold: [1],
         rootMargin: `${-(offset + 1)}px 0px 0px 0px`,
       },
@@ -86,6 +105,7 @@ export function useIsStuck(node: HTMLElement | null, offset = 0): boolean {
     observer.observe(node);
     return () => {
       observer.disconnect();
+      source.removeEventListener("scroll", answer);
       // Setting the value it already holds is free: React bails out on an
       // unchanged state, so this cannot loop.
       setIsStuck(false);

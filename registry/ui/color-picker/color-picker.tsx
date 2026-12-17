@@ -14,6 +14,7 @@ import {
 } from "react";
 
 import { cn } from "@/lib/cn";
+import { fieldLane } from "@/lib/field-lane";
 import { motionMicro } from "@/lib/motion";
 import { Button } from "@/ui/button";
 import { IconSwap } from "@/ui/icon-swap";
@@ -373,6 +374,9 @@ export function ColorPicker({
   );
 
   const field = FIELD[size];
+  // The field's messages start where its value does (lib/field-lane). The
+  // swatch is a button with no text to line up with.
+  const lane = variant === "field" ? fieldLane(size) : "px-sm";
 
   return (
     <BasePopover.Root
@@ -394,7 +398,7 @@ export function ColorPicker({
             "text-field-label font-body text-ink-secondary",
             // The swatch variant has no visible text; its label is the
             // trigger's aria-label, so the visible one would be a duplicate.
-            isLabelHidden || variant === "swatch" ? "sr-only" : "px-sm",
+            isLabelHidden || variant === "swatch" ? "sr-only" : lane,
           )}
         >
           {label}
@@ -434,11 +438,14 @@ export function ColorPicker({
                 field.control,
                 "border-hairline bg-field border-edge-subtle font-body text-ink-primary",
                 "transition-[border-color,box-shadow]", motionMicro,
-                "enabled:hover:border-edge-default enabled:cursor-pointer",
-                // Open holds the hover edge, as Combobox's does.
-                "data-[popup-open]:border-edge-default",
+                "enabled:cursor-pointer",
+                // One or the other: a hover edge outranks a plain one, so an
+                // invalid field would lose its red under the pointer. Open
+                // holds the hover edge, as Combobox's does.
+                invalid
+                  ? "border-danger"
+                  : "enabled:hover:border-edge-default data-[popup-open]:border-edge-default",
                 "[&_svg]:size-4 [&_svg]:shrink-0",
-                invalid && "border-danger data-[popup-open]:border-danger",
                 "focus-visible:border-edge-focus focus-visible:shadow-(--ui-focus-ring) focus-visible:forced-colors:outline focus-visible:forced-colors:outline-focus focus-visible:outline-none",
                 "disabled:cursor-not-allowed disabled:bg-field-disabled disabled:text-ink-disabled",
               ),
@@ -452,7 +459,7 @@ export function ColorPicker({
             >
               {display ?? <span className="font-regular tracking-normal text-ink-placeholder">{placeholder}</span>}
             </span>
-            <span data-slot="color-picker-icon" className={cn("shrink-0", isDisabled ? "text-ink-disabled" : "text-ink-muted")}>
+            <span data-slot="color-picker-icon" className={cn("flex shrink-0", isDisabled ? "text-ink-disabled" : "text-ink-muted")}>
               <IconSwap icons={OPEN_GLYPHS} show={open ? "open" : "closed"} />
             </span>
           </BasePopover.Trigger>
@@ -646,12 +653,12 @@ export function ColorPicker({
         </BasePopover.Portal>
 
         {errorText && (
-          <p data-slot="color-picker-error" id={errorId} className="px-sm text-caption font-body text-danger">
+          <p data-slot="color-picker-error" id={errorId} className={cn(lane, "text-caption font-body text-danger")}>
             {errorText}
           </p>
         )}
         {helperText && (
-          <p data-slot="color-picker-helper" id={helperId} className="px-sm text-caption font-body text-ink-muted">
+          <p data-slot="color-picker-helper" id={helperId} className={cn(lane, "text-caption font-body text-ink-muted")}>
             {helperText}
           </p>
         )}

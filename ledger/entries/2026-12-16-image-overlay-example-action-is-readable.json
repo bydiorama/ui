@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-image-overlay-example-action-is-readable",
+  "date": "2026-12-16",
+  "item": "image-overlay",
+  "kind": "fix",
+  "summary": "The doc's example puts a primary Button on the overlay. The secondary it showed has dark ink, which cannot be read on the veil. The component is unchanged.",
+  "affects": [
+    "docs:example"
+  ]
+}

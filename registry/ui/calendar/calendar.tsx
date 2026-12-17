@@ -580,9 +580,13 @@ function OptionList({ id, slot, label, columns, options, onSelect, onDismiss }: 
       data-slot={`${slot}-list`}
       onKeyDown={onKeyDown}
       className={cn(
-        "grid content-start gap-sm overflow-y-auto rounded-sm",
-        // Exactly the day grid's height, so the card does not resize.
-        "h-(--ui-calendar-view-height)",
+        "grid content-start gap-sm overflow-y-auto",
+        // A scroller clips, and today's outline and the focus ring are drawn
+        // outside their cell. The inset gives them room and the equal negative
+        // margin takes it back, so the cells and the card stay where they were.
+        "-m-xs scroll-py-xs p-xs",
+        // Exactly the day grid's height, plus that inset above and below.
+        "h-[calc(var(--ui-calendar-view-height)+2*var(--ui-space-xs))]",
         columns === 1 ? "grid-cols-1" : "grid-cols-3",
       )}
     >

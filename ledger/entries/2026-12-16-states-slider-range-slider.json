@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-states-slider-range-slider",
+  "date": "2026-12-16",
+  "item": "system",
+  "kind": "decision",
+  "summary": "Slider and RangeSlider list their states in their docs (CONVENTIONS § 11): rest, hover, dragging, focus and disabled, by token, for the track, the inline bar and the pair of thumbs. No component changed.",
+  "affects": [
+    "docs:slider",
+    "docs:range-slider"
+  ]
+}

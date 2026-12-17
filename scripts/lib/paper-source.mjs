@@ -25,7 +25,8 @@ export function paperSources() {
 
 export const hashSource = (text) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
-const IMPORT = /^import (\w+) from '\.\/([\w-]+)\.paper\.tsx';$/gm;
+// From its own folder, or another component's.
+const IMPORT = /^import (\w+) from '(?:\.|\.\.\/[\w-]+)\/([\w-]+)\.paper\.tsx';$/gm;
 
 /** The other Paper sources this one renders, by name. */
 export const importsOf = (text) => [...text.matchAll(IMPORT)].map((match) => match[2]);
@@ -49,7 +50,7 @@ function splitTop(text, separator) {
 /** Style and SVG names that draw a line. Paper drops the whole line when its width is a token. */
 const EDGE = /\b(border(?:Top|Right|Bottom|Left|Block|Inline)?(?:Width)?|outline(?:Width|Offset)?|boxShadow|strokeWidth)\s*[:=]/g;
 const SLOT = /^JSX\.Element(\[\])?$/;
-const VALUE_TYPE = /^(?:string|number|boolean|(?:\|?\s*(?:'[^']*'|\d+)\s*)+)$/;
+const VALUE_TYPE = /^(?:string(?:\[\])?|number|boolean|(?:\|?\s*(?:'[^']*'|\d+)\s*)+)$/;
 
 /**
  * What Paper would refuse or draw wrong, as messages.
@@ -70,7 +71,9 @@ export function lintPaperSource(text, tokenType) {
   ban(/\buse[A-Z]\w*\s*\(/, "Paper has no hooks; pass it as a prop");
   ban(/\blight-dark\(/, "Paper always draws its light side; use a --ui-dark-* token and the scheme prop");
   ban(/['"]--[\w-]+['"]\s*:/, "a variable set on an element does not reach its children in Paper");
-  ban(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/, "a typed colour; use a token");
+  // A colour picker's colours are what it edits, not its paint. Such a line says so: `// data: the hue's own colour`.
+  const typed = stripComments(text.split("\n").filter((line) => !/\/\/ data: \S/.test(line)).join("\n")).match(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/);
+  if (typed) errors.push(`${typed[0]}: a typed colour; use a token`);
   ban(/`/, "build no strings from templates; Paper reads token names from whole strings");
 
   for (const line of code.match(/^import .*$/gm) ?? []) {
@@ -97,7 +100,21 @@ export function lintPaperSource(text, tokenType) {
       if (type && type !== "color") errors.push(`${match[1]}: ${name} is a ${type}; Paper drops a line whose width is a token`);
     }
   }
+  // Shadows are measured in pixels too, and Paper draws those.
+  for (const line of code.split("\n")) {
+    if (/gradient\(|color-mix\(/.test(line) && !/shadow/i.test(line) && /\dpx|'px'/.test(line)) {
+      errors.push(`${line.trim().slice(0, 60)}: Paper drops a gradient with stops in pixels; write them as shares, in %`);
+    }
+  }
+  for (const [, radius] of code.matchAll(/'([^'\n]*radius-[^'\n]*)'/g)) {
+    if (/\s\/\s/.test(radius)) errors.push(`${radius.slice(0, 60)}: Paper reads a slash in a radius as two radii and drops it; write * 0.5`);
+  }
+  // A shadow is mixed from a different role in each scheme, so a `shadow…:` line has no twin.
+  const shadows = code.match(/^\s*shadow\w*: '.*',$/gm)?.join("\n") ?? "";
   for (const name of colours) {
+    // The media family is the same ink in both schemes: a photograph does not flip with the page.
+    if (/^--ui-(?:bg|text-on)-media\b/.test(name)) continue;
+    if (shadows.includes(`var(${name})`) && !code.split("\n").some((line) => line.includes(`var(${name})`) && !/^\s*shadow\w*: /.test(line))) continue;
     const twin = name.startsWith("--ui-dark-") ? name.replace("--ui-dark-", "--ui-") : name.replace("--ui-", "--ui-dark-");
     if (!colours.has(twin)) errors.push(`${name}: ${twin} is never used, so one scheme draws the other's colour`);
   }
@@ -105,8 +122,9 @@ export function lintPaperSource(text, tokenType) {
   // Props, as Paper's panel reads them.
   if ((code.match(/^export\b/gm) ?? []).length !== 1) errors.push("export exactly one thing, the component");
   const signature = code.match(/^export default function \w+\(\{\n([\s\S]*?)\n\}: \{\n([\s\S]*?)\n\}\) \{$/m);
-  if (!signature) errors.push("write it as export default function Name({ … }: { … }) with the prop types inline");
-  else {
+  const hasNoProps = /^export default function \w+\(\) \{$/m.test(code);
+  if (!signature && !hasNoProps) errors.push("write it as export default function Name({ … }: { … }) with the prop types inline");
+  if (signature) {
     const values = splitTop(signature[1], ",").map((part) => ({ name: part.match(/^\w+/)?.[0], hasDefault: /^\w+\s*=/.test(part), isRest: part.startsWith("...") }));
     const types = splitTop(signature[2], ";").map((part) => part.match(/^(\w+)(\??):\s*([\s\S]+)$/)).filter(Boolean);
     if (values.some((value) => value.isRest)) errors.push("...rest: Paper takes no rest props");
@@ -117,6 +135,7 @@ export function lintPaperSource(text, tokenType) {
       const value = values.find((candidate) => candidate.name === name);
       if (!optional) errors.push(`${name}: every prop is optional in Paper`);
       if (!SLOT.test(type) && !VALUE_TYPE.test(type)) errors.push(`${name}: ${type} is not a type Paper's panel can edit`);
+      if (type === "JSX.Element[]" && new RegExp(`\\b${name}\\.\\w`).test(code)) errors.push(`${name}: Paper hands over an emptied slot as null; read (${name} ?? [])`);
       if (value && !value.hasDefault && (name === "children" || !SLOT.test(type))) {
         errors.push(`${name}: ${name === "children" ? "the main content" : "a value prop"} needs a default`);
       }
@@ -133,9 +152,9 @@ export function lintPaperSource(text, tokenType) {
 
 const SHAPES = new Set(["path", "circle", "rect", "line", "g", "polyline", "polygon", "ellipse"]);
 
-/** Opening tags in order: the tag, its attributes, and where the tag name ends. A `<` after a word is a type argument. */
+/** Opening tags in order: the tag, its attributes, and where the tag name ends. A `<` after a word is a type argument, and after a quote it is markup in a data URL. */
 function elementsOf(code) {
-  return [...code.matchAll(/(?<![\w.])<([A-Za-z]\w*)/g)].map((match) => {
+  return [...code.matchAll(/(?<![\w.'"])<([A-Za-z]\w*)/g)].map((match) => {
     const end = match.index + match[0].length;
     let depth = 0;
     let close = end;

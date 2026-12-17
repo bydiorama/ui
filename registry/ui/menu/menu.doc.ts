@@ -18,6 +18,12 @@ export const menuDoc = {
     { part: "sub trigger", slot: "menu-sub-trigger", notes: "A row that opens a nested panel beside itself, drawn from the same row recipe as menu-item. Chevron RIGHT — see needsDesign." },
   ],
 
+  states: [
+    { state: "rest", draw: "no fill, label in --ui-text-primary" },
+    { state: "highlighted", draw: "--ui-bg-hover fill, by the pointer or the arrow keys" },
+    { state: "disabled", draw: "no fill, label and icons in --ui-text-disabled" },
+  ],
+
   composition: `
 Menu                       isOpen? / defaultIsOpen? / onOpenChange? / isModal?
 ├─ Menu.Trigger render={<Button/>}

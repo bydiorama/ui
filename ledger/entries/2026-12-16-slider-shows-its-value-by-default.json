@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-slider-shows-its-value-by-default",
+  "date": "2026-12-16",
+  "item": "slider",
+  "kind": "visual",
+  "summary": "Slider shows its value beside the label by default, as RangeSlider does (#99). The inline variant always did, and is unchanged.",
+  "affects": [
+    "prop:hasValueText"
+  ],
+  "migration": {
+    "manual": "A Slider that relied on the old default now prints its value. Pass `hasValueText={false}` where the value is shown elsewhere. With `isLabelHidden` too, pass it to take the whole row away."
+  }
+}

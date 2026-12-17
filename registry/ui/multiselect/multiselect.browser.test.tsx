@@ -341,3 +341,25 @@ describe("Multiselect's panel stays inside the brand scope", () => {
     void c;
   });
 });
+
+describe("A disabled option looks disabled", () => {
+  test("its box is sunken, and the pointer does not light the row", async () => {
+    mount(<Basic defaultValue={["guidelines"]} />);
+    await openList();
+    const off = option("Brand Concept");
+    const on = option("Brand Development");
+    expect(getComputedStyle(box(off)).backgroundColor).not.toBe(getComputedStyle(box(on)).backgroundColor);
+    const rest = getComputedStyle(off).backgroundColor;
+    await userEvent.hover(off);
+    await frames(2);
+    await Promise.all(off.getAnimations().map((a) => a.finished));
+    expect(getComputedStyle(off).backgroundColor).toBe(rest);
+    await userEvent.hover(on);
+    await vi.waitFor(() => expect(getComputedStyle(on).backgroundColor).not.toBe(rest));
+    // A chosen option has a fill of its own, and lights like any other.
+    await Promise.all(on.getAnimations().map((a) => a.finished));
+    const lit = getComputedStyle(on).backgroundColor;
+    await userEvent.hover(option("Brand Guidelines"));
+    await vi.waitFor(() => expect(getComputedStyle(option("Brand Guidelines")).backgroundColor).toBe(lit));
+  });
+});

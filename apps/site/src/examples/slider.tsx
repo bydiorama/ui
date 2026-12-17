@@ -5,7 +5,6 @@ export function Example() {
     <Slider
       label="Logo size"
       defaultValue={62}
-      hasValueText
       className="w-full"
     />
   );

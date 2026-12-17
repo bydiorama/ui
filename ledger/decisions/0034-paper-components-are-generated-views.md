@@ -43,7 +43,7 @@ showed what that gives us and what it does not:
    |---|---|
    | Will Paper accept it and draw it whole? | `pnpm check:paper` |
    | Are the props the component's? | `registry/test/paper.types.test.tsx`, in `pnpm type-check` |
-   | Does it look like the component? | `registry/test/paper.browser.test.tsx`, in `pnpm test:browser` |
+   | Does it look like the component? | `registry/test/paper.browser.test.tsx` and `paper-parts.browser.test.tsx`, in `pnpm test:browser` |
    | Is the version in Paper the current one? | `pnpm check:paper`, against `design/paper/components.lock.json` |
 
 5. **An agent pushes, and looks.** CI cannot read or write Paper, and the checks
@@ -51,12 +51,16 @@ showed what that gives us and what it does not:
    carries over Paper's `$id`s, refuses when someone edited the component in
    Paper, and records the push. The agent then looks at both schemes.
 
-## Two differences worth knowing
+## Differences worth knowing
 
 - **Button's `shape` has a third value, `brand`,** and it is the default. In
   code, leaving `shape` out follows the theme's control corners, but Paper
   refuses a value prop with no default. `soft` would be wrong for a brand whose
   controls are pills.
+- **An optional `intent` has the value `none`,** for the same reason: in Badge,
+  Avatar and Meter, leaving it out means no status.
+- **Progress has no `gradient` variant.** Paper holds no gradient token, so a drawn
+  gradient would keep Diorama's colours in a file with another brand.
 - **An icon in a slot keeps its own colour.** Paper passes no `currentColor`
   into a slot, so whoever places the icon colours it.
 

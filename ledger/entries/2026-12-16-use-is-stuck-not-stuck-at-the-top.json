@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-use-is-stuck-not-stuck-at-the-top",
+  "date": "2026-12-16",
+  "item": "use-is-stuck",
+  "kind": "fix",
+  "summary": "A bar that starts the page is not affixed until the page has scrolled. The hook reported it as stuck at scroll 0, so Header and SiteHeader drew their affixed ground on load. It now also needs the scroll root to have moved.",
+  "affects": [
+    "hook:useIsStuck",
+    "item:header",
+    "item:site-header"
+  ]
+}

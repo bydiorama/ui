@@ -12,6 +12,7 @@
 // Output: [{ "name", "type", "value", "description"? }].
 
 import { pathToFileURL } from "node:url";
+import { stripComments } from "./lib/classes.mjs";
 import { paperSources } from "./lib/paper-source.mjs";
 import { paperToken, readTokens } from "./lib/paper-tokens.mjs";
 
@@ -27,7 +28,7 @@ export { paperToken };
 
 /** The tokens every Paper component source names, colours first, as Paper wants them ordered. */
 function componentTokens(tokens) {
-  const names = new Set(paperSources().flatMap(({ text }) => text.match(/--ui-[\w-]+/g) ?? []));
+  const names = new Set(paperSources().flatMap(({ text }) => stripComments(text).match(/--ui-[\w-]+/g) ?? []));
   const rank = (name) => (name.startsWith("--ui-dark-") ? 1 : paperToken(name, tokens)?.type === "color" ? 0 : 2);
   return [...names].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }

@@ -109,6 +109,21 @@ export const WithTrailingSlot: Story = {
   ),
 };
 
+/** The leading slot: a decorative mark that supports the label, at both sizes and shapes. */
+export const WithLeadingSlot: Story = {
+  render: () => (
+    <div>
+      {(["sm", "md"] as const).map((size) => (
+        <Row key={size} label={size}>
+          <Badge intent="neutral" size={size} icon={<ArrowUpRight />}>Growing trend</Badge>
+          <Badge intent="neutral" size={size} shape="soft" icon={<ArrowUpRight />}>Growing trend</Badge>
+          <Badge intent="success" size={size} icon={<Check />}>Ready</Badge>
+        </Row>
+      ))}
+    </div>
+  ),
+};
+
 /**
  * Where the neutral variant actually lives: an admin table's category columns.
  *

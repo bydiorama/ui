@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-15-skills-place-paper-components",
+  "date": "2026-12-15",
+  "item": "system",
+  "kind": "decision",
+  "summary": "ADR 0034 reaches the skills: a control that exists as a Paper component is placed as an instance, never redrawn. design-component checks the file's components first and falls back to `design:primitives` for a control that is not published; its new reference/paper-components.md has the syntax, the two Paper-only props and the traps. compare-ui-to-design asks whether a control in the reference is an instance or a drawing before matching it. add-component and AGENTS.md make the Paper source part of a component change, and review-library-code checks it.",
+  "affects": [
+    "skill:design-component",
+    "skill:compare-ui-to-design",
+    "skill:add-component",
+    "skill:review-library-code",
+    "docs:agents"
+  ]
+}

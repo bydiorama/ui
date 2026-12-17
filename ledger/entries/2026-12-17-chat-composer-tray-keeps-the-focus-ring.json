@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-17-chat-composer-tray-keeps-the-focus-ring",
+  "date": "2026-12-17",
+  "item": "chat-composer",
+  "kind": "fix",
+  "summary": "ChatComposer's attachment tray no longer clips a focus ring, such as a remove button's. The tray has 4px of room inside its scroll area on every side, taken back by a negative margin, so the attachments stay where they were.",
+  "affects": [
+    "slot:chat-composer-attachments"
+  ]
+}

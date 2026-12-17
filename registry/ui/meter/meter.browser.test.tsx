@@ -187,3 +187,22 @@ describe("Meter forwards per §5", () => {
     expect(el.dataset.testid).toBe("m");
   });
 });
+
+describe("A meter that prints no words is only its track", () => {
+  test.each([["a reading that is loading", 40], ["no reading yet, still loading", null]] as const)(
+    "with a hidden label and %s, it is 8px tall",
+    (_, value) => {
+      const { container: c } = mount(
+        value === null
+          ? <Meter label="Ink" isLabelHidden isLoading value={null} emptyText="No reading yet" />
+          : <Meter label="Ink" isLabelHidden isLoading value={value} />,
+      );
+      expect(c.querySelector('[data-slot="meter"]')!.getBoundingClientRect().height).toBe(8);
+    },
+  );
+
+  test("a hidden label still leaves room for the words that say why it is empty", () => {
+    const { q } = mount(<Meter label="Ink" isLabelHidden value={null} emptyText="No reading yet" />);
+    expect(q("meter-empty")!.getBoundingClientRect().height).toBeGreaterThan(8);
+  });
+});

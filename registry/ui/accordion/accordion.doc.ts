@@ -23,6 +23,14 @@ export const accordionDoc = {
     { part: "panel inner", slot: "accordion-panel-inner", notes: "Carries the padding. Padding on the animating element would be added to every intermediate height and the content would jump at the end." },
   ],
 
+  states: [
+    { state: "closed", draw: "title in --ui-text-primary, chevron in --ui-text-muted pointing down; a card item has a --ui-bg-elevated tile" },
+    { state: "open", draw: "the chevron turns 180° and the panel shows under the title" },
+    { state: "hover", draw: "--ui-bg-hover fill, on the trigger in the plain variant and on the whole tile in the card variant" },
+    { state: "focus", draw: "2px --ui-border-focus outline at 2px, on the trigger" },
+    { state: "disabled", draw: "title and icon in --ui-text-disabled, no hover fill; the chevron stays --ui-text-muted" },
+  ],
+
   composition: `
 Accordion                       variant, headingLevel, value/defaultValue, isMultiple
 └─ Accordion.Item               value, isDisabled

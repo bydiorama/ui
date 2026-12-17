@@ -9,16 +9,16 @@ export const tabsDoc = {
 
   anatomy: [
     { part: "root", slot: "tabs", notes: "The wrapper. className lands here (§5)." },
-    { part: "list", slot: "tabs-list", notes: "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 3px inset on every side and no height of its own — the 24px tabs, the inset and the edge set it; ghost drops fill and edge entirely." },
+    { part: "list", slot: "tabs-list", notes: "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 3px inset on every side and no height of its own — the 24px tabs, the inset and the edge set it: 32px, at every density (see knownGaps); ghost drops fill and edge entirely." },
     { part: "tab", slot: "tabs-tab", notes: "role=tab. min-h-6 for the target floor. Enclosed is flex-1, with its radius derived from the track radius minus padding and stroke, so brand corners remain concentric; ghost sizes to its label at radius-md, because there is no track to divide." },
-    { part: "count", slot: "tabs-count", notes: "Optional number beside the label. A 16px circle — min-h as well as min-w, or one digit renders as a lozenge. 12px type, not the sheet's 11px." },
+    { part: "count", slot: "tabs-count", notes: "Optional number beside the label. A 16px circle — min-h as well as min-w, or one digit renders as a lozenge. 12px type, not the sheet's 11px. On --ui-bg-elevated, and on --ui-bg-base in the selected tab, whose own fill is too close to elevated in dark." },
     { part: "panel", slot: "tabs-panel", notes: "role=tabpanel, paired with its tab both ways." },
   ],
 
   states: [
     { state: "track", draw: "enclosed: --ui-bg-surface fill, 1.5px --ui-border-subtle edge at --ui-radius-md (8px), 3px inset. Ghost: no fill or edge" },
     { state: "unselected", draw: "no fill, label in --ui-text-muted. Hover: label --ui-text-secondary" },
-    { state: "selected", draw: "--ui-bg-selected fill, label in --ui-text-primary. Enclosed radius is the track's 8px minus the 3px inset and the 1.5px stroke (3.5px); ghost uses --ui-radius-md" },
+    { state: "selected", draw: "--ui-bg-selected fill, label in --ui-text-primary. Enclosed radius is the track's 8px minus the 3px inset and the 1.5px stroke (3.5px); ghost uses --ui-radius-md. A count's chip is --ui-bg-base here and --ui-bg-elevated elsewhere" },
     { state: "focus", draw: "the 2px focus ring (--ui-focus-ring)" },
     { state: "disabled", draw: "label in --ui-text-disabled; it stays focusable" },
   ],
@@ -77,6 +77,7 @@ Tabs                     value? / defaultValue? / onValueChange?
       { fg: "--ui-text-primary", bg: "--ui-bg-selected", floor: "text", role: "selected tab ink on its fill" },
       { fg: "--ui-text-muted", bg: "--ui-bg-surface", floor: "text", role: "unselected tab ink on the strip" },
       { fg: "--ui-text-primary", bg: "--ui-bg-elevated", floor: "text", role: "count ink on its pill" },
+      { fg: "--ui-text-primary", bg: "--ui-bg-base", floor: "text", role: "count ink on its pill in the selected tab" },
       { fg: "--ui-border-subtle", bg: "--ui-bg-base", floor: "decorative", role: "the strip boundary", why: "ADR 0010 keeps a resting surface quiet; the strip separates by fill, not edge" },
     ],
   },
@@ -89,10 +90,9 @@ Tabs                     value? / defaultValue? / onValueChange?
   ],
 
   knownGaps: [
-    "One size. The sheet draws a single scale for both orientations.",
+    "One size, and density does not move it (ADR 0020 §4, #62). The enclosed track is 32px under compact and comfortable too: its tabs already sit at the 24px target floor, and the inset and edge belong to the shape (ADR 0025). Beside 28px fields in a compact panel it is the tallest control in the row — expect that, and do not draw or force a shorter one.",
     "No overflow handling — a strip with many tabs squeezes rather than scrolling. Not drawn.",
     "The sheet gives the count only to the selected tab; the component allows it on any, which is the more useful behaviour but is not what is drawn.",
-    "No Base UI Indicator (the sliding highlight); the sheet fills the selected tab instead.",
   ],
 
   motion:

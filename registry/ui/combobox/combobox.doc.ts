@@ -30,6 +30,19 @@ export const comboboxDoc = {
     { part: "error / helper", slot: "combobox-error / combobox-helper", notes: "caption, on the same text lane as the label. Error first, both in aria-describedby." },
   ],
 
+  states: [
+    { state: "rest", draw: "--ui-bg-field fill (--ui-bg-field-chrome on chrome), 1.5px --ui-border-subtle edge at --ui-radius-md (--ui-radius-full on a pill); text in --ui-text-primary at 500, placeholder in --ui-text-placeholder, 16px ChevronDown in --ui-text-muted" },
+    { state: "hover", draw: "edge to --ui-border-default, unless the field is invalid" },
+    { state: "focus", draw: "--ui-border-focus edge plus the 2px focus ring" },
+    { state: "filled", draw: "a 24px clear button with a 16px Close in --ui-text-muted; hovered, --ui-bg-hover fill and --ui-text-primary ink" },
+    { state: "open", draw: "the focused field with ChevronUp, and a panel 8px below it: --ui-bg-surface, 1px --ui-border-subtle edge, --ui-radius-md, --ui-shadow-md" },
+    { state: "highlighted row", draw: "--ui-bg-hover fill; a disabled row never takes it" },
+    { state: "selected row", draw: "bold label and a 16px Check in --ui-text-primary; a link row has ArrowUpRight in --ui-text-muted and is never selected" },
+    { state: "loading, empty, list error", draw: "one row in place of the options: a spinner or nothing beside --ui-text-muted text, or AlertCircle in --ui-intent-danger-fg beside --ui-text-primary text" },
+    { state: "invalid", draw: "edge in --ui-intent-danger-fg, with errorText under the field" },
+    { state: "disabled", draw: "--ui-bg-field-disabled fill, value and chevron in --ui-text-disabled, no clear button" },
+  ],
+
   composition: `
 Combobox   label (required) / isLabelHidden?
            items (required)   ComboboxItem[] | ComboboxItemGroup[]

@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-drawer-title-keeps-its-height",
+  "date": "2026-12-16",
+  "item": "drawer",
+  "kind": "fix",
+  "summary": "Drawer.Title keeps its height when the content is taller than the panel. The clamped title could be squeezed to nothing by the column.",
+  "affects": [
+    "slot:drawer-title"
+  ]
+}

@@ -9,9 +9,9 @@ export const sliderDoc = {
 
   anatomy: [
     { part: "root", slot: "slider", notes: "The group, and where className lands. Named so an effect can reach a part from it (ADR 0022): fx(\"sheen\") on a Slider lights its fill. Before 2026-11-06 this slot named the header row, and the root had none." },
-    { part: "header", slot: "slider-header", notes: "Track only. The row above the track holding the label and, with hasValueText, the value; carries data-size." },
+    { part: "header", slot: "slider-header", notes: "Track only. The row above the track holding the label and the value; carries data-size." },
     { part: "label", slot: "slider-label", notes: "Names the control. Wired to the INPUT, not just the group — see a11y. Track: body-sm, --ui-text-muted, above the track. Inline: inside the bar at the start, --ui-text-secondary (muted measures 4.1:1 on the hover wash), truncating with an ellipsis." },
-    { part: "value", slot: "slider-value", notes: "The current value — formatValue's text when given. Tabular figures, so it does not shimmer under a drag. Track: shown with hasValueText. Inline: always shown, at the bar's end; it never truncates." },
+    { part: "value", slot: "slider-value", notes: "The current value — formatValue's text when given. Tabular figures, so it does not shimmer under a drag. Track: shown unless hasValueText is false. Inline: always shown, at the bar's end; it never truncates." },
     { part: "control", slot: "slider-control", notes: "The pointer target and the hover group: anywhere on it lifts the thumb, because a press anywhere moves it. Track: padded ONLY at sm and md, each to exactly 24px; inset by half a thumb. Inline: IS the bar — --ui-bg-elevated, radius-md, overflow clip, and it carries the focus ring." },
     { part: "row", slot: "slider-row", notes: "Track only. Holds the steppers, the track and the value control. Present whether or not the steppers are, so the track does not change shape when they appear." },
     { part: "track", slot: "slider-track", notes: "Track: --ui-bg-sunken, a pill at sm/md/lg and radius-md at xl, so it matches the 32px controls it shares a row with. Inline: the bar's whole box, unpainted." },
@@ -22,6 +22,14 @@ export const sliderDoc = {
     { part: "decrement", slot: "slider-decrement", notes: "Optional, track only. The shared 32px chrome control; steps down by one `step`." },
     { part: "increment", slot: "slider-increment", notes: "Optional, track only. Steps up by one `step`." },
     { part: "content", slot: "slider-content", notes: "Inline only. The row holding label and value, laid over the bar with pointer-events: none so every press reaches the bar. Inset 8 / 12 / 16 by size." },
+  ],
+
+  states: [
+    { state: "rest", draw: "track: --ui-gradient-accent fill on --ui-bg-sunken, thumb in --ui-bg-base with a 2px --ui-bg-accent-legible ring and --ui-shadow-sm. Inline: --ui-bg-accent-subtle fill on --ui-bg-elevated, 2px handle in --ui-border-strong" },
+    { state: "hover", draw: "anywhere on the control. Track: the thumb lifts to --ui-shadow-md. Inline: fill to --ui-bg-accent-subtle-hover, handle to --ui-text-primary" },
+    { state: "dragging", draw: "as hover, held until release even when the pointer leaves" },
+    { state: "focus", draw: "the 2px focus ring (--ui-focus-ring): around the thumb, above its own shadow; inline, around the bar, with the handle in --ui-text-primary" },
+    { state: "disabled", draw: "fill --ui-bg-field-chrome-disabled, every text --ui-text-disabled, thumb ring --ui-border-subtle with no shadow. Inline: bar --ui-bg-field-disabled, handle --ui-text-disabled" },
   ],
 
   composition: `
@@ -54,7 +62,7 @@ Slider
     endLabel: { type: "string", notes: "Track only. The end pole — 'Formal'." },
     formatValue: { type: "(value: number) => string", notes: "The value as words or with its unit — 'Mostly formal', '12 px', '45°'. Shown in the value slot AND written to aria-valuetext, so what is seen and what is heard cannot drift. A balance slider should always pass one: 70 means nothing between Casual and Formal." },
     getAriaValueText: { type: "(value: number) => string", notes: "Overrides formatValue for the ANNOUNCEMENT only, when what is heard should differ from what is shown ('12 px' shown, '12 pixels' heard). Without either, a screen reader announces the bare number. Restated as (value) => string rather than Base UI's (formattedValue, value, index): one thumb has no index." },
-    hasValueText: { type: "boolean", default: "false", notes: "Track only — inline always shows its value, because with no thumb the number is the readout." },
+    hasValueText: { type: "boolean", default: "true", notes: "On by default, as on RangeSlider (#99). Turn it off when the value is printed elsewhere — a valueControl, a readout of your own. isLabelHidden hides the label only: to take the whole row away, pass both. Track only — inline always shows its value, because with no thumb the number is the readout." },
     hasSteppers: { type: "boolean", default: "false", notes: "Track only. Renders the -/+ pair from the shared chrome control. They step by one `step` from where the thumb is and clamp to min/max — the same arithmetic the keyboard performs. Each is disabled at its end of the range." },
     decrementLabel: { type: "string", notes: "REQUIRED with hasSteppers, by the type. Two icon-only buttons with no name announce as 'button, button', and the component cannot write the words: it has no i18n runtime (§9) and does not know what is being stepped." },
     incrementLabel: { type: "string", notes: "REQUIRED with hasSteppers." },
@@ -65,7 +73,7 @@ Slider
   do: [
     "Give every slider a label; it becomes the accessible name.",
     "Set a step that matches the quantity — a slider that reports 62.4718 is worse than one that reports 62.",
-    "Use hasValueText whenever the value is not visible elsewhere; a track alone does not say where it is.",
+    "Leave hasValueText on unless the value is visible elsewhere; a track alone does not say where it is.",
     "Use variant=\"inline\" for a panel of many numeric settings, stacked 4px apart (space-xs).",
     "Give a balance slider an origin, both poles and a formatValue — the poles name the axis, the words say where on it the value sits.",
   ],

@@ -23,6 +23,19 @@ export const chatProgressDoc = {
     { part: "body", slot: "chat-progress-body", notes: "The Collapsible panel under the root row." },
   ],
 
+  states: [
+    { state: "running", draw: "the StatusMatrix of its form, label in --ui-text-secondary (steps, parallel, reasoning) or --ui-text-muted (one line), the time in --ui-text-muted" },
+    { state: "step done", draw: "14px check in --ui-intent-success-fg or the step's own icon, label in --ui-text-muted" },
+    { state: "step current", draw: "the sm Working matrix, label in --ui-text-secondary at medium weight" },
+    { state: "step pending", draw: "an empty 14px ring, 1.5px --ui-border-default, label in --ui-text-muted" },
+    { state: "step failed", draw: "14px cross in --ui-intent-danger-fg, label in the same at medium weight; a ghost sm Button takes the time's place" },
+    { state: "finished", draw: "the receipt: 16px CheckCircle in --ui-intent-success-fg, or AlertTriangle in --ui-intent-warning-fg when a step failed, text in --ui-text-muted" },
+    { state: "stopped", draw: "one line: the Stopped matrix. With a body: the receipt with MinusCircle in --ui-text-muted" },
+    { state: "failed", draw: "the Failed matrix, the message in --ui-intent-danger-fg at medium weight" },
+    { state: "hover", draw: "the receipt's text to --ui-text-secondary" },
+    { state: "focus", draw: "a 2px --ui-border-focus ring 2px out, around the first line or a lane's name" },
+  ],
+
   composition: `
 ChatProgress  form="typing"     who!  label!  isHeld?                 — presence, on the composer's top edge
 ChatProgress  form="waiting" | "streaming"  label!                      duration?

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-calendar-month-list-is-not-clipped",
+  "date": "2026-12-16",
+  "item": "calendar",
+  "kind": "fix",
+  "summary": "Calendar's month and year lists no longer clip the outline of today or the focus ring of the options at their edges.",
+  "affects": [
+    "slot:calendar-month-list",
+    "slot:calendar-year-list"
+  ]
+}

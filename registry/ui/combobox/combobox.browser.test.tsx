@@ -716,3 +716,13 @@ describe("The combobox paints the designed surface", () => {
     expect(getComputedStyle(panel()!).backgroundColor).toBe("rgb(255, 224, 102)");
   });
 });
+
+describe("Opening lays the panel over the page", () => {
+  test("the field keeps its height while the panel is open, so nothing below it moves", async () => {
+    mount(<Archive helperText="Names and works" />);
+    const field = document.querySelector<HTMLElement>('[data-slot="combobox"]')!;
+    const before = field.getBoundingClientRect().height;
+    await open();
+    expect(field.getBoundingClientRect().height).toBe(before);
+  });
+});

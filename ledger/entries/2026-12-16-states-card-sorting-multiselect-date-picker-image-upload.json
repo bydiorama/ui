@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-states-card-sorting-multiselect-date-picker-image-upload",
+  "date": "2026-12-16",
+  "item": "system",
+  "kind": "decision",
+  "summary": "CardSorting, Multiselect, DatePicker and ImageUpload list their states in their docs (CONVENTIONS § 11): what rest, hover, focus, open, selected, invalid, disabled, lifted, dragging and the upload's own states paint, by token. No component changed.",
+  "affects": [
+    "docs:card-sorting",
+    "docs:multiselect",
+    "docs:date-picker",
+    "docs:image-upload"
+  ]
+}

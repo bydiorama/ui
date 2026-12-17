@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-radio-invalid-edge-holds-on-hover",
+  "date": "2026-12-16",
+  "item": "radio",
+  "kind": "fix",
+  "summary": "An unchecked Radio in an invalid group keeps its danger edge under the pointer. Hover used to replace it with the strong grey edge, so the error left the option being pointed at. Select, Date Picker and Color Picker had the same fault and were fixed the same day.",
+  "affects": [
+    "slot:control"
+  ]
+}

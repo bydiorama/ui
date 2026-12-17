@@ -19,6 +19,13 @@ export const cardDoc = {
     { part: "footer", slot: "card-footer", notes: "The action row, justify-between, inset on all sides. No rule above it — long content is separated by Card.Body's Fade (#10, decided in review). Stays visible when collapsed." },
   ],
 
+  states: [
+    { state: "raised", draw: "--ui-bg-elevated fill, --ui-border-subtle hairline, --ui-shadow-md" },
+    { state: "outlined", draw: "the same fill and hairline, no shadow" },
+    { state: "open", draw: "collapsible only: the header chevron points up and the body shows" },
+    { state: "closed", draw: "collapsible only: the chevron points down and the body is hidden; the footer stays" },
+  ],
+
   composition: `
 Card
 Card  surface? collapsible? isOpen? onOpenChange?

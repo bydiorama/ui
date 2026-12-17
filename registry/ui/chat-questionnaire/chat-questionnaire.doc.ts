@@ -12,10 +12,19 @@ export const chatQuestionnaireDoc = {
     { part: "question", slot: "chat-questionnaire-question", notes: "body-md 500 in text-ink-primary while open; body-sm in text-ink-muted once answered, because by then it is context rather than a question." },
     { part: "options", slot: "chat-questionnaire-options", notes: "role=\"group\", named by the question. A 400px-capped column of rows, or a four-across grid of tiles — options read as controls, and a 640-wide row of one sentence reads as prose." },
     { part: "option", slot: "chat-questionnaire-option", notes: "A row: bg-base, radius-md, a 1.5px edge, px-md py-sm, body-sm 500. Chosen means border-edge-focus plus a check in the same blue and the fill UNCHANGED — Card Sorting's active card, verbatim. Keyboard focus uses the same blue but a different shape: an outline offset OUTSIDE the row, with no check, where a chosen row recolours its own 1.5px edge and gains the check." },
-    { part: "tile", slot: "chat-questionnaire-tile", notes: "The library's AspectRatio at ratio=square over bg-media-floor, with its caption beneath — not a hand-rolled aspect box, so the frame clips, sizes its image from the outside and keeps a well behind it without the call site remembering to. Selection is a 2px outline on the TILE, outside the frame, so the photograph keeps its own edge; a 20px accent check badge sits in the corner." },
+    { part: "tile", slot: "chat-questionnaire-tile", notes: "The library's AspectRatio at ratio=square over bg-media-floor, with its caption beneath — not a hand-rolled aspect box, so the frame clips, sizes its image from the outside and keeps a well behind it without the call site remembering to. Selection is a 2px --ui-text-primary outline on the TILE, outside the frame, so the photograph keeps its own edge; a 20px accent check badge sits in the corner. Keyboard focus draws the same ring in --ui-border-focus, so the two are told apart by colour, and a chosen tile keeps its badge while it has focus." },
     { part: "check", slot: "chat-questionnaire-check", notes: "The chosen mark: 14px in border-focus on a row, a filled accent badge on a tile. The second channel beside the edge (SC 1.4.1)." },
     { part: "confirm", slot: "chat-questionnaire-confirm", notes: "Multi-select only: Button primary·md carrying the count, and an optional ghost·md Skip. Disabled while nothing is picked." },
     { part: "answer", slot: "chat-questionnaire-answer", notes: "The receipt's Badge, selected. The filled accent marks the commit and its record — Send, Confirm and this Badge — and, at small size, the 20px check badge on a chosen tile. An option itself never fills." },
+  ],
+
+  states: [
+    { state: "option", draw: "--ui-bg-base fill, 1.5px --ui-border-subtle edge at --ui-radius-md, label in --ui-text-secondary; a handoff is in --ui-text-muted" },
+    { state: "hover", draw: "an option that is not chosen: fill to --ui-bg-hover. A tile does not change" },
+    { state: "selected", draw: "option: edge to --ui-border-focus, label in --ui-text-primary, a 14px Check in --ui-border-focus; the other labels go to --ui-text-muted. Tile: a 2px --ui-text-primary ring 2px out, label in --ui-text-primary, and a Check in --ui-text-on-accent on a 20px --ui-bg-accent disc" },
+    { state: "focus", draw: "a 2px --ui-border-focus ring 2px out. On a chosen tile it replaces the ink ring, and the check stays" },
+    { state: "unanswered", draw: "the confirm button is Button's disabled state" },
+    { state: "answered", draw: "one line: the question in body-sm --ui-text-muted, the answer as a selected Badge" },
   ],
 
   composition: `
@@ -37,7 +46,7 @@ options (tiles):   [{ id, label, src, alt }]
     variant: {
       type: '"list" | "tiles"',
       default: '"list"',
-      notes: "A discriminated union with `options`: a tile is a picture and `alt` is not optional on a picture. Both pickers use one selection language, which is the point of the pair.",
+      notes: "A discriminated union with `options`: a tile is a picture and `alt` is not optional on a picture. A chosen row and a chosen tile each take an edge and a check, and neither changes its fill.",
     },
     value: { type: "string[]", notes: "Chosen option ids, always an array — including single-select, where it holds one. Two shapes for one concept is how a caller writes a branch it does not need. Uncontrolled through defaultValue." },
     onSubmitAction: { type: "(value: string[]) => void", notes: "The answer is FINAL: called on tap in single mode and on Confirm in multiple. Distinct from onValueChange, which fires on every toggle." },
@@ -73,6 +82,8 @@ options (tiles):   [{ id, label, src, alt }]
       { fg: "--ui-text-secondary", bg: "--ui-bg-base", floor: "text", role: "a resting option's label" },
       { fg: "--ui-text-muted", bg: "--ui-bg-base", floor: "text", role: "the handoff option, the unchosen options once something is picked, and the answered question" },
       { fg: "--ui-border-focus", bg: "--ui-bg-base", floor: "non-text", role: "the chosen option's edge and its check — the only channel saying which answer was given (SC 1.4.11)" },
+      { fg: "--ui-text-primary", bg: "--ui-bg-base", floor: "non-text", role: "a chosen tile's ring" },
+      { fg: "--ui-border-focus", bg: "--ui-bg-base", floor: "non-text", role: "the focus ring, on a row and on a tile" },
       { fg: "--ui-text-on-accent", bg: "--ui-bg-accent", floor: "text", role: "the answered Badge and the tile's check badge" },
       { fg: "--ui-text-secondary", bg: "--ui-bg-hover", floor: "text", role: "an option under the pointer" },
       { fg: "--ui-bg-hover", bg: "--ui-bg-base", floor: "decorative", role: "the hover fill", why: "hover is never the only channel and never carries state: selection is an EDGE and hover is a FILL, so the two are on different channels by construction. That separation is also what stops the known bg-hover / bg-selected collision from reaching this component" },
@@ -94,7 +105,6 @@ options (tiles):   [{ id, label, src, alt }]
     "The 400px option cap, tap-to-commit on single select, and the collapse-to-receipt behaviour are the sheet's readings of the references — confirm with product.",
     "Five or more tiles wrap to a second row and are not drawn. The grid is four across at any count today.",
     "Disabled options are not drawn and not built.",
-    "The sheet names --ui-canvas-selection for the tile outline. That token exists in Paper and NOT in the contract, and it resolves to the same value as --ui-border-focus — so the tile picker uses border-focus, which is also what makes the two pickers one selection language. Either the token is minted or the sheet should name border-focus.",
     "RTL is not drawn. The component uses logical properties throughout, so it should mirror; nothing has confirmed it.",
   ],
 

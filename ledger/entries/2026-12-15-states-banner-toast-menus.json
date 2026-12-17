@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-15-states-banner-toast-menus",
+  "date": "2026-12-15",
+  "item": "system",
+  "kind": "decision",
+  "summary": "Banner, Toast, Menu and Context Menu list their states in their docs (CONVENTIONS § 11): what each intent, highlighted row and disabled row paints, by token. No component changed.",
+  "affects": ["docs:banner", "docs:toast", "docs:menu", "docs:context-menu"]
+}

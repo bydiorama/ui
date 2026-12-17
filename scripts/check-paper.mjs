@@ -11,25 +11,30 @@
 // CI cannot read Paper. Someone who edits a component there by hand is found
 // at the next push, by `scripts/paper-component.mjs`.
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readManifest, ROOT } from "./lib/manifest.mjs";
 import { lintLock, lintPaperSource, paperSources } from "./lib/paper-source.mjs";
 import { paperToken, readTokens } from "./lib/paper-tokens.mjs";
 
 const LOCK = "design/paper/components.lock.json";
-const SUITES = ["registry/test/paper.types.test.tsx", "registry/test/paper.browser.test.tsx"];
+/** Every source is in the prop check and in one of the render checks. */
+const SUITES = [
+  { name: "registry/test/paper.types.test.tsx", matches: /^paper\.types\.test\.tsx$/ },
+  { name: "a render check, registry/test/paper*.browser.test.tsx", matches: /^paper.*\.browser\.test\.tsx$/ },
+];
 
 const tokens = readTokens();
 const sources = paperSources();
 const read = (path) => readFileSync(join(ROOT, path), "utf8");
-const suites = SUITES.map((path) => ({ path, text: read(path) }));
+const tests = readdirSync(join(ROOT, "registry/test"));
+const suites = SUITES.map(({ name, matches }) => ({ path: name, text: tests.filter((file) => matches.test(file)).map((file) => read(`registry/test/${file}`)).join("\n") }));
 const errors = [];
 
 for (const { name, path, text } of sources) {
   for (const error of lintPaperSource(text, (token) => paperToken(token, tokens)?.type ?? null)) errors.push(`${path}: ${error}`);
   for (const suite of suites) {
-    if (!suite.text.includes(`/${name}.paper.tsx"`)) errors.push(`${path}: ${suite.path} does not cover it`);
+    if (!suite.text.includes(`/${name}.paper.tsx"`)) errors.push(`${path}: not covered by ${suite.path}`);
   }
 }
 

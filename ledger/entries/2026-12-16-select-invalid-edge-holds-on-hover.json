@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-select-invalid-edge-holds-on-hover",
+  "date": "2026-12-16",
+  "item": "select",
+  "kind": "fix",
+  "summary": "An invalid Select keeps its danger edge under the pointer. Hover replaced it with the default edge.",
+  "affects": [
+    "prop:isInvalid"
+  ]
+}

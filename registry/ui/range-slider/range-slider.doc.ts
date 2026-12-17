@@ -19,6 +19,14 @@ export const rangeSliderDoc = {
     { part: "range-slider", slot: "range-slider", notes: "The label row: label and readout." },
   ],
 
+  states: [
+    { state: "rest", draw: "flat --ui-bg-accent between the thumbs on a --ui-bg-sunken track; each thumb as Slider's" },
+    { state: "hover", draw: "the thumb under the pointer lifts to --ui-shadow-md; the other stays" },
+    { state: "dragging", draw: "the moving thumb keeps --ui-shadow-md until release, even when the pointer leaves" },
+    { state: "focus", draw: "the 2px focus ring (--ui-focus-ring) around the focused thumb, above its own shadow" },
+    { state: "disabled", draw: "fill --ui-bg-field-chrome-disabled, label and readout --ui-text-disabled, both thumb rings --ui-border-subtle with no shadow" },
+  ],
+
   composition: `
 RangeSlider
 ├─ label                 string (required) — names the group
@@ -43,7 +51,7 @@ RangeSlider
     onValueChange: { type: "(value: readonly [number, number]) => void", notes: "Always the pair, in order." },
     minStepsBetweenValues: { type: "number", default: "0", notes: "How close the thumbs may get, in steps. They may meet but never cross: a dragged thumb stops at the other rather than pushing it (Base UI's default) or swapping. Pushing moves a value the user was not touching." },
     formatValue: { type: "(value: number) => string", notes: "One END as text, applied to each. The readout joins them with ' – '; each thumb's aria-valuetext is its own end. Without it the ends use the locale's number format — pass String for years, or 1925 reads '1,925'." },
-    hasValueText: { type: "boolean", default: "true", notes: "On by default, unlike Slider: a range with no readout cannot be read without dragging both ends. Turn it off only when a valueControl shows the ends." },
+    hasValueText: { type: "boolean", default: "true", notes: "On by default, as on Slider: a range with no readout cannot be read without dragging both ends. Turn it off only when a valueControl shows the ends." },
     size: { type: '"sm" | "md" | "lg" | "xl"', default: '"md"', notes: "Slider's track ladder (8/16/24/32), read from the same table." },
     valueControl: { type: "ReactElement", notes: "Slot under the track, never wrapped (§3). The sheet composes two Input sm fields with an en dash between, sharing the slider's state both ways (story: WithFields)." },
     isDisabled: { type: "boolean", default: "false", notes: "As Slider: --ui-text-disabled, the fill --ui-bg-field-chrome-disabled, both rings --ui-border-subtle with no shadow." },
@@ -93,7 +101,7 @@ RangeSlider
     "No histogram over the track (the price-filter pattern) and no tick marks. Neither is drawn.",
     "No steppers: two pairs of −/+ beside one track has no drawn layout.",
     "No inline variant — the bar has room for one value.",
-    "The sheet draws 'From' / 'To' prefixes INSIDE the two fields. Input has no text-prefix slot (only an icon), so the composed fields are named by visually-hidden labels instead. A prefix slot is Input's gap, not this component's.",
+    "The two composed fields show no 'From' / 'To' text: Input has no text-prefix slot (only an icon), so visually-hidden labels name them. A prefix slot is Input's gap, not this component's.",
   ],
 
   motion:

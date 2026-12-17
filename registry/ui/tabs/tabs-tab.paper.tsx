@@ -5,6 +5,7 @@ const COLOR = {
   light: {
     selected: 'var(--ui-bg-selected)',
     elevated: 'var(--ui-bg-elevated)',
+    ground: 'var(--ui-bg-base)',
     primary: 'var(--ui-text-primary)',
     secondary: 'var(--ui-text-secondary)',
     muted: 'var(--ui-text-muted)',
@@ -15,6 +16,7 @@ const COLOR = {
   dark: {
     selected: 'var(--ui-dark-bg-selected)',
     elevated: 'var(--ui-dark-bg-elevated)',
+    ground: 'var(--ui-dark-bg-base)',
     primary: 'var(--ui-dark-text-primary)',
     secondary: 'var(--ui-dark-text-secondary)',
     muted: 'var(--ui-dark-text-muted)',
@@ -102,7 +104,7 @@ export default function Tab({
             minHeight: 16,
             paddingInline: 'var(--ui-space-xs)',
             borderRadius: 'var(--ui-radius-full)',
-            backgroundColor: c.elevated,
+            backgroundColor: isSelected ? c.ground : c.elevated,
             fontFamily: 'var(--ui-font-body)',
             fontSize: 'var(--ui-text-label-sm)',
             fontWeight: 'var(--ui-text-label-sm-weight)' as never,

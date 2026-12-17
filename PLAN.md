@@ -58,7 +58,7 @@ The registry is public and resolves:
 the plan's open question 2 in the only way that matters, and makes
 `check:licensing` load-bearing rather than precautionary.
 
-## Phase 1 — tokens and theme resolver · **done bar one emitter**
+## Phase 1 — tokens and theme resolver · **done**
 
 `@bydiorama/tokens` ships the resolver, OKLCH ramp derivation, seed bounds and
 sanitisation, a completeness check (`missingTokens`, plus `check:utilities`),
@@ -66,13 +66,11 @@ and programmatic contrast — `check:contrast` measures **169 pairs across 35
 components in both schemes**, so no contrast figure in this repo is typed by
 hand.
 
-Three of four emitters are built: `emit/css.ts`, `emit/tailwind.ts`,
-`emit/ts.ts`.
+Three emitters are built: `emit/css.ts`, `emit/tailwind.ts`, `emit/ts.ts`.
 
-- [ ] **Paper payload emitter.** Still unbuilt, and still with no consumer
-      waiting on it — unchanged since 2026-08-08. Tokens reach Paper today via
-      `design/paper/tokens.snapshot.json`. Build it when something needs a live
-      push, not before.
+- [x] **Paper tokens.** `scripts/paper-tokens.mjs` prints theme zero's tokens
+      in the shape Paper's MCP server takes; `--components` prints every token the
+      Paper components use, dark ones included (ADR 0034).
 
 ### Non-colour theming (ADR 0020) · **done**
 

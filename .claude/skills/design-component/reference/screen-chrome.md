@@ -1,6 +1,7 @@
 # Drawing a screen: the chrome has sheets too
 
-`design:primitives` covers controls. It does not cover Header, Sidebar,
+Controls are instances (`paper-components.md`). `design:primitives` covers the
+ones that are not published. Neither covers Header, Sidebar,
 Nav Rail or the way they connect, and a screen is mostly those. Before
 drawing an app frame, read **their component sheets** and **`Patterns ---
 Navigation`**, which is the contract between them — the component sheets

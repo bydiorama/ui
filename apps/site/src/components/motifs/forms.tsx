@@ -1,4 +1,4 @@
-import { Calendar, Check, ChevronDown, Close } from "griddy-icons";
+import { Calendar, Check, ChevronDown, Close, Minus, Plus } from "griddy-icons";
 
 const days = (count: number, marks: Record<number, string>) =>
   Array.from({ length: count }, (_, index) => <span key={index} className={marks[index]} />);
@@ -56,6 +56,16 @@ export const forms = {
         <span>Research<Close size={12} /></span>
       </div>
       <ChevronDown size={16} />
+    </div>
+  ),
+  "number-field": () => (
+    <div className="motif-input">
+      <span className="motif-input-label">Guests</span>
+      <div className="motif-field motif-number-field">
+        <span><Minus size={14} /></span>
+        4
+        <span><Plus size={14} /></span>
+      </div>
     </div>
   ),
   radio: () => (

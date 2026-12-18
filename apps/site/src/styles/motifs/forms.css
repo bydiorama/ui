@@ -46,6 +46,9 @@
 .motif-input-label { font-size: 12px; font-weight: 600; }
 .motif-input-field { height: 40px; box-shadow: inset 0 0 0 1.5px var(--ui-bg-accent-legible); }
 .motif-input-hint { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0; color: var(--ui-text-muted); }
+.motif-number-field { height: 40px; padding-inline: 4px; font-variant-numeric: tabular-nums; }
+.motif-number-field > span { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 6.5px; background: var(--ui-bg-elevated); }
+.motif-number-field svg { color: var(--ui-text-secondary); }
 
 .motif-multiselect { display: flex; align-items: center; justify-content: space-between; width: 212px; height: 44px; padding: 0 12px 0 6px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--ui-border-subtle); color: var(--ui-text-muted); }
 .motif-multiselect-chips { display: flex; gap: 4px; }

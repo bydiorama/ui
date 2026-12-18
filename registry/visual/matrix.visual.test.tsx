@@ -61,6 +61,7 @@ import { ImageEdit } from "@/ui/image-edit/image-edit.tsx";
 import { ImageOverlay } from "@/ui/image-overlay/image-overlay.tsx";
 import { ImageUpload } from "@/ui/image-upload/image-upload.tsx";
 import { Input } from "@/ui/input/input.tsx";
+import { NumberField } from "@/ui/number-field/number-field.tsx";
 import { Menu } from "@/ui/menu/menu.tsx";
 import { Modal } from "@/ui/modal/modal.tsx";
 import { Multiselect, type MultiselectItem } from "@/ui/multiselect/multiselect.tsx";
@@ -676,6 +677,27 @@ const CASES: Array<{
         <Input label="With helper" helperText="Persistent guidance." placeholder="name@bydiorama.com" />
         <Input label="With error" errorText="That address is not valid." defaultValue="nope" />
         <Input label="Disabled" isDisabled placeholder="Unavailable" />
+      </div>
+    ),
+  },
+  {
+    name: "number-field",
+    // Beside an Input at the same size, for the reason Select's case has one:
+    // the claim is that the two are one surface. Then the states the sheet
+    // draws — a value, a bound reached (its decrement drawn off), the error,
+    // read-only and disabled — and the three sizes side by side.
+    ui: (
+      <div className="flex flex-col gap-lg">
+        <Input label="Company" placeholder="Diorama" />
+        <NumberField label="Guests" decrementLabel="Fewer guests" incrementLabel="More guests" defaultValue={4} helperText="Up to 12 per table." />
+        <NumberField label="At the minimum" decrementLabel="Fewer" incrementLabel="More" defaultValue={1} min={1} />
+        <NumberField label="With error" decrementLabel="Fewer" incrementLabel="More" defaultValue={40} isInvalid errorText="No more than 12 guests." />
+        <NumberField label="Read-only" decrementLabel="Fewer" incrementLabel="More" defaultValue={4} isReadOnly />
+        <NumberField label="Disabled" decrementLabel="Fewer" incrementLabel="More" defaultValue={4} isDisabled />
+        <div className="flex items-end gap-md">
+          <NumberField label="md" size="md" decrementLabel="Fewer" incrementLabel="More" defaultValue={4} />
+          <NumberField label="sm" size="sm" decrementLabel="Fewer" incrementLabel="More" defaultValue={4} />
+        </div>
       </div>
     ),
   },

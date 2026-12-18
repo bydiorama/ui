@@ -93,6 +93,7 @@ export default defineConfig({
       "@base-ui/react/dialog",
       "@base-ui/react/combobox",
       "@base-ui/react/menu",
+      "@base-ui/react/number-field",
       "@base-ui/react/context-menu",
       "@base-ui/react/select",
       "@base-ui/react/slider",

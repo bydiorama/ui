@@ -321,6 +321,11 @@
       "public": true
     },
     {
+      "name": "number-field",
+      "type": "ui",
+      "public": true
+    },
+    {
       "name": "polish-interface",
       "type": "skill",
       "public": false
@@ -1653,6 +1658,36 @@
       "kind": "depends-on"
     },
     {
+      "from": "number-field",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "number-field",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "number-field",
+      "to": "field-lane",
+      "kind": "depends-on"
+    },
+    {
+      "from": "number-field",
+      "to": "motion",
+      "kind": "depends-on"
+    },
+    {
+      "from": "number-field",
+      "to": "presence",
+      "kind": "depends-on"
+    },
+    {
+      "from": "number-field",
+      "to": "use-controllable-state",
+      "kind": "depends-on"
+    },
+    {
       "from": "popover",
       "to": "cn",
       "kind": "depends-on"
@@ -2241,6 +2276,18 @@
       "to": "sheet",
       "kind": "alternative-to",
       "when": "the panel holds navigation or slides in from a side edge, with no drag to dismiss"
+    },
+    {
+      "from": "number-field",
+      "to": "input",
+      "kind": "alternative-to",
+      "when": "the digits are a code or an identifier rather than a quantity"
+    },
+    {
+      "from": "number-field",
+      "to": "slider",
+      "kind": "alternative-to",
+      "when": "the value is judged by eye along a range, and its exact figure matters less than where it sits"
     },
     {
       "from": "popover",

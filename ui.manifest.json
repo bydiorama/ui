@@ -1556,6 +1556,36 @@
       "docs": "registry/ui/textarea/textarea.doc.ts"
     },
     {
+      "name": "number-field",
+      "type": "ui",
+      "description": "A number typed or stepped: Input's control surface with a − and a + cell at its ends and the value centred between them. The input is a spinbutton with its value, bounds and formatted value text; arrows step by step, Page Up/Down and Shift+arrow by largeStep, Home/End jump to min/max. The value is number | null, formatted and parsed with Intl.NumberFormat options in a given locale. Input's label, hint and error, three sizes, two grounds, disabled, read-only and invalid states. Parsing, formatting, press-and-hold and form submission come from the Base UI behaviour layer (ADR 0012), wrapped so no third-party type reaches a public prop signature; the button names are required props because the behaviour layer's are English.",
+      "files": [
+        {
+          "path": "registry/ui/number-field/number-field.tsx",
+          "target": "ui/number-field.tsx"
+        },
+        {
+          "path": "registry/ui/number-field/number-field.doc.ts",
+          "target": "ui/number-field.doc.ts"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react@1.7.0",
+        "griddy-icons@^0.2.0"
+      ],
+      "registryDependencies": [
+        "cn",
+        "motion",
+        "presence",
+        "use-controllable-state",
+        "data-slot",
+        "field-lane"
+      ],
+      "status": "experimental",
+      "category": "Forms",
+      "docs": "registry/ui/number-field/number-field.doc.ts"
+    },
+    {
       "name": "aspect-ratio",
       "type": "ui",
       "description": "A media frame whose height comes from its width. Six named ratios from the sheet — square, story, portrait, landscape, card, screen — over a recessed well, clipped to the soft radius. A child <img> is sized and cropped from the outside, so the call site is just src and alt. The vocabulary is closed on purpose: 'story' means the same shape wherever it is written, and nobody has to remember which way round 9/16 goes.",

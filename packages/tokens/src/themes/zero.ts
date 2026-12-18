@@ -241,6 +241,39 @@ export const ZERO_AUTHORED: { light: Partial<ResolvedTheme>; dark: Partial<Resol
     "--ui-data-cat-6-solid": "#018D82",
     "--ui-data-cat-7-solid": "#5C6402",
     "--ui-data-cat-8-solid": "#B82164",
+    // The Heatmap's magnitude ramps (ADR 0008, amendment 2026-12-18), from
+    // the Paper Heatmap sheet. Step 5 is the sheet's #528BA0, not the
+    // Palette's first #51899E: no ink cleared 4.5:1 there (4.43 and 3.50).
+    "--ui-data-seq-1": "#D1F1FE",
+    "--ui-data-seq-2": "#ABDDF1",
+    "--ui-data-seq-3": "#8BC4DB",
+    "--ui-data-seq-4": "#6DA8BF",
+    "--ui-data-seq-5": "#528BA0",
+    "--ui-data-seq-6": "#396879",
+    "--ui-data-seq-7": "#224552",
+    "--ui-data-div-neg-3": ORANGE[40],
+    "--ui-data-div-neg-2": ORANGE[60],
+    "--ui-data-div-neg-1": ORANGE[80],
+    "--ui-data-div-mid": NEUTRAL[90],
+    "--ui-data-div-pos-1": BLUE[80],
+    "--ui-data-div-pos-2": BLUE[60],
+    "--ui-data-div-pos-3": BLUE[40],
+    // A label on each step: the page's ink up to step 5, the inverse ink on
+    // the two darkest (the sheet's table, light column).
+    "--ui-text-on-data-seq-1": NEUTRAL[0],
+    "--ui-text-on-data-seq-2": NEUTRAL[0],
+    "--ui-text-on-data-seq-3": NEUTRAL[0],
+    "--ui-text-on-data-seq-4": NEUTRAL[0],
+    "--ui-text-on-data-seq-5": NEUTRAL[0],
+    "--ui-text-on-data-seq-6": NEUTRAL[95],
+    "--ui-text-on-data-seq-7": NEUTRAL[95],
+    "--ui-text-on-data-div-neg-3": NEUTRAL[95],
+    "--ui-text-on-data-div-neg-2": NEUTRAL[0],
+    "--ui-text-on-data-div-neg-1": NEUTRAL[0],
+    "--ui-text-on-data-div-mid": NEUTRAL[0],
+    "--ui-text-on-data-div-pos-1": NEUTRAL[0],
+    "--ui-text-on-data-div-pos-2": NEUTRAL[0],
+    "--ui-text-on-data-div-pos-3": NEUTRAL[95],
   },
 
   // WARM INK (ADR 0008, amended 2026-11-03) — the approved Paper boards
@@ -409,6 +442,38 @@ export const ZERO_AUTHORED: { light: Partial<ResolvedTheme>; dark: Partial<Resol
     "--ui-data-cat-6-solid": "#06A295",
     "--ui-data-cat-7-solid": "#929F01",
     "--ui-data-cat-8-solid": "#D4407B",
+    // The ramps re-toned for the warm-ink page: the same hue, lightness
+    // running UP from the ground, so step 7 is still the most.
+    "--ui-data-seq-1": "#1A3D4A",
+    "--ui-data-seq-2": "#2A596B",
+    "--ui-data-seq-3": "#3F778C",
+    "--ui-data-seq-4": "#5A96AC",
+    "--ui-data-seq-5": "#7CB4CB",
+    "--ui-data-seq-6": "#A2D3E7",
+    "--ui-data-seq-7": "#C8EFFF",
+    "--ui-data-div-neg-3": ORANGE[80],
+    "--ui-data-div-neg-2": ORANGE[60],
+    "--ui-data-div-neg-1": ORANGE[40],
+    "--ui-data-div-mid": DARK[22],
+    "--ui-data-div-pos-1": BLUE[40],
+    "--ui-data-div-pos-2": BLUE[60],
+    "--ui-data-div-pos-3": BLUE[80],
+    // The page's (light) ink on the three darkest steps, the inverse (warm
+    // near-black) from step 4 up.
+    "--ui-text-on-data-seq-1": DARK[97],
+    "--ui-text-on-data-seq-2": DARK[97],
+    "--ui-text-on-data-seq-3": DARK[97],
+    "--ui-text-on-data-seq-4": NEUTRAL[0],
+    "--ui-text-on-data-seq-5": NEUTRAL[0],
+    "--ui-text-on-data-seq-6": NEUTRAL[0],
+    "--ui-text-on-data-seq-7": NEUTRAL[0],
+    "--ui-text-on-data-div-neg-3": NEUTRAL[0],
+    "--ui-text-on-data-div-neg-2": NEUTRAL[0],
+    "--ui-text-on-data-div-neg-1": DARK[97],
+    "--ui-text-on-data-div-mid": DARK[97],
+    "--ui-text-on-data-div-pos-1": DARK[97],
+    "--ui-text-on-data-div-pos-2": NEUTRAL[0],
+    "--ui-text-on-data-div-pos-3": NEUTRAL[0],
   },
 };
 

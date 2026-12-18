@@ -1382,6 +1382,93 @@ test("categorical slots are distinct tokens in fixed order — no slot repeats a
   }
 });
 
+// ── Magnitude ramps (ADR 0008, amendment 2026-12-18) ─────────────────────
+
+const SEQ_STEPS = [1, 2, 3, 4, 5, 6, 7].map((i) => `--ui-data-seq-${i}` as BrandableToken);
+const DIV_NEG = ["--ui-data-div-mid", "--ui-data-div-neg-1", "--ui-data-div-neg-2", "--ui-data-div-neg-3"] as BrandableToken[];
+const DIV_POS = ["--ui-data-div-mid", "--ui-data-div-pos-1", "--ui-data-div-pos-2", "--ui-data-div-pos-3"] as BrandableToken[];
+/** OKLCH lightness distance from the page: what "more" means on either ground. */
+const fromPage = (theme: Record<string, string>, token: BrandableToken) =>
+  Math.abs(toOklch(theme[token]!)!.L - toOklch(theme["--ui-bg-base"]!)!.L);
+
+function rampThemes() {
+  const zero = resolveThemePair(THEME_ZERO, { authored: ZERO_AUTHORED });
+  return [
+    ...ALL_SEEDS.flatMap(({ name, seed }) =>
+      (["light", "dark"] as const).map((scheme) => ({ label: `${name} (${scheme})`, theme: resolveTheme(seed, { scheme }).theme })),
+    ),
+    { label: "theme zero authored (light)", theme: zero.light },
+    { label: "theme zero authored (dark)", theme: zero.dark },
+  ];
+}
+
+test("the sequential ramp's lightness is strictly monotonic away from the page, in every theme", () => {
+  // Step to step at least 0.06 OKLCH L: the sheet's closest pair is 0.07, and
+  // a ramp whose neighbours merge says "same" where the data says "more".
+  for (const { label, theme } of rampThemes()) {
+    for (let i = 0; i < SEQ_STEPS.length - 1; i++) {
+      const near = fromPage(theme, SEQ_STEPS[i]!);
+      const far = fromPage(theme, SEQ_STEPS[i + 1]!);
+      assert.ok(far - near >= 0.06, `${label}: seq ${i + 1} → ${i + 2} moves ${(far - near).toFixed(3)} from the page (floor 0.06)`);
+    }
+  }
+});
+
+test("each diverging arm is monotonic away from its midpoint, and the arms match step for step", () => {
+  for (const { label, theme } of rampThemes()) {
+    for (const arm of [DIV_NEG, DIV_POS]) {
+      for (let i = 0; i < arm.length - 1; i++) {
+        const near = fromPage(theme, arm[i]!);
+        const far = fromPage(theme, arm[i + 1]!);
+        assert.ok(far - near >= 0.06, `${label}: ${arm[i]} → ${arm[i + 1]} moves ${(far - near).toFixed(3)} from the page (floor 0.06)`);
+      }
+    }
+    // Step k below the reference is as far from it as step k above, or one
+    // side reads as the bigger change. The ramps are tone-matched (ADR 0008
+    // point 1); orange-80 sits 5 L* under its anchor by decision, which is
+    // the largest gap here.
+    for (let k = 1; k <= 3; k++) {
+      const neg = toOklch(theme[DIV_NEG[k]!]!)!.L;
+      const pos = toOklch(theme[DIV_POS[k]!]!)!.L;
+      assert.ok(Math.abs(neg - pos) <= 0.03, `${label}: div step ${k} differs by ${Math.abs(neg - pos).toFixed(3)} L between arms (ceiling 0.03)`);
+    }
+  }
+});
+
+test("the sequential ramp carries the accent's hue; the diverging arms do not", () => {
+  for (const { name, seed } of ALL_SEEDS) {
+    const accent = toOklch(seed.colors.accent)!;
+    if (accent.C < 0.02) continue;
+    const { theme } = resolveTheme(seed, { scheme: "light" });
+    const hue = toOklch(theme["--ui-data-seq-4"])!.h;
+    const gap = Math.abs(((hue - accent.h + 540) % 360) - 180);
+    assert.ok(gap <= 3, `${name}: seq-4 hue ${hue.toFixed(0)} vs accent ${accent.h.toFixed(0)}`);
+    assert.equal(theme["--ui-data-div-pos-3"], resolveTheme(THEME_ZERO, { scheme: "light" }).theme["--ui-data-div-pos-3"], `${name}: the diverging arms are curated, never the brand's`);
+  }
+});
+
+test("a cell label's ink is the page's own ink wherever that clears AA", () => {
+  // The audit floors every ink (CONTRAST_PAIRS); this holds the CHOICE: the
+  // label is one of the page's two inks, and black or white only on a step
+  // where neither of those clears.
+  for (const { label, theme } of rampThemes()) {
+    const inks = new Set([theme["--ui-text-primary"], theme["--ui-text-inverse"], "#000000", "#ffffff"].map((c) => c!.toUpperCase()));
+    for (const fill of [...SEQ_STEPS, ...DIV_NEG.slice(1), ...DIV_POS]) {
+      const ink = theme[fill.replace("--ui-", "--ui-text-on-") as BrandableToken]!;
+      assert.ok(inks.has(ink.toUpperCase()), `${label}: ${fill} takes ${ink}, which is not one of the page's inks`);
+      assert.ok(contrastRatio(ink, theme[fill]!) >= AA_TEXT, `${label}: ${fill} label ${contrastRatio(ink, theme[fill]!).toFixed(2)}`);
+    }
+  }
+});
+
+test("theme zero's ramp pins clear the audit unaided, in both schemes", () => {
+  for (const scheme of ["light", "dark"] as const) {
+    const { adjustments } = resolveTheme(THEME_ZERO, { scheme, authored: ZERO_AUTHORED[scheme] });
+    const moved = adjustments.filter((a) => /data-(seq|div)/.test(a.token));
+    assert.deepEqual(moved, [], `${scheme}: the audit moved an approved ramp ink`);
+  }
+});
+
 test("control shape is independent of surface radii and preserves soft defaults", () => {
   const soft = resolveTheme(THEME_ZERO, { scheme: "light" }).theme;
   const full = resolveTheme({ ...THEME_ZERO, shape: { controlShape: "full", radiusPx: { sm: 6, md: 12 } } }, { scheme: "light" }).theme;

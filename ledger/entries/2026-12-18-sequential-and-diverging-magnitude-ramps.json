@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-18-sequential-and-diverging-magnitude-ramps",
+  "date": "2026-12-18",
+  "item": "system",
+  "kind": "token",
+  "summary": "Two magnitude ramps for heatmaps, each step with the ink a value printed on it takes: --ui-data-seq-{1…7} (the accent's hue at fixed OKLCH lightness, so it carries the brand) and --ui-data-div-{neg-3…neg-1, mid, pos-1…pos-3} (curated orange and blue arms around a neutral middle, for every brand), plus --ui-text-on-data-seq-* and --ui-text-on-data-div-*. Lightness runs away from the page in both schemes, strictly monotonic; every ink is an AA pair with its step in every theme. Light seq-5 is #528BA0, not the Palette sheet's #51899E, where no ink cleared 4.5:1 (ADR 0008 amendment 2026-12-18).",
+  "affects": [
+    "item:theme-zero-css",
+    "token:--ui-data-seq-1",
+    "token:--ui-data-div-mid",
+    "token:--ui-text-on-data-seq-1",
+    "token:--ui-text-on-data-div-mid"
+  ],
+  "provenance": {
+    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-13-0/44U5-0"
+  }
+}

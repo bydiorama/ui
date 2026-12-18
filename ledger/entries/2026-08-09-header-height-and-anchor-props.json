@@ -17,6 +17,6 @@
     "manual": "A bar with no 32px control in it grows from its emergent height to 48px. If your app added its own `h-12` to compensate, remove it — the class merges either way, so leaving it is harmless. An external Header.Item routed through `render` purely to reach target/rel can drop the render element and pass target/rel directly."
   },
   "provenance": {
-    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0"
+    "design": "https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0"
   }
 }

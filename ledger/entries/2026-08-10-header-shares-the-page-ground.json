@@ -15,7 +15,7 @@
     "manual": "Nothing to change at a call site. If you pinned the bar's backgroundColor in a test or a visual baseline it is now --ui-bg-base (#FFFFFF light, #423E3A dark). If your app shell paints its page ground as something other than --ui-bg-base, the bar will no longer match it — that is the thing this change assumes, and the fix is the page, not the bar."
   },
   "provenance": {
-    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0"
+    "design": "https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0"
   },
   "supersedes": []
 }

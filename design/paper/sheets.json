@@ -60,12 +60,8 @@
       { "id": "3P20-0", "name": "Component --- Card --- Additions" },
       { "id": "3PAP-0", "name": "Component --- Card --- Additions --- Dark" },
       { "id": "3PHB-0", "name": "Component --- Card --- API, Tokens, Gaps" },
-      { "id": "3PLD-0", "name": "Component --- Audit #9 --- Checkbox, Switch, Calendar" },
-      { "id": "3PXT-0", "name": "Component --- Audit #9 --- Badge, Banner, Gaps" },
-      { "id": "3Q1W-0", "name": "Component --- Audit #9 --- Dark" },
       { "id": "3QET-0", "name": "Component --- Inverse grounds (#36)", "items": ["media-toggle"] },
       { "id": "3QL1-0", "name": "Component --- Header --- Site (#33)", "items": ["site-header"] },
-      { "id": "3QW0-0", "name": "Component --- #9 Proposals --- Badge, Banner, Label placement" },
       { "id": "3Z89-0", "name": "Component --- Chat Progress --- Additions", "items": ["chat-run-dock"] },
       { "id": "3ZK8-0", "name": "Component --- Chat Sources" },
       { "id": "3ZRD-0", "name": "Component --- Chat Tasks" },
@@ -114,15 +110,6 @@
       { "id": "45D9-0", "name": "Chart --- Sankey" },
       { "id": "45VU-0", "name": "Network --- Knowledge graph explorer", "items": ["network", "knowledge-graph-explorer"] },
       { "id": "46I3-0", "name": "Chart --- Rules, shares, dots and bins" }
-    ] },
-    { "id": "B-0", "name": "Pages - Patterns", "sheets": [
-      { "id": "18WQ-0", "name": "Patterns --- Index Page" },
-      { "id": "197H-0", "name": "Patterns --- App Header" },
-      { "id": "1N5L-0", "name": "Patterns --- Index Page Specimen" },
-      { "id": "2N0P-0", "name": "Page \u2014 Contacts (light)" },
-      { "id": "1N5Y-0", "name": "Page \u2014 Contacts (light)" },
-      { "id": "28VL-0", "name": "Patterns --- Navigation" },
-      { "id": "2M0H-0", "name": "Patterns --- Conversation" }
     ] }
   ],
   "frames": [

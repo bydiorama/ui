@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // One Paper component source, ready to push, and the record that it was.
 //
-// CI has no access to Paper, so an agent does the push through Paper's MCP:
+// scripts/paper-push.mjs does all of this through Paper's local MCP server.
+// By hand, for example through Paper's remote server:
 //
 //   1. get_jsx_component → save the result as current.tsx (an update only)
 //   2. node scripts/paper-component.mjs button --file <file id> --current current.tsx

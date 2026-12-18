@@ -14,6 +14,6 @@
     "manual": "The current nav item loses its background and its label goes from primary to muted ink. Nothing to change at a call site — `isCurrent` is unchanged and still sets aria-current. If you styled around the current item's fill (an override, a screenshot baseline, a test pinning its backgroundColor), it is now transparent like every other resting item and the difference is in `color`."
   },
   "provenance": {
-    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0"
+    "design": "https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0"
   }
 }

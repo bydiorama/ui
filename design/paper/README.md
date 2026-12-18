@@ -14,11 +14,12 @@ editable source.** Token flow is repo → Paper, never the reverse.
 | Section exports | `exports/` (PDF) — the whole Style Guide is `exports/style-guide.pdf` |
 | Geometry, as numbers | not here: each item's contract is `<item>.geometry.json` in its registry folder (ADR 0032) — see below |
 
-## Two public token files
+## Public token files
 
 | File | Tokens | For |
 |---|---|---|
-| [Diorama UI — Baseline tokens](https://app.paper.design/file/01M8RPF5AQSA7GV845T8T47KNX) | 29 colour roles + 45 structural | The starting point for any file that uses the system. A model reads every token in a file on each `get_basic_info`, so this set stays small |
+| [[Starter] Diorama UI](https://app.paper.design/file/01MA35WY2HQEWQHATVJ1XJZMA3) | The 244 the components read, light and dark | The file a new project clones: every component and the tokens they need, nothing else. See [Components](#components) |
+| [Diorama UI — Baseline tokens](https://app.paper.design/file/01M8RPF5AQSA7GV845T8T47KNX) | 29 colour roles + 45 structural | A file that only needs tokens, and the set `ui_theme` writes. A model reads every token in a file on each `get_basic_info`, so this set stays small |
 | [The library file](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R) | Every theme-zero token Paper can type, plus palette primitives | The component sheets and full granularity: insets, per-role leading and tracking, dense and figure type, glass |
 
 The baseline's structural set: `--ui-font-body` and `--ui-font-display`, each one
@@ -39,7 +40,10 @@ for, what it is not for, and the ink that goes on it or the fill it goes on
 (`COLOUR_ROLES`); a type role or size token says what it is for (`TYPE_ROLE_USE`,
 `SIZE_USE`), all in `packages/tokens/src/roles.ts`. Last written 2026-12-03,
 token hash `8d0541df`. A model reads descriptions only through `get_tokens`, not
-`get_basic_info`. The library file's descriptions are unchanged.
+`get_basic_info`. The library file's descriptions were brought into line on
+2026-12-18: the 172 that code describes now carry its text, token hash
+`b69ad915`. 25 that code does not describe (scrim, selection, dialog and nav
+widths, the stack, inline and inset aliases) keep the text written in Paper.
 
 A file outside the library, such as a site or a product, is a consumer file: it
 copies the baseline tokens in and does not edit them. Values still flow repo →
@@ -78,7 +82,6 @@ from a site page.
 | `Components - Additions` (`p-14-0`) | The motion primitives, Skeleton, and additions to Sidebar, Popover and the type roles |
 | `Components - Slider` (`p-Z-0`) | Slider and Range Slider |
 | `Effects & Shaders` (`p-12-0`), `Charts & Graphs` (`p-13-0`) | Those families |
-| `Pages - Patterns` (`B-0`) | The pattern sheets, below |
 
 Leave a linked sheet on its page. A Paper link contains the page, and published
 versions of the docs already carry these links.
@@ -113,23 +116,45 @@ or another brand's colours.
 To change one, edit the component and its Paper source together, then run
 `pnpm check:paper`, `pnpm type-check` and `pnpm test:browser`.
 
-To push one, an agent with Paper's MCP server:
+**Push** with Paper open:
 
-1. Adds missing tokens: `node scripts/paper-tokens.mjs --components` prints every
-   token the sources use, dark ones included, for `create_tokens`.
-2. For an update, saves what `get_jsx_component` returns to a file.
-3. Runs `node scripts/paper-component.mjs button --file <file id>`, with
-   `--current <that file>` for an update, and passes the output to
-   `write_jsx_component`. Push a part before the component that renders it
-   (`tabs-tab`, then `tabs-list`).
-4. Looks at an instance in both schemes. Paper drops some styles without an error.
-5. Runs the same command with `--record <component id>` and commits
-   `components.lock.json`.
+```sh
+node scripts/paper-push.mjs --file <file id> [names…]
+```
 
-The steps are the same through Paper's local MCP server (`http://127.0.0.1:29979/mcp`,
-no sign-in, so a script can run them) or its remote one. The local server can stop
-answering while the app still runs; the remote one reads and writes the same file and
-renders screenshots without the app's window.
+It talks to Paper's local MCP server (`http://127.0.0.1:29979/mcp`, no sign-in).
+With no names it pushes every source whose hash differs from the lock, parts
+before the components that render them, then records each one in
+`components.lock.json`. It stops if someone edited a component in Paper since
+its last push; move the edit into the source, or pass `--force` with the names
+of the components whose edits to drop (it refuses `--force` without names). A
+component new to a file other than the library's gets the library's code link.
+`--name` adds a Diorama file to the lock. Then look at an instance in both
+schemes, because Paper drops some styles without an error, and commit the lock.
+
+Every file in `components.lock.json` must be current, or `check:paper` fails:
+a change to a `*.paper.tsx` source is pushed to all four files below before it
+merges. A project's own file therefore never goes in this lock. `--lock <path>`
+records it in a lock of its own, kept in the project's repo; for a clone of the
+starter, `--from <starter id>` on the first push copies the starter's entries,
+because a clone keeps the starter's component IDs, and the push updates those
+components instead of creating them again.
+
+The local server can stop answering while the app still runs; restarting Paper
+brings it back. Paper's remote MCP server reads and writes the same files, so the
+steps can be done by hand there: `node scripts/paper-component.mjs <name> --file
+<file id> [--current <get_jsx_component output>]` prints the module for
+`write_jsx_component`, and `--record <component id>` records it.
+
+**Files that hold the components**, each listed in `components.lock.json` with
+its own component IDs:
+
+| File | What it is |
+|---|---|
+| [Diorama UI](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R) | The library file: the components and their sheets |
+| [[Starter] Diorama UI](https://app.paper.design/file/01MA35WY2HQEWQHATVJ1XJZMA3) | Generated by `node scripts/paper-starter.mjs`, which also writes its tokens and rebuilds its "Components" page: one instance of each component, grouped by item, with the commit it came from. Run it after a push; nobody draws in it. A new project clones it ([design-component › Paper components](../../registry/skills/design-component/reference/paper-components.md)) |
+| Diorama App | The portal's design file, pushed 2026-12-18. Only the tokens it lacked were added, so its existing values stay the portal's. Components the portal installs link to its copy in `src/components/ui/`; the rest link to the library |
+| [Diorama UI Patterns](https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0) | The pattern sheets, below. Cloned from the library file, so its component IDs are the library's |
 
 Until Paper has token modes, set `scheme` on each instance to draw dark.
 The dark values are the `--ui-dark-*` tokens in the library file.
@@ -216,7 +241,10 @@ sheet look 1px out.
 
 ## Pattern sheets
 
-Page-level contracts live on the **Pages - Patterns** page, one artboard per pattern.
+Page-level contracts live in their own file, [Diorama UI Patterns](https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0),
+one artboard per pattern. They moved out of the library file on 2026-12-18 with
+their node IDs, so an old link opens the same sheet once its file ID is changed.
+Pattern guidance itself lives in `bydiorama/ui-patterns`.
 They do not redraw components — the component sheets win on anything they
 specify — they fix what falls *between* components: which region sits where,
 which control size belongs to which placement, and which states the page frame
@@ -224,7 +252,7 @@ must keep.
 
 | Sheet | Where |
 |---|---|
-| Index page — the contract | [Patterns page](https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0), artboard `Patterns --- Index Page` |
+| Index page — the contract | [Patterns page](https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0), artboard `Patterns --- Index Page` |
 | App header — the contract | same page, artboard `Patterns --- App Header` |
 | Index page — specimen | same page, artboard `Patterns --- Index Page Specimen` · `exports/pattern-index-page-specimen.pdf` |
 | Index page — Gallery body (Brand Library) | removed from Paper · `exports/pattern-index-page-gallery-brand-library.pdf` |

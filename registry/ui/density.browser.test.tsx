@@ -48,6 +48,7 @@ import { Select, type SelectItem } from "@/ui/select/select.tsx";
 import { Multiselect, type MultiselectItem } from "@/ui/multiselect/multiselect.tsx";
 import { DatePicker } from "@/ui/date-picker/date-picker.tsx";
 import { Textarea } from "@/ui/textarea/textarea.tsx";
+import { NumberField } from "@/ui/number-field/number-field.tsx";
 import { Sidebar } from "@/ui/sidebar/sidebar.tsx";
 import { Checkbox } from "@/ui/checkbox/checkbox.tsx";
 import { NavRail } from "@/ui/nav-rail/nav-rail.tsx";
@@ -159,6 +160,26 @@ describe("density reaches the rest of the field family (review finding M2)", () 
     expect(height(scoped(c, "multiselect-compact", "multiselect-trigger"))).toBe(44);
     expect(height(scoped(c, "date-picker-default", "date-picker-trigger"))).toBe(48);
     expect(height(scoped(c, "date-picker-compact", "date-picker-trigger"))).toBe(44);
+  });
+
+  test("NumberField's control and its stepper cells follow the field ladder together", () => {
+    // The cell's width is the field height less the two hairlines, so a cell
+    // that stayed put under compact would leave the steppers a different
+    // shape from the field they sit in.
+    const c = mount(
+      <>
+        <div data-testid="number-default">
+          <NumberField label="Guests" decrementLabel="Fewer" incrementLabel="More" size="lg" />
+        </div>
+        <div data-testid="number-compact" data-ui-density="compact">
+          <NumberField label="Guests" decrementLabel="Fewer" incrementLabel="More" size="lg" />
+        </div>
+      </>,
+    );
+    expect(height(scoped(c, "number-default", "number-field-control"))).toBe(48);
+    expect(height(scoped(c, "number-compact", "number-field-control"))).toBe(44);
+    const width = (testid: string) => scoped(c, testid, "number-field-increment")!.getBoundingClientRect().width;
+    expect(width("number-default") - width("number-compact")).toBeCloseTo(4, 1);
   });
 
   test("the Sidebar search field is field-md's height, and moves under compact", () => {

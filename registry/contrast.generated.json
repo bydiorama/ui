@@ -2368,6 +2368,96 @@
       "role": "a slot-8 node's ring on the canvas"
     }
   ],
+  "NumberField": [
+    {
+      "fg": "--ui-text-primary",
+      "bg": "--ui-bg-field",
+      "floor": "text",
+      "light": 17.17,
+      "dark": 17.89,
+      "role": "the value"
+    },
+    {
+      "fg": "--ui-text-placeholder",
+      "bg": "--ui-bg-field",
+      "floor": "text",
+      "light": 5.93,
+      "dark": 5.83,
+      "role": "the placeholder"
+    },
+    {
+      "fg": "--ui-text-primary",
+      "bg": "--ui-bg-field-chrome",
+      "floor": "text",
+      "light": 14.11,
+      "dark": 16.05,
+      "role": "the value, on a chrome ground"
+    },
+    {
+      "fg": "--ui-text-secondary",
+      "bg": "--ui-bg-base",
+      "floor": "text",
+      "light": 13.88,
+      "dark": 12.09,
+      "role": "the label"
+    },
+    {
+      "fg": "--ui-text-secondary",
+      "bg": "--ui-bg-elevated",
+      "floor": "non-text",
+      "light": 12.55,
+      "dark": 9.79,
+      "role": "the − and + glyphs on their face — the glyph is what identifies each button"
+    },
+    {
+      "fg": "--ui-text-secondary",
+      "bg": "--ui-bg-hover",
+      "floor": "non-text",
+      "light": 11.4,
+      "dark": 9.28,
+      "role": "a glyph on its face under the pointer"
+    },
+    {
+      "fg": "--ui-text-secondary",
+      "bg": "--ui-bg-active",
+      "floor": "non-text",
+      "light": 9.44,
+      "dark": 8.64,
+      "role": "a glyph on its face while pressed"
+    },
+    {
+      "fg": "--ui-bg-elevated",
+      "bg": "--ui-bg-field",
+      "floor": "decorative",
+      "light": 1.11,
+      "dark": 1.29,
+      "role": "the stepper face against the field"
+    },
+    {
+      "fg": "--ui-text-disabled",
+      "bg": "--ui-bg-sunken",
+      "floor": "decorative",
+      "light": 1.76,
+      "dark": 1.79,
+      "role": "a stepper drawn off"
+    },
+    {
+      "fg": "--ui-border-focus",
+      "bg": "--ui-bg-base",
+      "floor": "non-text",
+      "light": 5.96,
+      "dark": 12.13,
+      "role": "the focus ring"
+    },
+    {
+      "fg": "--ui-border-subtle",
+      "bg": "--ui-bg-field",
+      "floor": "decorative",
+      "light": 1.47,
+      "dark": 1.4,
+      "role": "the resting hairline"
+    }
+  ],
   "Popover": [
     {
       "fg": "--ui-text-primary",

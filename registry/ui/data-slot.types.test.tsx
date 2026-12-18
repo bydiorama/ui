@@ -69,6 +69,7 @@ import * as multiselectModule from "./multiselect/multiselect.tsx";
 import * as navRailModule from "./nav-rail/nav-rail.tsx";
 import * as networkCanvasModule from "./network/network-canvas.tsx";
 import * as networkModule from "./network/network.tsx";
+import * as numberFieldModule from "./number-field/number-field.tsx";
 import * as popoverModule from "./popover/popover.tsx";
 import * as presenceModule from "./presence/presence.tsx";
 import * as textSwapModule from "./text-swap/text-swap.tsx";
@@ -141,6 +142,7 @@ interface Modules {
   "nav-rail": typeof navRailModule;
   "network-canvas": typeof networkCanvasModule;
   "network": typeof networkModule;
+  "number-field": typeof numberFieldModule;
   "popover": typeof popoverModule;
   "presence": typeof presenceModule;
   "text-swap": typeof textSwapModule;

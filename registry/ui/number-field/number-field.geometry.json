@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../schemas/design.geometry.schema.json",
+  "item": "number-field",
+  "provenance": {
+    "tool": "paper",
+    "url": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/GA9-0",
+    "artboard": "Component --- Number Field",
+    "extracted": "2026-12-18",
+    "how": "get_tree_summary and get_jsx for the drawing's composition (two stepper cells either side of a centred value, a face inset inside each cell). The numbers are the code's: the drawing's 48px-wide cell and 4px face radius are recorded as differences in the doc's knownGaps."
+  },
+  "tolerance": 0.5,
+  "note": "`border` is the USED width — Chromium snaps the declared 1.5px hairline to 1px at DPR 1. The cell is sized as `field height − 2 × hairline`, so it is 45 wide against a 46 used height here, and square at DPR 2 and up where the hairline stays 1.5. The face's radius is the field's radius-md less the hairline and the 2px inset (8 − 1.5 − 2); that relation crosses two boxes, so it is asserted in number-field.browser.test.tsx rather than by concentric-radius here.",
+  "cases": [
+    {
+      "name": "number-field-control-lg",
+      "axis": "horizontal",
+      "slots": { "container": "number-field-control", "child": "number-field-decrement|number-field-input|number-field-increment" },
+      "laws": ["uniform-inset", "inset-is-declared", "track-is-the-sum-of-its-parts"],
+      "lawsNotDeclared": {
+        "concentric-radius": "The cells are square-cornered buttons whose corners are clipped by the control; the rounded part is the face inside each cell, measured in number-field-stepper-lg and asserted against the control's radius in the browser test."
+      },
+      "contract": {
+        "container": {
+          "width": 480,
+          "height": 48,
+          "padding": 0,
+          "border": 1,
+          "borderDeclared": 1.5,
+          "radius": 8,
+          "tokens": { "height": "--ui-field-lg-height", "radius": "--ui-radius-md", "border": "--ui-stroke-hairline", "fill": "--ui-bg-field" }
+        },
+        "gap": 0,
+        "children": [
+          { "width": 45, "height": 46, "radius": null },
+          { "width": 388, "height": 46, "radius": null },
+          { "width": 45, "height": 46, "radius": null }
+        ],
+        "gaps": { "top": 1, "right": 1, "bottom": 1, "left": 1 }
+      }
+    },
+    {
+      "name": "number-field-stepper-lg",
+      "axis": "horizontal",
+      "slots": { "container": "number-field-decrement", "child": "number-field-stepper-face" },
+      "laws": ["uniform-inset", "inset-is-declared", "track-is-the-sum-of-its-parts"],
+      "lawsNotDeclared": {
+        "concentric-radius": "The cell has no radius of its own; the face is concentric with the control's corner two boxes out (8 − 1.5 − 2 = 4.5), which the browser test asserts directly."
+      },
+      "contract": {
+        "container": {
+          "width": 45,
+          "height": 46,
+          "padding": 2,
+          "border": 0,
+          "radius": null,
+          "tokens": { "width": "--ui-field-lg-height", "fill": "--ui-bg-elevated" }
+        },
+        "gap": 0,
+        "children": [{ "width": 41, "height": 42, "radius": 4.5 }],
+        "gaps": { "top": 2, "right": 2, "bottom": 2, "left": 2 }
+      }
+    }
+  ]
+}

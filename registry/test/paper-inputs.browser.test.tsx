@@ -5,13 +5,14 @@
  */
 import { beforeAll, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { act, type ReactElement } from "react";
+import { act, type ComponentProps, type ReactElement } from "react";
 import { Eye, Plus, Search } from "griddy-icons";
 
 import { Button } from "@/ui/button/button.tsx";
 import { ColorPicker } from "@/ui/color-picker/color-picker.tsx";
 import { Combobox, ComboboxAction, type ComboboxProps } from "@/ui/combobox/combobox.tsx";
 import { Input } from "@/ui/input/input.tsx";
+import { NumberField, type NumberFieldProps } from "@/ui/number-field/number-field.tsx";
 import { Select } from "@/ui/select/select.tsx";
 import { Textarea } from "@/ui/textarea/textarea.tsx";
 
@@ -25,6 +26,7 @@ import PaperComboboxGroup from "../ui/combobox/combobox-group.paper.tsx";
 import PaperComboboxOption from "../ui/combobox/combobox-option.paper.tsx";
 import PaperCombobox from "../ui/combobox/combobox.paper.tsx";
 import PaperInput from "../ui/input/input.paper.tsx";
+import PaperNumberField from "../ui/number-field/number-field.paper.tsx";
 import PaperSelectOption from "../ui/select/select-option.paper.tsx";
 import PaperSelect from "../ui/select/select.paper.tsx";
 import PaperTextarea from "../ui/textarea/textarea.paper.tsx";
@@ -180,6 +182,53 @@ describe.each(SCHEMES)("Input in %s", (scheme) => {
       );
     }
     report.done(150);
+  });
+});
+
+describe.each(SCHEMES)("Number field in %s", (scheme) => {
+  const SLOTS = prefixed("number-field", "control");
+  const compare = (report: Report) => (pair: Pair) => {
+    compareFrame(report, pair, SLOTS, "Control");
+    compareValue(report, `${pair.name} value`, slotted(pair.real, "number-field-input") as HTMLInputElement, layer(pair.paper, "Value") as HTMLElement, pair);
+    for (const [kind, name] of [["decrement", "Decrement"], ["increment", "Increment"]] as const) {
+      const cell = slotted(pair.real, `number-field-${kind}`);
+      const drawn = layer(pair.paper, name);
+      comparePart(report, `${pair.name} ${kind}`, cell, drawn, pair);
+      comparePart(report, `${pair.name} ${kind} face`, cell?.firstElementChild, drawn && layer(drawn, "Face"), pair);
+    }
+    compareIcons(report, pair.name, pair);
+  };
+  // The code takes a number and formats it; Paper takes the text it shows.
+  const CASES: [string, Partial<NumberFieldProps>, ComponentProps<typeof PaperNumberField>][] = [
+    ["value", { defaultValue: 4 }, { value: "4" }],
+    ["empty", { placeholder: "0" }, { value: "", placeholder: "0" }],
+    ["at min", { defaultValue: 1, min: 1, max: 12 }, { value: "1", min: "1", max: "12" }],
+    ["at max", { defaultValue: 12, min: 1, max: 12, isRequired: true, helperText: "Up to twelve" }, { value: "12", min: "1", max: "12", isRequired: true, helperText: "Up to twelve" }],
+    ["formatted", { defaultValue: 1200, locale: "en-US", formatOptions: { style: "currency", currency: "USD" } }, { value: "$1,200.00" }],
+    ["disabled", { defaultValue: 4, isDisabled: true }, { value: "4", isDisabled: true }],
+    ["read-only", { defaultValue: 4, isReadOnly: true }, { value: "4", isReadOnly: true }],
+    ["invalid", { defaultValue: 0, isInvalid: true }, { value: "0", isInvalid: true }],
+    ["error", { defaultValue: 0, errorText: "Enter at least 1 guest", helperText: "Up to twelve" }, { value: "0", errorText: "Enter at least 1 guest", helperText: "Up to twelve" }],
+    ["hidden label", { defaultValue: 3, isLabelHidden: true, isDisabled: true }, { value: "3", isLabelHidden: true, isDisabled: true }],
+  ];
+
+  test.each(SIZES)("states at %s", async (size) => {
+    const report = new Report();
+    for (const state of ["rest", "hover", "focus"] as const)
+      for (const surface of ["page", "chrome"] as const)
+        for (const [name, real, paper] of CASES)
+          await one(
+            scheme,
+            `Number field ${size} ${state} ${surface} ${name}`,
+            <NumberField label="Guests" decrementLabel="Fewer guests" incrementLabel="More guests" size={size} surface={surface} {...real} />,
+            <PaperNumberField scheme={scheme} size={size} surface={surface} state={state} {...paper} />,
+            async ({ real: side }) => {
+              if (state === "hover") await userEvent.hover(slotted(side, "number-field-input")!);
+              if (state === "focus") await act(async () => slotted(side, "number-field-input")!.focus());
+            },
+            compare(report),
+          );
+    report.done(1500);
   });
 });
 

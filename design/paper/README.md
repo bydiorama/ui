@@ -131,10 +131,19 @@ It talks to Paper's local MCP server (`http://127.0.0.1:29979/mcp`, no sign-in).
 With no names it pushes every source whose hash differs from the lock, parts
 before the components that render them, then records each one in
 `components.lock.json`. It stops if someone edited a component in Paper since
-its last push; move the edit into the source, or pass `--force` to drop it. A
+its last push; move the edit into the source, or pass `--force` with the names
+of the components whose edits to drop (it refuses `--force` without names). A
 component new to a file other than the library's gets the library's code link.
-`--name` adds a file the lock does not list. Then look at an instance in both
+`--name` adds a Diorama file to the lock. Then look at an instance in both
 schemes, because Paper drops some styles without an error, and commit the lock.
+
+Every file in `components.lock.json` must be current, or `check:paper` fails:
+a change to a `*.paper.tsx` source is pushed to all four files below before it
+merges. A project's own file therefore never goes in this lock. `--lock <path>`
+records it in a lock of its own, kept in the project's repo; for a clone of the
+starter, `--from <starter id>` on the first push copies the starter's entries,
+because a clone keeps the starter's component IDs, and the push updates those
+components instead of creating them again.
 
 The local server can stop answering while the app still runs; restarting Paper
 brings it back. Paper's remote MCP server reads and writes the same files, so the

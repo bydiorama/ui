@@ -29,8 +29,17 @@ IDs, the tokens and the code links, and owes the starter nothing after.
 5. When the project has a repo, point each component's code link at the copy
    installed there.
 
-A file that already exists gets the components pushed into it instead
-(`scripts/paper-push.mjs` in the library repo). Its component IDs are its own.
+To bring a clone up to date with the library, push into it from the library
+repo with a lock of the project's own: `node scripts/paper-push.mjs --file
+<clone id> --lock <project lock> --from <starter id>`. `--from` is needed once:
+it records the starter's component IDs, which the clone kept, so the push
+updates those components instead of creating every one again. Later pushes
+need only `--file` and `--lock`. Keep the project's lock in the project's repo,
+never in the library's shared lock.
+
+A file that already exists and was not cloned gets the components pushed into
+it the same way, without `--from`: `--name "<file name>"` starts its lock
+entry, and its component IDs are its own.
 
 ## Placing one
 

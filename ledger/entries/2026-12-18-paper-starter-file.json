@@ -4,7 +4,7 @@
   "date": "2026-12-18",
   "item": "system",
   "kind": "decision",
-  "summary": "A new Paper project starts by cloning \"[Starter] Diorama UI\", which holds every Paper component and the 244 tokens they read, light and dark, and nothing else. design-component's reference/paper-components.md gains the five steps: clone, set the brand with ui_theme, design with instances, build what is missing from instances, point code links at the project's copy. It also notes that ui_theme still covers only the 74 baseline tokens in light. The agents page links the starter. In the library repo, scripts/paper-push.mjs pushes and records components through Paper's local MCP server, and scripts/paper-starter.mjs rebuilds the starter.",
+  "summary": "A new Paper project starts by cloning \"[Starter] Diorama UI\", which holds every Paper component and the 244 tokens they read, light and dark, and nothing else. design-component's reference/paper-components.md gains the five steps: clone, set the brand with ui_theme, design with instances, build what is missing from instances, point code links at the project's copy. It also notes that ui_theme still covers only the 74 baseline tokens in light. The agents page links the starter. In the library repo, scripts/paper-push.mjs pushes and records components through Paper's local MCP server, and scripts/paper-starter.mjs rebuilds the starter. A project's file is recorded in a lock of its own (--lock), and a clone's first push takes the starter's component IDs (--from), so it updates the clone's components instead of creating them again. --force drops Paper edits only on the components it names.",
   "affects": [
     "skill:design-component",
     "docs:agents"

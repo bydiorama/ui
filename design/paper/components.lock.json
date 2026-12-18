@@ -598,6 +598,11 @@
           "id": "Ca3B",
           "hash": "ce295bfe6599a320",
           "commit": "a93a03e"
+        },
+        "number-field": {
+          "id": "Ca3C",
+          "hash": "d4fe6641e39c7fc1",
+          "commit": "5529793"
         }
       }
     },

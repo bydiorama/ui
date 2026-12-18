@@ -94,6 +94,7 @@ const ROOM = {
   "chat-questionnaire-tile": { width: 480 }, // a quarter of the row, as in a four-up grid
   "image-overlay": { width: 280 },
   meter: { width: 240 },
+  "number-field": { width: 240 },
   progress: { width: 240 },
   "range-slider": { width: 240 },
   slider: { width: 240 },

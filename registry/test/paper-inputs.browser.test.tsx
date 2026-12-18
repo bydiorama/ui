@@ -212,23 +212,25 @@ describe.each(SCHEMES)("Number field in %s", (scheme) => {
     ["hidden label", { defaultValue: 3, isLabelHidden: true, isDisabled: true }, { value: "3", isLabelHidden: true, isDisabled: true }],
   ];
 
-  test.each(SIZES)("states at %s", async (size) => {
+  // One test per size and state: all three states in one test mount 60 pairs,
+  // which on CI came within 0.1s of the 15s test timeout.
+  const RUNS = SIZES.flatMap((size) => (["rest", "hover", "focus"] as const).map((state) => [size, state] as const));
+  test.each(RUNS)("%s, %s", async (size, state) => {
     const report = new Report();
-    for (const state of ["rest", "hover", "focus"] as const)
-      for (const surface of ["page", "chrome"] as const)
-        for (const [name, real, paper] of CASES)
-          await one(
-            scheme,
-            `Number field ${size} ${state} ${surface} ${name}`,
-            <NumberField label="Guests" decrementLabel="Fewer guests" incrementLabel="More guests" size={size} surface={surface} {...real} />,
-            <PaperNumberField scheme={scheme} size={size} surface={surface} state={state} {...paper} />,
-            async ({ real: side }) => {
-              if (state === "hover") await userEvent.hover(slotted(side, "number-field-input")!);
-              if (state === "focus") await act(async () => slotted(side, "number-field-input")!.focus());
-            },
-            compare(report),
-          );
-    report.done(1500);
+    for (const surface of ["page", "chrome"] as const)
+      for (const [name, real, paper] of CASES)
+        await one(
+          scheme,
+          `Number field ${size} ${state} ${surface} ${name}`,
+          <NumberField label="Guests" decrementLabel="Fewer guests" incrementLabel="More guests" size={size} surface={surface} {...real} />,
+          <PaperNumberField scheme={scheme} size={size} surface={surface} state={state} {...paper} />,
+          async ({ real: side }) => {
+            if (state === "hover") await userEvent.hover(slotted(side, "number-field-input")!);
+            if (state === "focus") await act(async () => slotted(side, "number-field-input")!.focus());
+          },
+          compare(report),
+        );
+    report.done(500);
   });
 });
 

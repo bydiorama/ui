@@ -236,6 +236,11 @@
       "public": true
     },
     {
+      "name": "heatmap",
+      "type": "ui",
+      "public": true
+    },
+    {
       "name": "hydrate-components",
       "type": "skill",
       "public": false
@@ -1315,6 +1320,26 @@
     {
       "from": "header",
       "to": "use-is-stuck",
+      "kind": "depends-on"
+    },
+    {
+      "from": "heatmap",
+      "to": "button",
+      "kind": "depends-on"
+    },
+    {
+      "from": "heatmap",
+      "to": "cn",
+      "kind": "depends-on"
+    },
+    {
+      "from": "heatmap",
+      "to": "data-slot",
+      "kind": "depends-on"
+    },
+    {
+      "from": "heatmap",
+      "to": "table",
       "kind": "depends-on"
     },
     {

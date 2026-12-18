@@ -57,6 +57,7 @@ import * as drawerModule from "./drawer/drawer.tsx";
 import * as emptyStateModule from "./empty-state/empty-state.tsx";
 import * as fadeModule from "./fade/fade.tsx";
 import * as headerModule from "./header/header.tsx";
+import * as heatmapModule from "./heatmap/heatmap.tsx";
 import * as imageEditModule from "./image-edit/image-edit.tsx";
 import * as imageOverlayModule from "./image-overlay/image-overlay.tsx";
 import * as imageUploadModule from "./image-upload/image-upload.tsx";
@@ -129,6 +130,7 @@ interface Modules {
   "empty-state": typeof emptyStateModule;
   "fade": typeof fadeModule;
   "header": typeof headerModule;
+  "heatmap": typeof heatmapModule;
   "image-edit": typeof imageEditModule;
   "image-overlay": typeof imageOverlayModule;
   "image-upload": typeof imageUploadModule;

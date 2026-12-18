@@ -28,6 +28,15 @@ const matrix = [
   "ok idle idle idle idle",
 ].flatMap(row => row.split(" "));
 
+// Heatmap: five rows of seven cells, each the sequential step it wears.
+const heat = [
+  "1 2 4 6 5 3 1",
+  "2 3 5 7 6 4 2",
+  "1 3 6 7 7 4 2",
+  "2 4 5 6 5 3 1",
+  "1 1 2 3 2 2 1",
+].flatMap(row => row.split(" "));
+
 const rows = [
   { name: "Q3 report", status: "Shared", tone: "success", size: "2.4 MB" },
   { name: "Roadmap", status: "Draft", tone: "warning", size: "860 KB" },
@@ -120,6 +129,11 @@ export const data = {
         <span key={label} className="motif-stat-tiles-tile"><span>{label}</span>{value}<span className={`motif-tone-${tone}`}>{change}</span></span>
       ))}
     </div>
+  ),
+  heatmap: () => (
+    <svg className="motif-heatmap" width="166" height="118" viewBox="0 0 166 118">
+      {heat.map((step, index) => <rect key={index} className={`motif-heatmap-${step}`} x={(index % 7) * 24} y={Math.floor(index / 7) * 24} width="22" height="22" rx="4" />)}
+    </svg>
   ),
   "status-matrix": () => (
     <svg className="motif-status-matrix" width="112" height="112" viewBox="0 0 112 112">

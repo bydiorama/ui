@@ -1108,7 +1108,12 @@ function ChartRoot<Row>(props: ChartProps<Row>) {
   const isEmpty = !isLoading && count === 0;
   const reveal = useLoadingReveal(isLoading) && motionReveal;
   const isInteractive = !isLoading && !isEmpty;
-  const active = isFocused ? focus : hover;
+  // Points are kept as positions, and the data can shrink under them: one
+  // that is no longer in the plot is no point.
+  const inPlot = (at: Active | null) => (at && at.index < count && at.series < series.length ? at : null);
+  const focusPoint = inPlot(focus);
+  const keyboardPoint = isFocused ? focusPoint : null;
+  const active = keyboardPoint ?? inPlot(hover);
 
   const xOf = (at: string | Date | number): number | null => {
     if (xAxis && xLin) {
@@ -1150,14 +1155,17 @@ function ChartRoot<Row>(props: ChartProps<Row>) {
     setAnnouncement(`${categories[a.index]}, ${series[a.series]!.label}, ${valueText(ctx, a.series, a.index)}`);
   };
 
+  // Every key that moves shows where it got to: Escape or a click may have
+  // left the plot focused with no point ringed.
   const move = (next: Active) => {
     setFocus(next);
+    setIsFocused(true);
     announce(next);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!isInteractive) return;
-    const cur = focus ?? { index: 0, series: 0 };
+    const cur = focusPoint ?? { index: 0, series: 0 };
     const last = count - 1;
     const forward = () => ({ ...cur, index: Math.min(last, cur.index + 1) });
     const back = () => ({ ...cur, index: Math.max(0, cur.index - 1) });
@@ -1179,8 +1187,11 @@ function ChartRoot<Row>(props: ChartProps<Row>) {
     };
     if (onSelect && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
-      // The first Enter on a freshly focused plot selects the point it shows.
-      onSelect({ index: sourceIndex(cur.index), row: rows[cur.index]!, series: series[cur.series]!.key });
+      // Only the point a reader is on, and ringed: after Escape there is none.
+      if (focusPoint) {
+        setIsFocused(true);
+        onSelect({ index: sourceIndex(focusPoint.index), row: rows[focusPoint.index]!, series: series[focusPoint.series]!.key });
+      }
       return;
     }
     const handler = keys[event.key];
@@ -1262,13 +1273,19 @@ function ChartRoot<Row>(props: ChartProps<Row>) {
   };
 
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!onSelect) return;
+    // The keyboard carries on from the point the pointer picked. A band can
+    // hold several series and a click names none, so the keyboard keeps its own.
     if (isScatter) {
       const dot = dotAt(event);
-      if (dot && onSelect) onSelect({ index: sourceIndex(dot.index), row: rows[dot.index]!, series: series[dot.series]!.key });
+      if (!dot) return;
+      setFocus(dot);
+      onSelect({ index: sourceIndex(dot.index), row: rows[dot.index]!, series: series[dot.series]!.key });
       return;
     }
     const index = indexAt(event);
-    if (index === null || !onSelect) return;
+    if (index === null) return;
+    setFocus({ index, series: focusPoint?.series ?? 0 });
     onSelect({ index: sourceIndex(index), row: rows[index]!, series: series.length === 1 ? series[0]!.key : null });
   };
 
@@ -1505,16 +1522,20 @@ function ChartRoot<Row>(props: ChartProps<Row>) {
                 onKeyDown={isInteractive ? onKeyDown : undefined}
                 onFocus={(e) => {
                   if (!isInteractive || !e.currentTarget.matches(":focus-visible")) return;
-                  setIsFocused(true);
-                  const start = focus ?? { index: 0, series: 0 };
-                  move(start);
+                  move(focusPoint ?? { index: 0, series: 0 });
                 }}
                 onBlur={() => setIsFocused(false)}
                 onPointerMove={isInteractive ? onPointerMove : undefined}
                 onPointerLeave={isInteractive ? () => setHover(null) : undefined}
                 onClick={isInteractive && onSelect ? onClick : undefined}
                 className={cn(
-                  "relative rounded-sm outline-offset-2 focus-visible:outline-none",
+                  "relative rounded-sm",
+                  // The ring sits on the focused mark. With none drawn, the
+                  // plot wears one itself, so keyboard focus is never
+                  // invisible (SC 2.4.7).
+                  keyboardPoint && hasMark(ctx, keyboardPoint)
+                    ? "focus-visible:outline-none"
+                    : "focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-focus",
                   isInteractive && onSelect && "cursor-pointer",
                 )}
               >
@@ -1584,7 +1605,7 @@ function ChartRoot<Row>(props: ChartProps<Row>) {
                           />
                         )}
                         {active && layout === "point" && !isScatter && <Crosshair {...ctx} index={active.index} />}
-                        {active && isFocused && <FocusRing ctx={ctx} active={active} />}
+                        {keyboardPoint && <FocusRing ctx={ctx} active={keyboardPoint} />}
                       </>
                     )}
                   </svg>
@@ -1720,6 +1741,18 @@ function Crosshair(props: ChartContextValue & { index: number }) {
   );
 }
 
+/** Where a point's dot sits on the value axis: its own value, or the top of
+ *  its segment in a stack. NaN when the value is missing. */
+function pointValue(ctx: ChartContextValue, at: Active): number {
+  return ctx.stacks ? ctx.stacks[at.series]![at.index]!.y1 : ctx.series[at.series]!.values[at.index]!;
+}
+
+/** Whether a point has a mark for the focus ring to go round: a missing value
+ *  has none, nor has a zero in a stack of bars. */
+function hasMark(ctx: ChartContextValue, at: Active): boolean {
+  return ctx.layout === "band" ? barGeometry(ctx, at.index, at.series) !== null : Number.isFinite(pointValue(ctx, at));
+}
+
 /** The keyboard focus ring: 2px focus ink, 2px off the mark (the anatomy
  *  sheet's ring at x−3, w+6, radius 6). */
 function FocusRing({ ctx, active }: { ctx: ChartContextValue; active: Active }) {
@@ -1740,8 +1773,7 @@ function FocusRing({ ctx, active }: { ctx: ChartContextValue; active: Active }) 
       />
     );
   }
-  const s = ctx.series[active.series]!;
-  const v = ctx.stacks ? ctx.stacks[active.series]![active.index]!.y1 : s.values[active.index]!;
+  const v = pointValue(ctx, active);
   if (!Number.isFinite(v)) return null;
   return (
     <circle

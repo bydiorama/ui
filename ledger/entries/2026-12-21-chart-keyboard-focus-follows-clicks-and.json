@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-21-chart-keyboard-focus-follows-clicks-and",
+  "date": "2026-12-21",
+  "item": "chart",
+  "kind": "a11y",
+  "summary": "Chart's keyboard position follows a click, and its focus is always visible. A click with onSelect now moves the keyboard to the clicked point, so Enter selects that point and the arrows go on from it; before, Enter selected the last point the keyboard was on, or the first. An arrow key, Home, End or Enter after Escape or after a mouse click now shows the ring and tooltip on the point it reaches; before, the keyboard moved and announced with nothing drawn (SC 2.4.7). While no mark is ringed (after Escape, or on a missing value) the plot wears the usual focus outline. WHAT CHANGES FOR USERS: Enter or Space right after Escape selects nothing, where it used to select the first point. A focused or hovered point that the data no longer has is dropped, so a click that narrows the data cannot leave Enter selecting a row that is gone. No prop, slot or token changes: consumers with a copied chart.tsx take the new file.",
+  "affects": [
+    "component:chart",
+    "prop:onSelect",
+    "slot:chart-plot",
+    "slot:chart-focus-ring",
+    "item:chart-card"
+  ]
+}

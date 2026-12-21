@@ -1,5 +1,5 @@
 {
-  "sourceHash": "88d060bc9f6f0be9111834b1573585e3f23830ff91b727759856f850acf02ec7",
+  "sourceHash": "81b814ab38f934b023313973b29b1a4bfbf23abc92cce2c659fb29b3f4cac409",
   "categories": [
     "Actions",
     "Forms",
@@ -4963,7 +4963,7 @@
           {
             "part": "tooltip",
             "slot": "chart-tooltip",
-            "notes": "bg-elevated, border-subtle, shadow-md, radius-md, 8/12 inset. The category in label-sm 600, then key · name (footnote, muted) · value (600, primary, tabular). Follows the pointer and the keyboard. aria-hidden: the announcer speaks. Positioned by the behaviour layer against a virtual anchor (the band, or the crosshair), fixed on the --ui-z-tooltip layer so a clipping ancestor cannot cut it, portalled into the chart's own figure so a brand theme still reaches it, and capped to the space the positioner measured."
+            "notes": "bg-elevated, border-subtle, shadow-md, radius-md, 8/12 inset. The category in label-sm 600, then key · name (footnote, muted) · value (600, primary, tabular). Follows the pointer and the keyboard; while the keyboard has a point, it stays on that one until Escape or until focus leaves. aria-hidden: the announcer speaks. Positioned by the behaviour layer against a virtual anchor (the band, or the crosshair), fixed on the --ui-z-tooltip layer so a clipping ancestor cannot cut it, portalled into the chart's own figure so a brand theme still reaches it, and capped to the space the positioner measured."
           },
           {
             "part": "x axis",
@@ -5071,7 +5071,7 @@
           },
           "onSelect": {
             "type": "(selection: { index; row; series }) => void",
-            "notes": "Enter or Space on the focused point, or a click on a category. `row` is the caller's own row; `series` is the focused series' key from the keyboard, and from a click the only series' key or null when the band holds several. The keyboard carries on from a clicked point. The chart keeps and draws no selected state — no sheet draws one; the caller acts (opens a detail, filters a table). Without it the plot keeps the default cursor and Enter does nothing."
+            "notes": "Enter or Space on the focused point, or a click on a category. `row` is the caller's own row; `series` is the focused series' key from the keyboard, and from a click the only series' key or null when the band holds several. The keyboard carries on from a clicked point, and stays on that row when `data` changes: it finds the row again by its x value. If no row has that x now, or the row moved and several share it, the point is dropped. The chart keeps and draws no selected state — no sheet draws one; the caller acts (opens a detail, filters a table). Without it the plot keeps the default cursor and Enter does nothing."
           },
           "headline": {
             "type": "ReactNode",
@@ -5128,7 +5128,7 @@
             },
             {
               "key": "Enter / Space",
-              "does": "With onSelect: selects the focused value, which is the last one an arrow key or a click reached. With none (after Escape, or when the data no longer has it), nothing. Focus and the announcement stay where they are."
+              "does": "With onSelect: selects the focused value, which is the last one an arrow key or a click reached. With none (after Escape, or when the data no longer has its row), nothing. A clicked value not ringed yet is ringed and announced first; otherwise focus and the announcement stay where they are."
             }
           ],
           "contrastPairs": [
@@ -5348,12 +5348,14 @@
           "date": "2026-12-21",
           "item": "chart",
           "kind": "a11y",
-          "summary": "Chart's keyboard position follows a click, and its focus is always visible. A click with onSelect now moves the keyboard to the clicked point, so Enter selects that point and the arrows go on from it; before, Enter selected the last point the keyboard was on, or the first. An arrow key, Home, End or Enter after Escape or after a mouse click now shows the ring and tooltip on the point it reaches; before, the keyboard moved and announced with nothing drawn (SC 2.4.7). While no mark is ringed (after Escape, or on a missing value) the plot wears the usual focus outline. WHAT CHANGES FOR USERS: Enter or Space right after Escape selects nothing, where it used to select the first point. A focused or hovered point that the data no longer has is dropped, so a click that narrows the data cannot leave Enter selecting a row that is gone. No prop, slot or token changes: consumers with a copied chart.tsx take the new file.",
+          "summary": "Chart's keyboard position follows a click, and its focus is always visible. A click with onSelect now moves the keyboard to the clicked point, so Enter selects that point and the arrows go on from it; before, Enter selected the last point the keyboard was on, or the first. An arrow key, Home, End or Enter after Escape or after a mouse click now shows the ring and tooltip on the point it reaches, and announces it; before, the keyboard moved with nothing drawn (SC 2.4.7). While no mark is ringed (after Escape, or on a missing value) the plot wears the usual focus outline. WHAT CHANGES FOR USERS: (1) Enter or Space right after Escape selects nothing, where it used to select the first point. (2) After a click, the first arrow key or Enter hands the tooltip to the keyboard: it stays on the keyboard's point, not the pointer's, until Escape or until focus leaves the plot. Another click moves it. That was already so after tabbing in. (3) A click while a ring is showing moves the ring and announces the new point. (4) The keyboard's point stays on its row when the data changes, found again by its x value, so Enter after a click that narrows or reorders the data still selects the clicked row. If no row has that x now, or the row moved and several share it, the point is dropped and Enter selects nothing. When rows share an x and the data changes, a point can still end on another of them. (5) A chart that was loading, empty or behind its table comes back with no ring and no tooltip, and follows the pointer again; before, in Chromium, it could come back ringed with focus elsewhere and ignore the pointer. The tooltip no longer shows over the loading placeholder. (6) A click with no position (element.click()) selects the ringed point, or nothing; before, it selected whichever point lay nearest the window's corner. (7) A click on empty ground in the plot no longer leaves Enter selecting a point from an earlier visit. No prop, slot or token changes: consumers with a copied chart.tsx take the new file.",
           "affects": [
             "component:chart",
             "prop:onSelect",
             "slot:chart-plot",
             "slot:chart-focus-ring",
+            "slot:chart-tooltip",
+            "slot:chart-announcer",
             "item:chart-card"
           ]
         },
@@ -6003,12 +6005,14 @@
           "date": "2026-12-21",
           "item": "chart",
           "kind": "a11y",
-          "summary": "Chart's keyboard position follows a click, and its focus is always visible. A click with onSelect now moves the keyboard to the clicked point, so Enter selects that point and the arrows go on from it; before, Enter selected the last point the keyboard was on, or the first. An arrow key, Home, End or Enter after Escape or after a mouse click now shows the ring and tooltip on the point it reaches; before, the keyboard moved and announced with nothing drawn (SC 2.4.7). While no mark is ringed (after Escape, or on a missing value) the plot wears the usual focus outline. WHAT CHANGES FOR USERS: Enter or Space right after Escape selects nothing, where it used to select the first point. A focused or hovered point that the data no longer has is dropped, so a click that narrows the data cannot leave Enter selecting a row that is gone. No prop, slot or token changes: consumers with a copied chart.tsx take the new file.",
+          "summary": "Chart's keyboard position follows a click, and its focus is always visible. A click with onSelect now moves the keyboard to the clicked point, so Enter selects that point and the arrows go on from it; before, Enter selected the last point the keyboard was on, or the first. An arrow key, Home, End or Enter after Escape or after a mouse click now shows the ring and tooltip on the point it reaches, and announces it; before, the keyboard moved with nothing drawn (SC 2.4.7). While no mark is ringed (after Escape, or on a missing value) the plot wears the usual focus outline. WHAT CHANGES FOR USERS: (1) Enter or Space right after Escape selects nothing, where it used to select the first point. (2) After a click, the first arrow key or Enter hands the tooltip to the keyboard: it stays on the keyboard's point, not the pointer's, until Escape or until focus leaves the plot. Another click moves it. That was already so after tabbing in. (3) A click while a ring is showing moves the ring and announces the new point. (4) The keyboard's point stays on its row when the data changes, found again by its x value, so Enter after a click that narrows or reorders the data still selects the clicked row. If no row has that x now, or the row moved and several share it, the point is dropped and Enter selects nothing. When rows share an x and the data changes, a point can still end on another of them. (5) A chart that was loading, empty or behind its table comes back with no ring and no tooltip, and follows the pointer again; before, in Chromium, it could come back ringed with focus elsewhere and ignore the pointer. The tooltip no longer shows over the loading placeholder. (6) A click with no position (element.click()) selects the ringed point, or nothing; before, it selected whichever point lay nearest the window's corner. (7) A click on empty ground in the plot no longer leaves Enter selecting a point from an earlier visit. No prop, slot or token changes: consumers with a copied chart.tsx take the new file.",
           "affects": [
             "component:chart",
             "prop:onSelect",
             "slot:chart-plot",
             "slot:chart-focus-ring",
+            "slot:chart-tooltip",
+            "slot:chart-announcer",
             "item:chart-card"
           ]
         },

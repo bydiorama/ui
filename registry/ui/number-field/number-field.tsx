@@ -96,9 +96,15 @@ interface NumberFieldBaseProps
   min?: number;
   /** No bound when left out. End jumps here, and the + button stops here. */
   max?: number;
-  /** What the buttons and the arrow keys add. Default 1. */
+  /**
+   * What the buttons and the arrow keys add. Default 1. Not a rule about what
+   * may be typed: a value between steps is kept, and a form submits it.
+   */
   step?: number;
-  /** What Page Up / Page Down and Shift with an arrow add. Default 10. */
+  /**
+   * What Page Up / Page Down and Shift with an arrow add. Default 10 — set it
+   * with a small `step`: in a percent field 10 is 1,000%.
+   */
   largeStep?: number;
   /**
    * How the value is written, as `Intl.NumberFormat` options: a currency, a
@@ -211,6 +217,10 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
    */
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== "PageUp" && event.key !== "PageDown") return;
+    // A field that cannot step leaves the page to scroll, and a modifier makes
+    // it the browser's key: Ctrl+Page Up changes tabs.
+    if (isReadOnly || isDisabled) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
     event.currentTarget.dispatchEvent(
       new globalThis.KeyboardEvent("keydown", {
@@ -285,6 +295,14 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
         disabled: isDisabled,
         readOnly: isReadOnly,
         required: isRequired,
+        // The hidden number input a form reads. Base UI gives it `step`, and
+        // with a `min` the browser then refuses a value between steps: €12.50
+        // in a whole-euro field blocks the submit with nothing marked. `step`
+        // is what the buttons add, so validation takes any. A new function each
+        // render, so it runs again after React writes a changed `step`.
+        inputRef: (node: HTMLInputElement | null) => {
+          if (node) node.step = "any";
+        },
         ...(name ? { name } : {}),
         ...(form ? { form } : {}),
         // `className` lands on the outermost node (§5), so it sizes the field.

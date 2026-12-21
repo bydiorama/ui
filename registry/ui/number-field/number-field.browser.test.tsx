@@ -132,6 +132,33 @@ describe("NumberField keyboard", () => {
     expect(input.getAttribute("aria-valuenow")).toBe("0");
   });
 
+  // A synthetic large step from a field that cannot step would reach the page
+  // as Shift+Arrow, and the page key itself would not scroll.
+  test("read-only leaves the page keys to the page", async () => {
+    const seen: { key: string; isPrevented: boolean }[] = [];
+    const listen = (e: globalThis.KeyboardEvent) => seen.push({ key: e.key, isPrevented: e.defaultPrevented });
+    const { input } = mount(<Field defaultValue={3} isReadOnly />);
+    input.focus();
+    window.addEventListener("keydown", listen);
+    await userEvent.keyboard("{PageDown}{PageUp}");
+    window.removeEventListener("keydown", listen);
+    expect(seen).toEqual([
+      { key: "PageDown", isPrevented: false },
+      { key: "PageUp", isPrevented: false },
+    ]);
+  });
+
+  test("a page key with a modifier belongs to the browser", () => {
+    const { input } = mount(<Field defaultValue={3} />);
+    input.focus();
+    for (const modifier of ["ctrlKey", "metaKey", "altKey", "shiftKey"] as const) {
+      const event = new KeyboardEvent("keydown", { key: "PageUp", [modifier]: true, bubbles: true, cancelable: true });
+      act(() => void input.dispatchEvent(event));
+      expect(event.defaultPrevented, modifier).toBe(false);
+      expect(input.getAttribute("aria-valuenow"), modifier).toBe("3");
+    }
+  });
+
   test("Home and End jump to min and max", async () => {
     const { input } = mount(<Field defaultValue={4} min={1} max={12} />);
     input.focus();
@@ -148,6 +175,24 @@ describe("NumberField keyboard", () => {
     expect(input.getAttribute("aria-valuenow")).toBe("1.5");
   });
 
+  // The doc states each of these. `min` is where both grids are counted from.
+  test("where a step lands: the grids start at min, and Alt+arrow rounds to the nearest step", async () => {
+    const press = async (props: Partial<NumberFieldProps>, keys: string) => {
+      const { input } = mount(<Field {...props} />);
+      input.focus();
+      await userEvent.keyboard(keys);
+      const now = input.getAttribute("aria-valuenow");
+      act(() => root?.unmount());
+      container?.remove();
+      return now;
+    };
+    expect(await press({ defaultValue: 12 }, "{PageUp}")).toBe("20");
+    expect(await press({ defaultValue: 12, min: 1 }, "{PageUp}")).toBe("21");
+    expect(await press({ defaultValue: 1.6 }, "{ArrowUp}")).toBe("2");
+    expect(await press({ defaultValue: 1.6 }, "{Alt>}{ArrowUp}{/Alt}")).toBe("3");
+    expect(await press({ defaultValue: 2 }, "{Alt>}{ArrowUp}{/Alt}")).toBe("3");
+  });
+
   test("typing a number sets the value; clearing it gives null", async () => {
     const onValueChange = vi.fn();
     const { input } = mount(<Field defaultValue={3} onValueChange={onValueChange} />);
@@ -159,13 +204,17 @@ describe("NumberField keyboard", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(null);
   });
 
-  test("a value typed past max is clamped when the field is left", async () => {
-    const { input } = mount(<Field defaultValue={3} max={10} />);
+  test("a number typed out of bounds is reported clamped at once, and shown clamped when the field is left", async () => {
+    const onValueChange = vi.fn();
+    const { input } = mount(<Field defaultValue={30} min={10} max={99} onValueChange={onValueChange} />);
     input.focus();
     input.select();
-    await userEvent.keyboard("50");
+    await userEvent.keyboard("250");
+    expect(onValueChange.mock.calls.map(([v]) => v)).toEqual([10, 25, 99]);
+    expect(input.value).toBe("250");
+    expect(input.getAttribute("aria-valuetext")).toBe("99");
     await act(async () => input.blur());
-    expect(input.value).toBe("10");
+    expect(input.value).toBe("99");
   });
 });
 
@@ -266,6 +315,47 @@ describe("NumberField states", () => {
     );
     const data = new FormData(c.querySelector("form")!);
     expect(data.get("guests")).toBe("7");
+  });
+});
+
+describe("NumberField in a native form", () => {
+  /** Type into a field in a form, leave it, submit, and say what was sent. */
+  async function submitted(props: Partial<NumberFieldProps>, typed: string) {
+    const sent: unknown[] = [];
+    const { input, container: c } = mount(
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          sent.push(new FormData(e.currentTarget).get("n"));
+        }}
+      >
+        <Field name="n" locale="en-US" {...props} />
+      </form>,
+    );
+    input.focus();
+    if (typed) await userEvent.keyboard(typed);
+    await act(async () => input.blur());
+    const form = c.querySelector("form")!;
+    act(() => form.requestSubmit());
+    return { sent, shown: input.value };
+  }
+
+  // `step` is what the buttons add, not a rule about what may be typed. The
+  // browser would refuse a value between steps once `min` is set, with
+  // nothing on the field to say so.
+  test("a price between steps submits as typed", async () => {
+    const euros = { min: 0, formatOptions: { style: "currency", currency: "EUR" } } as const;
+    expect(await submitted(euros, "12.50")).toEqual({ sent: ["12.5"], shown: "€12.50" });
+  });
+
+  test("a value between larger steps submits as typed, after the step changes too", async () => {
+    expect((await submitted({ min: 0, step: 5 }, "7")).sent).toEqual(["7"]);
+    act(() => root!.render(<form><Field name="n" min={0} step={2} /></form>));
+    expect(container!.querySelector("form")!.checkValidity()).toBe(true);
+  });
+
+  test("an empty required field still stops the form", async () => {
+    expect((await submitted({ isRequired: true, min: 0 }, "")).sent).toEqual([]);
   });
 });
 

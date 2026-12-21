@@ -1,5 +1,5 @@
 {
-  "sourceHash": "1b9c79b294c4e6ce66c53ff3d22fca22307734ee35d0d1775bc2b5ae6aa1d258",
+  "sourceHash": "5022cc6778159373d7ef98d951f2df1da0044842bb5fa448a8153e20cfd076d4",
   "categories": [
     "Actions",
     "Forms",
@@ -23509,25 +23509,25 @@
           },
           "onValueChange": {
             "type": "(value: number | null) => void",
-            "notes": "Fires on each parseable keystroke, each step, each press and the reformat on blur; null when the field is emptied. The shape every field shares (#98)."
+            "notes": "Fires on each parseable keystroke, each step, each press and the reformat on blur; null when the field is emptied. A typed number is clamped to min and max before it is reported: with bounds of 10 and 99, typing 250 reports 10, 25, 99. The shape every field shares (#98)."
           },
           "min": {
             "type": "number",
-            "notes": "No bound when left out. The − button turns off here, Home jumps here, and a typed value under it is raised to it when the field is left."
+            "notes": "No bound when left out. The − button turns off here, Home jumps here, and a typed value under it counts as min at once, though the box shows min only when the field is left. Steps are counted from it."
           },
           "max": {
             "type": "number",
-            "notes": "No bound when left out. The + button turns off here, End jumps here, and a typed value over it is lowered to it when the field is left."
+            "notes": "No bound when left out. The + button turns off here, End jumps here, and a typed value over it counts as max at once, though the box shows max only when the field is left."
           },
           "step": {
             "type": "number",
             "default": "1",
-            "notes": "What the buttons and the arrow keys add. A stepped value lands on the step grid: 1.3 with a step of 0.5 steps up to 1.5. Alt+arrow takes the same step; Base UI's default of 0.1 would put a whole-number field between its own steps."
+            "notes": "What the buttons and the arrow keys add. A stepped value lands on the step grid: 1.3 with a step of 0.5 steps up to 1.5. The grid is counted from min, or from 0 without one. Not a rule about what may be typed: a value between steps is kept and a native form submits it, so check it and set errorText when only the steps are valid. Alt+arrow adds the same amount but rounds to the nearest step: from 1.6 it gives 3, where a plain arrow gives 2; Base UI's default of 0.1 would put a whole-number field between its own steps."
           },
           "largeStep": {
             "type": "number",
             "default": "10",
-            "notes": "What Page Up / Page Down and Shift+arrow add, landing on the large step's grid: 12 pages up to 20."
+            "notes": "What Page Up / Page Down and Shift+arrow add, landing on the large step's grid, which is counted from min: 12 pages up to 20, or to 21 with a min of 1. Set it whenever `step` is a fraction: the default is 1,000% in a percent field, so one press runs to max."
           },
           "formatOptions": {
             "type": "Intl.NumberFormatOptions",
@@ -23606,7 +23606,7 @@
         "a11y": {
           "role": "spinbutton, on the native <input type=\"text\"> (inputmode numeric or decimal, so a phone shows a number pad). Base UI renders it as a text box with aria-roledescription=\"Number field\"; the component sets role=spinbutton and removes that English description.",
           "name": "label is a <label for> the input, so clicking it focuses the field.",
-          "value": "aria-valuenow is the number, aria-valuemin and aria-valuemax the bounds when set, and aria-valuetext the formatted text ('$1,200.00', '25%'), which a screen reader reads in place of the bare number. An empty field has neither.",
+          "value": "aria-valuenow is the number, aria-valuemin and aria-valuemax the bounds when set, and aria-valuetext the formatted text ('$1,200.00', '25%'), which a screen reader reads in place of the bare number. An empty field has neither. While a number past a bound is being typed the two differ: the box shows 250, the value and its text are already the 99 it is clamped to, and leaving the field settles the box.",
           "describedBy": "errorText and helperText each get an id and are joined into aria-describedby, error first, then any describedby the caller passes.",
           "focus": "Drawn on the control through focus-within: the edge moves to --ui-border-focus and the --ui-focus-ring halo renders. Pressing a button keeps focus in the input.",
           "keyboard": [
@@ -23616,7 +23616,7 @@
             },
             {
               "key": "Page Up / Page Down",
-              "does": "Step by `largeStep`. Base UI binds only Shift+arrow to the large step; these are dispatched to it, so a value typed a moment before is stepped and reformatted."
+              "does": "Step by `largeStep`. Base UI binds only Shift+arrow to the large step; these are dispatched to it, so a value typed a moment before is stepped and reformatted. With a modifier held, or in a read-only field, they stay the browser's: Ctrl+Page Up changes tabs, Page Down scrolls."
             },
             {
               "key": "Shift + Arrow",
@@ -23624,7 +23624,7 @@
             },
             {
               "key": "Alt + Arrow",
-              "does": "Step by `step`."
+              "does": "Step by `step`, rounded to the nearest step rather than stopping at the next one."
             },
             {
               "key": "Home / End",
@@ -23632,7 +23632,7 @@
             },
             {
               "key": "Typing",
-              "does": "Digits and the locale's decimal, grouping, minus and currency or percent marks; other characters are refused. Parseable text sets the value as it is typed; leaving the field reformats it and clamps it to min and max."
+              "does": "Digits and the locale's decimal, grouping, minus and currency or percent marks; other characters are refused. Parseable text sets the value as it is typed, clamped to min and max; leaving the field reformats the text to match."
             },
             {
               "key": "Tab",
@@ -23853,7 +23853,7 @@
           "date": "2026-12-18",
           "item": "number-field",
           "kind": "addition",
-          "summary": "NumberField (experimental): a number typed or stepped, between optional bounds. A spinbutton with its value text formatted by Intl (formatOptions, locale), decrement and increment steppers either side of a centred tabular value, and the keyboard a spinbutton owes: arrows by step, Page Up/Down and Shift+arrow by largeStep, Home/End to the bounds. Steps snap to their grid (1.3 + 0.2 is 1.5; 12 + Page Up is 20). Built on Base UI's NumberField, which gives the input no spinbutton role and no Page Up/Down, so the component adds both. Label, helper, error and the surface are Input's, at every size and on both grounds; a stepper at a bound or in a read-only field is drawn off. The steppers' names are required props, because Base UI's are English. Ships with its Paper component, a geometry contract for the control and the stepper cell, and the drawing's differences recorded in the doc's knownGaps.",
+          "summary": "NumberField (experimental): a number typed or stepped, between optional bounds. A spinbutton with its value text formatted by Intl (formatOptions, locale), decrement and increment steppers either side of a centred tabular value, and the keyboard a spinbutton owes: arrows by step, Page Up/Down and Shift+arrow by largeStep, Home/End to the bounds. Steps snap to their grid (1.3 with a step of 0.5 goes to 1.5; 12 + Page Up is 20). Built on Base UI's NumberField, which gives the input no spinbutton role and no Page Up/Down, so the component adds both. Label, helper, error and the surface are Input's, at every size and on both grounds; a stepper at a bound or in a read-only field is drawn off. The steppers' names are required props, because Base UI's are English. Ships with its Paper component, a geometry contract for the control and the stepper cell, and the drawing's differences recorded in the doc's knownGaps.",
           "affects": [
             "item:number-field",
             "slot:number-field",

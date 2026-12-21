@@ -113,7 +113,7 @@ export const Formatting: Story = {
           <NumberField label="Cena" decrementLabel="Znížiť cenu" incrementLabel="Zvýšiť cenu" defaultValue={1200.5} step={10} locale="sk-SK" formatOptions={{ style: "currency", currency: "EUR" }} />
         </Row>
         <Row label="percent">
-          <NumberField label="Discount" decrementLabel="Smaller discount" incrementLabel="Larger discount" defaultValue={0.25} step={0.05} min={0} max={1} locale="en-US" formatOptions={{ style: "percent" }} />
+          <NumberField label="Discount" decrementLabel="Smaller discount" incrementLabel="Larger discount" defaultValue={0.25} step={0.05} largeStep={0.1} min={0} max={1} locale="en-US" formatOptions={{ style: "percent" }} />
         </Row>
         <Row label="unit">
           <NumberField label="Weight" decrementLabel="Lighter" incrementLabel="Heavier" defaultValue={2.5} step={0.5} min={0} locale="en-US" formatOptions={{ style: "unit", unit: "kilogram" }} />

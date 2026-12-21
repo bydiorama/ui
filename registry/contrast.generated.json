@@ -517,7 +517,7 @@
       "floor": "non-text",
       "light": 5.81,
       "dark": 11.33,
-      "role": "the keyboard focus ring"
+      "role": "the keyboard focus ring, and the plot's outline"
     },
     {
       "fg": "--ui-text-primary",

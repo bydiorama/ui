@@ -56,6 +56,28 @@ afterEach(() => {
   container = null;
 });
 
+/** The outline a box paints, or "none". */
+function outline(el: Element): string {
+  const s = getComputedStyle(el);
+  return s.outlineStyle === "none" ? "none" : `${s.outlineWidth} ${s.outlineStyle} ${s.outlineColor}`;
+}
+
+/** The bar the focus ring is centred on: its series, and its category. */
+function ringedBar(q: (slot: string) => Element, all: (slot: string) => HTMLElement[]) {
+  const centre = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.left + r.width / 2;
+  };
+  const ring = q("chart-focus-ring") as Element | undefined;
+  if (!ring) return null;
+  const at = centre(ring);
+  for (const group of all("chart-series")) {
+    const index = [...group.querySelectorAll("path")].findIndex((bar) => Math.abs(centre(bar) - at) < 0.5);
+    if (index >= 0) return { series: group.dataset.series, index };
+  }
+  return null;
+}
+
 const bars = () => (
   <BarChart label="Printed work by year" description="Posters led books in every year and peaked in 1972." data={PRINTED} x="year" xLabel="Year" series={TWO} />
 );
@@ -210,6 +232,71 @@ describe("Chart is one tab stop with arrow keys and announcements", () => {
     expect(document.activeElement).toBe(q("chart-plot"));
   });
 
+  test("the plot is ringed itself while no point is, and the next arrow rings a point again", async () => {
+    const { q, all } = await mount(bars());
+    await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}");
+    expect(q("chart-focus-ring")).toBeDefined();
+    expect(outline(q("chart-plot"))).toBe("none");
+    await userEvent.keyboard("{Escape}");
+    expect(q("chart-focus-ring")).toBeUndefined();
+    expect(outline(q("chart-plot"))).toBe(`2px solid ${tokenColor("--ui-border-focus")}`);
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(() => q("chart-announcer").textContent).toBe("1961, Posters, 180");
+    expect(ringedBar(q, all)).toEqual({ series: "posters", index: 1 });
+    expect(q("chart-tooltip-title").textContent).toBe("1961");
+    expect(outline(q("chart-plot"))).toBe("none");
+  });
+
+  test("a missing value has no bar to ring, so the plot wears the outline", async () => {
+    const gap = PRINTED.map((row) => (row.year === 1961 ? { ...row, posters: null } : row));
+    const { q } = await mount(<BarChart label="Printed work by year" description="1961 is missing." data={gap} x="year" xLabel="Year" series={TWO} />);
+    await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}{ArrowRight}");
+    await expect.poll(() => q("chart-announcer").textContent).toBe("1961, Posters, —");
+    expect(q("chart-focus-ring")).toBeUndefined();
+    expect(outline(q("chart-plot"))).toBe(`2px solid ${tokenColor("--ui-border-focus")}`);
+    await userEvent.keyboard("{ArrowRight}");
+    expect(q("chart-focus-ring")).toBeDefined();
+    expect(outline(q("chart-plot"))).toBe("none");
+  });
+
+  test("a line's missing value and a stack's zero have no mark either", async () => {
+    const plotOutline = () => `2px solid ${tokenColor("--ui-border-focus")}`;
+    const gap = PRINTED.map((row) => (row.year === 1961 ? { ...row, posters: null } : row));
+    const line = await mount(<LineChart label="Printed work by year" description="1961 is missing." data={gap} x="year" xLabel="Year" series={TWO} />);
+    await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}");
+    expect(line.q("chart-focus-ring")).toBeDefined();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(() => line.q("chart-announcer").textContent).toBe("1961, Posters, —");
+    expect(line.q("chart-focus-ring")).toBeUndefined();
+    expect(outline(line.q("chart-plot"))).toBe(plotOutline());
+    act(() => root!.unmount());
+    container!.remove();
+
+    const zero = PRINTED.map((row) => (row.year === 1961 ? { ...row, posters: 0 } : row));
+    const stack = await mount(<BarChart label="Printed work by year" description="None in 1961." data={zero} x="year" xLabel="Year" series={TWO} isStacked />);
+    await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}");
+    expect(stack.q("chart-focus-ring")).toBeDefined();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(() => stack.q("chart-announcer").textContent).toBe("1961, Posters, 0");
+    expect(stack.q("chart-focus-ring")).toBeUndefined();
+    expect(outline(stack.q("chart-plot"))).toBe(plotOutline());
+  });
+
+  test("arrows after a click that selects nothing ring the point they reach", async () => {
+    // No onSelect: the click only gives the plot focus.
+    const { q, all } = await mount(bars());
+    const plot = q("chart-plot");
+    await userEvent.click(plot, { position: { x: 114 * 4 + 57, y: 100 } });
+    expect(document.activeElement).toBe(plot);
+    expect(q("chart-focus-ring")).toBeUndefined();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(ringedBar(q, all)).toEqual({ series: "posters", index: 1 });
+    // The pointer still rests on 1972: the tooltip follows the keyboard.
+    expect(q("chart-tooltip-title").textContent).toBe("1961");
+    await userEvent.keyboard("{Escape}");
+    expect(outline(plot)).toBe(`2px solid ${tokenColor("--ui-border-focus")}`);
+  });
+
   test("the focused band is highlighted, the ring wraps its bar, and the tooltip shows every series", async () => {
     const { q, all } = await mount(bars());
     await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}{ArrowRight}");
@@ -285,6 +372,190 @@ describe("onSelect: Enter, Space or a click picks a point", () => {
     const plot = q("chart-plot");
     await userEvent.click(plot, { position: { x: 57, y: plot.getBoundingClientRect().height / 2 } });
     expect(picked).toEqual([{ index: 0, row: PRINTED[0], series: "posters" }]);
+  });
+
+  test("Enter after a click selects the clicked category, and rings it", async () => {
+    const picked: Picked[] = [];
+    const { q, all } = await mount(selectable(picked));
+    await userEvent.click(q("chart-plot"), { position: { x: 114 * 4 + 57, y: 100 } });
+    // A click is not the keyboard: nothing is ringed until a key is pressed.
+    expect(q("chart-focus-ring")).toBeUndefined();
+    await userEvent.keyboard("{Enter}");
+    expect(picked).toEqual([
+      { index: 4, row: PRINTED[4], series: null },
+      { index: 4, row: PRINTED[4], series: "posters" },
+    ]);
+    expect(ringedBar(q, all)).toEqual({ series: "posters", index: 4 });
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(() => q("chart-announcer").textContent).toBe("1975, Posters, 280");
+  });
+
+  test("a click keeps the series the keyboard was on, and moves its ring", async () => {
+    const picked: Picked[] = [];
+    const { q, all } = await mount(selectable(picked));
+    await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}{ArrowUp}");
+    await userEvent.click(q("chart-plot"), { position: { x: 114 * 2 + 57, y: 100 } });
+    expect(ringedBar(q, all)).toEqual({ series: "books", index: 2 });
+    await userEvent.keyboard("{Enter}");
+    expect(picked.at(-1)).toEqual({ index: 2, row: PRINTED[2], series: "books" });
+  });
+
+  test("a click that narrows the data drops the clicked point: no tooltip for it, and Enter selects nothing", async () => {
+    const picked: Picked[] = [];
+    const onSelect = (selection: Picked) => {
+      picked.push(selection);
+      act(() => root!.render(chart(PRINTED.slice(0, 2))));
+    };
+    const chart = (data: typeof PRINTED) => (
+      <BarChart label="Printed work by year" description="Posters led." data={data} x="year" xLabel="Year" series={TWO} isStacked onSelect={onSelect} />
+    );
+    const { q } = await mount(chart(PRINTED));
+    await userEvent.click(q("chart-plot"), { position: { x: 114 * 5 + 57, y: 100 } });
+    expect(picked).toHaveLength(1);
+    expect(q("chart-tooltip")).toBeUndefined();
+    await userEvent.keyboard("{Enter}");
+    expect(picked).toHaveLength(1);
+    expect(outline(q("chart-plot"))).toBe(`2px solid ${tokenColor("--ui-border-focus")}`);
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(() => q("chart-announcer").textContent).toBe("1961, Posters, 180");
+  });
+
+  test("a click moves a visible ring and its announcement together", async () => {
+    const { q, all } = await mount(selectable([]));
+    await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}{ArrowRight}");
+    await expect.poll(() => q("chart-announcer").textContent).toBe("1961, Posters, 180");
+    await userEvent.click(q("chart-plot"), { position: { x: 114 * 4 + 57, y: 100 } });
+    expect(ringedBar(q, all)).toEqual({ series: "posters", index: 4 });
+    expect(q("chart-announcer").textContent).toBe("1972, Posters, 320");
+  });
+
+  test("Enter announces a clicked point as it rings it", async () => {
+    const { q } = await mount(selectable([]));
+    await userEvent.click(q("chart-plot"), { position: { x: 114 * 4 + 57, y: 100 } });
+    // Nothing is ringed yet, so nothing is said.
+    expect(q("chart-announcer").textContent).toBe("");
+    await userEvent.keyboard("{Enter}");
+    expect(q("chart-focus-ring")).toBeDefined();
+    expect(q("chart-announcer").textContent).toBe("1972, Posters, 320");
+  });
+
+  test.each([
+    ["loading", { isLoading: true }],
+    ["empty", { data: [] as typeof PRINTED }],
+  ])("a plot that goes %s and comes back is not ringed, and follows the pointer", async (_, away) => {
+    const chart = (extra: { isLoading?: boolean; data?: typeof PRINTED } = {}) => (
+      <BarChart label="Printed work by year" description="Posters led." data={PRINTED} x="year" xLabel="Year" series={TWO} onSelect={() => {}} {...extra} />
+    );
+    const { q, all } = await mount(chart());
+    await userEvent.click(q("chart-plot"), { position: { x: 114 * 2 + 57, y: 100 } });
+    await userEvent.keyboard("{Enter}");
+    expect(ringedBar(q, all)).toEqual({ series: "posters", index: 2 });
+    act(() => root!.render(chart(away)));
+    // The plot is no tab stop now, so the browser takes the focus off it.
+    await expect.poll(() => document.activeElement).toBe(document.body);
+    expect(q("chart-tooltip")).toBeUndefined();
+    act(() => root!.render(chart()));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    expect(q("chart-focus-ring")).toBeUndefined();
+    expect(q("chart-tooltip")).toBeUndefined();
+    await userEvent.hover(q("chart-plot"), { position: { x: 57, y: 100 } });
+    await expect.poll(() => q("chart-tooltip-title")?.textContent).toBe("1957");
+  });
+
+  test("a table opened without moving focus does not leave the plot ringed", async () => {
+    const { q } = await mount(selectable([]));
+    await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}");
+    expect(q("chart-focus-ring")).toBeDefined();
+    // element.click() does not focus the button, so the plot is never blurred.
+    act(() => q("chart-table-toggle").click());
+    expect(q("chart-plot")).toBeUndefined();
+    act(() => q("chart-table-toggle").click());
+    expect(q("chart-plot")).toBeDefined();
+    expect(q("chart-focus-ring")).toBeUndefined();
+    expect(q("chart-tooltip")).toBeUndefined();
+  });
+
+  test("the keyboard stays on the clicked row when rows go or move, whatever array they come in", async () => {
+    const picked: Picked[] = [];
+    // New rows in a new array every render, as an app that maps its data makes them.
+    const chart = (data: typeof PRINTED) => (
+      <BarChart label="Printed work by year" description="Posters led." data={data.map((row) => ({ ...row }))} x="year" xLabel="Year" series={TWO} onSelect={(s) => picked.push(s)} />
+    );
+    const { q, all } = await mount(chart(PRINTED));
+    await userEvent.click(q("chart-plot"), { position: { x: 114 * 2 + 57, y: 100 } });
+    act(() => root!.render(chart(PRINTED.slice(2))));
+    await userEvent.keyboard("{Enter}");
+    expect(picked.at(-1)).toEqual({ index: 0, row: PRINTED[2], series: "posters" });
+    expect(ringedBar(q, all)).toEqual({ series: "posters", index: 0 });
+    act(() => root!.render(chart([...PRINTED].reverse())));
+    expect(ringedBar(q, all)).toEqual({ series: "posters", index: 3 });
+    await userEvent.keyboard("{Enter}");
+    expect(picked.at(-1)).toEqual({ index: 3, row: PRINTED[2], series: "posters" });
+  });
+
+  test("a click that swaps the rows for others leaves Enter with nothing to select", async () => {
+    const picked: Picked[] = [];
+    const chart = (data: typeof PRINTED) => (
+      <BarChart label="Printed work by year" description="Posters led." data={data} x="year" xLabel="Year" series={TWO} onSelect={(s) => picked.push(s)} />
+    );
+    const { q } = await mount(chart(PRINTED));
+    await userEvent.click(q("chart-plot"), { position: { x: 114 * 2 + 57, y: 100 } });
+    act(() => root!.render(chart(PRINTED.map((row) => ({ ...row, year: row.year + 100 })))));
+    await userEvent.keyboard("{Enter}");
+    expect(picked).toHaveLength(1);
+    expect(q("chart-focus-ring")).toBeUndefined();
+    expect(outline(q("chart-plot"))).toBe(`2px solid ${tokenColor("--ui-border-focus")}`);
+  });
+
+  test("on a time axis the keyboard stays on its date when the dates around it change how it prints", async () => {
+    const picked: Array<{ row: { when: Date } }> = [];
+    const at = (year: number, month: number, n: number) => ({ when: new Date(Date.UTC(year, month, 1)), n });
+    const chart = (data: Array<ReturnType<typeof at>>) => (
+      <LineChart xScale="time" label="Posters printed" description="Output rose." data={data} x="when" xLabel="Year" series={[{ key: "n", label: "Posters" }]} onSelect={(s) => picked.push(s)} />
+    );
+    const { q } = await mount(chart([at(1957, 0, 4), at(1961, 0, 6), at(1964, 0, 9)]));
+    await userEvent.keyboard("{Tab}{Tab}{ArrowRight}");
+    await expect.poll(() => q("chart-announcer").textContent).toBe("1961, Posters, 6");
+    act(() => root!.render(chart([at(1957, 0, 4), at(1957, 6, 5), at(1961, 0, 6), at(1964, 0, 9)])));
+    expect(q("chart-focus-ring")).toBeDefined();
+    expect(q("chart-tooltip-title").textContent).toBe("Jan 1961");
+    await userEvent.keyboard("{Enter}");
+    expect(picked.map((s) => s.row.when.toISOString().slice(0, 7))).toEqual(["1961-01"]);
+  });
+
+  test("a series the app takes away takes the keyboard's point with it", async () => {
+    // A line: its ring is read off the series itself, so a stale one throws.
+    const picked: Picked[] = [];
+    const chart = (series: typeof TWO) => (
+      <LineChart label="Printed work by year" description="Posters led." data={PRINTED} x="year" xLabel="Year" series={series} onSelect={(s) => picked.push(s)} />
+    );
+    const { q } = await mount(chart(TWO));
+    await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}{ArrowUp}");
+    await expect.poll(() => q("chart-announcer").textContent).toBe("1957, Books, 80");
+    act(() => root!.render(chart([TWO[0]!])));
+    expect(q("chart-focus-ring")).toBeUndefined();
+    expect(outline(q("chart-plot"))).toBe(`2px solid ${tokenColor("--ui-border-focus")}`);
+    await userEvent.keyboard("{Enter}");
+    expect(picked).toEqual([]);
+  });
+
+  test("a click with no place on the plot selects the ringed point, or nothing", async () => {
+    const picked: Picked[] = [];
+    const { q, all } = await mount(selectable(picked));
+    act(() => q("chart-plot").click());
+    expect(picked).toEqual([]);
+    await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}{ArrowRight}{ArrowRight}{ArrowRight}");
+    act(() => q("chart-plot").click());
+    expect(picked).toEqual([{ index: 3, row: PRINTED[3], series: "posters" }]);
+    expect(ringedBar(q, all)).toEqual({ series: "posters", index: 3 });
+  });
+
+  test("Enter with no point focused selects nothing", async () => {
+    const picked: Picked[] = [];
+    await mount(selectable(picked));
+    await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}{ArrowRight}{Escape}{Enter}");
+    await userEvent.keyboard(" ");
+    expect(picked).toEqual([]);
   });
 
   test("without onSelect, Enter does nothing and the plot keeps the default cursor", async () => {
@@ -1127,6 +1398,55 @@ describe("A scatter places each reading by x and y", () => {
     await userEvent.keyboard("{Tab}{Tab}{Enter}");
     expect(picked).toEqual([1]);
     void q;
+  });
+
+  test("Enter after a click selects the clicked dot, and the arrows go on from it", async () => {
+    const picked: number[] = [];
+    const { q, all } = await mount(scatter({ onSelect: (s: { index: number }) => picked.push(s.index) }));
+    const plot = q("chart-plot").getBoundingClientRect();
+    const dot = all("chart-dot")[2]!.getBoundingClientRect();
+    await userEvent.click(q("chart-plot"), {
+      position: { x: dot.left + dot.width / 2 - plot.left, y: dot.top + dot.height / 2 - plot.top },
+    });
+    await userEvent.keyboard("{Enter}");
+    expect(picked).toEqual([0, 0]);
+    expect(q("chart-focus-ring")).toBeDefined();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect.poll(() => q("chart-announcer").textContent).toBe("Share 22%, Growth, -6");
+  });
+
+  test("a dot that moved is dropped when another shares its x", async () => {
+    const picked: number[] = [];
+    const chart = (data: typeof BRANDS) => scatter({ data, onSelect: (s: { index: number }) => picked.push(s.index) });
+    const { q } = await mount(chart(BRANDS));
+    await userEvent.keyboard("{Tab}{Tab}{ArrowRight}");
+    await expect.poll(() => q("chart-announcer").textContent).toBe("Share 22%, Growth, -6");
+    // Two dots at 22% now, and neither where the focused one was.
+    const twin = { share: 22, growth: 9, searches: 50, name: "Twin" };
+    act(() => root!.render(chart([...BRANDS, twin, { ...twin, share: 1 }, { ...twin, share: 2 }])));
+    expect(q("chart-focus-ring")).toBeUndefined();
+    await userEvent.keyboard("{Enter}");
+    expect(picked).toEqual([]);
+  });
+
+  test("Enter after a click on empty ground does not select the dot of an earlier visit", async () => {
+    const picked: number[] = [];
+    const { q } = await mount(
+      <>
+        {scatter({ onSelect: (s: { index: number }) => picked.push(s.index) })}
+        <button type="button" data-slot="elsewhere">Elsewhere</button>
+      </>,
+    );
+    await userEvent.keyboard("{Tab}{Tab}{ArrowRight}");
+    expect(q("chart-focus-ring")).toBeDefined();
+    // With its ring showing, the dot is still the reader's place.
+    await userEvent.click(q("chart-plot"), { position: { x: 340, y: 20 } });
+    expect(q("chart-focus-ring")).toBeDefined();
+    await userEvent.click(q("elsewhere"));
+    await userEvent.click(q("chart-plot"), { position: { x: 340, y: 20 } });
+    await userEvent.keyboard("{Enter}");
+    expect(picked).toEqual([]);
+    expect(outline(q("chart-plot"))).toBe(`2px solid ${tokenColor("--ui-border-focus")}`);
   });
 
   test("a bubble's area follows its measure, which the table and announcement carry", async () => {

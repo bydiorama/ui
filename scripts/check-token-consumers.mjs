@@ -48,7 +48,7 @@ const ALLOWED = new Map([
   // ── Families whose consumers live outside registry/ by design ──
   [/^--ui-text-dense-sm(-weight|-leading|-tracking)?$/, "The dense family's 12px regular step (ADR 0026): meta and secondary text on a consumer's dense screens, which the first dense consumer wrote as `text-[12px]/4 font-normal`. No component sets running 12/400 text — the 12px parts it would replace (captions, descriptions, chip labels) are drawn at 600 — so its consumers are app screens, like the page-heading roles above."],
 
-  [/^--ui-data-/, "Categorical data colours (ADR 0006(a)) for consumer charts. The library ships no chart component."],
+  [/^--ui-data-/, "Data colours (ADR 0006(a), ADR 0008) for consumer charts as well as the library's: Chart reads the categorical solids and washes and Heatmap the magnitude ramps, but the -fg inks and the four named data roles have no library consumer yet."],
   [/^--ui-shadow-(xl|(sm|md|lg|xl)-up)$/, "Elevation roles ADR 0016 assigns to the editor's artboard (xl) and to bottom-anchored surfaces (-up). Their consumers are the editor, not a distributed component."],
   ["--ui-radius-2xl", "Top of the approved radius scale and of the brand's `radiusPx` knob. CONVENTIONS §6 names it for large panels; no distributed component draws one yet."],
   [/^--ui-z-(below|base)$/, "Ends of the stacking scale, for consumer layouts that need to sit under or reset to the page plane. Every floating surface in the library takes a positive role."],

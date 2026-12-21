@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-18-heatmap-experimental",
+  "date": "2026-12-18",
+  "item": "heatmap",
+  "kind": "addition",
+  "summary": "Heatmap: rows by columns of cells on the sequential or diverging magnitude ramp, in Chart's frame — title, takeaway, legend, a view-as-table toggle backed by Table, one tab stop with arrow keys (Home/End per row, Ctrl+Home/End for the grid), polite announcements, a tooltip, an inset focus ring, and optional cell labels in each step's paired ink.",
+  "affects": [
+    "item:heatmap"
+  ],
+  "provenance": {
+    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-13-0/44U5-0"
+  }
+}

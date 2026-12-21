@@ -147,3 +147,44 @@ What holds them, rather than this paragraph:
 
 Ordinal slots never derive from the accent; 0006(a) stands. Only a future
 sequential ramp may carry the brand.
+
+## Amendment — 2026-12-18: the magnitude ramps
+
+**Adds to the 2026-11-10 amendment, which left the sequential ramp to the
+future.** Two ordered ramps join the categorical slots, for a Heatmap:
+`--ui-data-seq-{1…7}` and `--ui-data-div-{neg-3…neg-1, mid, pos-1…pos-3}`,
+each step with the ink a value printed on it takes,
+`--ui-text-on-data-seq-*` and `--ui-text-on-data-div-*`. Drawn on the Paper
+Charts page (*Chart --- Heatmap and Treemap*,
+https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-13-0/44U5-0) and
+proposed in the Palette sheet before the contract had them.
+
+- **Sequential carries the brand; diverging does not.** The sequential ramp
+  is the accent's hue at a fixed OKLCH lightness per step (`DATA_SEQ_L`),
+  chroma scaled from the accent's and capped, so a client's portal shades
+  its heatmaps in its own colour. Ordered data may do that because its
+  steps differ in lightness, not hue — 0006(a) forbids accent-derived
+  *categories*, which must be told apart by hue. The diverging arms are the
+  orange and blue ramps, tone-matched (point 1), for every brand: a brand
+  whose accent is orange would otherwise lose one side. Its midpoint is a
+  neutral step derived from the surface.
+- **"More" points away from the page in both schemes.** Light runs darker,
+  dark runs brighter; step 1 is the least and the nearest the ground.
+- **The label ink is a token per step, not text-primary declared against
+  the steps.** The audit moves the ink of a failing pair, and a pair on a
+  mid step would have darkened every brand's body text to pay for one cell.
+  Each ink resolves to the page's ink or its inverse, whichever clears AA on
+  that step, with black or white as the fallback between them.
+- **One value changed from the proposal.** Light step 5 was `#51899E` on the
+  Palette sheet; no ink clears 4.5:1 there (4.43 and 3.50). It is the Heatmap
+  sheet's `#528BA0` (4.55 on the page's ink), and the ladder's step sits at
+  L 0.61 for every brand for the same reason.
+
+What holds them: `resolve.test.ts` (lightness strictly monotonic away from
+the page, at least 0.06 OKLCH L a step; the diverging arms matched step for
+step within 0.03; the sequential hue is the accent's), `CONTRAST_PAIRS` (each
+ink on its step, AA, every theme and both schemes), and `ZERO_AUTHORED`
+(theme zero's values in both schemes, which the audit must not move).
+Adjacent steps are not 3:1 apart and are not meant to be: a cell's value is
+always also in its label, the tooltip, the announcement or the table
+(SC 1.4.1), never in the fill alone.

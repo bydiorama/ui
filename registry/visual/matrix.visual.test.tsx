@@ -68,6 +68,7 @@ import { Combobox } from "@/ui/combobox/combobox.tsx";
 import { Popover } from "@/ui/popover/popover.tsx";
 import { Progress } from "@/ui/progress/progress.tsx";
 import { BarChart, Chart } from "@/ui/chart/chart.tsx";
+import { Heatmap } from "@/ui/heatmap/heatmap.tsx";
 import { Meter } from "@/ui/meter/meter.tsx";
 import { Sparkline } from "@/ui/sparkline/sparkline.tsx";
 import { StatusMatrix } from "@/ui/status-matrix/status-matrix.tsx";
@@ -813,6 +814,24 @@ const CASES: Array<{
           // A `who` field, not `name`: check:visual-coverage reads name fields here as case names.
           data={[{ who: "Josef Müller-Brockmann", n: 342 }]}
           series={[{ key: "n", label: "Posters" }]} />
+      </div>
+    ),
+  },
+  {
+    name: "heatmap",
+    // Both ramps with their cell labels: every sequential step once (the ink
+    // switches per step and per scheme), the diverging arms around a neutral
+    // middle, and a missing value. Static: no hover or focus.
+    ui: (
+      <div className="flex flex-col gap-sm">
+        <Heatmap label="Searches by hour" description="Weekday mornings lead." y="day" yLabel="Day" valueLabel="Searches per hour"
+          domain={[0, 1200]} hasCellLabels
+          columns={[{ key: "a", label: "06:00" }, { key: "b", label: "08:00" }, { key: "c", label: "10:00" }, { key: "d", label: "12:00" }, { key: "e", label: "14:00" }, { key: "f", label: "16:00" }, { key: "g", label: "18:00" }]}
+          data={[{ day: "Mon", a: 40, b: 200, c: 380, d: 560, e: 740, f: 920, g: 1200 }, { day: "Tue", a: 120, b: 940, c: 1010, d: 800, e: null, f: 700, g: 400 }]} />
+        <Heatmap scale="diverging" label="Change on last year" description="Brand grew; rivals fell." y="topic" yLabel="Topic" valueLabel="Change"
+          domain={[-0.35, 0.35]} format={{ style: "percent", signDisplay: "exceptZero" }} hasCellLabels
+          columns={[{ key: "a", label: "Q1" }, { key: "b", label: "Q2" }, { key: "c", label: "Q3" }, { key: "d", label: "Q4" }, { key: "e", label: "Q5" }, { key: "f", label: "Q6" }, { key: "g", label: "Q7" }]}
+          data={[{ topic: "All", a: -0.3, b: -0.2, c: -0.1, d: 0, e: 0.1, f: 0.2, g: 0.3 }]} />
       </div>
     ),
   },

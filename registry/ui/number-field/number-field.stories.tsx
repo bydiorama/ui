@@ -48,7 +48,7 @@ export const Matrix: Story = {
     <div>
       {(["lg", "md", "sm"] as const).map((size) => (
         <Row key={size} label={size}>
-          <NumberField label={`Rate · ${size}`} {...LABELS} size={size} defaultValue={1.5} step={0.5} min={0} />
+          <NumberField label={`Rate · ${size}`} {...LABELS} size={size} defaultValue={1.5} step={0.5} largeStep={5} min={0} />
         </Row>
       ))}
     </div>
@@ -103,6 +103,7 @@ export const Formatting: Story = {
             value={price}
             onValueChange={setPrice}
             step={50}
+            largeStep={500}
             min={0}
             locale="en-US"
             formatOptions={{ style: "currency", currency: "USD" }}
@@ -110,13 +111,13 @@ export const Formatting: Story = {
           />
         </Row>
         <Row label="currency, sk-SK">
-          <NumberField label="Cena" decrementLabel="Znížiť cenu" incrementLabel="Zvýšiť cenu" defaultValue={1200.5} step={10} locale="sk-SK" formatOptions={{ style: "currency", currency: "EUR" }} />
+          <NumberField label="Cena" decrementLabel="Znížiť cenu" incrementLabel="Zvýšiť cenu" defaultValue={1200.5} step={10} largeStep={100} locale="sk-SK" formatOptions={{ style: "currency", currency: "EUR" }} />
         </Row>
         <Row label="percent">
           <NumberField label="Discount" decrementLabel="Smaller discount" incrementLabel="Larger discount" defaultValue={0.25} step={0.05} largeStep={0.1} min={0} max={1} locale="en-US" formatOptions={{ style: "percent" }} />
         </Row>
         <Row label="unit">
-          <NumberField label="Weight" decrementLabel="Lighter" incrementLabel="Heavier" defaultValue={2.5} step={0.5} min={0} locale="en-US" formatOptions={{ style: "unit", unit: "kilogram" }} />
+          <NumberField label="Weight" decrementLabel="Lighter" incrementLabel="Heavier" defaultValue={2.5} step={0.5} largeStep={5} min={0} locale="en-US" formatOptions={{ style: "unit", unit: "kilogram" }} />
         </Row>
       </div>
     );
@@ -131,7 +132,7 @@ export const InAForm: Story = {
       {(["lg", "md", "sm"] as const).map((size) => (
         <div key={size} className="grid max-w-[560px] grid-cols-2 gap-md">
           <Input label="Product" size={size} defaultValue="Business cards" />
-          <NumberField label="Quantity" decrementLabel="Fewer" incrementLabel="More" size={size} defaultValue={250} step={50} min={50} />
+          <NumberField label="Quantity" decrementLabel="Fewer" incrementLabel="More" size={size} defaultValue={250} step={50} largeStep={500} min={50} />
         </div>
       ))}
     </div>

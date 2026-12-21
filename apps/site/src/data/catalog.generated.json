@@ -1,5 +1,5 @@
 {
-  "sourceHash": "5022cc6778159373d7ef98d951f2df1da0044842bb5fa448a8153e20cfd076d4",
+  "sourceHash": "52614480936062e20ea438d682c0a0d7d2a5bcbf5a5f3629ca8320cfe357dc0d",
   "categories": [
     "Actions",
     "Forms",
@@ -23481,7 +23481,7 @@
             "draw": "--ui-bg-field-disabled fill, value in --ui-text-disabled, both stepper faces --ui-bg-sunken with --ui-text-disabled glyphs"
           }
         ],
-        "composition": "NumberField   size? lg|md|sm · surface? page|chrome\n├─ label            string (required)\n├─ decrementLabel   string (required) — names the − button\n├─ incrementLabel   string (required) — names the + button\n├─ value? / defaultValue?   number | null — null is an empty field\n├─ onValueChange?   (value: number | null) => void\n├─ min? / max?      number — no bound when left out\n├─ step?            number (1) — buttons and arrow keys\n├─ largeStep?       number (10) — Page Up / Page Down, Shift + arrow\n├─ formatOptions?   Intl.NumberFormatOptions — currency, percent, unit, decimals\n├─ locale?          string\n├─ helperText? / errorText?   string\n└─ isDisabled? · isReadOnly? · isRequired? · isInvalid? · isLabelHidden?",
+        "composition": "NumberField   size? lg|md|sm · surface? page|chrome\n├─ label            string (required)\n├─ decrementLabel   string (required) — names the − button\n├─ incrementLabel   string (required) — names the + button\n├─ value? / defaultValue?   number | null — null is an empty field\n├─ onValueChange?   (value: number | null) => void\n├─ min? / max?      number — no bound when left out\n├─ step?            number (1) — buttons and arrow keys\n├─ largeStep?       number (10) — Page Up / Page Down, Shift + arrow; a multiple of step\n├─ formatOptions?   Intl.NumberFormatOptions — currency, percent, unit, decimals\n├─ locale?          string\n├─ helperText? / errorText?   string\n└─ isDisabled? · isReadOnly? · isRequired? · isInvalid? · isLabelHidden?",
         "props": {
           "label": {
             "type": "string",
@@ -23527,11 +23527,11 @@
           "largeStep": {
             "type": "number",
             "default": "10",
-            "notes": "What Page Up / Page Down and Shift+arrow add, landing on the large step's grid, which is counted from min: 12 pages up to 20, or to 21 with a min of 1. Set it whenever `step` is a fraction: the default is 1,000% in a percent field, so one press runs to max."
+            "notes": "What Page Up / Page Down and Shift+arrow add, landing on the large step's grid, which is counted from min: 12 pages up to 20, or to 21 with a min of 1. Keep it a multiple of `step`, and set it when 10 is not one: with a step of 50 the default takes 250 to 260, between steps, and a form submits 260. Set it in a percent field too, where the default is 1,000% and one press runs to max."
           },
           "formatOptions": {
             "type": "Intl.NumberFormatOptions",
-            "notes": "How the value is written: { style: 'currency', currency: 'EUR' }, { style: 'percent' }, { style: 'unit', unit: 'kilogram' }, { maximumFractionDigits: 2 }. Typing is parsed back with the same options, and aria-valuetext carries the same text, so what is seen is what is heard. A percent's value is the fraction: 0.25 shows 25%."
+            "notes": "How the value is written: { style: 'currency', currency: 'EUR' }, { style: 'percent' }, { style: 'unit', unit: 'kilogram' }, { maximumFractionDigits: 2 }. Typing is parsed back with the same options, and aria-valuetext carries the same text, so what is seen is what is heard. A percent's value is the fraction: 0.25 shows 25%. The decimals a format shows by default do not round the value: 12.345 typed as euros shows €12.35 and stays 12.345. Set maximumFractionDigits to round what is typed or stepped."
           },
           "locale": {
             "type": "string",
@@ -23577,12 +23577,13 @@
           },
           "name": {
             "type": "string",
-            "notes": "The form field name. The number is submitted from a hidden input, unformatted: 1200, not $1,200.00."
+            "notes": "The form field name. The number is submitted from a hidden input, unformatted: 1200, not $1,200.00. It can carry more decimals than the field shows: a field showing €12.35 submits 12.345 if that was typed, and one showing 13% submits 0.125. Set maximumFractionDigits in formatOptions to submit a typed number as shown; a starting value is not rounded until the user leaves the field, so round it before passing it."
           }
         },
         "do": [
           "Name the buttons for what they change: 'Fewer guests' and 'More guests', not 'Minus' and 'Plus'.",
           "Set min and max whenever the quantity has them, so the buttons turn off and Home and End mean something.",
+          "Set largeStep to a multiple of step, so Page Up stays on the step grid: step={50} with largeStep={500}.",
           "Format with formatOptions rather than putting a unit or a currency sign in the label: it is then typed, read and announced as one.",
           "Pass the app's locale when the page is rendered on a server.",
           "Use surface=\"chrome\" inside a panel or a sheet, as an Input there would."

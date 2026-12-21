@@ -42,7 +42,7 @@ NumberField   size? lg|md|sm · surface? page|chrome
 ├─ onValueChange?   (value: number | null) => void
 ├─ min? / max?      number — no bound when left out
 ├─ step?            number (1) — buttons and arrow keys
-├─ largeStep?       number (10) — Page Up / Page Down, Shift + arrow
+├─ largeStep?       number (10) — Page Up / Page Down, Shift + arrow; a multiple of step
 ├─ formatOptions?   Intl.NumberFormatOptions — currency, percent, unit, decimals
 ├─ locale?          string
 ├─ helperText? / errorText?   string
@@ -59,8 +59,8 @@ NumberField   size? lg|md|sm · surface? page|chrome
     min: { type: "number", notes: "No bound when left out. The − button turns off here, Home jumps here, and a typed value under it counts as min at once, though the box shows min only when the field is left. Steps are counted from it." },
     max: { type: "number", notes: "No bound when left out. The + button turns off here, End jumps here, and a typed value over it counts as max at once, though the box shows max only when the field is left." },
     step: { type: "number", default: "1", notes: "What the buttons and the arrow keys add. A stepped value lands on the step grid: 1.3 with a step of 0.5 steps up to 1.5. The grid is counted from min, or from 0 without one. Not a rule about what may be typed: a value between steps is kept and a native form submits it, so check it and set errorText when only the steps are valid. Alt+arrow adds the same amount but rounds to the nearest step: from 1.6 it gives 3, where a plain arrow gives 2; Base UI's default of 0.1 would put a whole-number field between its own steps." },
-    largeStep: { type: "number", default: "10", notes: "What Page Up / Page Down and Shift+arrow add, landing on the large step's grid, which is counted from min: 12 pages up to 20, or to 21 with a min of 1. Set it whenever `step` is a fraction: the default is 1,000% in a percent field, so one press runs to max." },
-    formatOptions: { type: "Intl.NumberFormatOptions", notes: "How the value is written: { style: 'currency', currency: 'EUR' }, { style: 'percent' }, { style: 'unit', unit: 'kilogram' }, { maximumFractionDigits: 2 }. Typing is parsed back with the same options, and aria-valuetext carries the same text, so what is seen is what is heard. A percent's value is the fraction: 0.25 shows 25%." },
+    largeStep: { type: "number", default: "10", notes: "What Page Up / Page Down and Shift+arrow add, landing on the large step's grid, which is counted from min: 12 pages up to 20, or to 21 with a min of 1. Keep it a multiple of `step`, and set it when 10 is not one: with a step of 50 the default takes 250 to 260, between steps, and a form submits 260. Set it in a percent field too, where the default is 1,000% and one press runs to max." },
+    formatOptions: { type: "Intl.NumberFormatOptions", notes: "How the value is written: { style: 'currency', currency: 'EUR' }, { style: 'percent' }, { style: 'unit', unit: 'kilogram' }, { maximumFractionDigits: 2 }. Typing is parsed back with the same options, and aria-valuetext carries the same text, so what is seen is what is heard. A percent's value is the fraction: 0.25 shows 25%. The decimals a format shows by default do not round the value: 12.345 typed as euros shows €12.35 and stays 12.345. Set maximumFractionDigits to round what is typed or stepped." },
     locale: { type: "string", notes: "The locale it formats and parses in, which decides the decimal and grouping marks a user may type. The runtime's when left out — pass the app's locale for server rendering, or the server and the browser may write the number differently." },
     size: { type: '"lg" | "md" | "sm"', default: '"lg"', notes: "Input's ladder: 48 / 40 / 32px with a body-md / row / caption value. The stepper cells are squares of the field's inside, 45 / 37 / 29px." },
     surface: { type: '"page" | "chrome"', default: '"page"', notes: "Input's ground (ADR 0017): chrome for a field inside a panel or a sheet. Picks the enabled and disabled fills as a pair." },
@@ -70,12 +70,13 @@ NumberField   size? lg|md|sm · surface? page|chrome
     isInvalid: { type: "boolean", default: "false", notes: "Only when the error is reported elsewhere; errorText implies it (#98)." },
     helperText: { type: "string", notes: "Persistent guidance, announced through aria-describedby." },
     errorText: { type: "string", notes: "Marks the field invalid and is announced before the helper." },
-    name: { type: "string", notes: "The form field name. The number is submitted from a hidden input, unformatted: 1200, not $1,200.00." },
+    name: { type: "string", notes: "The form field name. The number is submitted from a hidden input, unformatted: 1200, not $1,200.00. It can carry more decimals than the field shows: a field showing €12.35 submits 12.345 if that was typed, and one showing 13% submits 0.125. Set maximumFractionDigits in formatOptions to submit a typed number as shown; a starting value is not rounded until the user leaves the field, so round it before passing it." },
   },
 
   do: [
     "Name the buttons for what they change: 'Fewer guests' and 'More guests', not 'Minus' and 'Plus'.",
     "Set min and max whenever the quantity has them, so the buttons turn off and Home and End mean something.",
+    "Set largeStep to a multiple of step, so Page Up stays on the step grid: step={50} with largeStep={500}.",
     "Format with formatOptions rather than putting a unit or a currency sign in the label: it is then typed, read and announced as one.",
     "Pass the app's locale when the page is rendered on a server.",
     "Use surface=\"chrome\" inside a panel or a sheet, as an Input there would.",

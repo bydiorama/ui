@@ -102,8 +102,9 @@ interface NumberFieldBaseProps
    */
   step?: number;
   /**
-   * What Page Up / Page Down and Shift with an arrow add. Default 10 — set it
-   * with a small `step`: in a percent field 10 is 1,000%.
+   * What Page Up / Page Down and Shift with an arrow add. Default 10. Keep it
+   * a multiple of `step`, or a press lands between steps: with a step of 50,
+   * 250 goes to 260. In a percent field 10 is 1,000%.
    */
   largeStep?: number;
   /**

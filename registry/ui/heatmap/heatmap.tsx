@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -215,9 +216,9 @@ export function Heatmap<Row>(props: HeatmapProps<Row>) {
   const [focus, setFocus] = useState<Cell | null>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  // The width at which the printed labels were measured too wide; at any
-  // other width they are tried again.
-  const [labelsOverflowAt, setLabelsOverflowAt] = useState<number | null>(null);
+  // The width and values whose printed labels were measured too wide; at any
+  // other width, or with other values, they are tried again.
+  const [overflowingLabels, setOverflowingLabels] = useState<string | null>(null);
   const [tickNeed, setTickNeed] = useState<{ key: string; px: number } | null>(null);
   const plotRef = useRef<HTMLDivElement>(null);
   // The figure, kept as state so the tooltip can portal into it, and handed
@@ -232,6 +233,14 @@ export function Heatmap<Row>(props: HeatmapProps<Row>) {
     [ref],
   );
 
+  const rowCount = data.length;
+  const columnCount = columns.length;
+  const isEmpty = rowCount === 0;
+  // An emptied heatmap shows its message, not a table with no rows. The
+  // toggle's choice is kept, so the table returns with the data.
+  const showsTable = isTable && !isEmpty;
+  const hasPlot = !isTable && !isEmpty;
+
   useEffect(() => {
     const el = plotRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -241,7 +250,14 @@ export function Heatmap<Row>(props: HeatmapProps<Row>) {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [isTable]);
+  }, [hasPlot]);
+
+  // A plot that goes away takes its focus and pointer with it, and React
+  // reports neither: without this the next plot would mount already ringed.
+  if (!hasPlot && (isFocused || hover)) {
+    setIsFocused(false);
+    setHover(null);
+  }
 
   const format = useMemo(() => {
     const nf = new Intl.NumberFormat(locale, formatOptions);
@@ -283,11 +299,14 @@ export function Heatmap<Row>(props: HeatmapProps<Row>) {
     return v === undefined || !Number.isFinite(v) ? "—" : format(v);
   };
 
-  const rowCount = data.length;
-  const columnCount = columns.length;
-  const isEmpty = rowCount === 0;
-  const isInteractive = !isEmpty;
-  const active = isFocused ? focus : hover;
+  // Cells are kept as positions, and the data can shrink under them: one that
+  // is no longer in the grid is no cell.
+  const inGrid = (cell: Cell | null) => (cell && cell.row < rowCount && cell.column < columnCount ? cell : null);
+  const focusCell = inGrid(focus);
+  // The cell that wears the ring. With none, the plot wears one itself, so
+  // keyboard focus is never invisible (SC 2.4.7).
+  const ringedCell = isFocused ? focusCell : null;
+  const active = ringedCell ?? inGrid(hover);
 
   // The cells share the width left of the row lane, 2px apart.
   const cellsWidth = Math.max(0, width - ROW_LANE - CELL_GAP);
@@ -296,19 +315,20 @@ export function Heatmap<Row>(props: HeatmapProps<Row>) {
 
   // A cell label is printed only when the widest one fits every cell: a guess
   // from the character count first (so the server and the first client render
-  // agree), then measurement after paint.
-  const widestValue = useMemo(
-    () => values.flat().reduce((n, v) => Math.max(n, Number.isFinite(v) ? format(v).length : 1), 0),
-    [values, format],
-  );
+  // agree), then measurement.
+  const labelTexts = useMemo(() => values.flat().map((v) => (Number.isFinite(v) ? format(v) : "—")), [values, format]);
+  const widestValue = labelTexts.reduce((n, t) => Math.max(n, t.length), 0);
+  const labelKey = `${width}\u0000${labelTexts.join("\u0000")}`;
   const hasLabels =
-    hasCellLabels && widestValue * LABEL_GLYPH + LABEL_ROOM <= cellWidth && labelsOverflowAt !== width;
-  useEffect(() => {
+    hasPlot && hasCellLabels && widestValue * LABEL_GLYPH + LABEL_ROOM <= cellWidth && overflowingLabels !== labelKey;
+  // Before paint: changing values are measured again each time, and labels
+  // that do not fit must not flash.
+  useLayoutEffect(() => {
     if (!hasLabels) return;
     const labels = plotRef.current?.querySelectorAll<HTMLElement>('[data-slot="heatmap-cell-label"]') ?? [];
     const room = cellWidth - LABEL_ROOM;
-    if ([...labels].some((l) => l.getBoundingClientRect().width > room)) setLabelsOverflowAt(width);
-  }, [hasLabels, cellWidth, width]);
+    if ([...labels].some((l) => l.getBoundingClientRect().width > room)) setOverflowingLabels(labelKey);
+  }, [hasLabels, cellWidth, labelKey]);
 
   // Column names thin out rather than run together: every stride-th column,
   // its name set at the column's start, as the sheet's axis is. A name with
@@ -328,13 +348,14 @@ export function Heatmap<Row>(props: HeatmapProps<Row>) {
     if (widest === 0) return;
     const px = Math.ceil(widest) + TICK_GAP;
     if (px > tickSpacing) setTickNeed({ key: columnKey, px });
-  }, [columnKey, tickSpacing, width]);
+  }, [columnKey, tickSpacing, width, hasPlot]);
 
   const announce = (cell: Cell) => {
     setAnnouncement(`${rowNames[cell.row]}, ${columns[cell.column]!.label}, ${valueLabel} ${valueText(cell.row, cell.column)}`);
   };
   const move = (next: Cell) => {
     setFocus(next);
+    setIsFocused(true);
     announce(next);
   };
   const select = (cell: Cell) => {
@@ -344,13 +365,16 @@ export function Heatmap<Row>(props: HeatmapProps<Row>) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!isInteractive) return;
-    const cur = focus ?? { row: 0, column: 0 };
+    const cur = focusCell ?? { row: 0, column: 0 };
     const lastRow = rowCount - 1;
     const lastColumn = columnCount - 1;
     if (onSelect && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
-      select(cur);
+      // Only the cell a reader is on, and ringed: after Escape there is none.
+      if (focusCell) {
+        setIsFocused(true);
+        select(focusCell);
+      }
       return;
     }
     const isCtrl = event.ctrlKey || event.metaKey;
@@ -388,7 +412,10 @@ export function Heatmap<Row>(props: HeatmapProps<Row>) {
   };
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
     const cell = cellAt(event);
-    if (cell) select(cell);
+    if (!cell) return;
+    // The keyboard carries on from the cell the pointer picked.
+    setFocus(cell);
+    select(cell);
   };
 
   const legendText = isDiverging
@@ -420,14 +447,14 @@ export function Heatmap<Row>(props: HeatmapProps<Row>) {
           size="md"
           isIconOnly
           aria-label={tableLabel}
-          aria-pressed={isTable}
+          aria-pressed={showsTable}
           isDisabled={isEmpty}
           icon={<ChartTable aria-hidden />}
           onClick={() => setIsTable((t) => !t)}
         />
       </div>
 
-      {isTable ? (
+      {showsTable ? (
         <HeatmapDataTable
           caption={label}
           yLabel={yLabel}
@@ -482,14 +509,19 @@ export function Heatmap<Row>(props: HeatmapProps<Row>) {
                 onKeyDown={onKeyDown}
                 onFocus={(e) => {
                   if (!e.currentTarget.matches(":focus-visible")) return;
-                  setIsFocused(true);
-                  move(focus ?? { row: 0, column: 0 });
+                  move(focusCell ?? { row: 0, column: 0 });
                 }}
                 onBlur={() => setIsFocused(false)}
                 onPointerMove={onPointerMove}
                 onPointerLeave={() => setHover(null)}
                 onClick={onSelect ? onClick : undefined}
-                className={cn("relative flex flex-col gap-0.5 rounded-sm focus-visible:outline-none", onSelect && "cursor-pointer")}
+                className={cn(
+                  "relative flex flex-col gap-0.5 rounded-sm",
+                  ringedCell
+                    ? "focus-visible:outline-none"
+                    : "focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-edge-focus",
+                  onSelect && "cursor-pointer",
+                )}
               >
                 {data.map((_, r) => (
                   <div key={r} data-slot="heatmap-row" aria-hidden="true" className="flex items-center gap-0.5">
@@ -522,7 +554,7 @@ export function Heatmap<Row>(props: HeatmapProps<Row>) {
                               {valueText(r, ci)}
                             </span>
                           )}
-                          {isActive && isFocused && (
+                          {isActive && ringedCell && (
                             <span data-slot="heatmap-focus-ring" className="pointer-events-none absolute inset-0 rounded-sm" style={FOCUS_RING} />
                           )}
                         </span>

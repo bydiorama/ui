@@ -56,6 +56,16 @@ function contrast(a: string, b: string): number {
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
 
+/** Render into the mounted root, then let the ResizeObserver report the real
+ *  width, and the label and tick measurements settle. */
+async function render(ui: ReactElement) {
+  act(() => root!.render(ui));
+  for (let i = 0; i < 2; i++) {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await act(async () => {});
+  }
+}
+
 /** 774px: the Chart anatomy sheet's frame, so the plot is 724px wide. */
 async function mount(ui: ReactElement, width = 774, scheme: "light" | "dark" = "light") {
   container = document.createElement("div");
@@ -63,13 +73,7 @@ async function mount(ui: ReactElement, width = 774, scheme: "light" | "dark" = "
   container.style.colorScheme = scheme;
   document.body.appendChild(container);
   root = createRoot(container);
-  act(() => root!.render(ui));
-  // Let the ResizeObserver report the real width, and the label and tick
-  // measurements settle.
-  for (let i = 0; i < 2; i++) {
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    await act(async () => {});
-  }
+  await render(ui);
   const all = (slot: string) => [...container!.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`)];
   const q = (slot: string) => all(slot)[0]!;
   return { q, all, container: container! };
@@ -289,6 +293,37 @@ describe("Heatmap is one tab stop with arrow keys and announcements", () => {
     expect(document.activeElement).toBe(q("heatmap-plot"));
   });
 
+  test("the plot is ringed itself while no cell is, and the next arrow rings a cell again", async () => {
+    const { q } = await mount(searches());
+    const outline = () => {
+      const s = getComputedStyle(q("heatmap-plot"));
+      return s.outlineStyle === "none" ? "none" : `${s.outlineWidth} ${s.outlineStyle} ${s.outlineColor}`;
+    };
+    await userEvent.keyboard("{Tab}{Tab}");
+    expect(q("heatmap-focus-ring")).toBeDefined();
+    expect(outline()).toBe("none");
+    await userEvent.keyboard("{Escape}");
+    expect(q("heatmap-focus-ring")).toBeUndefined();
+    expect(outline()).toBe(`2px solid ${tokenColor("--ui-border-focus")}`);
+    await userEvent.keyboard("{ArrowDown}");
+    expect(q("heatmap-focus-ring").parentElement!.dataset).toMatchObject({ row: "1", column: "0" });
+    expect(q("heatmap-tooltip-title").textContent).toBe("Tue, 00:00");
+    expect(outline()).toBe("none");
+  });
+
+  test("arrows after a click ring the cell they reach, starting from the clicked one", async () => {
+    const { q, all } = await mount(searches({ onSelect: () => {} }));
+    await userEvent.click(all("heatmap-cell")[13]!);
+    expect(document.activeElement).toBe(q("heatmap-plot"));
+    expect(q("heatmap-focus-ring")).toBeUndefined();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(q("heatmap-focus-ring").parentElement!.dataset).toMatchObject({ row: "1", column: "2" });
+    await expect.poll(() => q("heatmap-announcer").textContent).toBe("Tue, 04:00, Searches per hour 80");
+    // Escape hands the ring to the plot here too: the keyboard is in use now.
+    await userEvent.keyboard("{Escape}");
+    expect(getComputedStyle(q("heatmap-plot")).outlineStyle).toBe("solid");
+  });
+
   test("the focus ring is inset: focus ink at the cell's edge, then the surface, inside the cell", async () => {
     const { q } = await mount(searches());
     await userEvent.keyboard("{Tab}{Tab}{ArrowRight}");
@@ -370,11 +405,134 @@ describe("onSelect: Enter, Space or a click picks a cell", () => {
     expect(picked).toEqual([{ rowIndex: 2, row: SEARCHES[2], column: "h08", value: 980 }]);
   });
 
+  test("Enter after a click selects the clicked cell again, and rings it", async () => {
+    const picked: HeatmapSelection<Row>[] = [];
+    const { q, all } = await mount(searches({ onSelect: (s) => picked.push(s) }));
+    await userEvent.click(all("heatmap-cell")[28]!);
+    await userEvent.keyboard("{Enter}");
+    const clicked = { rowIndex: 2, row: SEARCHES[2], column: "h08", value: 980 };
+    expect(picked).toEqual([clicked, clicked]);
+    expect(q("heatmap-focus-ring").parentElement!.dataset).toMatchObject({ row: "2", column: "4" });
+  });
+
+  test("Enter with no cell focused selects nothing", async () => {
+    const picked: HeatmapSelection<Row>[] = [];
+    await mount(searches({ onSelect: (s) => picked.push(s) }));
+    await userEvent.keyboard("{Tab}{Tab}{ArrowRight}{Escape}{Enter}");
+    await userEvent.keyboard(" ");
+    expect(picked).toEqual([]);
+  });
+
   test("without onSelect, Enter does nothing and the plot keeps the default cursor", async () => {
     const { q } = await mount(searches());
     await userEvent.keyboard("{Tab}{Tab}{ArrowRight}{Enter}");
     await expect.poll(() => q("heatmap-announcer").textContent).toBe("Mon, 02:00, Searches per hour 20");
     expect(getComputedStyle(q("heatmap-plot")).cursor).toBe("auto");
+  });
+});
+
+describe("the data can change under a reader", () => {
+  const FEW = COLUMNS.slice(0, 3);
+
+  test("a focused cell whose column is gone is dropped: the plot takes the ring, Enter selects nothing", async () => {
+    const picked: HeatmapSelection<Row>[] = [];
+    const onSelect = (s: HeatmapSelection<Row>) => picked.push(s);
+    const { q } = await mount(searches({ onSelect }));
+    await userEvent.keyboard("{Tab}{Tab}{End}");
+    expect(q("heatmap-focus-ring").parentElement!.dataset.column).toBe("11");
+    await render(searches({ onSelect, columns: FEW }));
+    expect(q("heatmap-focus-ring")).toBeUndefined();
+    expect(q("heatmap-tooltip")).toBeUndefined();
+    expect(getComputedStyle(q("heatmap-plot")).outlineStyle).toBe("solid");
+    await userEvent.keyboard("{Enter}");
+    expect(picked).toEqual([]);
+    await userEvent.keyboard("{ArrowRight}");
+    expect(q("heatmap-tooltip-title").textContent).toBe("Mon, 02:00");
+  });
+
+  test("a hovered cell whose column is gone takes its tooltip with it", async () => {
+    const { q, all } = await mount(searches());
+    await userEvent.hover(all("heatmap-cell")[11]!);
+    await expect.poll(() => q("heatmap-tooltip-title")?.textContent).toBe("Mon, 22:00");
+    await render(searches({ columns: FEW }));
+    expect(all("heatmap-cell")).toHaveLength(9);
+    // The pointer may be over another cell now; it is never over the old one.
+    expect(q("heatmap-tooltip-title")?.textContent).not.toBe("Mon, 22:00");
+  });
+
+  test("columns removed while focus is elsewhere: Tab back lands on the first cell", async () => {
+    const filtered = (columns: typeof COLUMNS) => (
+      <>
+        <button type="button" id="range">Range</button>
+        {searches({ columns })}
+      </>
+    );
+    const { q } = await mount(filtered(COLUMNS));
+    await userEvent.keyboard("{Tab}{Tab}{Tab}{End}");
+    await userEvent.keyboard("{Shift>}{Tab}{Tab}{/Shift}");
+    expect(document.activeElement!.id).toBe("range");
+    await render(filtered(FEW));
+    await userEvent.keyboard("{Tab}{Tab}");
+    await expect.poll(() => q("heatmap-announcer").textContent).toBe("Mon, 00:00, Searches per hour 40");
+    expect(q("heatmap-focus-ring").parentElement!.dataset).toMatchObject({ row: "0", column: "0" });
+  });
+
+  test("a focused cell whose row is gone is dropped the same way", async () => {
+    const picked: HeatmapSelection<Row>[] = [];
+    const onSelect = (s: HeatmapSelection<Row>) => picked.push(s);
+    const { q } = await mount(searches({ onSelect }));
+    await userEvent.keyboard("{Tab}{Tab}{Control>}{End}{/Control}");
+    await render(searches({ onSelect, data: SEARCHES.slice(0, 1) }));
+    expect(q("heatmap-tooltip")).toBeUndefined();
+    await userEvent.keyboard("{Enter}");
+    expect(picked).toEqual([]);
+  });
+
+  test("a grid emptied while focused comes back without a ring nobody is on", async () => {
+    const { q } = await mount(searches());
+    await userEvent.keyboard("{Tab}{Tab}{ArrowRight}");
+    await render(searches({ data: [], emptyText: "No searches yet" }));
+    expect(document.activeElement).toBe(document.body);
+    await render(searches());
+    expect(q("heatmap-focus-ring")).toBeUndefined();
+    expect(q("heatmap-tooltip")).toBeUndefined();
+  });
+
+  test("labels measured too wide are tried again when the values change", async () => {
+    const wide = { style: "currency", currency: "MWK", currencyDisplay: "code", maximumFractionDigits: 0 } as const;
+    const pair = (value: number, format?: Intl.NumberFormatOptions) => (
+      <Heatmap label="x" description="y" data={[{ day: "a", h00: value, h02: value } as Row]} y="day" yLabel="Day"
+        columns={COLUMNS.slice(0, 2)} valueLabel="v" hasCellLabels locale="en-US" {...(format ? { format } : {})} />
+    );
+    // 58px cells: seven characters pass the guess, and "MWK 888" measures wider.
+    const { q, all } = await mount(pair(888, wide), 210);
+    expect(all("heatmap-cell-label")).toHaveLength(0);
+    await render(pair(1));
+    expect(all("heatmap-cell-label").map((l) => l.textContent)).toEqual(["1", "1"]);
+    // Values that change behind the table are measured when the grid is back.
+    await userEvent.click(q("heatmap-table-toggle"));
+    await render(pair(888, wide));
+    await userEvent.click(q("heatmap-table-toggle"));
+    expect(all("heatmap-cell")).toHaveLength(2);
+    expect(all("heatmap-cell-label")).toHaveLength(0);
+  });
+
+  test("a grid that starts empty measures its width when the data arrives", async () => {
+    const { q, all } = await mount(searches({ data: [] }), 360);
+    await render(searches());
+    // Laid out at the 640px default, the names would run past the 360px frame.
+    const last = all("heatmap-tick").at(-1)!.getBoundingClientRect();
+    expect(last.right).toBeLessThanOrEqual(q("heatmap-x-axis").getBoundingClientRect().right + 0.5);
+  });
+
+  test("emptied in the table view: the message shows, and the table returns with the data", async () => {
+    const { q, container: c } = await mount(searches());
+    await userEvent.click(q("heatmap-table-toggle"));
+    await render(searches({ data: [], emptyText: "No searches yet" }));
+    expect(q("heatmap-empty").textContent).toBe("No searches yet");
+    expect(c.querySelector('[data-slot="heatmap-table"]')).toBeNull();
+    await render(searches());
+    expect(c.querySelector('[data-slot="heatmap-table"]')).not.toBeNull();
   });
 });
 

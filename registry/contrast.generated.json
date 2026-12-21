@@ -1898,7 +1898,7 @@
       "floor": "non-text",
       "light": 5.81,
       "dark": 11.33,
-      "role": "the inset focus ring, which borders the surface on both sides"
+      "role": "the inset focus ring, which borders the surface on both sides, and the plot's outline"
     },
     {
       "fg": "--ui-text-primary",

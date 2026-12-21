@@ -45,6 +45,7 @@ import { ChatQuestionnaire } from "@/ui/chat-questionnaire/chat-questionnaire.ts
 import { Sheet } from "@/ui/sheet/sheet.tsx";
 import { Combobox } from "@/ui/combobox/combobox.tsx";
 import { Slider } from "@/ui/slider/slider.tsx";
+import { NumberField } from "@/ui/number-field/number-field.tsx";
 import { BarChart } from "@/ui/chart/chart.tsx";
 import { StatTiles } from "@/blocks/stat-tiles/stat-tiles.tsx";
 import { Plus, Microphone, InfoCircle, Close } from "griddy-icons";
@@ -323,6 +324,15 @@ const CASES: Record<string, () => ReactElement> = {
   // from each end. One slider, because `measure` takes every label on screen.
   "slider-inline-md": () => (
     <Slider label="Dot size" variant="inline" defaultValue={12} max={48} formatValue={(v) => `${v} px`} />
+  ),
+  // The control at lg: two stepper cells either side of the value, 1px in
+  // from the used hairline. One field, so the first decrement is the cell.
+  "number-field-control-lg": () => (
+    <NumberField label="Guests" decrementLabel="Fewer guests" incrementLabel="More guests" defaultValue={4} />
+  ),
+  // One stepper cell and the face 2px inside it.
+  "number-field-stepper-lg": () => (
+    <NumberField label="Guests" decrementLabel="Fewer guests" incrementLabel="More guests" defaultValue={4} />
   ),
   "toast-shell": () => <ToastGeometryCase />,
   "toast-content-row": () => <ToastGeometryCase />,

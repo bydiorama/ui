@@ -48,6 +48,7 @@ import type { MenuContentProps, MenuGroupProps, MenuItemProps, MenuSeparatorProp
 import type { MeterIntent, MeterProps } from "@/ui/meter/meter.tsx";
 import type { ModalContentProps } from "@/ui/modal/modal.tsx";
 import type { NavRailItemProps, NavRailProps } from "@/ui/nav-rail/nav-rail.tsx";
+import type { NumberFieldProps } from "@/ui/number-field/number-field.tsx";
 import type { MultiselectProps } from "@/ui/multiselect/multiselect.tsx";
 import type { SelectProps } from "@/ui/select/select.tsx";
 import type { TextareaProps } from "@/ui/textarea/textarea.tsx";
@@ -132,6 +133,7 @@ import type PaperComboboxGroup from "../ui/combobox/combobox-group.paper.tsx";
 import type PaperComboboxOption from "../ui/combobox/combobox-option.paper.tsx";
 import type PaperCombobox from "../ui/combobox/combobox.paper.tsx";
 import type PaperInput from "../ui/input/input.paper.tsx";
+import type PaperNumberField from "../ui/number-field/number-field.paper.tsx";
 import type PaperSelectOption from "../ui/select/select-option.paper.tsx";
 import type PaperSelect from "../ui/select/select.paper.tsx";
 import type PaperTextarea from "../ui/textarea/textarea.paper.tsx";
@@ -571,6 +573,18 @@ export type Checks = [
       Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "placeholder" | "rows">,
       ComponentProps<typeof PaperTextarea>,
       { omitted: "onValueChange" | "isResizable"; retyped: "value" }
+    >
+  >,
+  // The value is drawn as the text the field shows, and the bounds as text that may be empty.
+  Nothing<
+    Undeclared<
+      NumberFieldProps,
+      Pick<InputHTMLAttributes<HTMLInputElement>, "id" | "name" | "form" | "autoFocus" | "onFocus" | "onBlur" | "aria-describedby">,
+      ComponentProps<typeof PaperNumberField>,
+      {
+        omitted: "decrementLabel" | "incrementLabel" | "defaultValue" | "onValueChange" | "step" | "largeStep" | "formatOptions" | "locale" | "className";
+        retyped: "value" | "min" | "max";
+      }
     >
   >,
   Nothing<

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "d962ff3cb8e068b598557496adc8fe6a29f385a894486866bf5c6d9864928f14",
+  "sourceHash": "1abda72104cf74137312814e88f320e6ab35c1744e42a0dbcd407ba821d2de20",
   "categories": [
     "Actions",
     "Forms",
@@ -1709,7 +1709,7 @@
             "prop:variant"
           ],
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3QW0-0"
+            "design": "https://app.paper.design/file/01M9XKDQHTF3A3RQEE31JPGFNC/8-0/3QW0-0"
           }
         },
         {
@@ -1767,7 +1767,7 @@
             "manual": "Additive; no existing variant changes. If you forked Badge locally to add a neutral variant, delete the fork and pass variant=\"neutral\" — check the fill first, since this ships bg-sunken and a fork transcribed from the sheet would be bg-active."
           },
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0"
+            "design": "https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0"
           }
         },
         {
@@ -2268,7 +2268,7 @@
             "slot:banner-text"
           ],
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3Q9J-0"
+            "design": "https://app.paper.design/file/01M9XKDQHTF3A3RQEE31JPGFNC/8-0/3Q9J-0"
           }
         },
         {
@@ -3897,7 +3897,7 @@
             "token:--ui-border-control"
           ],
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3PLD-0"
+            "design": "https://app.paper.design/file/01M9XKDQHTF3A3RQEE31JPGFNC/8-0/3PLD-0"
           }
         },
         {
@@ -11595,7 +11595,7 @@
             "prop:description"
           ],
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3QW0-0"
+            "design": "https://app.paper.design/file/01M9XKDQHTF3A3RQEE31JPGFNC/8-0/3QW0-0"
           }
         },
         {
@@ -14257,7 +14257,7 @@
             "token:--ui-border-control"
           ],
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3PLD-0"
+            "design": "https://app.paper.design/file/01M9XKDQHTF3A3RQEE31JPGFNC/8-0/3PLD-0"
           }
         },
         {
@@ -17034,7 +17034,7 @@
             "manual": "Nothing to change at a call site. If you pinned the bar's backgroundColor in a test or a visual baseline it is now --ui-bg-base (#FFFFFF light, #423E3A dark). If your app shell paints its page ground as something other than --ui-bg-base, the bar will no longer match it — that is the thing this change assumes, and the fix is the page, not the bar."
           },
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0"
+            "design": "https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0"
           },
           "supersedes": []
         },
@@ -17057,7 +17057,7 @@
             "manual": "A bar with no 32px control in it grows from its emergent height to 48px. If your app added its own `h-12` to compensate, remove it — the class merges either way, so leaving it is harmless. An external Header.Item routed through `render` purely to reach target/rel can drop the render element and pass target/rel directly."
           },
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0"
+            "design": "https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0"
           }
         },
         {
@@ -17076,7 +17076,7 @@
             "manual": "The current nav item loses its background and its label goes from primary to muted ink. Nothing to change at a call site — `isCurrent` is unchanged and still sets aria-current. If you styled around the current item's fill (an override, a screenshot baseline, a test pinning its backgroundColor), it is now transparent like every other resting item and the difference is in `color`."
           },
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0"
+            "design": "https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0"
           }
         },
         {
@@ -17116,7 +17116,7 @@
             "manual": "Dark-scheme cards, menu panels, chrome controls, dropzones and table mats are one step less raised than before (1.247 → 1.121 against bg-surface); their ink contrast improves accordingly. Nothing to change at a call site. If you pinned a dark bg-elevated hex in a test or a screenshot baseline, re-take it. A brand theme whose `surface` is pure white now gets a recessed bg-elevated rather than one identical to the surface — if you compensated for the collapse with a local override, remove it."
           },
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0"
+            "design": "https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0"
           }
         },
         {
@@ -21975,7 +21975,7 @@
             "manual": "Dark-scheme cards, menu panels, chrome controls, dropzones and table mats are one step less raised than before (1.247 → 1.121 against bg-surface); their ink contrast improves accordingly. Nothing to change at a call site. If you pinned a dark bg-elevated hex in a test or a screenshot baseline, re-take it. A brand theme whose `surface` is pure white now gets a recessed bg-elevated rather than one identical to the surface — if you compensated for the collapse with a local override, remove it."
           },
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0"
+            "design": "https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0"
           }
         },
         {
@@ -31249,7 +31249,7 @@
             "prop:description"
           ],
           "provenance": {
-            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/8-0/3QW0-0"
+            "design": "https://app.paper.design/file/01M9XKDQHTF3A3RQEE31JPGFNC/8-0/3QW0-0"
           }
         },
         {

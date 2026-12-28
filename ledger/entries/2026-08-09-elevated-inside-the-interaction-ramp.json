@@ -15,6 +15,6 @@
     "manual": "Dark-scheme cards, menu panels, chrome controls, dropzones and table mats are one step less raised than before (1.247 → 1.121 against bg-surface); their ink contrast improves accordingly. Nothing to change at a call site. If you pinned a dark bg-elevated hex in a test or a screenshot baseline, re-take it. A brand theme whose `surface` is pure white now gets a recessed bg-elevated rather than one identical to the surface — if you compensated for the collapse with a local override, remove it."
   },
   "provenance": {
-    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0"
+    "design": "https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0"
   }
 }

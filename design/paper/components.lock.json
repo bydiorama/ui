@@ -600,6 +600,1809 @@
           "commit": "a93a03e"
         }
       }
+    },
+    {
+      "id": "01MA35WY2HQEWQHATVJ1XJZMA3",
+      "name": "[Starter] Diorama UI",
+      "components": {
+        "badge": {
+          "id": "Ca1",
+          "hash": "4d41dd68c94b7da2",
+          "commit": "0304493"
+        },
+        "accordion-item": {
+          "id": "Ca2",
+          "hash": "f043bae6babb27b9",
+          "commit": "baecb5c"
+        },
+        "accordion": {
+          "id": "Ca3",
+          "hash": "2c9ee67e54ac85c0",
+          "commit": "baecb5c"
+        },
+        "avatar": {
+          "id": "Ca4",
+          "hash": "ddb8fa01bb47e615",
+          "commit": "8f68d0e"
+        },
+        "avatar-group": {
+          "id": "Ca5",
+          "hash": "3a508105ebf1afc4",
+          "commit": "de0277d"
+        },
+        "banner": {
+          "id": "Ca6",
+          "hash": "c0304a3d9a6c9568",
+          "commit": "00a95ee"
+        },
+        "button": {
+          "id": "Ca7",
+          "hash": "749f000546bfdd18",
+          "commit": "2f51b7c"
+        },
+        "banner-action": {
+          "id": "Ca8",
+          "hash": "3298e16bb54cc064",
+          "commit": "00a95ee"
+        },
+        "chrome-control": {
+          "id": "Ca9",
+          "hash": "554d67bc91e20f66",
+          "commit": "6a231a0"
+        },
+        "calendar-day": {
+          "id": "CaA",
+          "hash": "d82c4113c57ccc47",
+          "commit": "22358d3"
+        },
+        "calendar-option": {
+          "id": "CaB",
+          "hash": "251522fe0dd48634",
+          "commit": "22358d3"
+        },
+        "calendar": {
+          "id": "CaC",
+          "hash": "6ebfecf37109cd22",
+          "commit": "103c8dd"
+        },
+        "card": {
+          "id": "CaD",
+          "hash": "4ac53cec8bd7c406",
+          "commit": "cb6f7b5"
+        },
+        "switch": {
+          "id": "CaE",
+          "hash": "9d8303a0c9fe7351",
+          "commit": "8f68d0e"
+        },
+        "card-sorting-item": {
+          "id": "CaF",
+          "hash": "f3813bdea0d049c9",
+          "commit": "521f975"
+        },
+        "card-sorting": {
+          "id": "CaG",
+          "hash": "74110a013f3a0298",
+          "commit": "521f975"
+        },
+        "chat-composer": {
+          "id": "CaH",
+          "hash": "b457d43dd177a429",
+          "commit": "db2cc81"
+        },
+        "chat-message-receiver": {
+          "id": "CaI",
+          "hash": "581a0f6082e4fb7c",
+          "commit": "a93a03e"
+        },
+        "chat-message-sender": {
+          "id": "CaJ",
+          "hash": "73546c4bd0e5889e",
+          "commit": "a93a03e"
+        },
+        "progress": {
+          "id": "CaK",
+          "hash": "283ff9e4efb6ffd9",
+          "commit": "0304493"
+        },
+        "status-matrix": {
+          "id": "CaL",
+          "hash": "f79c378ddc5144f1",
+          "commit": "a93a03e"
+        },
+        "chat-progress-activity": {
+          "id": "CaM",
+          "hash": "3c176fa295cc7db4",
+          "commit": "a93a03e"
+        },
+        "chat-progress-lane": {
+          "id": "CaN",
+          "hash": "34196531f0777ed3",
+          "commit": "a93a03e"
+        },
+        "chat-progress-step": {
+          "id": "CaO",
+          "hash": "5892566aaa24a7aa",
+          "commit": "a93a03e"
+        },
+        "chat-progress": {
+          "id": "CaP",
+          "hash": "5e462b0675b40a5d",
+          "commit": "a93a03e"
+        },
+        "chat-progress-branch": {
+          "id": "CaQ",
+          "hash": "5c82a5622ebcfeb3",
+          "commit": "a93a03e"
+        },
+        "chat-progress-chip": {
+          "id": "CaR",
+          "hash": "c2276e2e3abb457d",
+          "commit": "a93a03e"
+        },
+        "chat-questionnaire-option": {
+          "id": "CaS",
+          "hash": "45f6c50bcb6dab46",
+          "commit": "a93a03e"
+        },
+        "chat-questionnaire": {
+          "id": "CaT",
+          "hash": "b13833d538bf116d",
+          "commit": "a93a03e"
+        },
+        "chat-questionnaire-tile": {
+          "id": "CaU",
+          "hash": "d8f2fc90b54d0696",
+          "commit": "a93a03e"
+        },
+        "chat-run-dock-run": {
+          "id": "CaV",
+          "hash": "9e4bcca7d0642efe",
+          "commit": "a93a03e"
+        },
+        "chat-run-dock": {
+          "id": "CaW",
+          "hash": "8ade2c12e1e44a0b",
+          "commit": "a93a03e"
+        },
+        "chat-run-mark": {
+          "id": "CaX",
+          "hash": "53e6806319a80f35",
+          "commit": "a93a03e"
+        },
+        "chat-sources-card": {
+          "id": "CaY",
+          "hash": "48f6459b2c14b171",
+          "commit": "a93a03e"
+        },
+        "chat-sources-row": {
+          "id": "CaZ",
+          "hash": "e83f830b9115b944",
+          "commit": "a93a03e"
+        },
+        "chat-sources": {
+          "id": "Ca10",
+          "hash": "5dd4b71c15e260f2",
+          "commit": "a93a03e"
+        },
+        "chat-sources-citation": {
+          "id": "Ca11",
+          "hash": "1704eeb2ad32c6d8",
+          "commit": "a93a03e"
+        },
+        "chat-sources-preview": {
+          "id": "Ca12",
+          "hash": "6c9ed7c9b0bc5efd",
+          "commit": "a93a03e"
+        },
+        "chat-tasks-task": {
+          "id": "Ca13",
+          "hash": "72a294a772e37ee1",
+          "commit": "a93a03e"
+        },
+        "chat-tasks": {
+          "id": "Ca14",
+          "hash": "db58d94fdd54d267",
+          "commit": "a93a03e"
+        },
+        "chat-tasks-proposed-task": {
+          "id": "Ca15",
+          "hash": "7cad3da6fbc6059d",
+          "commit": "a93a03e"
+        },
+        "chat-widget-actions": {
+          "id": "Ca16",
+          "hash": "85c8181c4084836e",
+          "commit": "a93a03e"
+        },
+        "chat-widget-body": {
+          "id": "Ca17",
+          "hash": "f3802fbc0f6770a1",
+          "commit": "a93a03e"
+        },
+        "chat-widget-header": {
+          "id": "Ca18",
+          "hash": "7a6132cef39d3b03",
+          "commit": "a93a03e"
+        },
+        "chat-widget": {
+          "id": "Ca19",
+          "hash": "d7c7fd1463fb9060",
+          "commit": "a93a03e"
+        },
+        "chat-widget-caption": {
+          "id": "Ca1A",
+          "hash": "d2539aaa33bab2a2",
+          "commit": "a93a03e"
+        },
+        "chat-widget-media": {
+          "id": "Ca1B",
+          "hash": "7a55439f795a8323",
+          "commit": "a93a03e"
+        },
+        "thumbnail": {
+          "id": "Ca1C",
+          "hash": "59e26b0cd91eac1d",
+          "commit": "8f68d0e"
+        },
+        "chat-widget-rail": {
+          "id": "Ca1D",
+          "hash": "6babe997cd55f975",
+          "commit": "db2cc81"
+        },
+        "checkbox": {
+          "id": "Ca1E",
+          "hash": "424a063293e18804",
+          "commit": "2f51b7c"
+        },
+        "input": {
+          "id": "Ca1F",
+          "hash": "956a7a7f3c9c7e4b",
+          "commit": "de0277d"
+        },
+        "color-picker-area": {
+          "id": "Ca1G",
+          "hash": "defdbe2464f4cb1f",
+          "commit": "6da177b"
+        },
+        "color-picker-swatch": {
+          "id": "Ca1H",
+          "hash": "60a68387bc521c23",
+          "commit": "6da177b"
+        },
+        "color-picker-track": {
+          "id": "Ca1I",
+          "hash": "e73bbe9192142458",
+          "commit": "6da177b"
+        },
+        "color-picker": {
+          "id": "Ca1J",
+          "hash": "5aae79958140a9b3",
+          "commit": "103c8dd"
+        },
+        "combobox-action": {
+          "id": "Ca1K",
+          "hash": "6e2146d5fc1a57ca",
+          "commit": "6da177b"
+        },
+        "combobox-option": {
+          "id": "Ca1L",
+          "hash": "5094e8fff440761b",
+          "commit": "6da177b"
+        },
+        "combobox": {
+          "id": "Ca1M",
+          "hash": "3b36c254381238da",
+          "commit": "de0277d"
+        },
+        "combobox-group": {
+          "id": "Ca1N",
+          "hash": "10a1d22833c39895",
+          "commit": "6da177b"
+        },
+        "date-picker": {
+          "id": "Ca1O",
+          "hash": "5d4ec2df9280ffeb",
+          "commit": "103c8dd"
+        },
+        "drawer": {
+          "id": "Ca1P",
+          "hash": "fe4656722c79bf7f",
+          "commit": "6a231a0"
+        },
+        "empty-state": {
+          "id": "Ca1Q",
+          "hash": "8945767d5438c621",
+          "commit": "00a95ee"
+        },
+        "header-item": {
+          "id": "Ca1R",
+          "hash": "31404155b327606a",
+          "commit": "203d1c9"
+        },
+        "header": {
+          "id": "Ca1S",
+          "hash": "d8c8c853f8eccc3e",
+          "commit": "6041ce1"
+        },
+        "slider": {
+          "id": "Ca1T",
+          "hash": "a848668cf3257189",
+          "commit": "10af456"
+        },
+        "image-edit": {
+          "id": "Ca1U",
+          "hash": "7afe313e9db981dd",
+          "commit": "96478bf"
+        },
+        "image-overlay": {
+          "id": "Ca1V",
+          "hash": "51cf1064257520b1",
+          "commit": "22358d3"
+        },
+        "image-upload": {
+          "id": "Ca1W",
+          "hash": "d8a386f7b259fa61",
+          "commit": "521f975"
+        },
+        "image-upload-add": {
+          "id": "Ca1X",
+          "hash": "b066800cda4ff7b3",
+          "commit": "521f975"
+        },
+        "image-upload-file": {
+          "id": "Ca1Y",
+          "hash": "f4ef67c7fb931588",
+          "commit": "521f975"
+        },
+        "image-upload-grid": {
+          "id": "Ca1Z",
+          "hash": "44c85ced315618f1",
+          "commit": "521f975"
+        },
+        "media-toggle": {
+          "id": "Ca20",
+          "hash": "e4efd3561866bc62",
+          "commit": "10af456"
+        },
+        "menu-item": {
+          "id": "Ca21",
+          "hash": "56d50e3f7f7066c4",
+          "commit": "00a95ee"
+        },
+        "menu": {
+          "id": "Ca22",
+          "hash": "b7e822a861d574e8",
+          "commit": "00a95ee"
+        },
+        "menu-group": {
+          "id": "Ca23",
+          "hash": "b8f1e50adb05c494",
+          "commit": "00a95ee"
+        },
+        "menu-separator": {
+          "id": "Ca24",
+          "hash": "92c0e9ef21a98507",
+          "commit": "00a95ee"
+        },
+        "menu-sub-trigger": {
+          "id": "Ca25",
+          "hash": "540b8fc84e1e7aff",
+          "commit": "00a95ee"
+        },
+        "meter": {
+          "id": "Ca26",
+          "hash": "6a0012a45e094a92",
+          "commit": "103c8dd"
+        },
+        "modal": {
+          "id": "Ca27",
+          "hash": "ee62d9bc86b2caa5",
+          "commit": "baecb5c"
+        },
+        "multiselect-option": {
+          "id": "Ca28",
+          "hash": "afd04ae5f84e8d2a",
+          "commit": "103c8dd"
+        },
+        "multiselect": {
+          "id": "Ca29",
+          "hash": "1e7698d162917c4c",
+          "commit": "521f975"
+        },
+        "nav-rail-item": {
+          "id": "Ca2A",
+          "hash": "c542a961ab035f81",
+          "commit": "203d1c9"
+        },
+        "nav-rail": {
+          "id": "Ca2B",
+          "hash": "a0b09ceaed001e8e",
+          "commit": "203d1c9"
+        },
+        "popover": {
+          "id": "Ca2C",
+          "hash": "f9451bab63750ead",
+          "commit": "baecb5c"
+        },
+        "popover-row": {
+          "id": "Ca2D",
+          "hash": "833643bb7417eb22",
+          "commit": "baecb5c"
+        },
+        "popover-list": {
+          "id": "Ca2E",
+          "hash": "32ece85ac05961d1",
+          "commit": "baecb5c"
+        },
+        "radio": {
+          "id": "Ca2F",
+          "hash": "d0b028c1a1c37b9e",
+          "commit": "10af456"
+        },
+        "radio-group": {
+          "id": "Ca2G",
+          "hash": "f71116371798f5e3",
+          "commit": "10af456"
+        },
+        "range-slider": {
+          "id": "Ca2H",
+          "hash": "9a60201cd40fd5d2",
+          "commit": "10af456"
+        },
+        "select-option": {
+          "id": "Ca2I",
+          "hash": "ec96ae4016cb0016",
+          "commit": "6da177b"
+        },
+        "select": {
+          "id": "Ca2J",
+          "hash": "4aa5df8e8f7b0f27",
+          "commit": "103c8dd"
+        },
+        "sheet": {
+          "id": "Ca2K",
+          "hash": "2fca28156410858a",
+          "commit": "6a231a0"
+        },
+        "sidebar-item": {
+          "id": "Ca2L",
+          "hash": "2642bf3f5fbbb1c1",
+          "commit": "203d1c9"
+        },
+        "sidebar": {
+          "id": "Ca2M",
+          "hash": "412ba7cba5145c1d",
+          "commit": "d768ef9"
+        },
+        "sidebar-heading": {
+          "id": "Ca2N",
+          "hash": "e33df3e9920b0a99",
+          "commit": "203d1c9"
+        },
+        "sidebar-layer": {
+          "id": "Ca2O",
+          "hash": "a10cbe95f9d08e07",
+          "commit": "203d1c9"
+        },
+        "sidebar-profile": {
+          "id": "Ca2P",
+          "hash": "d18ec40c4cf80a58",
+          "commit": "203d1c9"
+        },
+        "sidebar-search": {
+          "id": "Ca2Q",
+          "hash": "e4b62cb6fba62ca4",
+          "commit": "203d1c9"
+        },
+        "sidebar-section": {
+          "id": "Ca2R",
+          "hash": "f9dcda12bfa6201d",
+          "commit": "203d1c9"
+        },
+        "site-header": {
+          "id": "Ca2S",
+          "hash": "51952adf3a983dfa",
+          "commit": "d768ef9"
+        },
+        "site-header-menu-item": {
+          "id": "Ca2T",
+          "hash": "a01f134e68c8ca03",
+          "commit": "203d1c9"
+        },
+        "site-header-menu": {
+          "id": "Ca2U",
+          "hash": "42da9140ba7f2f56",
+          "commit": "203d1c9"
+        },
+        "skeleton": {
+          "id": "Ca2V",
+          "hash": "ecff1cd0c5db4e85",
+          "commit": "8f68d0e"
+        },
+        "sparkline": {
+          "id": "Ca2W",
+          "hash": "f5900ae27c5d4f70",
+          "commit": "a93a03e"
+        },
+        "stat-delta": {
+          "id": "Ca2X",
+          "hash": "661283ea557b7fc5",
+          "commit": "a93a03e"
+        },
+        "stat-figure": {
+          "id": "Ca2Y",
+          "hash": "00c13b37c5fd1645",
+          "commit": "a93a03e"
+        },
+        "stat-tile": {
+          "id": "Ca2Z",
+          "hash": "ad70d75149a7ce12",
+          "commit": "c384e48"
+        },
+        "stat-tiles": {
+          "id": "Ca30",
+          "hash": "da2803828eafa9a4",
+          "commit": "cdab852"
+        },
+        "table-header-cell": {
+          "id": "Ca31",
+          "hash": "8c992bad445e4228",
+          "commit": "a93a03e"
+        },
+        "table-header-row": {
+          "id": "Ca32",
+          "hash": "03feda51721f910e",
+          "commit": "a93a03e"
+        },
+        "table-cell": {
+          "id": "Ca33",
+          "hash": "4ebfc20aa0977d45",
+          "commit": "a93a03e"
+        },
+        "table-row": {
+          "id": "Ca34",
+          "hash": "56e7afabda791cc5",
+          "commit": "a93a03e"
+        },
+        "table": {
+          "id": "Ca35",
+          "hash": "ce295bfe6599a320",
+          "commit": "a93a03e"
+        },
+        "tabs-tab": {
+          "id": "Ca36",
+          "hash": "38d3b6ba1a3cae9c",
+          "commit": "96478bf"
+        },
+        "tabs-list": {
+          "id": "Ca37",
+          "hash": "2b88a51be2918618",
+          "commit": "2f51b7c"
+        },
+        "textarea": {
+          "id": "Ca38",
+          "hash": "69177fb49497fdcb",
+          "commit": "6da177b"
+        },
+        "thumbnail-group": {
+          "id": "Ca39",
+          "hash": "b52146933d37d7fe",
+          "commit": "de0277d"
+        },
+        "toast": {
+          "id": "Ca3A",
+          "hash": "f66c36882e97babf",
+          "commit": "00a95ee"
+        },
+        "tooltip": {
+          "id": "Ca3B",
+          "hash": "1338d239b1360534",
+          "commit": "00a95ee"
+        }
+      }
+    },
+    {
+      "id": "01KJ8JV8E2TACM5SP18JM6A51J",
+      "name": "Diorama App",
+      "components": {
+        "accordion-item": {
+          "id": "Ca1",
+          "hash": "f043bae6babb27b9",
+          "commit": "baecb5c"
+        },
+        "accordion": {
+          "id": "Ca2",
+          "hash": "2c9ee67e54ac85c0",
+          "commit": "baecb5c"
+        },
+        "avatar": {
+          "id": "Ca3",
+          "hash": "ddb8fa01bb47e615",
+          "commit": "8f68d0e"
+        },
+        "avatar-group": {
+          "id": "Ca4",
+          "hash": "3a508105ebf1afc4",
+          "commit": "de0277d"
+        },
+        "badge": {
+          "id": "Ca5",
+          "hash": "4d41dd68c94b7da2",
+          "commit": "0304493"
+        },
+        "banner": {
+          "id": "Ca6",
+          "hash": "c0304a3d9a6c9568",
+          "commit": "00a95ee"
+        },
+        "button": {
+          "id": "Ca7",
+          "hash": "749f000546bfdd18",
+          "commit": "2f51b7c"
+        },
+        "banner-action": {
+          "id": "Ca8",
+          "hash": "3298e16bb54cc064",
+          "commit": "00a95ee"
+        },
+        "chrome-control": {
+          "id": "Ca9",
+          "hash": "554d67bc91e20f66",
+          "commit": "6a231a0"
+        },
+        "calendar-day": {
+          "id": "CaA",
+          "hash": "d82c4113c57ccc47",
+          "commit": "22358d3"
+        },
+        "calendar-option": {
+          "id": "CaB",
+          "hash": "251522fe0dd48634",
+          "commit": "22358d3"
+        },
+        "calendar": {
+          "id": "CaC",
+          "hash": "6ebfecf37109cd22",
+          "commit": "103c8dd"
+        },
+        "card": {
+          "id": "CaD",
+          "hash": "4ac53cec8bd7c406",
+          "commit": "cb6f7b5"
+        },
+        "switch": {
+          "id": "CaE",
+          "hash": "9d8303a0c9fe7351",
+          "commit": "8f68d0e"
+        },
+        "card-sorting-item": {
+          "id": "CaF",
+          "hash": "f3813bdea0d049c9",
+          "commit": "521f975"
+        },
+        "card-sorting": {
+          "id": "CaG",
+          "hash": "74110a013f3a0298",
+          "commit": "521f975"
+        },
+        "chat-composer": {
+          "id": "CaH",
+          "hash": "b457d43dd177a429",
+          "commit": "db2cc81"
+        },
+        "chat-message-receiver": {
+          "id": "CaI",
+          "hash": "581a0f6082e4fb7c",
+          "commit": "a93a03e"
+        },
+        "chat-message-sender": {
+          "id": "CaJ",
+          "hash": "73546c4bd0e5889e",
+          "commit": "a93a03e"
+        },
+        "progress": {
+          "id": "CaK",
+          "hash": "283ff9e4efb6ffd9",
+          "commit": "0304493"
+        },
+        "status-matrix": {
+          "id": "CaL",
+          "hash": "f79c378ddc5144f1",
+          "commit": "a93a03e"
+        },
+        "chat-progress-activity": {
+          "id": "CaM",
+          "hash": "3c176fa295cc7db4",
+          "commit": "a93a03e"
+        },
+        "chat-progress-lane": {
+          "id": "CaN",
+          "hash": "34196531f0777ed3",
+          "commit": "a93a03e"
+        },
+        "chat-progress-step": {
+          "id": "CaO",
+          "hash": "5892566aaa24a7aa",
+          "commit": "a93a03e"
+        },
+        "chat-progress": {
+          "id": "CaP",
+          "hash": "5e462b0675b40a5d",
+          "commit": "a93a03e"
+        },
+        "chat-progress-branch": {
+          "id": "CaQ",
+          "hash": "5c82a5622ebcfeb3",
+          "commit": "a93a03e"
+        },
+        "chat-progress-chip": {
+          "id": "CaR",
+          "hash": "c2276e2e3abb457d",
+          "commit": "a93a03e"
+        },
+        "chat-questionnaire-option": {
+          "id": "CaS",
+          "hash": "45f6c50bcb6dab46",
+          "commit": "a93a03e"
+        },
+        "chat-questionnaire": {
+          "id": "CaT",
+          "hash": "b13833d538bf116d",
+          "commit": "a93a03e"
+        },
+        "chat-questionnaire-tile": {
+          "id": "CaU",
+          "hash": "d8f2fc90b54d0696",
+          "commit": "a93a03e"
+        },
+        "chat-run-dock-run": {
+          "id": "CaV",
+          "hash": "9e4bcca7d0642efe",
+          "commit": "a93a03e"
+        },
+        "chat-run-dock": {
+          "id": "CaW",
+          "hash": "8ade2c12e1e44a0b",
+          "commit": "a93a03e"
+        },
+        "chat-run-mark": {
+          "id": "CaX",
+          "hash": "53e6806319a80f35",
+          "commit": "a93a03e"
+        },
+        "chat-sources-card": {
+          "id": "CaY",
+          "hash": "48f6459b2c14b171",
+          "commit": "a93a03e"
+        },
+        "chat-sources-row": {
+          "id": "CaZ",
+          "hash": "e83f830b9115b944",
+          "commit": "a93a03e"
+        },
+        "chat-sources": {
+          "id": "Ca10",
+          "hash": "5dd4b71c15e260f2",
+          "commit": "a93a03e"
+        },
+        "chat-sources-citation": {
+          "id": "Ca11",
+          "hash": "1704eeb2ad32c6d8",
+          "commit": "a93a03e"
+        },
+        "chat-sources-preview": {
+          "id": "Ca12",
+          "hash": "6c9ed7c9b0bc5efd",
+          "commit": "a93a03e"
+        },
+        "chat-tasks-task": {
+          "id": "Ca13",
+          "hash": "72a294a772e37ee1",
+          "commit": "a93a03e"
+        },
+        "chat-tasks": {
+          "id": "Ca14",
+          "hash": "db58d94fdd54d267",
+          "commit": "a93a03e"
+        },
+        "chat-tasks-proposed-task": {
+          "id": "Ca15",
+          "hash": "7cad3da6fbc6059d",
+          "commit": "a93a03e"
+        },
+        "chat-widget-actions": {
+          "id": "Ca16",
+          "hash": "85c8181c4084836e",
+          "commit": "a93a03e"
+        },
+        "chat-widget-body": {
+          "id": "Ca17",
+          "hash": "f3802fbc0f6770a1",
+          "commit": "a93a03e"
+        },
+        "chat-widget-header": {
+          "id": "Ca18",
+          "hash": "7a6132cef39d3b03",
+          "commit": "a93a03e"
+        },
+        "chat-widget": {
+          "id": "Ca19",
+          "hash": "d7c7fd1463fb9060",
+          "commit": "a93a03e"
+        },
+        "chat-widget-caption": {
+          "id": "Ca1A",
+          "hash": "d2539aaa33bab2a2",
+          "commit": "a93a03e"
+        },
+        "chat-widget-media": {
+          "id": "Ca1B",
+          "hash": "7a55439f795a8323",
+          "commit": "a93a03e"
+        },
+        "thumbnail": {
+          "id": "Ca1C",
+          "hash": "59e26b0cd91eac1d",
+          "commit": "8f68d0e"
+        },
+        "chat-widget-rail": {
+          "id": "Ca1D",
+          "hash": "6babe997cd55f975",
+          "commit": "db2cc81"
+        },
+        "checkbox": {
+          "id": "Ca1E",
+          "hash": "424a063293e18804",
+          "commit": "2f51b7c"
+        },
+        "input": {
+          "id": "Ca1F",
+          "hash": "956a7a7f3c9c7e4b",
+          "commit": "de0277d"
+        },
+        "color-picker-area": {
+          "id": "Ca1G",
+          "hash": "defdbe2464f4cb1f",
+          "commit": "6da177b"
+        },
+        "color-picker-swatch": {
+          "id": "Ca1H",
+          "hash": "60a68387bc521c23",
+          "commit": "6da177b"
+        },
+        "color-picker-track": {
+          "id": "Ca1I",
+          "hash": "e73bbe9192142458",
+          "commit": "6da177b"
+        },
+        "color-picker": {
+          "id": "Ca1J",
+          "hash": "5aae79958140a9b3",
+          "commit": "103c8dd"
+        },
+        "combobox-action": {
+          "id": "Ca1K",
+          "hash": "6e2146d5fc1a57ca",
+          "commit": "6da177b"
+        },
+        "combobox-option": {
+          "id": "Ca1L",
+          "hash": "5094e8fff440761b",
+          "commit": "6da177b"
+        },
+        "combobox": {
+          "id": "Ca1M",
+          "hash": "3b36c254381238da",
+          "commit": "de0277d"
+        },
+        "combobox-group": {
+          "id": "Ca1N",
+          "hash": "10a1d22833c39895",
+          "commit": "6da177b"
+        },
+        "date-picker": {
+          "id": "Ca1O",
+          "hash": "5d4ec2df9280ffeb",
+          "commit": "103c8dd"
+        },
+        "drawer": {
+          "id": "Ca1P",
+          "hash": "fe4656722c79bf7f",
+          "commit": "6a231a0"
+        },
+        "empty-state": {
+          "id": "Ca1Q",
+          "hash": "8945767d5438c621",
+          "commit": "00a95ee"
+        },
+        "header-item": {
+          "id": "Ca1R",
+          "hash": "31404155b327606a",
+          "commit": "203d1c9"
+        },
+        "header": {
+          "id": "Ca1S",
+          "hash": "d8c8c853f8eccc3e",
+          "commit": "6041ce1"
+        },
+        "slider": {
+          "id": "Ca1T",
+          "hash": "a848668cf3257189",
+          "commit": "10af456"
+        },
+        "image-edit": {
+          "id": "Ca1U",
+          "hash": "7afe313e9db981dd",
+          "commit": "96478bf"
+        },
+        "image-overlay": {
+          "id": "Ca1V",
+          "hash": "51cf1064257520b1",
+          "commit": "22358d3"
+        },
+        "image-upload": {
+          "id": "Ca1W",
+          "hash": "d8a386f7b259fa61",
+          "commit": "521f975"
+        },
+        "image-upload-add": {
+          "id": "Ca1X",
+          "hash": "b066800cda4ff7b3",
+          "commit": "521f975"
+        },
+        "image-upload-file": {
+          "id": "Ca1Y",
+          "hash": "f4ef67c7fb931588",
+          "commit": "521f975"
+        },
+        "image-upload-grid": {
+          "id": "Ca1Z",
+          "hash": "44c85ced315618f1",
+          "commit": "521f975"
+        },
+        "media-toggle": {
+          "id": "Ca20",
+          "hash": "e4efd3561866bc62",
+          "commit": "10af456"
+        },
+        "menu-item": {
+          "id": "Ca21",
+          "hash": "56d50e3f7f7066c4",
+          "commit": "00a95ee"
+        },
+        "menu": {
+          "id": "Ca22",
+          "hash": "b7e822a861d574e8",
+          "commit": "00a95ee"
+        },
+        "menu-group": {
+          "id": "Ca23",
+          "hash": "b8f1e50adb05c494",
+          "commit": "00a95ee"
+        },
+        "menu-separator": {
+          "id": "Ca24",
+          "hash": "92c0e9ef21a98507",
+          "commit": "00a95ee"
+        },
+        "menu-sub-trigger": {
+          "id": "Ca25",
+          "hash": "540b8fc84e1e7aff",
+          "commit": "00a95ee"
+        },
+        "meter": {
+          "id": "Ca26",
+          "hash": "6a0012a45e094a92",
+          "commit": "103c8dd"
+        },
+        "modal": {
+          "id": "Ca27",
+          "hash": "ee62d9bc86b2caa5",
+          "commit": "baecb5c"
+        },
+        "multiselect-option": {
+          "id": "Ca28",
+          "hash": "afd04ae5f84e8d2a",
+          "commit": "103c8dd"
+        },
+        "multiselect": {
+          "id": "Ca29",
+          "hash": "1e7698d162917c4c",
+          "commit": "521f975"
+        },
+        "nav-rail-item": {
+          "id": "Ca2A",
+          "hash": "c542a961ab035f81",
+          "commit": "203d1c9"
+        },
+        "nav-rail": {
+          "id": "Ca2B",
+          "hash": "a0b09ceaed001e8e",
+          "commit": "203d1c9"
+        },
+        "popover": {
+          "id": "Ca2C",
+          "hash": "f9451bab63750ead",
+          "commit": "baecb5c"
+        },
+        "popover-row": {
+          "id": "Ca2D",
+          "hash": "833643bb7417eb22",
+          "commit": "baecb5c"
+        },
+        "popover-list": {
+          "id": "Ca2E",
+          "hash": "32ece85ac05961d1",
+          "commit": "baecb5c"
+        },
+        "radio": {
+          "id": "Ca2F",
+          "hash": "d0b028c1a1c37b9e",
+          "commit": "10af456"
+        },
+        "radio-group": {
+          "id": "Ca2G",
+          "hash": "f71116371798f5e3",
+          "commit": "10af456"
+        },
+        "range-slider": {
+          "id": "Ca2H",
+          "hash": "9a60201cd40fd5d2",
+          "commit": "10af456"
+        },
+        "select-option": {
+          "id": "Ca2I",
+          "hash": "ec96ae4016cb0016",
+          "commit": "6da177b"
+        },
+        "select": {
+          "id": "Ca2J",
+          "hash": "4aa5df8e8f7b0f27",
+          "commit": "103c8dd"
+        },
+        "sheet": {
+          "id": "Ca2K",
+          "hash": "2fca28156410858a",
+          "commit": "6a231a0"
+        },
+        "sidebar-item": {
+          "id": "Ca2L",
+          "hash": "2642bf3f5fbbb1c1",
+          "commit": "203d1c9"
+        },
+        "sidebar": {
+          "id": "Ca2M",
+          "hash": "412ba7cba5145c1d",
+          "commit": "d768ef9"
+        },
+        "sidebar-heading": {
+          "id": "Ca2N",
+          "hash": "e33df3e9920b0a99",
+          "commit": "203d1c9"
+        },
+        "sidebar-layer": {
+          "id": "Ca2O",
+          "hash": "a10cbe95f9d08e07",
+          "commit": "203d1c9"
+        },
+        "sidebar-profile": {
+          "id": "Ca2P",
+          "hash": "d18ec40c4cf80a58",
+          "commit": "203d1c9"
+        },
+        "sidebar-search": {
+          "id": "Ca2Q",
+          "hash": "e4b62cb6fba62ca4",
+          "commit": "203d1c9"
+        },
+        "sidebar-section": {
+          "id": "Ca2R",
+          "hash": "f9dcda12bfa6201d",
+          "commit": "203d1c9"
+        },
+        "site-header": {
+          "id": "Ca2S",
+          "hash": "51952adf3a983dfa",
+          "commit": "d768ef9"
+        },
+        "site-header-menu-item": {
+          "id": "Ca2T",
+          "hash": "a01f134e68c8ca03",
+          "commit": "203d1c9"
+        },
+        "site-header-menu": {
+          "id": "Ca2U",
+          "hash": "42da9140ba7f2f56",
+          "commit": "203d1c9"
+        },
+        "skeleton": {
+          "id": "Ca2V",
+          "hash": "ecff1cd0c5db4e85",
+          "commit": "8f68d0e"
+        },
+        "sparkline": {
+          "id": "Ca2W",
+          "hash": "f5900ae27c5d4f70",
+          "commit": "a93a03e"
+        },
+        "stat-delta": {
+          "id": "Ca2X",
+          "hash": "661283ea557b7fc5",
+          "commit": "a93a03e"
+        },
+        "stat-figure": {
+          "id": "Ca2Y",
+          "hash": "00c13b37c5fd1645",
+          "commit": "a93a03e"
+        },
+        "stat-tile": {
+          "id": "Ca2Z",
+          "hash": "ad70d75149a7ce12",
+          "commit": "c384e48"
+        },
+        "stat-tiles": {
+          "id": "Ca30",
+          "hash": "da2803828eafa9a4",
+          "commit": "cdab852"
+        },
+        "table-header-cell": {
+          "id": "Ca31",
+          "hash": "8c992bad445e4228",
+          "commit": "a93a03e"
+        },
+        "table-header-row": {
+          "id": "Ca32",
+          "hash": "03feda51721f910e",
+          "commit": "a93a03e"
+        },
+        "table-cell": {
+          "id": "Ca33",
+          "hash": "4ebfc20aa0977d45",
+          "commit": "a93a03e"
+        },
+        "table-row": {
+          "id": "Ca34",
+          "hash": "56e7afabda791cc5",
+          "commit": "a93a03e"
+        },
+        "table": {
+          "id": "Ca35",
+          "hash": "ce295bfe6599a320",
+          "commit": "a93a03e"
+        },
+        "tabs-tab": {
+          "id": "Ca36",
+          "hash": "38d3b6ba1a3cae9c",
+          "commit": "96478bf"
+        },
+        "tabs-list": {
+          "id": "Ca37",
+          "hash": "2b88a51be2918618",
+          "commit": "2f51b7c"
+        },
+        "textarea": {
+          "id": "Ca38",
+          "hash": "69177fb49497fdcb",
+          "commit": "6da177b"
+        },
+        "thumbnail-group": {
+          "id": "Ca39",
+          "hash": "b52146933d37d7fe",
+          "commit": "de0277d"
+        },
+        "toast": {
+          "id": "Ca3A",
+          "hash": "f66c36882e97babf",
+          "commit": "00a95ee"
+        },
+        "tooltip": {
+          "id": "Ca3B",
+          "hash": "1338d239b1360534",
+          "commit": "00a95ee"
+        }
+      }
+    },
+    {
+      "id": "01MA3Z9CV6Q9Q4KGTD8WXC0S4Z",
+      "name": "Diorama UI Patterns",
+      "components": {
+        "badge": {
+          "id": "Ca1",
+          "hash": "4d41dd68c94b7da2",
+          "commit": "0304493"
+        },
+        "skeleton": {
+          "id": "Ca2",
+          "hash": "ecff1cd0c5db4e85",
+          "commit": "8f68d0e"
+        },
+        "progress": {
+          "id": "Ca3",
+          "hash": "283ff9e4efb6ffd9",
+          "commit": "0304493"
+        },
+        "button": {
+          "id": "Ca4",
+          "hash": "749f000546bfdd18",
+          "commit": "2f51b7c"
+        },
+        "checkbox": {
+          "id": "Ca5",
+          "hash": "424a063293e18804",
+          "commit": "2f51b7c"
+        },
+        "switch": {
+          "id": "Ca6",
+          "hash": "9d8303a0c9fe7351",
+          "commit": "8f68d0e"
+        },
+        "meter": {
+          "id": "Ca7",
+          "hash": "6a0012a45e094a92",
+          "commit": "103c8dd"
+        },
+        "avatar": {
+          "id": "Ca8",
+          "hash": "ddb8fa01bb47e615",
+          "commit": "8f68d0e"
+        },
+        "thumbnail": {
+          "id": "Ca9",
+          "hash": "59e26b0cd91eac1d",
+          "commit": "8f68d0e"
+        },
+        "avatar-group": {
+          "id": "CaA",
+          "hash": "3a508105ebf1afc4",
+          "commit": "de0277d"
+        },
+        "thumbnail-group": {
+          "id": "CaB",
+          "hash": "b52146933d37d7fe",
+          "commit": "de0277d"
+        },
+        "banner-action": {
+          "id": "CaC",
+          "hash": "3298e16bb54cc064",
+          "commit": "00a95ee"
+        },
+        "menu-separator": {
+          "id": "CaD",
+          "hash": "92c0e9ef21a98507",
+          "commit": "00a95ee"
+        },
+        "banner": {
+          "id": "CaE",
+          "hash": "c0304a3d9a6c9568",
+          "commit": "00a95ee"
+        },
+        "empty-state": {
+          "id": "CaF",
+          "hash": "8945767d5438c621",
+          "commit": "00a95ee"
+        },
+        "tooltip": {
+          "id": "CaG",
+          "hash": "1338d239b1360534",
+          "commit": "00a95ee"
+        },
+        "toast": {
+          "id": "CaH",
+          "hash": "f66c36882e97babf",
+          "commit": "00a95ee"
+        },
+        "menu-item": {
+          "id": "CaI",
+          "hash": "56d50e3f7f7066c4",
+          "commit": "00a95ee"
+        },
+        "menu-sub-trigger": {
+          "id": "CaJ",
+          "hash": "540b8fc84e1e7aff",
+          "commit": "00a95ee"
+        },
+        "menu-group": {
+          "id": "CaK",
+          "hash": "b8f1e50adb05c494",
+          "commit": "00a95ee"
+        },
+        "menu": {
+          "id": "CaL",
+          "hash": "b7e822a861d574e8",
+          "commit": "00a95ee"
+        },
+        "accordion-item": {
+          "id": "CaM",
+          "hash": "f043bae6babb27b9",
+          "commit": "baecb5c"
+        },
+        "popover-row": {
+          "id": "CaN",
+          "hash": "833643bb7417eb22",
+          "commit": "baecb5c"
+        },
+        "accordion": {
+          "id": "CaO",
+          "hash": "2c9ee67e54ac85c0",
+          "commit": "baecb5c"
+        },
+        "card": {
+          "id": "CaP",
+          "hash": "4ac53cec8bd7c406",
+          "commit": "cb6f7b5"
+        },
+        "modal": {
+          "id": "CaQ",
+          "hash": "ee62d9bc86b2caa5",
+          "commit": "baecb5c"
+        },
+        "popover": {
+          "id": "CaR",
+          "hash": "f9451bab63750ead",
+          "commit": "baecb5c"
+        },
+        "popover-list": {
+          "id": "CaS",
+          "hash": "32ece85ac05961d1",
+          "commit": "baecb5c"
+        },
+        "chrome-control": {
+          "id": "CaT",
+          "hash": "554d67bc91e20f66",
+          "commit": "6a231a0"
+        },
+        "header-item": {
+          "id": "CaU",
+          "hash": "31404155b327606a",
+          "commit": "203d1c9"
+        },
+        "drawer": {
+          "id": "CaV",
+          "hash": "fe4656722c79bf7f",
+          "commit": "6a231a0"
+        },
+        "sheet": {
+          "id": "CaW",
+          "hash": "2fca28156410858a",
+          "commit": "6a231a0"
+        },
+        "header": {
+          "id": "CaX",
+          "hash": "d8c8c853f8eccc3e",
+          "commit": "6041ce1"
+        },
+        "sidebar-item": {
+          "id": "CaY",
+          "hash": "2642bf3f5fbbb1c1",
+          "commit": "203d1c9"
+        },
+        "sidebar-heading": {
+          "id": "CaZ",
+          "hash": "e33df3e9920b0a99",
+          "commit": "203d1c9"
+        },
+        "sidebar-search": {
+          "id": "Ca10",
+          "hash": "e4b62cb6fba62ca4",
+          "commit": "203d1c9"
+        },
+        "sidebar-profile": {
+          "id": "Ca11",
+          "hash": "d18ec40c4cf80a58",
+          "commit": "203d1c9"
+        },
+        "nav-rail-item": {
+          "id": "Ca12",
+          "hash": "c542a961ab035f81",
+          "commit": "203d1c9"
+        },
+        "site-header-menu-item": {
+          "id": "Ca13",
+          "hash": "a01f134e68c8ca03",
+          "commit": "203d1c9"
+        },
+        "sidebar-section": {
+          "id": "Ca14",
+          "hash": "f9dcda12bfa6201d",
+          "commit": "203d1c9"
+        },
+        "sidebar-layer": {
+          "id": "Ca15",
+          "hash": "a10cbe95f9d08e07",
+          "commit": "203d1c9"
+        },
+        "sidebar": {
+          "id": "Ca16",
+          "hash": "412ba7cba5145c1d",
+          "commit": "d768ef9"
+        },
+        "nav-rail": {
+          "id": "Ca17",
+          "hash": "a0b09ceaed001e8e",
+          "commit": "203d1c9"
+        },
+        "site-header": {
+          "id": "Ca18",
+          "hash": "51952adf3a983dfa",
+          "commit": "d768ef9"
+        },
+        "site-header-menu": {
+          "id": "Ca19",
+          "hash": "42da9140ba7f2f56",
+          "commit": "203d1c9"
+        },
+        "calendar-day": {
+          "id": "Ca1A",
+          "hash": "d82c4113c57ccc47",
+          "commit": "22358d3"
+        },
+        "calendar-option": {
+          "id": "Ca1B",
+          "hash": "251522fe0dd48634",
+          "commit": "22358d3"
+        },
+        "image-overlay": {
+          "id": "Ca1C",
+          "hash": "51cf1064257520b1",
+          "commit": "22358d3"
+        },
+        "calendar": {
+          "id": "Ca1D",
+          "hash": "6ebfecf37109cd22",
+          "commit": "103c8dd"
+        },
+        "card-sorting-item": {
+          "id": "Ca1E",
+          "hash": "f3813bdea0d049c9",
+          "commit": "521f975"
+        },
+        "image-upload": {
+          "id": "Ca1F",
+          "hash": "d8a386f7b259fa61",
+          "commit": "521f975"
+        },
+        "image-upload-add": {
+          "id": "Ca1G",
+          "hash": "b066800cda4ff7b3",
+          "commit": "521f975"
+        },
+        "image-upload-file": {
+          "id": "Ca1H",
+          "hash": "f4ef67c7fb931588",
+          "commit": "521f975"
+        },
+        "multiselect-option": {
+          "id": "Ca1I",
+          "hash": "afd04ae5f84e8d2a",
+          "commit": "103c8dd"
+        },
+        "date-picker": {
+          "id": "Ca1J",
+          "hash": "5d4ec2df9280ffeb",
+          "commit": "103c8dd"
+        },
+        "card-sorting": {
+          "id": "Ca1K",
+          "hash": "74110a013f3a0298",
+          "commit": "521f975"
+        },
+        "image-upload-grid": {
+          "id": "Ca1L",
+          "hash": "44c85ced315618f1",
+          "commit": "521f975"
+        },
+        "multiselect": {
+          "id": "Ca1M",
+          "hash": "1e7698d162917c4c",
+          "commit": "521f975"
+        },
+        "input": {
+          "id": "Ca1N",
+          "hash": "956a7a7f3c9c7e4b",
+          "commit": "de0277d"
+        },
+        "textarea": {
+          "id": "Ca1O",
+          "hash": "69177fb49497fdcb",
+          "commit": "6da177b"
+        },
+        "select-option": {
+          "id": "Ca1P",
+          "hash": "ec96ae4016cb0016",
+          "commit": "6da177b"
+        },
+        "combobox-option": {
+          "id": "Ca1Q",
+          "hash": "5094e8fff440761b",
+          "commit": "6da177b"
+        },
+        "combobox-action": {
+          "id": "Ca1R",
+          "hash": "6e2146d5fc1a57ca",
+          "commit": "6da177b"
+        },
+        "color-picker-area": {
+          "id": "Ca1S",
+          "hash": "defdbe2464f4cb1f",
+          "commit": "6da177b"
+        },
+        "color-picker-track": {
+          "id": "Ca1T",
+          "hash": "e73bbe9192142458",
+          "commit": "6da177b"
+        },
+        "color-picker-swatch": {
+          "id": "Ca1U",
+          "hash": "60a68387bc521c23",
+          "commit": "6da177b"
+        },
+        "select": {
+          "id": "Ca1V",
+          "hash": "4aa5df8e8f7b0f27",
+          "commit": "103c8dd"
+        },
+        "combobox-group": {
+          "id": "Ca1W",
+          "hash": "10a1d22833c39895",
+          "commit": "6da177b"
+        },
+        "combobox": {
+          "id": "Ca1X",
+          "hash": "3b36c254381238da",
+          "commit": "de0277d"
+        },
+        "color-picker": {
+          "id": "Ca1Y",
+          "hash": "5aae79958140a9b3",
+          "commit": "103c8dd"
+        },
+        "tabs-tab": {
+          "id": "Ca1Z",
+          "hash": "38d3b6ba1a3cae9c",
+          "commit": "96478bf"
+        },
+        "radio": {
+          "id": "Ca20",
+          "hash": "d0b028c1a1c37b9e",
+          "commit": "10af456"
+        },
+        "media-toggle": {
+          "id": "Ca21",
+          "hash": "e4efd3561866bc62",
+          "commit": "10af456"
+        },
+        "slider": {
+          "id": "Ca22",
+          "hash": "a848668cf3257189",
+          "commit": "10af456"
+        },
+        "range-slider": {
+          "id": "Ca23",
+          "hash": "9a60201cd40fd5d2",
+          "commit": "10af456"
+        },
+        "tabs-list": {
+          "id": "Ca24",
+          "hash": "2b88a51be2918618",
+          "commit": "2f51b7c"
+        },
+        "radio-group": {
+          "id": "Ca25",
+          "hash": "f71116371798f5e3",
+          "commit": "10af456"
+        },
+        "image-edit": {
+          "id": "Ca26",
+          "hash": "7afe313e9db981dd",
+          "commit": "96478bf"
+        },
+        "status-matrix": {
+          "id": "Ca27",
+          "hash": "f79c378ddc5144f1",
+          "commit": "a93a03e"
+        },
+        "sparkline": {
+          "id": "Ca28",
+          "hash": "f5900ae27c5d4f70",
+          "commit": "a93a03e"
+        },
+        "chat-questionnaire-option": {
+          "id": "Ca29",
+          "hash": "45f6c50bcb6dab46",
+          "commit": "a93a03e"
+        },
+        "chat-questionnaire-tile": {
+          "id": "Ca2A",
+          "hash": "d8f2fc90b54d0696",
+          "commit": "a93a03e"
+        },
+        "chat-widget-header": {
+          "id": "Ca2B",
+          "hash": "7a6132cef39d3b03",
+          "commit": "a93a03e"
+        },
+        "chat-widget-body": {
+          "id": "Ca2C",
+          "hash": "f3802fbc0f6770a1",
+          "commit": "a93a03e"
+        },
+        "chat-widget-media": {
+          "id": "Ca2D",
+          "hash": "7a55439f795a8323",
+          "commit": "a93a03e"
+        },
+        "chat-widget-rail": {
+          "id": "Ca2E",
+          "hash": "6babe997cd55f975",
+          "commit": "db2cc81"
+        },
+        "chat-widget-caption": {
+          "id": "Ca2F",
+          "hash": "d2539aaa33bab2a2",
+          "commit": "a93a03e"
+        },
+        "chat-widget-actions": {
+          "id": "Ca2G",
+          "hash": "85c8181c4084836e",
+          "commit": "a93a03e"
+        },
+        "chat-message-sender": {
+          "id": "Ca2H",
+          "hash": "73546c4bd0e5889e",
+          "commit": "a93a03e"
+        },
+        "chat-message-receiver": {
+          "id": "Ca2I",
+          "hash": "581a0f6082e4fb7c",
+          "commit": "a93a03e"
+        },
+        "chat-composer": {
+          "id": "Ca2J",
+          "hash": "b457d43dd177a429",
+          "commit": "db2cc81"
+        },
+        "chat-run-dock-run": {
+          "id": "Ca2K",
+          "hash": "9e4bcca7d0642efe",
+          "commit": "a93a03e"
+        },
+        "chat-run-mark": {
+          "id": "Ca2L",
+          "hash": "53e6806319a80f35",
+          "commit": "a93a03e"
+        },
+        "chat-tasks-task": {
+          "id": "Ca2M",
+          "hash": "72a294a772e37ee1",
+          "commit": "a93a03e"
+        },
+        "chat-tasks-proposed-task": {
+          "id": "Ca2N",
+          "hash": "7cad3da6fbc6059d",
+          "commit": "a93a03e"
+        },
+        "chat-progress-chip": {
+          "id": "Ca2O",
+          "hash": "c2276e2e3abb457d",
+          "commit": "a93a03e"
+        },
+        "chat-progress-activity": {
+          "id": "Ca2P",
+          "hash": "3c176fa295cc7db4",
+          "commit": "a93a03e"
+        },
+        "chat-sources-row": {
+          "id": "Ca2Q",
+          "hash": "e83f830b9115b944",
+          "commit": "a93a03e"
+        },
+        "chat-sources-card": {
+          "id": "Ca2R",
+          "hash": "48f6459b2c14b171",
+          "commit": "a93a03e"
+        },
+        "chat-sources-citation": {
+          "id": "Ca2S",
+          "hash": "1704eeb2ad32c6d8",
+          "commit": "a93a03e"
+        },
+        "chat-sources-preview": {
+          "id": "Ca2T",
+          "hash": "6c9ed7c9b0bc5efd",
+          "commit": "a93a03e"
+        },
+        "stat-delta": {
+          "id": "Ca2U",
+          "hash": "661283ea557b7fc5",
+          "commit": "a93a03e"
+        },
+        "table-header-cell": {
+          "id": "Ca2V",
+          "hash": "8c992bad445e4228",
+          "commit": "a93a03e"
+        },
+        "table-cell": {
+          "id": "Ca2W",
+          "hash": "4ebfc20aa0977d45",
+          "commit": "a93a03e"
+        },
+        "chat-questionnaire": {
+          "id": "Ca2X",
+          "hash": "b13833d538bf116d",
+          "commit": "a93a03e"
+        },
+        "chat-widget": {
+          "id": "Ca2Y",
+          "hash": "d7c7fd1463fb9060",
+          "commit": "a93a03e"
+        },
+        "chat-run-dock": {
+          "id": "Ca2Z",
+          "hash": "8ade2c12e1e44a0b",
+          "commit": "a93a03e"
+        },
+        "chat-tasks": {
+          "id": "Ca30",
+          "hash": "db58d94fdd54d267",
+          "commit": "a93a03e"
+        },
+        "chat-progress-branch": {
+          "id": "Ca31",
+          "hash": "5c82a5622ebcfeb3",
+          "commit": "a93a03e"
+        },
+        "chat-progress-step": {
+          "id": "Ca32",
+          "hash": "5892566aaa24a7aa",
+          "commit": "a93a03e"
+        },
+        "chat-progress-lane": {
+          "id": "Ca33",
+          "hash": "34196531f0777ed3",
+          "commit": "a93a03e"
+        },
+        "chat-progress": {
+          "id": "Ca34",
+          "hash": "5e462b0675b40a5d",
+          "commit": "a93a03e"
+        },
+        "chat-sources": {
+          "id": "Ca35",
+          "hash": "5dd4b71c15e260f2",
+          "commit": "a93a03e"
+        },
+        "stat-tile": {
+          "id": "Ca36",
+          "hash": "ad70d75149a7ce12",
+          "commit": "c384e48"
+        },
+        "stat-tiles": {
+          "id": "Ca37",
+          "hash": "da2803828eafa9a4",
+          "commit": "cdab852"
+        },
+        "stat-figure": {
+          "id": "Ca38",
+          "hash": "00c13b37c5fd1645",
+          "commit": "a93a03e"
+        },
+        "table-header-row": {
+          "id": "Ca39",
+          "hash": "03feda51721f910e",
+          "commit": "a93a03e"
+        },
+        "table-row": {
+          "id": "Ca3A",
+          "hash": "56e7afabda791cc5",
+          "commit": "a93a03e"
+        },
+        "table": {
+          "id": "Ca3B",
+          "hash": "ce295bfe6599a320",
+          "commit": "a93a03e"
+        }
+      }
     }
   ]
 }

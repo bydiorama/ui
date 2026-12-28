@@ -13,6 +13,6 @@
     "manual": "Additive; no existing variant changes. If you forked Badge locally to add a neutral variant, delete the fork and pass variant=\"neutral\" — check the fill first, since this ships bg-sunken and a fork transcribed from the sheet would be bg-active."
   },
   "provenance": {
-    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/B-0"
+    "design": "https://app.paper.design/file/01MA3Z9CV6Q9Q4KGTD8WXC0S4Z/B-0"
   }
 }

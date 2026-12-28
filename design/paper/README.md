@@ -126,6 +126,11 @@ To push one, an agent with Paper's MCP server:
 5. Runs the same command with `--record <component id>` and commits
    `components.lock.json`.
 
+The steps are the same through Paper's local MCP server (`http://127.0.0.1:29979/mcp`,
+no sign-in, so a script can run them) or its remote one. The local server can stop
+answering while the app still runs; the remote one reads and writes the same file and
+renders screenshots without the app's window.
+
 Until Paper has token modes, set `scheme` on each instance to draw dark.
 The dark values are the `--ui-dark-*` tokens in the library file.
 

@@ -681,3 +681,21 @@ describe("Drawer.Content chooses where focus lands, in its own terms (#28)", () 
     }
   });
 });
+
+describe("Drawer.Title keeps its line above a body that overflows", () => {
+  test("a title placed straight in the column is one line tall, not squeezed to nothing", async () => {
+    mount(
+      <Drawer defaultIsOpen>
+        <Drawer.Content label="Filters">
+          <Drawer.Title>Filters</Drawer.Title>
+          <Drawer.Body><div style={{ height: 3000, flexShrink: 0 }} /></Drawer.Body>
+        </Drawer.Content>
+      </Drawer>,
+    );
+    await vi.waitFor(() => expect(panel()).not.toBeNull());
+    await settled(panel()!);
+    const title = document.querySelector<HTMLElement>('[data-slot="drawer-title"]')!;
+    expect(title.offsetHeight).toBeGreaterThanOrEqual(Math.floor(parseFloat(getComputedStyle(title).lineHeight)));
+    expect(title.offsetHeight).toBeGreaterThan(0);
+  });
+});

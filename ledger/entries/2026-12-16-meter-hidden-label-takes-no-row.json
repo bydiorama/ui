@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-meter-hidden-label-takes-no-row",
+  "date": "2026-12-16",
+  "item": "meter",
+  "kind": "fix",
+  "summary": "A Meter with a hidden label and no printed value takes no row above its track, also while it is loading or has no value. It kept an empty one and stood 16px tall instead of 8.",
+  "affects": [
+    "prop:isLabelHidden",
+    "slot:meter"
+  ]
+}

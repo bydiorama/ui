@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-image-edit-slider-value-off",
+  "date": "2026-12-16",
+  "item": "image-edit",
+  "kind": "fix",
+  "summary": "ImageEdit turns its two Sliders' own value off, because it prints the zoom and the rotation itself. It looks the same as before; update it together with Slider, or both values show.",
+  "affects": [
+    "item:slider"
+  ]
+}

@@ -20,6 +20,14 @@ export const sparklineDoc = {
     { part: "skeleton", slot: "sparkline-skeleton", notes: "isLoading. A composed Skeleton filling the box at radius-sm — it sweeps in the page's one phase, and height is reserved so a row of tiles never jumps. When loading ends the line fades in; a first render never fades." },
   ],
 
+  states: [
+    { state: "line", draw: "a 2px round line in the series colour, --ui-data-cat-1-solid for the first. The last value has an r 4 dot in the same colour over an r 6 ring in --ui-bg-surface" },
+    { state: "area", draw: "the line over a fill of the series wash (--ui-data-cat-1-bg) down to the bottom edge" },
+    { state: "column", draw: "bars in the series colour (--ui-data-cat-1-solid) from the zero line, 8px wide at most with 2px between, rounded 4px at the value end. No marker" },
+    { state: "gap", draw: "the line stops and starts again; a reading with gaps on both sides is an r 4 dot" },
+    { state: "loading", draw: "the same box in --ui-bg-sunken at --ui-radius-sm" },
+  ],
+
   composition: `
 Sparkline
 ├─ data           number[] (required) — oldest first; missing readings leave gaps

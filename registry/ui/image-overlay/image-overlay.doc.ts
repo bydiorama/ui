@@ -62,7 +62,7 @@ ImageOverlay
 </ImageOverlay>
 
 <ImageOverlay src="/cover.jpg" alt="" variant="full">
-  <Button variant="secondary">Download</Button>
+  <Button shape="full">Download</Button>
 </ImageOverlay>
   `.trim(),
 

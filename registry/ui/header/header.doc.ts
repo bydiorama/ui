@@ -19,6 +19,14 @@ export const headerDoc = {
     { part: "end", slot: "header-end", notes: "Trailing controls — a menu toggle, an Avatar." },
   ],
 
+  states: [
+    { state: "rest", draw: "--ui-bg-base bar, no shadow and no hairline; an item has no fill, label in --ui-text-primary" },
+    { state: "hover", draw: "an item has a --ui-bg-elevated fill, the menu button --ui-bg-hover; a quiet item has no fill and its label turns --ui-text-primary" },
+    { state: "current", draw: "label in --ui-text-muted, no fill; a quiet item is the reverse, muted at rest and --ui-text-primary when current" },
+    { state: "focus", draw: "an item or the menu button has the --ui-focus-ring" },
+    { state: "affixed", draw: "--ui-bg-affix over a blur, with --ui-shadow-lg and a --ui-border-subtle hairline; with fade, a ramp under the bar replaces the shadow and hairline" },
+  ],
+
   composition: `
 Header
 ├─ Header.Start?         <a href="/" aria-label="… home">  <button aria-label="Back">

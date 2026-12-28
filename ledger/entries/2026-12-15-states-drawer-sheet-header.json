@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-15-states-drawer-sheet-header",
+  "date": "2026-12-15",
+  "item": "system",
+  "kind": "decision",
+  "summary": "Drawer, Sheet and Header list their states in their docs (CONVENTIONS § 11): the handle's focus, the hairlines of a scrolled body, what a hovered, current and quiet item paints, and the affixed bar, by token. No component changed.",
+  "affects": [
+    "docs:drawer",
+    "docs:header",
+    "docs:sheet"
+  ]
+}

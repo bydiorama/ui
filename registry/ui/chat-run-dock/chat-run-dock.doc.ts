@@ -23,6 +23,14 @@ export const chatRunDockDoc = {
     { part: "mark retry", slot: "chat-run-mark-retry", notes: "Failed only: Button ghost · sm — Chat Progress's failure-line Retry." },
   ],
 
+  states: [
+    { state: "running", draw: "the sm Working matrix, or the Progress one when it has a value; name in --ui-text-secondary, activity and time in --ui-text-muted. Only the first row moves" },
+    { state: "started", draw: "the mark: 16px arrow and text in --ui-text-muted" },
+    { state: "finished", draw: "the mark: check in --ui-intent-success-fg, text in --ui-text-secondary with the label bold" },
+    { state: "failed", draw: "the mark: cross and text in --ui-intent-danger-fg, with a ghost sm Button when it can run again" },
+    { state: "stopped", draw: "the mark: MinusCircle and text in --ui-text-muted" },
+  ],
+
   composition: `
 Composer block (caller-owned)      flex flex-col gap-xs
 ├─ ChatRunDock                     runs! aria-label! isHeld? onStopAction?+stopLabel?

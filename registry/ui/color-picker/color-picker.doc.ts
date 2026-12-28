@@ -26,6 +26,18 @@ export const colorPickerDoc = {
     { part: "helper", slot: "color-picker-helper", notes: "Persistent guidance." },
   ],
 
+  states: [
+    { state: "rest", draw: "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-md; the colour in a chip with a 1px --ui-border-default edge, its hex in --ui-text-primary at 500, 16px ChevronDown in --ui-text-muted" },
+    { state: "empty", draw: "a --ui-bg-sunken chip with no edge, placeholder in --ui-text-placeholder at 400" },
+    { state: "hover", draw: "edge to --ui-border-default" },
+    { state: "focus", draw: "--ui-border-focus edge plus the 2px focus ring" },
+    { state: "open", draw: "edge held at --ui-border-default (--ui-intent-danger-fg when invalid), ChevronUp; panel in --ui-bg-elevated, 1px --ui-border-subtle edge, --ui-radius-lg, --ui-shadow-md" },
+    { state: "focused thumb", draw: "the 2px focus ring in place of the thumb's 1px --ui-bg-media ring" },
+    { state: "swatch", draw: "1px --ui-border-strong edge inside; hovered, a 2px --ui-border-strong ring past a 2px --ui-bg-elevated gap; selected, the same ring in --ui-text-primary; focused, the 2px focus ring over both" },
+    { state: "invalid", draw: "edge in --ui-intent-danger-fg, with errorText under the field" },
+    { state: "disabled", draw: "--ui-bg-field-disabled fill, value and chevron in --ui-text-disabled, the chip unchanged" },
+  ],
+
   composition: `
 ColorPicker   label (required)
               value? / defaultValue? / onValueChange?

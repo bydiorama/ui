@@ -130,13 +130,10 @@ Modal
     "No hover, focus, disabled or loading state is drawn for the stage. It takes the system focus ring.",
     "The 'Dragging' row shows the thirds grid and says the surround lifts, but gives the dimming outside the crop no value. Shipped as the media ground at 64% over the picture. Confirm.",
     "Zoom's baseline. The sheet labels the resting state 100% but does not say what it is 100% OF. Shipped as the COVER FIT against the crop at the current rotation, so 100% is a true floor and the crop is always full; the visible consequence is that rotating at 100% grows the picture. The alternative reading — 100% of the stage fit — leaves a hole in the crop for any portrait or panoramic picture, and opens the corners past about ±20° of rotation. Confirm.",
-    "The rotation track is drawn BIPOLAR — fill from the centre out, plus a 2x12 centre tick in --ui-border-strong marking 0°. Slider has one fill origin, so it is shipped filling from the minimum and without the tick; see knownGaps. If bipolar sliders are going to recur (a straighten, a balance, an offset), that is an `origin` prop on Slider rather than a local workaround here.",
   ],
 
   knownGaps: [
     "The cover fit is computed from the picture's fitted box, which is only known once it has loaded. Between mount and load the scale is 1 and the crop may briefly show the stage — one frame for a cached image, longer for a slow one. There is no loading state drawn to cover it.",
-    "The rotation slider fills from its MINIMUM, not from zero. The sheet draws a bipolar track — the fill runs from the centre out to the thumb — and Slider has one origin. The thumb sits in the right place and the value announces correctly, so this is cosmetic, but it makes −12° look like 'a third of the way along' rather than 'a little to the left of straight'. Fixing it properly means an `origin` prop on Slider, which is a second API change and is not worth making blind.",
-    "The sheet's centre tick on the rotation track — a 2x12 mark in --ui-border-strong at 0° — is not drawn, for the same reason. It is the thing that shows where 'straight' is, so it is the more useful half of the bipolar treatment.",
     "The pan offset is not exposed. A caller gets zoom and rotation on Apply and must render the result itself; producing the cropped bitmap is the app's job, since it involves a canvas and this library has no data layer (§9).",
     "Rotation is straightening only (±45° by default). A 90° turn or a flip is a different action and neither is drawn.",
     "The thirds grid appears on pointer press only. A keyboard user panning with the arrows does not see it, because there is no drawn state that says they should.",

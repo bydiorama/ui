@@ -18,6 +18,12 @@ export const sheetDoc = {
     { part: "close", slot: "sheet-close", notes: "Any control that dismisses. Takes an element via `render`. Never rendered for you." },
   ],
 
+  states: [
+    { state: "rest", draw: "--ui-bg-base panel with --ui-shadow-md and no border; only the two inner corners are round, and none on side='top'" },
+    { state: "scrolled from the top", draw: "a --ui-border-subtle hairline under the header" },
+    { state: "more below", draw: "a --ui-border-subtle hairline over the footer" },
+  ],
+
   composition: `
 Sheet                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?
 ├─ Sheet.Trigger          render={<Button isIconOnly aria-label="Open menu" icon={<Menu />} />}

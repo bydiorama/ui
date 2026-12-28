@@ -7,6 +7,15 @@ export const multiselectDoc = {
   summary:
     "A filterable list of options where more than one can be chosen, with the selection shown as removable chips. The hardest ARIA pattern in the library — none of it is written here; it comes from the Base UI behaviour layer (ADR 0012).",
 
+  states: [
+    { state: "rest", draw: "trigger --ui-bg-field, edge --ui-border-subtle. An empty one shows its placeholder in --ui-text-placeholder" },
+    { state: "hover", draw: "trigger edge --ui-border-default. An option is --ui-bg-hover, and so is the one the arrow keys are on" },
+    { state: "focus", draw: "trigger edge --ui-border-focus with the --ui-focus-ring" },
+    { state: "open", draw: "the panel: --ui-bg-surface, edge --ui-border-subtle, --ui-shadow-md. The trigger keeps its resting paint" },
+    { state: "selected", draw: "option --ui-bg-elevated, over hover too; its box --ui-bg-accent with the check in --ui-text-on-accent" },
+    { state: "disabled", draw: "trigger --ui-bg-field-disabled, value --ui-text-disabled. A disabled option takes only the ink" },
+  ],
+
   anatomy: [
     { part: "root", slot: "multiselect", notes: "The field wrapper. className lands here (§5)." },
     { part: "label", slot: "multiselect-label", notes: "Names the trigger via aria-labelledby. On the trigger's text lane: its hairline plus its own inline padding, so it starts where the trigger's text does." },

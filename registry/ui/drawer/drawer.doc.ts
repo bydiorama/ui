@@ -19,6 +19,12 @@ export const drawerDoc = {
     { part: "footer", slot: "drawer-footer", notes: "p-lg, gap-sm, and a COLUMN — buttons stack full width, unlike Modal's row." },
   ],
 
+  states: [
+    { state: "rest", draw: "--ui-bg-base panel with a --ui-border-subtle hairline, --ui-shadow-md and all four corners round; the handle bar is --ui-bg-sunken" },
+    { state: "focus", draw: "the handle has the --ui-focus-ring; a drawer opens with it" },
+    { state: "snap point", draw: "the panel takes a share of the window's height, the body scrolls and the footer stays in place" },
+  ],
+
   composition: `
 Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?
 ├─ Drawer.Trigger          render={<Button>…</Button>}

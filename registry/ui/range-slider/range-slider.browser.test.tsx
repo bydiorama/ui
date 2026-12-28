@@ -228,7 +228,7 @@ describe("Everything visible is Slider's", () => {
     };
     unmount();
 
-    const one = mount(<Slider label="One" isLabelHidden size={size} defaultValue={20} />);
+    const one = mount(<Slider label="One" isLabelHidden hasValueText={false} size={size} defaultValue={20} />);
     expect(r.control).toBe(one.control.getBoundingClientRect().height);
     expect(r.track).toBe(one.track.getBoundingClientRect().height);
     const t = one.thumbs[0]!.getBoundingClientRect();

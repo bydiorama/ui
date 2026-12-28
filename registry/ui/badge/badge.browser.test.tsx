@@ -193,6 +193,21 @@ describe("Badge typography matches the corrected sheet", () => {
     expect(getComputedStyle(svg).width).toBe(px);
   });
 
+  test.each([
+    ["sm", 12],
+    ["md", 16],
+  ] as const)("size %s puts a %ipx leading icon before the label, 4px from it", (size, px) => {
+    const { badge } = mount(
+      <Badge size={size} icon={<svg id="lead" aria-hidden="true" />} iconEnd={<svg id="trail" aria-hidden="true" />}>Selected</Badge>,
+    );
+    const range = document.createRange();
+    range.selectNodeContents(Array.from(badge.childNodes).find((node) => node.nodeType === Node.TEXT_NODE)!);
+    const [lead, text, trail] = [badge.querySelector("#lead")!, range, badge.querySelector("#trail")!].map((part) => part.getBoundingClientRect());
+    expect([lead!.width, lead!.height]).toEqual([px, px]);
+    expect(text!.left - lead!.right).toBeCloseTo(4, 1);
+    expect(trail!.left - text!.right).toBeCloseTo(4, 1);
+  });
+
   test("shape switches between full and the soft radius", () => {
     const soft = mount(<Badge shape="soft">Tag</Badge>);
     expect(getComputedStyle(soft.badge).borderRadius).toBe("4px");

@@ -43,6 +43,19 @@ export const Gradient: Story = {
   ),
 };
 
+/** One segment per step of `max`, in the sheet's two heights and the file row's. */
+export const Segmented: Story = {
+  render: () => (
+    <div className="flex w-96 flex-col gap-xl">
+      <Progress label="Steps" value={4} max={6} variant="segmented" hasValueText />
+      <Progress label="Steps" value={4} max={6} variant="segmented" size="sm" hasValueText />
+      <Progress label="Steps" value={4} max={6} variant="segmented" size="xs" isLabelHidden />
+      <Progress label="Not started" value={0} max={3} variant="segmented" hasValueText />
+      <Progress label="Complete" value={12} max={12} variant="segmented" hasValueText />
+    </div>
+  ),
+};
+
 export const States: Story = {
   render: () => (
     <div className="flex w-96 flex-col gap-xl">
@@ -72,6 +85,7 @@ export const BrandThemed: Story = {
         <div className="flex flex-col gap-lg">
           <Progress label="Usage" value={62} hasValueText />
           <Progress label="Usage" value={62} size="sm" isLabelHidden />
+          <Progress label="Steps" value={4} max={6} variant="segmented" hasValueText />
         </div>
       </div>
     );

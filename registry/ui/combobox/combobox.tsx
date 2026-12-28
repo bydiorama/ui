@@ -699,7 +699,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           )}
         </div>
 
-        <BaseCombobox.Portal container={container ?? (rootRef as RefObject<HTMLElement | null>)}>
+        {/* `contents`: the portal lands in the root's own column, and as a box
+            it would take a gap there and push the page down while open. */}
+        <BaseCombobox.Portal container={container ?? (rootRef as RefObject<HTMLElement | null>)} className="contents">
           <BaseCombobox.Positioner
             {...forBaseUI<ComponentPropsWithoutRef<typeof BaseCombobox.Positioner>>({
               sideOffset: 8,

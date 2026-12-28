@@ -1,5 +1,5 @@
 {
-  "sourceHash": "e1bf498fc21c9d8a15acafe505a4042768412e15c99f73ade11362871514c188",
+  "sourceHash": "d962ff3cb8e068b598557496adc8fe6a29f385a894486866bf5c6d9864928f14",
   "categories": [
     "Actions",
     "Forms",
@@ -65,6 +65,28 @@
             "part": "panel inner",
             "slot": "accordion-panel-inner",
             "notes": "Carries the padding. Padding on the animating element would be added to every intermediate height and the content would jump at the end."
+          }
+        ],
+        "states": [
+          {
+            "state": "closed",
+            "draw": "title in --ui-text-primary, chevron in --ui-text-muted pointing down; a card item has a --ui-bg-elevated tile"
+          },
+          {
+            "state": "open",
+            "draw": "the chevron turns 180° and the panel shows under the title"
+          },
+          {
+            "state": "hover",
+            "draw": "--ui-bg-hover fill, on the trigger in the plain variant and on the whole tile in the card variant"
+          },
+          {
+            "state": "focus",
+            "draw": "2px --ui-border-focus outline at 2px, on the trigger"
+          },
+          {
+            "state": "disabled",
+            "draw": "title and icon in --ui-text-disabled, no hover fill; the chevron stays --ui-text-muted"
           }
         ],
         "composition": "Accordion                       variant, headingLevel, value/defaultValue, isMultiple\n└─ Accordion.Item               value, isDisabled\n   ├─ Accordion.Trigger         icon? — renders the heading AND the button\n   └─ Accordion.Panel           any content, including form controls",
@@ -1252,12 +1274,17 @@
         "lead": "Gives a status a name, so colour does not have to explain it alone.",
         "name": "Badge",
         "status": "stable",
-        "summary": "A short status or selection label: five intents for a status, selected or unselected for a choice, two sizes, pill or rounded, with an optional trailing slot.",
+        "summary": "A short status or selection label: five intents for a status, selected or unselected for a choice, two sizes, pill or rounded, with optional leading and trailing slots.",
         "anatomy": [
           {
             "part": "root",
             "slot": "badge",
             "notes": "A <span>. Carries data-intent for a status or data-selected for a choice, and data-size."
+          },
+          {
+            "part": "icon",
+            "slot": null,
+            "notes": "Leading mark, decorative."
           },
           {
             "part": "label",
@@ -1300,7 +1327,7 @@
             "draw": "--ui-intent-danger-bg fill, no edge, label in --ui-text-on-danger-subtle"
           }
         ],
-        "composition": "Badge\n├─ children   ReactNode — the label\n└─ iconEnd?   ReactElement — arrow, check, or a real <button> for remove",
+        "composition": "Badge\n├─ icon?      ReactElement — a decorative mark before the label\n├─ children   ReactNode — the label\n└─ iconEnd?   ReactElement — arrow, check, or a real <button> for remove",
         "props": {
           "intent": {
             "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
@@ -1320,6 +1347,10 @@
             "type": "\"soft\" | \"full\"",
             "default": "\"full\"",
             "notes": "One vocabulary with Button (§2). `full` is rounded-full; `soft` is the component's own smaller radius — radius-sm here, Button's per-size soft radius there. Was `pill`/`rounded`, which named the same two shapes differently from the only other component that has them."
+          },
+          "icon": {
+            "type": "ReactElement",
+            "notes": "Slot before the label, named and sized as `iconEnd` is: 16px at md, 12px at sm. For a mark that supports the label, such as a trend arrow. It is decoration, so it should be aria-hidden, and a control goes in iconEnd."
           },
           "iconEnd": {
             "type": "ReactElement",
@@ -1514,6 +1545,21 @@
             "item:toast",
             "item:tooltip"
           ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-badge-leading-icon",
+          "date": "2026-12-15",
+          "item": "badge",
+          "kind": "addition",
+          "summary": "Badge takes an `icon` before its label, as the sheet's two trend badges draw it. The slot is named as Button's is and sized as `iconEnd` is: 16px at md, 12px at sm, 4px from the label. It is decoration; a control still goes in `iconEnd`.",
+          "affects": [
+            "component:badge",
+            "prop:icon"
+          ],
+          "provenance": {
+            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/GPU-0"
+          }
         },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
@@ -1879,6 +1925,28 @@
             "part": "dismiss",
             "slot": "banner-dismiss",
             "notes": "A real <button> with a required accessible name, in a 24px target around a 16px glyph."
+          }
+        ],
+        "states": [
+          {
+            "state": "neutral",
+            "draw": "--ui-bg-sunken fill, icon and text in --ui-text-muted"
+          },
+          {
+            "state": "info",
+            "draw": "--ui-intent-info-bg fill, icon and text in --ui-intent-info-fg; the action is a primary Button"
+          },
+          {
+            "state": "success",
+            "draw": "--ui-intent-success-bg fill, icon and text in --ui-intent-success-fg"
+          },
+          {
+            "state": "warning",
+            "draw": "--ui-intent-warning-bg fill, icon and text in --ui-intent-warning-fg"
+          },
+          {
+            "state": "danger",
+            "draw": "--ui-intent-danger-bg fill, icon and text in --ui-intent-danger-fg; the action in --ui-text-on-danger-subtle"
           }
         ],
         "composition": "Banner\n├─ children       ReactNode (required) — the message\n├─ intent?        neutral | info | success | warning | danger\n├─ icon?          ReactElement — leading glyph, never wrapped\n├─ title?         ReactNode — a label-md line above the message\n├─ action?        <Banner.Action onClick | render>Label</Banner.Action>\n├─ isLive?        announce on appearance\n└─ onDismiss? + dismissLabel?   — the two travel together at the type level",
@@ -3355,6 +3423,36 @@
         "name": "Calendar",
         "status": "stable",
         "summary": "A month grid for picking one date, with month and year selects in its header. Ours rather than a library's (ADR 0012): the hard parts are the ARIA grid and the keyboard contract, and both are decisions this system has to own. Month and weekday names come from Intl, so a consumer in another locale gets their own without this library shipping a translation table.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-elevated, ink --ui-text-muted at weight medium. The months and years are painted the same way"
+          },
+          {
+            "state": "hover",
+            "draw": "--ui-bg-hover, ink --ui-text-primary. A selected day keeps its own fill"
+          },
+          {
+            "state": "selected",
+            "draw": "--ui-bg-accent-subtle, ink --ui-text-primary at weight bold"
+          },
+          {
+            "state": "today",
+            "draw": "a 1px outline in --ui-border-control, over any of the fills. The focus ring takes its place"
+          },
+          {
+            "state": "focus",
+            "draw": "the day has the --ui-focus-ring"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-sunken, ink --ui-text-disabled, and hover adds nothing"
+          },
+          {
+            "state": "open",
+            "draw": "the month or year trigger's ink is --ui-text-link and its chevron points up"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",
@@ -3652,6 +3750,18 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-calendar-month-list-is-not-clipped",
+          "date": "2026-12-16",
+          "item": "calendar",
+          "kind": "fix",
+          "summary": "Calendar's month and year lists no longer clip the outline of today or the focus ring of the options at their edges.",
+          "affects": [
+            "slot:calendar-month-list",
+            "slot:calendar-year-list"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-07-keep-weekday-headings-aligned-with-date",
@@ -3974,6 +4084,24 @@
             "part": "footer",
             "slot": "card-footer",
             "notes": "The action row, justify-between, inset on all sides. No rule above it — long content is separated by Card.Body's Fade (#10, decided in review). Stays visible when collapsed."
+          }
+        ],
+        "states": [
+          {
+            "state": "raised",
+            "draw": "--ui-bg-elevated fill, --ui-border-subtle hairline, --ui-shadow-md"
+          },
+          {
+            "state": "outlined",
+            "draw": "the same fill and hairline, no shadow"
+          },
+          {
+            "state": "open",
+            "draw": "collapsible only: the header chevron points up and the body shows"
+          },
+          {
+            "state": "closed",
+            "draw": "collapsible only: the chevron points down and the body is hidden; the footer stays"
           }
         ],
         "composition": "Card\nCard  surface? collapsible? isOpen? onOpenChange?\n├─ Card.Header  subtitle? actions? headingLevel?   (+ trigger, when collapsible)\n├─ Card.Body    optional; capped → scrolls under a Fade; collapses\n│  └─ <boxed children>   flush at p-lg — an Input, a Banner\n└─ Card.Footer",
@@ -4419,6 +4547,28 @@
         "name": "CardSorting",
         "status": "stable",
         "summary": "A reorderable list of cards, with a grip on each row. Reordering works three ways and all three are first-class: a pointer drag, a keyboard lift-and-move, and a no-drag pointer path of click-to-lift then click-to-place. Built here rather than on a drag library (ADR 0012) — the accessible half of this pattern is the half a drag library does not solve, and it is most of the work.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "the row is --ui-bg-elevated with no edge; its grip is --ui-text-muted on nothing"
+          },
+          {
+            "state": "hover",
+            "draw": "the grip alone: --ui-bg-hover behind it"
+          },
+          {
+            "state": "focus",
+            "draw": "the grip alone: a 2px outline in --ui-border-focus, 2px out"
+          },
+          {
+            "state": "lifted",
+            "draw": "a 1px outline in --ui-border-focus around the row, for the arrow keys and the click path"
+          },
+          {
+            "state": "dragging",
+            "draw": "the lifted outline, and --ui-shadow-md"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",
@@ -6172,7 +6322,7 @@
           {
             "part": "attachments",
             "slot": "chat-composer-attachments",
-            "notes": "The tray, ABOVE the frame — a Thumbnail.Group or the file chips beside it. It scrolls horizontally rather than growing the composer; the pill stays a pill however many files are attached."
+            "notes": "The tray, ABOVE the frame — a Thumbnail.Group or the file chips beside it. It scrolls horizontally rather than growing the composer; the pill stays a pill however many files are attached. It reaches 4px past the attachments on every side (an inset taken back by a negative margin), so a remove button's focus ring is not clipped."
           },
           {
             "part": "frame",
@@ -6218,6 +6368,36 @@
             "part": "disclaimer",
             "slot": "chat-composer-disclaimer",
             "notes": "The centred caption below the frame — \"Diorama Agent can make mistakes…\". Outside the frame; omitted (not hidden) in the sidebar context."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-full; stacked at --ui-radius-xl. Placeholder in --ui-text-placeholder, Send off in --ui-bg-sunken with its glyph in --ui-text-disabled"
+          },
+          {
+            "state": "typed",
+            "draw": "text in --ui-text-primary, Send in --ui-bg-accent with its glyph in --ui-text-on-accent"
+          },
+          {
+            "state": "focus",
+            "draw": "edge to --ui-border-focus and the 2px focus ring (--ui-focus-ring)"
+          },
+          {
+            "state": "generating",
+            "draw": "Send becomes Stop: --ui-bg-inverse, glyph in --ui-text-inverse"
+          },
+          {
+            "state": "drop",
+            "draw": "--ui-bg-accent-subtle fill, edge to --ui-border-focus, the drop label in --ui-text-secondary at medium weight"
+          },
+          {
+            "state": "error",
+            "draw": "edge to --ui-intent-danger-fg, the message under the field in the same colour. Focus keeps its own edge"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-field-disabled fill, every text and glyph in --ui-text-disabled"
           }
         ],
         "composition": "ChatComposer                 label! sendLabel! stopLabel! value onValueChange onSubmitAction\n├─ attachments?              <Thumbnail.Group>…</Thumbnail.Group>\n├─ (frame)\n│  ├─ startAction?           <Button variant=\"ghost\" shape=\"full\" size=\"md\" isIconOnly icon={<Plus/>} aria-label=\"Add\"/>\n│  ├─ (text region)          the textarea — auto-grows to maxRows, then scrolls\n│  └─ (actions)\n│     ├─ endActions?         <Button variant=\"ghost\" shape=\"full\" size=\"md\" isIconOnly icon={<Microphone/>} aria-label=\"Dictate\"/>\n│     └─ (Send | Stop)       owned by the component; isGenerating chooses\n├─ errorText?\n└─ disclaimer?",
@@ -6536,6 +6716,17 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-17-chat-composer-tray-keeps-the-focus-ring",
+          "date": "2026-12-17",
+          "item": "chat-composer",
+          "kind": "fix",
+          "summary": "ChatComposer's attachment tray no longer clips a focus ring, such as a remove button's. The tray has 4px of room inside its scroll area on every side, taken back by a negative margin, so the attachments stay where they were.",
+          "affects": [
+            "slot:chat-composer-attachments"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-geometry-contracts-beside-components",
           "date": "2026-12-01",
           "item": "system",
@@ -6814,6 +7005,36 @@
             "part": "meta",
             "slot": "chat-message-meta",
             "notes": "Caption in text-ink-muted at the trailing end of the actions row — agent name and relative time. Appears with the row."
+          }
+        ],
+        "states": [
+          {
+            "state": "sent",
+            "draw": "--ui-bg-elevated bubble at --ui-radius-lg, no edge, text in --ui-text-primary"
+          },
+          {
+            "state": "sending",
+            "draw": "the same bubble with the status under it in caption --ui-text-muted; queued draws the same"
+          },
+          {
+            "state": "failed",
+            "draw": "the status in --ui-intent-danger-fg, with a ghost sm Button beside it when it can be sent again"
+          },
+          {
+            "state": "received",
+            "draw": "text in --ui-text-primary straight on the page, no bubble. The actions are at opacity 0"
+          },
+          {
+            "state": "hover",
+            "draw": "anywhere on a received message, or focus inside it: the actions show. isActionsVisible keeps them"
+          },
+          {
+            "state": "streaming",
+            "draw": "the received text alone; the actions are not drawn"
+          },
+          {
+            "state": "stopped early",
+            "draw": "a --ui-intent-danger-bg line at --ui-radius-md under the text, in --ui-text-on-danger-subtle, with a danger sm Button"
           }
         ],
         "composition": "ChatMessage.Sender     size? attachments? status? statusText? onRetryAction? retryLabel?\n└─ (bubble)            attachments above the text, both inside\n\nChatMessage.Receiver   size? isStreaming? actions? meta? isActionsVisible? errorText? onRetryAction? retryLabel?\n├─ (body)              children\n│  └─ while streaming:  <ChatProgress form=\"streaming\" label=\"Writing\"/> as the last child — the turn's one mark\n├─ (error)             errorText + a danger·sm Retry\n└─ (actions)           actions … meta\n   └─ actions:         <Button variant=\"ghost\" size=\"sm\" isIconOnly aria-label=\"Copy\" icon={<Copy/>}/> x N",
@@ -7268,6 +7489,48 @@
             "part": "body",
             "slot": "chat-progress-body",
             "notes": "The Collapsible panel under the root row."
+          }
+        ],
+        "states": [
+          {
+            "state": "running",
+            "draw": "the StatusMatrix of its form, label in --ui-text-secondary (steps, parallel, reasoning) or --ui-text-muted (one line), the time in --ui-text-muted"
+          },
+          {
+            "state": "step done",
+            "draw": "14px check in --ui-intent-success-fg or the step's own icon, label in --ui-text-muted"
+          },
+          {
+            "state": "step current",
+            "draw": "the sm Working matrix, label in --ui-text-secondary at medium weight"
+          },
+          {
+            "state": "step pending",
+            "draw": "an empty 14px ring, 1.5px --ui-border-default, label in --ui-text-muted"
+          },
+          {
+            "state": "step failed",
+            "draw": "14px cross in --ui-intent-danger-fg, label in the same at medium weight; a ghost sm Button takes the time's place"
+          },
+          {
+            "state": "finished",
+            "draw": "the receipt: 16px CheckCircle in --ui-intent-success-fg, or AlertTriangle in --ui-intent-warning-fg when a step failed, text in --ui-text-muted"
+          },
+          {
+            "state": "stopped",
+            "draw": "one line: the Stopped matrix. With a body: the receipt with MinusCircle in --ui-text-muted"
+          },
+          {
+            "state": "failed",
+            "draw": "the Failed matrix, the message in --ui-intent-danger-fg at medium weight"
+          },
+          {
+            "state": "hover",
+            "draw": "the receipt's text to --ui-text-secondary"
+          },
+          {
+            "state": "focus",
+            "draw": "a 2px --ui-border-focus ring 2px out, around the first line or a lane's name"
           }
         ],
         "composition": "ChatProgress  form=\"typing\"     who!  label!  isHeld?                 — presence, on the composer's top edge\nChatProgress  form=\"waiting\" | \"streaming\"  label!                      duration?\nChatProgress  form=\"thinking\"   label!  reasoning?: string[]          duration?  icon?\nChatProgress  form=\"activity\"   activities!  [{ verb, detail }]\nChatProgress  form=\"steps\"      label!  steps!                        duration?\n  step        { id, label, status: done | current | pending | failed,\n                icon? (kind glyph), duration?, chips?, detail?,\n                retryLabel + onRetryAction (failed only),\n                steps?: branch[] }            — branches one level deep\nChatProgress  form=\"parallel\"   label!  lanes!  meta?                 duration?\n  lane        { id, name, activity, status, duration?, steps?, retry (failed only) }\nChatProgress  form=\"measured\"   label!  value!  max?\n   + isHeld?                                   — the live edge is elsewhere in the turn\n   + isComplete? receiptText! expandLabel!     — fold to the receipt\n   + errorText?  retryLabel? onRetryAction?    — the failure line, drawn in place\n   + stoppedText?                              — the user stopped it\n   + stopLabel? onStopAction?                  — Stop, offered on a long wait\n   + isOpen? defaultIsOpen? onOpenChange?      — the disclosure, controlled or not",
@@ -7966,7 +8229,7 @@
           {
             "part": "tile",
             "slot": "chat-questionnaire-tile",
-            "notes": "The library's AspectRatio at ratio=square over bg-media-floor, with its caption beneath — not a hand-rolled aspect box, so the frame clips, sizes its image from the outside and keeps a well behind it without the call site remembering to. Selection is a 2px outline on the TILE, outside the frame, so the photograph keeps its own edge; a 20px accent check badge sits in the corner."
+            "notes": "The library's AspectRatio at ratio=square over bg-media-floor, with its caption beneath — not a hand-rolled aspect box, so the frame clips, sizes its image from the outside and keeps a well behind it without the call site remembering to. Selection is a 2px --ui-text-primary outline on the TILE, outside the frame, so the photograph keeps its own edge; a 20px accent check badge sits in the corner. Keyboard focus draws the same ring in --ui-border-focus, so the two are told apart by colour, and a chosen tile keeps its badge while it has focus."
           },
           {
             "part": "check",
@@ -7984,6 +8247,32 @@
             "notes": "The receipt's Badge, selected. The filled accent marks the commit and its record — Send, Confirm and this Badge — and, at small size, the 20px check badge on a chosen tile. An option itself never fills."
           }
         ],
+        "states": [
+          {
+            "state": "option",
+            "draw": "--ui-bg-base fill, 1.5px --ui-border-subtle edge at --ui-radius-md, label in --ui-text-secondary; a handoff is in --ui-text-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "an option that is not chosen: fill to --ui-bg-hover. A tile does not change"
+          },
+          {
+            "state": "selected",
+            "draw": "option: edge to --ui-border-focus, label in --ui-text-primary, a 14px Check in --ui-border-focus; the other labels go to --ui-text-muted. Tile: a 2px --ui-text-primary ring 2px out, label in --ui-text-primary, and a Check in --ui-text-on-accent on a 20px --ui-bg-accent disc"
+          },
+          {
+            "state": "focus",
+            "draw": "a 2px --ui-border-focus ring 2px out. On a chosen tile it replaces the ink ring, and the check stays"
+          },
+          {
+            "state": "unanswered",
+            "draw": "the confirm button is Button's disabled state"
+          },
+          {
+            "state": "answered",
+            "draw": "one line: the question in body-sm --ui-text-muted, the answer as a selected Badge"
+          }
+        ],
         "composition": "ChatQuestionnaire  question! options! mode? variant?\n                   value? defaultValue? onValueChange? onSubmitAction?\n                   confirmLabel? skipLabel? onSkipAction?     — multi-select\n                   answer?                                    — collapses to the receipt\n\noptions (list):    [{ id, label, isHandoff? }]\noptions (tiles):   [{ id, label, src, alt }]",
         "props": {
           "mode": {
@@ -7994,7 +8283,7 @@
           "variant": {
             "type": "\"list\" | \"tiles\"",
             "default": "\"list\"",
-            "notes": "A discriminated union with `options`: a tile is a picture and `alt` is not optional on a picture. Both pickers use one selection language, which is the point of the pair."
+            "notes": "A discriminated union with `options`: a tile is a picture and `alt` is not optional on a picture. A chosen row and a chosen tile each take an edge and a check, and neither changes its fill."
           },
           "value": {
             "type": "string[]",
@@ -8072,6 +8361,18 @@
               "role": "the chosen option's edge and its check — the only channel saying which answer was given (SC 1.4.11)"
             },
             {
+              "fg": "--ui-text-primary",
+              "bg": "--ui-bg-base",
+              "floor": "non-text",
+              "role": "a chosen tile's ring"
+            },
+            {
+              "fg": "--ui-border-focus",
+              "bg": "--ui-bg-base",
+              "floor": "non-text",
+              "role": "the focus ring, on a row and on a tile"
+            },
+            {
               "fg": "--ui-text-on-accent",
               "bg": "--ui-bg-accent",
               "floor": "text",
@@ -8104,7 +8405,6 @@
           "The 400px option cap, tap-to-commit on single select, and the collapse-to-receipt behaviour are the sheet's readings of the references — confirm with product.",
           "Five or more tiles wrap to a second row and are not drawn. The grid is four across at any count today.",
           "Disabled options are not drawn and not built.",
-          "The sheet names --ui-canvas-selection for the tile outline. That token exists in Paper and NOT in the contract, and it resolves to the same value as --ui-border-focus — so the tile picker uses border-focus, which is also what makes the two pickers one selection language. Either the token is minted or the sheet should name border-focus.",
           "RTL is not drawn. The component uses logical properties throughout, so it should mirror; nothing has confirmed it."
         ],
         "knownGaps": [
@@ -8170,6 +8470,22 @@
           "role": "the chosen option's edge and its check — the only channel saying which answer was given (SC 1.4.11)"
         },
         {
+          "fg": "--ui-text-primary",
+          "bg": "--ui-bg-base",
+          "floor": "non-text",
+          "light": 17.17,
+          "dark": 17.18,
+          "role": "a chosen tile's ring"
+        },
+        {
+          "fg": "--ui-border-focus",
+          "bg": "--ui-bg-base",
+          "floor": "non-text",
+          "light": 5.96,
+          "dark": 12.13,
+          "role": "the focus ring, on a row and on a tile"
+        },
+        {
           "fg": "--ui-text-on-accent",
           "bg": "--ui-bg-accent",
           "floor": "text",
@@ -8195,6 +8511,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-questionnaire-tile-focus",
+          "date": "2026-12-16",
+          "item": "chat-questionnaire",
+          "kind": "a11y",
+          "summary": "A tile in ChatQuestionnaire shows keyboard focus, and it no longer looks like the choice. Focus draws the 2px ring in --ui-border-focus; a chosen tile's ring is now --ui-text-primary, and its check badge stays through both. In forced colours the ring means focus only. Text rows are unchanged.",
+          "affects": [
+            "item:chat-questionnaire"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-geometry-contracts-beside-components",
@@ -8421,6 +8748,28 @@
             "part": "mark retry",
             "slot": "chat-run-mark-retry",
             "notes": "Failed only: Button ghost · sm — Chat Progress's failure-line Retry."
+          }
+        ],
+        "states": [
+          {
+            "state": "running",
+            "draw": "the sm Working matrix, or the Progress one when it has a value; name in --ui-text-secondary, activity and time in --ui-text-muted. Only the first row moves"
+          },
+          {
+            "state": "started",
+            "draw": "the mark: 16px arrow and text in --ui-text-muted"
+          },
+          {
+            "state": "finished",
+            "draw": "the mark: check in --ui-intent-success-fg, text in --ui-text-secondary with the label bold"
+          },
+          {
+            "state": "failed",
+            "draw": "the mark: cross and text in --ui-intent-danger-fg, with a ghost sm Button when it can run again"
+          },
+          {
+            "state": "stopped",
+            "draw": "the mark: MinusCircle and text in --ui-text-muted"
           }
         ],
         "composition": "Composer block (caller-owned)      flex flex-col gap-xs\n├─ ChatRunDock                     runs! aria-label! isHeld? onStopAction?+stopLabel?\n│  └─ row × runs                   matrix · name · activity · clock · Stop\n└─ ChatComposer\n\nThread (caller-owned)\n├─ …the turn that launched it\n├─ ChatRunMark  kind=\"started\"     label!\n├─ …the conversation carries on\n└─ ChatRunMark  kind=\"finished\"    label! detail? actionLabel?+onAction?\n   ChatRunMark  kind=\"failed\"      label! detail? retryLabel?+onRetryAction?\n   ChatRunMark  kind=\"stopped\"     label! detail?\n\nA run ending: drop it from `runs` and append its ending mark to the thread, in the same update.",
@@ -8908,6 +9257,40 @@
             "part": "preview-footer",
             "slot": "chat-sources-preview-footer",
             "notes": "The action link (chat-sources-preview-link: label-sm, text-ink-link, LinkExternal or ArrowRight 12) and, for a grouped marker, the pager (chat-sources-preview-pager): Button ghost·sm icon-only ChevronLeftSmall, \"2 / 2\" caption tabular, ChevronRightSmall — disabled at the ends."
+          }
+        ],
+        "states": [
+          {
+            "state": "folded",
+            "draw": "up to three 20px kind discs in --ui-bg-elevated, each with a 2px --ui-bg-base ring, the count in --ui-text-secondary and a 12px chevron"
+          },
+          {
+            "state": "gathering",
+            "draw": "the sm Working matrix in place of the discs, no chevron"
+          },
+          {
+            "state": "row",
+            "draw": "title in --ui-text-primary, number, kind and origin in --ui-text-muted, no fill. Hover: --ui-bg-elevated fill and the link glyph in --ui-text-link"
+          },
+          {
+            "state": "card",
+            "draw": "--ui-bg-elevated fill at --ui-radius-md. Hover: --ui-bg-hover"
+          },
+          {
+            "state": "cited",
+            "draw": "the row or card of an open marker: --ui-bg-accent-subtle fill, the row's number in --ui-text-link"
+          },
+          {
+            "state": "unavailable",
+            "draw": "the LinkBroken glyph, everything in --ui-text-disabled; not a link"
+          },
+          {
+            "state": "marker",
+            "draw": "--ui-bg-elevated pill, number in --ui-text-muted. Hover, focus and open: --ui-bg-accent-subtle, number in --ui-text-link. Pressed: --ui-bg-accent-subtle-hover and --ui-text-link-hover. While streaming: number in --ui-text-disabled"
+          },
+          {
+            "state": "focus",
+            "draw": "a 2px --ui-border-focus ring, 2px out; inside the edge on a row"
           }
         ],
         "composition": "ChatSources.Provider  sources! labels! isStreaming? container?\n├─ answer text … <ChatSources.Citation sourceIds={[\"s1\"]} /> …\n│                 └─ preview (Popover) — origin · title · excerpt? · link? · pager?\n└─ ChatSources    label!  isGathering? isHeld?  isOpen? defaultIsOpen? onOpenChange?\n   ├─ layout=\"list\"  (default)          — folded summary ⇄ numbered rows\n   └─ layout=\"cards\" moreLabel! cardCount?  — cards + \"+N more\" ⇄ numbered rows\n\nChatSource  { id, kind, title, origin, excerpt?, href?, isExternal?, actionLabel?, isUnavailable?, render? }\nkind        web (Globe) · file (Image) · brandAsset (FileText) · libraryItem (PdfFile)",
@@ -9655,6 +10038,48 @@
             "notes": "Proposed only: px-sm pt-sm pb-xs, gap-sm. Button primary·md (runLabel), Button secondary·md (changeLabel, optional), and a muted caption pushed to the trailing edge (footnote, optional)."
           }
         ],
+        "states": [
+          {
+            "state": "proposed",
+            "draw": "always open, no chevron: numbered tasks in --ui-text-secondary, then the run button. Hover on a task that can go: --ui-bg-hover fill and its cross"
+          },
+          {
+            "state": "folded",
+            "draw": "running: the held Working matrix and the current task as the title. Complete: CheckCircle in --ui-intent-success-fg. Stopped: MinusCircle in --ui-text-muted"
+          },
+          {
+            "state": "done",
+            "draw": "16px check in --ui-intent-success-fg, label in --ui-text-muted"
+          },
+          {
+            "state": "current",
+            "draw": "the held Working matrix, label in --ui-text-primary"
+          },
+          {
+            "state": "pending",
+            "draw": "an empty 16px ring, 1.5px --ui-border-default, label in --ui-text-secondary"
+          },
+          {
+            "state": "needs you",
+            "draw": "the ring in --ui-intent-warning-fg, label-md in --ui-text-primary, a warning Badge"
+          },
+          {
+            "state": "failed",
+            "draw": "16px cross and the reason in --ui-intent-danger-fg, on one line, with a ghost sm Button"
+          },
+          {
+            "state": "skipped",
+            "draw": "MinusCircle, label and note in --ui-text-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "the header: --ui-bg-hover fill"
+          },
+          {
+            "state": "focus",
+            "draw": "the header: a 2px --ui-border-focus ring 2px out"
+          }
+        ],
         "composition": "ChatTasks  status=\"proposed\"                    label! count! tasks! [{ id, label }]\n   runLabel! onRunAction!                       — the footer's one filled action\n   + changeLabel? onChangeAction?               — together or not at all\n   + getDropLabel? onDropAction?                — hover-revealed Close per row, together or not at all\n   + footnote?\n\nChatTasks  status=\"running\" | \"complete\" | \"stopped\"\n   label! count! statusLabels! { done, current, pending }\n   tasks! [{ id, label, status, …words the status needs, isNew? newLabel? }]\n     status=\"done\"\n     status=\"current\"   activity?\n     status=\"pending\"\n     status=\"needsYou\"  needsYouLabel!\n     status=\"failed\"    reason!   + retryLabel? onRetryAction?\n     status=\"skipped\"   skippedLabel!\n   + isOpen? defaultIsOpen? onOpenChange?       — the disclosure, controlled or not",
         "props": {
           "status": {
@@ -10271,7 +10696,7 @@
           {
             "part": "rail",
             "slot": "chat-widget-rail",
-            "notes": "The carousel's frame strip, a <ul> of Thumbnails so a screen reader is given the count. Named by a required `label`."
+            "notes": "The carousel's frame strip, a <ul> of Thumbnails so a screen reader is given the count. Named by a required `label`. It scrolls, and reaches 4px past its frames on every side (an inset taken back by a negative margin), so a frame's focus ring is not clipped."
           },
           {
             "part": "caption",
@@ -10282,6 +10707,24 @@
             "part": "actions",
             "slot": "chat-widget-actions",
             "notes": "The bar, in both families with the verbs swapped. Leading verbs are Button secondary·md; the `end` slot takes the trailing Button ghost·md icon buttons. Pushed apart by a spacer, not by justify-between, so a bar with one verb still puts its icons on the trailing edge."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-elevated card at --ui-radius-lg, --ui-space-sm inside. Name and text in --ui-text-primary, caption in --ui-text-muted"
+          },
+          {
+            "state": "long",
+            "draw": "a body over 320px stops there and scrolls, under a 48px fade into --ui-bg-elevated"
+          },
+          {
+            "state": "focus",
+            "draw": "only a body that scrolls takes it: a 2px --ui-border-focus ring 2px out"
+          },
+          {
+            "state": "picture loading",
+            "draw": "the picture's place in --ui-bg-media-floor at --ui-radius-md"
           }
         ],
         "composition": "ChatWidget                                    — the shared container\n├─ ChatWidget.Header   name! icon? chip?      — text family\n├─ ChatWidget.Body     scrollLabel!           — text family\n├─ ChatWidget.Media    ratio? overlay?        — media family\n├─ ChatWidget.Rail     label!                 — media family, carousel\n├─ ChatWidget.Caption                         — media family\n└─ ChatWidget.Actions  end?\n   children: <Button variant=\"secondary\" size=\"md\" icon={<Copy/>}>Copy</Button>\n   end:      <Button variant=\"ghost\" size=\"md\" isIconOnly aria-label=\"Save\" icon={<Bookmark/>}/>",
@@ -10448,6 +10891,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-17-chat-widget-rail-keeps-the-focus-ring",
+          "date": "2026-12-17",
+          "item": "chat-widget",
+          "kind": "fix",
+          "summary": "ChatWidget.Rail no longer clips a frame's focus ring. The rail has 4px of room inside its scroll area on every side, taken back by a negative margin, so the frames stay where they were.",
+          "affects": [
+            "slot:chat-widget-rail"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-geometry-contracts-beside-components",
@@ -11334,6 +11788,44 @@
             "notes": "Persistent guidance."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-md; the colour in a chip with a 1px --ui-border-default edge, its hex in --ui-text-primary at 500, 16px ChevronDown in --ui-text-muted"
+          },
+          {
+            "state": "empty",
+            "draw": "a --ui-bg-sunken chip with no edge, placeholder in --ui-text-placeholder at 400"
+          },
+          {
+            "state": "hover",
+            "draw": "edge to --ui-border-default"
+          },
+          {
+            "state": "focus",
+            "draw": "--ui-border-focus edge plus the 2px focus ring"
+          },
+          {
+            "state": "open",
+            "draw": "edge held at --ui-border-default (--ui-intent-danger-fg when invalid), ChevronUp; panel in --ui-bg-elevated, 1px --ui-border-subtle edge, --ui-radius-lg, --ui-shadow-md"
+          },
+          {
+            "state": "focused thumb",
+            "draw": "the 2px focus ring in place of the thumb's 1px --ui-bg-media ring"
+          },
+          {
+            "state": "swatch",
+            "draw": "1px --ui-border-strong edge inside; hovered, a 2px --ui-border-strong ring past a 2px --ui-bg-elevated gap; selected, the same ring in --ui-text-primary; focused, the 2px focus ring over both"
+          },
+          {
+            "state": "invalid",
+            "draw": "edge in --ui-intent-danger-fg, with errorText under the field"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-field-disabled fill, value and chevron in --ui-text-disabled, the chip unchanged"
+          }
+        ],
         "composition": "ColorPicker   label (required)\n              value? / defaultValue? / onValueChange?\n              isOpen? / defaultIsOpen? / onOpenChange?\n              variant? (\"field\" | \"swatch\") / size? (\"lg\" | \"md\" | \"sm\")\n              hasAlpha? / swatches? / swatchesLabel? / isPaletteOnly?\n              placeholder? / helperText? / errorText? / isDisabled? / isLabelHidden?\n              container?",
         "props": {
           "label": {
@@ -11597,7 +12089,8 @@
         "button",
         "input",
         "icon-swap",
-        "data-slot"
+        "data-slot",
+        "field-lane"
       ],
       "contrast": [
         {
@@ -11698,6 +12191,19 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-color-picker-field-lane-edge-and-icon",
+          "date": "2026-12-16",
+          "item": "color-picker",
+          "kind": "fix",
+          "summary": "ColorPicker's field variant lines its label, helper and error up with the text inside the field, as Input does. An invalid field keeps its danger edge under the pointer, and the trigger's icon is drawn at its full 16px. The item now installs `lib/field-lane`.",
+          "affects": [
+            "prop:variant",
+            "prop:isInvalid",
+            "slot:color-picker-icon"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-picker-chevrons-cross-fade-through-iconswap",
@@ -11903,6 +12409,48 @@
             "part": "error / helper",
             "slot": "combobox-error / combobox-helper",
             "notes": "caption, on the same text lane as the label. Error first, both in aria-describedby."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-field fill (--ui-bg-field-chrome on chrome), 1.5px --ui-border-subtle edge at --ui-radius-md (--ui-radius-full on a pill); text in --ui-text-primary at 500, placeholder in --ui-text-placeholder, 16px ChevronDown in --ui-text-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "edge to --ui-border-default, unless the field is invalid"
+          },
+          {
+            "state": "focus",
+            "draw": "--ui-border-focus edge plus the 2px focus ring"
+          },
+          {
+            "state": "filled",
+            "draw": "a 24px clear button with a 16px Close in --ui-text-muted; hovered, --ui-bg-hover fill and --ui-text-primary ink"
+          },
+          {
+            "state": "open",
+            "draw": "the focused field with ChevronUp, and a panel 8px below it: --ui-bg-surface, 1px --ui-border-subtle edge, --ui-radius-md, --ui-shadow-md"
+          },
+          {
+            "state": "highlighted row",
+            "draw": "--ui-bg-hover fill; a disabled row never takes it"
+          },
+          {
+            "state": "selected row",
+            "draw": "bold label and a 16px Check in --ui-text-primary; a link row has ArrowUpRight in --ui-text-muted and is never selected"
+          },
+          {
+            "state": "loading, empty, list error",
+            "draw": "one row in place of the options: a spinner or nothing beside --ui-text-muted text, or AlertCircle in --ui-intent-danger-fg beside --ui-text-primary text"
+          },
+          {
+            "state": "invalid",
+            "draw": "edge in --ui-intent-danger-fg, with errorText under the field"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-field-disabled fill, value and chevron in --ui-text-disabled, no clear button"
           }
         ],
         "composition": "Combobox   label (required) / isLabelHidden?\n           items (required)   ComboboxItem[] | ComboboxItemGroup[]\n                              ComboboxItem      { value, label, href?, isDisabled? }\n                              ComboboxItemGroup { label, items: ComboboxItem[] }\n           value? / defaultValue? / onValueChange?          committed value, by item value\n           inputValue? / defaultInputValue? / onInputValueChange?   the text (async hook)\n           onSubmitAction?                                    Enter with nothing highlighted\n           filter?   (item, query) => boolean | null        null = items already filtered\n           isLoading? / loadingMessage?\n           emptyMessage?   string | (query) => string\n           listError? / onRetryAction? / retryLabel?               the LIST failed, not the field\n           resultsMessage?   (count) => string\n           action?   <ComboboxAction icon? onAction={(query) => …}>\n                       string | (query) => ReactNode\n                     </ComboboxAction>\n           size? / shape? / surface? / icon? / hasTrigger?\n           placeholder? / isDisabled? / isRequired? / helperText? / errorText?\n           triggerLabel? / clearLabel? / linkRender? / container? / className?",
@@ -12304,6 +12852,17 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-combobox-open-keeps-the-field-height",
+          "date": "2026-12-16",
+          "item": "combobox",
+          "kind": "fix",
+          "summary": "Opening a Combobox no longer adds 8px below its field. The popup's container took a place in the field's column.",
+          "affects": [
+            "slot:combobox"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-02-combobox-command-names",
           "date": "2026-12-02",
           "item": "combobox",
@@ -12616,6 +13175,20 @@
             "part": "rows",
             "slot": "menu-item, menu-separator, menu-group",
             "notes": "Menu's own parts, used inside this root. Not re-exported here: one surface, one set of parts."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "no fill, label in --ui-text-primary"
+          },
+          {
+            "state": "highlighted",
+            "draw": "--ui-bg-hover fill, by the pointer or the arrow keys"
+          },
+          {
+            "state": "disabled",
+            "draw": "no fill, label and icons in --ui-text-disabled"
           }
         ],
         "composition": "ContextMenu                  isOpen? / defaultIsOpen? / onOpenChange?\n├─ ContextMenu.Trigger       render? — the region that responds to a right-click\n└─ ContextMenu.Content         container?\n   ├─ Menu.Item              icon? / trailing? / isDisabled? / onSelect?\n   ├─ Menu.Separator\n   └─ Menu.Group label=\"…\"",
@@ -13161,6 +13734,32 @@
         "name": "DatePicker",
         "status": "stable",
         "summary": "A date field that opens a Calendar. Two things this system already owns, composed: the field is Input's control surface — a field is a field — and the panel is the Calendar card itself rather than a second surface wrapped around one. Anchoring, dismissal and focus restoration come from Base UI (ADR 0012); the grid, its ARIA and its keyboard contract are ours.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "trigger --ui-bg-field, edge --ui-border-subtle. An empty one shows its placeholder in --ui-text-placeholder"
+          },
+          {
+            "state": "hover",
+            "draw": "trigger edge --ui-border-default"
+          },
+          {
+            "state": "focus",
+            "draw": "trigger edge --ui-border-focus with the --ui-focus-ring, over the invalid edge"
+          },
+          {
+            "state": "open",
+            "draw": "the chevron points up and the Calendar card lies 8px under the trigger"
+          },
+          {
+            "state": "invalid",
+            "draw": "trigger edge --ui-intent-danger-fg, and the message in the same ink"
+          },
+          {
+            "state": "disabled",
+            "draw": "trigger --ui-bg-field-disabled, value --ui-text-disabled"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",
@@ -13481,6 +14080,18 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-date-picker-invalid-edge-and-icon",
+          "date": "2026-12-16",
+          "item": "date-picker",
+          "kind": "fix",
+          "summary": "An invalid DatePicker keeps its danger edge under the pointer, and the trigger's icon is drawn at its full 16px. The icon's box had collapsed to about 3px high.",
+          "affects": [
+            "prop:isInvalid",
+            "slot:date-picker-icon"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-picker-chevrons-cross-fade-through-iconswap",
@@ -14629,6 +15240,20 @@
             "notes": "p-lg, gap-sm, and a COLUMN — buttons stack full width, unlike Modal's row."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-base panel with a --ui-border-subtle hairline, --ui-shadow-md and all four corners round; the handle bar is --ui-bg-sunken"
+          },
+          {
+            "state": "focus",
+            "draw": "the handle has the --ui-focus-ring; a drawer opens with it"
+          },
+          {
+            "state": "snap point",
+            "draw": "the panel takes a share of the window's height, the body scrolls and the footer stays in place"
+          }
+        ],
         "composition": "Drawer                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Drawer.Trigger          render={<Button>…</Button>}\n└─ Drawer.Content            label (required) / handleLabel? / container? / initialFocus? / finalFocus?\n   ├─ (drag handle)        drawn by Panel, not composed\n   ├─ Drawer.Header?        the 48px chrome band — chromeControls, never a Title\n   │  └─ Drawer.Close       render={<button className={chromeControl()} …/>} — chromeControl from \"@/lib/chrome-control\"\n   ├─ Drawer.Body\n   │  ├─ Drawer.Title?      first child of the Body, not of the band\n   │  └─ <your content>    Inputs, a form, anything\n   └─ Drawer.Footer\n      ├─ <primary action>  <Button isFullWidth shape=\"full\">\n      └─ Drawer.Close      render={<Button variant=\"secondary\" isFullWidth shape=\"full\">Cancel</Button>}",
         "props": {
           "Content.label": {
@@ -14793,6 +15418,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-drawer-title-keeps-its-height",
+          "date": "2026-12-16",
+          "item": "drawer",
+          "kind": "fix",
+          "summary": "Drawer.Title keeps its height when the content is taller than the panel. The clamped title could be squeezed to nothing by the column.",
+          "affects": [
+            "slot:drawer-title"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-typed-docs-name-alternatives",
@@ -15841,6 +16477,28 @@
             "notes": "Trailing controls — a menu toggle, an Avatar."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-base bar, no shadow and no hairline; an item has no fill, label in --ui-text-primary"
+          },
+          {
+            "state": "hover",
+            "draw": "an item has a --ui-bg-elevated fill, the menu button --ui-bg-hover; a quiet item has no fill and its label turns --ui-text-primary"
+          },
+          {
+            "state": "current",
+            "draw": "label in --ui-text-muted, no fill; a quiet item is the reverse, muted at rest and --ui-text-primary when current"
+          },
+          {
+            "state": "focus",
+            "draw": "an item or the menu button has the --ui-focus-ring"
+          },
+          {
+            "state": "affixed",
+            "draw": "--ui-bg-affix over a blur, with --ui-shadow-lg and a --ui-border-subtle hairline; with fade, a ramp under the bar replaces the shadow and hairline"
+          }
+        ],
         "composition": "Header\n├─ Header.Start?         <a href=\"/\" aria-label=\"… home\">  <button aria-label=\"Back\">\n├─ Header.Spacer\n├─ Header.Nav            label (required)\n│  └─ Header.Item        href? isCurrent? icon? trailing?\n├─ Header.Spacer\n└─ Header.End            <Menu.Trigger render={<Header.MenuButton label=\"…\" />} />  <Avatar …/>\n\nHeader.MenuButton opens ONE of two surfaces, and which one is a layout\ndecision rather than a prop:\n\n  desktop  <Menu.Trigger  render={<Header.MenuButton …/>} />   the sections\n  mobile   <Sheet.Trigger render={<Header.MenuButton …/>} />   the whole rail\n\nBelow the breakpoint the Sidebar is REMOVED rather than narrowed and the Sheet\ncarries it. NavRail is the OTHER answer to that question — a sibling component\nat 48px, not a mode of Sidebar — and a layout picks one (ADR 0015).",
         "props": {
           "affix": {
@@ -16077,6 +16735,19 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-use-is-stuck-not-stuck-at-the-top",
+          "date": "2026-12-16",
+          "item": "use-is-stuck",
+          "kind": "fix",
+          "summary": "A bar that starts the page is not affixed until the page has scrolled. The hook reported it as stuck at scroll 0, so Header and SiteHeader drew their affixed ground on load. It now also needs the scroll root to have moved.",
+          "affects": [
+            "hook:useIsStuck",
+            "item:header",
+            "item:site-header"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-15-design-links-open-the-right-sheet",
@@ -16590,7 +17261,7 @@
         "needsDesign": [],
         "knownGaps": [
           "The timing borrowed from TextSwap is still badged Derived on the sheet; the dip (×0.8) and blur (2px) were decided in review.",
-          "MediaToggle, the site's install pill and the code stage's copy buttons still swap their glyphs by hand, with no motion."
+          "The site's install pill and the code stage's copy buttons still swap their glyphs by hand, with no motion."
         ],
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-14-0/490N-1"
       },
@@ -16904,13 +17575,10 @@
           "The corner marks read as resize handles but the window does not resize in any drawn state. Either they should go, or the crop should be resizable — which is a much larger interaction and would need its own keyboard contract.",
           "No hover, focus, disabled or loading state is drawn for the stage. It takes the system focus ring.",
           "The 'Dragging' row shows the thirds grid and says the surround lifts, but gives the dimming outside the crop no value. Shipped as the media ground at 64% over the picture. Confirm.",
-          "Zoom's baseline. The sheet labels the resting state 100% but does not say what it is 100% OF. Shipped as the COVER FIT against the crop at the current rotation, so 100% is a true floor and the crop is always full; the visible consequence is that rotating at 100% grows the picture. The alternative reading — 100% of the stage fit — leaves a hole in the crop for any portrait or panoramic picture, and opens the corners past about ±20° of rotation. Confirm.",
-          "The rotation track is drawn BIPOLAR — fill from the centre out, plus a 2x12 centre tick in --ui-border-strong marking 0°. Slider has one fill origin, so it is shipped filling from the minimum and without the tick; see knownGaps. If bipolar sliders are going to recur (a straighten, a balance, an offset), that is an `origin` prop on Slider rather than a local workaround here."
+          "Zoom's baseline. The sheet labels the resting state 100% but does not say what it is 100% OF. Shipped as the COVER FIT against the crop at the current rotation, so 100% is a true floor and the crop is always full; the visible consequence is that rotating at 100% grows the picture. The alternative reading — 100% of the stage fit — leaves a hole in the crop for any portrait or panoramic picture, and opens the corners past about ±20° of rotation. Confirm."
         ],
         "knownGaps": [
           "The cover fit is computed from the picture's fitted box, which is only known once it has loaded. Between mount and load the scale is 1 and the crop may briefly show the stage — one frame for a cached image, longer for a slow one. There is no loading state drawn to cover it.",
-          "The rotation slider fills from its MINIMUM, not from zero. The sheet draws a bipolar track — the fill runs from the centre out to the thumb — and Slider has one origin. The thumb sits in the right place and the value announces correctly, so this is cosmetic, but it makes −12° look like 'a third of the way along' rather than 'a little to the left of straight'. Fixing it properly means an `origin` prop on Slider, which is a second API change and is not worth making blind.",
-          "The sheet's centre tick on the rotation track — a 2x12 mark in --ui-border-strong at 0° — is not drawn, for the same reason. It is the thing that shows where 'straight' is, so it is the more useful half of the bipolar treatment.",
           "The pan offset is not exposed. A caller gets zoom and rotation on Apply and must render the result itself; producing the cropped bitmap is the app's job, since it involves a canvas and this library has no data layer (§9).",
           "Rotation is straightening only (±45° by default). A 90° turn or a flip is a different action and neither is drawn.",
           "The thirds grid appears on pointer press only. A keyboard user panning with the arrows does not see it, because there is no drawn state that says they should.",
@@ -16973,6 +17641,28 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-image-edit-slider-value-off",
+          "date": "2026-12-16",
+          "item": "image-edit",
+          "kind": "fix",
+          "summary": "ImageEdit turns its two Sliders' own value off, because it prints the zoom and the rotation itself. It looks the same as before; update it together with Slider, or both values show.",
+          "affects": [
+            "item:slider"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-image-edit-rotation-fills-from-straight",
+          "date": "2026-12-16",
+          "item": "image-edit",
+          "kind": "visual",
+          "summary": "ImageEdit's rotation slider fills from 0° toward the thumb, with a mark at 0°, instead of from its left end. Releasing a drag within one degree of 0° lands on it. Needs the Slider that has `origin`.",
+          "affects": [
+            "item:image-edit"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-15-design-links-open-the-right-sheet",
@@ -17252,7 +17942,7 @@
             "notes": "The second line. Same inset, quieter ink, still AA."
           }
         ],
-        "composition": "ImageOverlay\n├─ src        string (required)\n├─ alt        string (required) — \"\" for a decorative picture\n├─ ratio?     AspectRatio's six named ratios\n├─ variant?   \"scrim\" | \"full\"\n└─ children   what sits on the veil\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"Abstract gradient\" ratio=\"square\">\n  <Badge intent=\"success\">Approved</Badge>\n  <ImageOverlay.Title>Abstract background</ImageOverlay.Title>\n  <ImageOverlay.Description>Photo Library</ImageOverlay.Description>\n</ImageOverlay>\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"\" variant=\"full\">\n  <Button variant=\"secondary\">Download</Button>\n</ImageOverlay>",
+        "composition": "ImageOverlay\n├─ src        string (required)\n├─ alt        string (required) — \"\" for a decorative picture\n├─ ratio?     AspectRatio's six named ratios\n├─ variant?   \"scrim\" | \"full\"\n└─ children   what sits on the veil\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"Abstract gradient\" ratio=\"square\">\n  <Badge intent=\"success\">Approved</Badge>\n  <ImageOverlay.Title>Abstract background</ImageOverlay.Title>\n  <ImageOverlay.Description>Photo Library</ImageOverlay.Description>\n</ImageOverlay>\n\n<ImageOverlay src=\"/cover.jpg\" alt=\"\" variant=\"full\">\n  <Button shape=\"full\">Download</Button>\n</ImageOverlay>",
         "props": {
           "src": {
             "type": "string",
@@ -17367,6 +18057,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-image-overlay-example-action-is-readable",
+          "date": "2026-12-16",
+          "item": "image-overlay",
+          "kind": "fix",
+          "summary": "The doc's example puts a primary Button on the overlay. The secondary it showed has dark ink, which cannot be read on the veil. The component is unchanged.",
+          "affects": [
+            "docs:example"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
@@ -17491,6 +18192,40 @@
         "name": "ImageUpload",
         "status": "stable",
         "summary": "A form field whose control is a drop target. Four states — empty, busy, attached, rejected — plus a drag-over state the component owns itself. Built on a real <input type=\"file\">, so the keyboard path is the native picker rather than a re-implementation. ImageUpload.File is one row mid-upload; ImageUpload.Grid and .Add are the multiple-image layout.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "drop target --ui-bg-surface, edge --ui-border-subtle; its well --ui-bg-elevated"
+          },
+          {
+            "state": "dragging",
+            "draw": "edge --ui-border-focus, and the well --ui-bg-accent-subtle"
+          },
+          {
+            "state": "busy",
+            "draw": "the spinner and the busy text take the prompt's place"
+          },
+          {
+            "state": "attached",
+            "draw": "the preview takes the well's place"
+          },
+          {
+            "state": "rejected",
+            "draw": "edge --ui-intent-danger-fg, well --ui-intent-danger-bg, message --ui-text-on-danger-subtle"
+          },
+          {
+            "state": "focus",
+            "draw": "the --ui-focus-ring on the browse control, the add tile or a file's cancel button, whichever has focus"
+          },
+          {
+            "state": "hover",
+            "draw": "the add tile and a file's cancel button: --ui-bg-hover, ink --ui-text-primary"
+          },
+          {
+            "state": "disabled",
+            "draw": "the browse control and the add tile take --ui-text-disabled"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",
@@ -19199,7 +19934,29 @@
           {
             "part": "glyph",
             "slot": null,
-            "notes": "griddy PauseCircle while playing, PlayCircle while paused, 16px at both sizes — the glyph shows the ACTION. Not the bare Pause: it hard-codes fill=\"black\" in griddy-icons 0.2 and cannot take the ink."
+            "notes": "griddy's solid Pause while playing and solid Play while paused, 16px at both sizes — the glyph shows the ACTION. The bare symbol: the disc is the only circle. Solid, because an outlined Pause is four thin lines at 16px. Pause hard-codes fill=\"black\" in griddy-icons 0.2, so its path takes the ink from CSS."
+          }
+        ],
+        "states": [
+          {
+            "state": "playing",
+            "draw": "--ui-bg-media disc at --ui-radius-full, 32px (md) or 44px (lg), with the solid Pause in --ui-text-on-media"
+          },
+          {
+            "state": "paused",
+            "draw": "the same disc with the solid Play"
+          },
+          {
+            "state": "hover",
+            "draw": "the disc lifts to --ui-bg-media-floor; pressed holds it"
+          },
+          {
+            "state": "focus",
+            "draw": "the 2px focus ring (--ui-focus-ring) around the disc"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-sunken disc, glyph in --ui-text-disabled"
           }
         ],
         "composition": "<div className=\"relative\">        the caller owns placement — bottom-end, inset space-lg\n├─ <video ref={videoRef} autoPlay muted loop playsInline />\n└─ MediaToggle  target={videoRef} pauseLabel playLabel size?\n\nWithout a target, the caller drives the media itself:\nMediaToggle     isPaused onPausedChange pauseLabel playLabel",
@@ -19331,6 +20088,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-media-toggle-bare-symbols",
+          "date": "2026-12-16",
+          "item": "media-toggle",
+          "kind": "visual",
+          "summary": "MediaToggle draws a bare Pause and Play, solid, with no ring inside its disc (#67). The circled glyphs made it a circle in a circle. Size, colours and behaviour are unchanged.",
+          "affects": [
+            "slot:icon-swap-glyph"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-27-mediatoggle-the-glyph-cross-fades-through",
@@ -19486,6 +20254,20 @@
             "part": "sub trigger",
             "slot": "menu-sub-trigger",
             "notes": "A row that opens a nested panel beside itself, drawn from the same row recipe as menu-item. Chevron RIGHT — see needsDesign."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "no fill, label in --ui-text-primary"
+          },
+          {
+            "state": "highlighted",
+            "draw": "--ui-bg-hover fill, by the pointer or the arrow keys"
+          },
+          {
+            "state": "disabled",
+            "draw": "no fill, label and icons in --ui-text-disabled"
           }
         ],
         "composition": "Menu                       isOpen? / defaultIsOpen? / onOpenChange? / isModal?\n├─ Menu.Trigger render={<Button/>}\n└─ Menu.Content              side? / align? / sideOffset? / container?\n   ├─ Menu.Item            icon? / trailing? / isDisabled? / onSelect? / render?\n   ├─ Menu.Separator\n   ├─ Menu.Group label=\"…\"\n   │  └─ Menu.Item\n   └─ Menu.Sub\n      ├─ Menu.SubTrigger\n      └─ Menu.Content",
@@ -20154,6 +20936,18 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-meter-hidden-label-takes-no-row",
+          "date": "2026-12-16",
+          "item": "meter",
+          "kind": "fix",
+          "summary": "A Meter with a hidden label and no printed value takes no row above its track, also while it is loading or has no value. It kept an empty one and stood 16px tall instead of 8.",
+          "affects": [
+            "prop:isLabelHidden",
+            "slot:meter"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-12-public-library-pages-follow-the-manifest",
           "date": "2026-11-12",
           "item": "system",
@@ -20725,6 +21519,32 @@
         "name": "Multiselect",
         "status": "stable",
         "summary": "A filterable list of options where more than one can be chosen, with the selection shown as removable chips. The hardest ARIA pattern in the library — none of it is written here; it comes from the Base UI behaviour layer (ADR 0012).",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "trigger --ui-bg-field, edge --ui-border-subtle. An empty one shows its placeholder in --ui-text-placeholder"
+          },
+          {
+            "state": "hover",
+            "draw": "trigger edge --ui-border-default. An option is --ui-bg-hover, and so is the one the arrow keys are on"
+          },
+          {
+            "state": "focus",
+            "draw": "trigger edge --ui-border-focus with the --ui-focus-ring"
+          },
+          {
+            "state": "open",
+            "draw": "the panel: --ui-bg-surface, edge --ui-border-subtle, --ui-shadow-md. The trigger keeps its resting paint"
+          },
+          {
+            "state": "selected",
+            "draw": "option --ui-bg-elevated, over hover too; its box --ui-bg-accent with the check in --ui-text-on-accent"
+          },
+          {
+            "state": "disabled",
+            "draw": "trigger --ui-bg-field-disabled, value --ui-text-disabled. A disabled option takes only the ink"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",
@@ -20913,6 +21733,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-multiselect-disabled-option",
+          "date": "2026-12-16",
+          "item": "multiselect",
+          "kind": "fix",
+          "summary": "A disabled Multiselect option no longer lights under the pointer, and its box is drawn disabled, as Checkbox draws it. The highlight now also shows on an option that is already selected, so the keyboard position stays visible there.",
+          "affects": [
+            "slot:multiselect-option-box"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-30-multiselect-count-rolls-and-rows-ease",
@@ -21193,6 +22024,28 @@
         "name": "NavRail",
         "status": "stable",
         "summary": "The navigation rail at its narrow width: 48px, one icon per row. A SIBLING of Sidebar rather than a mode of it, because six of Sidebar's ten parts change what they MEAN at this width rather than what they measure — CONVENTIONS §7a already splits Sheet from Drawer on that test. The one-line difference: at full width a row is a slot, at rail width a row is a control. Shares the --ui-nav-* family and the row lane with Sidebar, so a layout can swap one for the other without the navigation changing colour.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "no fill, glyph in --ui-nav-ink-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "--ui-nav-hover-bg; the glyph does not change"
+          },
+          {
+            "state": "current",
+            "draw": "--ui-nav-active-bg; the glyph does not change, and hover adds nothing"
+          },
+          {
+            "state": "focus",
+            "draw": "the row has the --ui-focus-ring"
+          },
+          {
+            "state": "disabled",
+            "draw": "glyph in --ui-nav-ink-disabled, and no fill, current or not"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",
@@ -22603,6 +23456,24 @@
             "notes": "p-xs under a top hairline. Holds rows (\"Create tag\") or a button pair."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "a row has no fill, label in --ui-text-primary"
+          },
+          {
+            "state": "highlighted",
+            "draw": "a row has a --ui-bg-hover fill, by the pointer or by isHighlighted"
+          },
+          {
+            "state": "focus",
+            "draw": "a row has the --ui-focus-ring; the search field turns its bottom hairline --ui-border-focus"
+          },
+          {
+            "state": "disabled",
+            "draw": "a row has no fill, label in --ui-text-disabled"
+          }
+        ],
         "composition": "Popover                      isOpen? / defaultIsOpen? / onOpenChange? / isModal?\n├─ Popover.Trigger           render={<Button>…</Button>}\n└─ Popover.Content             side? align? sideOffset? alignOffset?\n   ├─ Popover.Title          inset — bare text\n   ├─ Popover.Description    inset — bare text\n   ├─ Banner                 flush — the sheet's info well IS the Banner component\n   ├─ <any boxed child>      flush — an Input, a card\n   └─ Popover.Close          render={<Button>…</Button>}\n\nPopover.Content variant=\"list\"  (#55)\n├─ Popover.Search            label (required, visually hidden)\n├─ Popover.List              maxRows?\n│  └─ Popover.Row            icon? trailing? isHighlighted? isDisabled? render?\n└─ Popover.Footer\n   └─ Popover.Row            e.g. \"Create tag\"",
         "props": {
           "Content.container": {
@@ -23319,7 +24190,7 @@
         "lead": "Shows how far a task has come and what is still in progress.",
         "name": "Progress",
         "status": "stable",
-        "summary": "A determinate progress bar with an optional label and percentage. Two track heights (20/8px). A div with role=progressbar, because unlike a checkbox or button a progress bar has no native behaviour to inherit.",
+        "summary": "A determinate progress bar with an optional label and percentage, or one segment per step. Three track heights (16/8/6px). A div with role=progressbar, because unlike a checkbox or button a progress bar has no native behaviour to inherit.",
         "anatomy": [
           {
             "part": "root",
@@ -23334,20 +24205,25 @@
           {
             "part": "value",
             "slot": "progress-value",
-            "notes": "The rounded percentage, shown only with hasValueText."
+            "notes": "The rounded percentage, or \"4/6\" when segmented. Shown only with hasValueText."
           },
           {
             "part": "track",
             "slot": "track",
-            "notes": "role=progressbar and the three ARIA value attributes. bg-sunken, pill."
+            "notes": "role=progressbar and the three ARIA value attributes. bg-sunken, pill. When segmented it is the row of segments and paints nothing itself."
           },
           {
             "part": "fill",
             "slot": "fill",
-            "notes": "Width-driven, not transform — scaling would squash the rounded ends into ellipses."
+            "notes": "Width-driven, not transform — scaling would squash the rounded ends into ellipses. When segmented, each finished step is a fill, so effects reach the finished steps alone."
+          },
+          {
+            "part": "segment",
+            "slot": "segment",
+            "notes": "Segmented only: a step not finished yet. bg-sunken, radius-sm, 2px from its neighbour."
           }
         ],
-        "composition": "Progress\n├─ value          number (required) — clamped into 0…max\n├─ max?           default 100\n├─ label          string (required) — the accessible name\n├─ isLabelHidden? / hasValueText?\n└─ size?          md (16px) | sm (8px) | xs (6px)",
+        "composition": "Progress\n├─ value          number (required) — clamped into 0…max\n├─ max?           default 100; required when segmented, where it is the number of steps\n├─ label          string (required) — the accessible name\n├─ isLabelHidden? / hasValueText?\n├─ variant?       solid | gradient | segmented\n└─ size?          md (16px) | sm (8px) | xs (6px)",
         "props": {
           "value": {
             "type": "number",
@@ -23357,7 +24233,7 @@
           "max": {
             "type": "number",
             "default": "100",
-            "notes": "Reported as aria-valuemax rather than rescaled away, so '3 of 4' is announced as 3 of 4."
+            "notes": "Reported as aria-valuemax rather than rescaled away, so '3 of 4' is announced as 3 of 4. When segmented it is the number of steps and the type requires it: the default would draw a hundred slivers. Rounded to a whole number there, and the value is floored, because a step is done or it is not."
           },
           "label": {
             "type": "string",
@@ -23367,7 +24243,7 @@
           "hasValueText": {
             "type": "boolean",
             "default": "false",
-            "notes": "Shows the rounded percentage beside the label, as the sheet draws it."
+            "notes": "Shows the rounded percentage beside the label, or \"4/6\" when segmented."
           },
           "size": {
             "type": "\"md\" | \"sm\" | \"xs\"",
@@ -23375,14 +24251,15 @@
             "notes": "16px, 8px and 6px tracks. xs is the track the Image Upload sheet draws inside a file row; it exists so that row reuses Progress instead of hand-rolling a bar. RENAMED from lg|sm and the large track resized from 20px: the sheet draws --ui-space-lg (16), and Slider's own scale calls 16px `md`. A `lg` that meant 20px here and 24px there is exactly the shared-vocabulary problem CONVENTIONS §2 exists to prevent."
           },
           "variant": {
-            "type": "\"solid\" | \"gradient\"",
+            "type": "\"solid\" | \"gradient\" | \"segmented\"",
             "default": "\"solid\"",
-            "notes": "gradient paints --ui-gradient-brand, the sheet's three-stop spectrum. solid is the default because the fill is a meaningful graphic that must clear 3:1, which the accent role guarantees and a sweep cannot along its whole length. The gradient is BRANDABLE — a client's portal derives its own spectrum from its accent rather than inheriting Diorama's."
+            "notes": "gradient paints --ui-gradient-brand, the sheet's three-stop spectrum. solid is the default because the fill is a meaningful graphic that must clear 3:1, which the accent role guarantees and a sweep cannot along its whole length. The gradient is BRANDABLE — a client's portal derives its own spectrum from its accent rather than inheriting Diorama's. segmented draws one segment per step of max, for a task counted in steps. It is a variant rather than a flag so that it cannot be combined with the gradient, which would restart its sweep in every segment."
           }
         },
         "do": [
           "Give every bar a label, even when hidden; it is the accessible name.",
           "Use max for counts ('3 of 4 files') rather than converting to a percentage yourself.",
+          "Use segmented when the steps are few and countable, such as a form's pages or a set of files; about a dozen is the most that still reads as steps.",
           "Use sm inline in dense lists and md where progress is the point of the screen."
         ],
         "dont": [
@@ -23391,7 +24268,7 @@
           "Do not put the percentage inside the track — the sheet puts it in the label row, where it stays legible at 8px."
         ],
         "a11y": {
-          "role": "progressbar, with aria-valuenow / -valuemin / -valuemax, all asserted in Chromium.",
+          "role": "progressbar, with aria-valuenow / -valuemin / -valuemax, all asserted in Chromium. Segmented adds aria-valuetext (\"4/6\"), since a screen reader otherwise turns four of six steps into 67 percent.",
           "name": "The `label` prop via aria-labelledby. Hidden labels are sr-only, so they stay in the accessibility tree.",
           "keyboard": [
             {
@@ -23425,7 +24302,7 @@
           "No indeterminate state. Not drawn, and the commonest real need after this one.",
           "No intent colouring (a bar that turns danger near its limit) — not drawn."
         ],
-        "motion": "The bar's `width` transitions at --ui-duration-base with --ui-ease-out. Width rather than a transform on purpose: scaling the fill would squash its rounded ends into ellipses. The transition names `width` alone, so a value arriving in steps reads as a fill advancing rather than as a series of jumps.",
+        "motion": "The bar's `width` transitions at --ui-duration-base with --ui-ease-out. Width rather than a transform on purpose: scaling the fill would squash its rounded ends into ellipses. The transition names `width` alone, so a value arriving in steps reads as a fill advancing rather than as a series of jumps. A segment does not change size, so a finished step changes `background-color` over the same duration.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/D8Q-0"
       },
       "files": [
@@ -23471,6 +24348,28 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-15-progress-segmented",
+          "date": "2026-12-15",
+          "item": "progress",
+          "kind": "addition",
+          "summary": "Progress takes `variant=\"segmented\"` for a task counted in steps, as the sheet draws it: one segment per step of `max`, 2px apart, at all three heights. The value text and `aria-valuetext` read \"4/6\" instead of a percentage. The type requires `max` with it, because the default of 100 would draw a hundred slivers, and it cannot be combined with the gradient. Finished steps use the legible accent, not the sheet's pale blue, which is under 3:1 against the track.",
+          "affects": [
+            "component:progress",
+            "prop:variant",
+            "prop:max",
+            "slot:segment",
+            "type:ProgressProps",
+            "type:ProgressVariant"
+          ],
+          "migration": {
+            "manual": "`ProgressProps` is a type now, not an interface, and `ProgressVariant` has a third value. Only if you build on the types: change `interface X extends ProgressProps` to `type X = ProgressProps & {…}`, and where you forward a `ProgressVariant`, pass `max` too or exclude \"segmented\"."
+          },
+          "provenance": {
+            "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/D8Q-0"
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-progress-doc-names-xs-size",
@@ -23747,12 +24646,12 @@
           {
             "part": "group",
             "slot": "radio-group",
-            "notes": "The <fieldset>. Owns className and the ref. A flex column with no gap of its own: each message carries its 12px inside its own box, so the room folds with the message. `min-w-0` is not decoration: a fieldset defaults to min-width:min-content, so without it a group of long labels overflows a flex column instead of wrapping."
+            "notes": "The <fieldset>. Owns className and the ref. A flex column with no gap of its own: the options carry the 12px under the legend, and each message carries its 12px inside its own box, so the room folds with the message. `min-w-0` is not decoration: a fieldset defaults to min-width:min-content, so without it a group of long labels overflows a flex column instead of wrapping."
           },
           {
             "part": "legend",
             "slot": "radio-group-label",
-            "notes": "The <legend>. label-md 13 / 600. It names the question the set answers, which is the one thing no individual option can carry — and the platform prepends it to every option's accessible name for free."
+            "notes": "The <legend>. label-md 13 / 600, 12px above the options; hidden, it leaves no room. It names the question the set answers, which is the one thing no individual option can carry — and the platform prepends it to every option's accessible name for free."
           },
           {
             "part": "options",
@@ -23816,7 +24715,7 @@
           },
           {
             "state": "hover",
-            "draw": "unchecked: edge to --ui-border-strong. Checked: fill and edge to --ui-bg-accent-hover"
+            "draw": "unchecked: edge to --ui-border-strong. Checked: fill and edge to --ui-bg-accent-hover. In an invalid group an unchecked circle keeps its --ui-intent-danger-fg edge"
           },
           {
             "state": "focus",
@@ -23958,7 +24857,6 @@
           "The label-to-description gap is `space-xs` 4, where the sheet drew 2px. 2 is off the 4px scale and the scale has no step below xs; 4 is the nearest legal value and reads the same at 13/12. Confirm, or add a 2px step."
         ],
         "knownGaps": [
-          "The legend sits flush on the options, 0px apart, not on the group's old 12px column. Measured 2026-11-30: a fieldset's rendered <legend> is laid out OUTSIDE the fieldset's flex content box, so the column's gap never reached it — the source comment claimed it did. Kept as it renders, because moving the gap into per-message room promised an identical resting layout. Whether the legend wants 8 or 12px above the options is a design call; it would be `mt-*` on the options when the legend is in flow.",
           "A wrapped label centres against the circle instead of aligning to its first line — unless the option has a description, which switches the row to top alignment and fixes it. Checkbox records the identical defect and has no equivalent escape. Two components asking for one fix.",
           "No indeterminate equivalent, and there should not be one: a set where nothing is chosen is the resting state of every radio group, not a third value.",
           "The group cannot be cleared once a choice is made, which is the platform's behaviour and not a decision made here. An optional question needs an explicit option that means 'none'."
@@ -24042,6 +24940,31 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-radio-invalid-edge-holds-on-hover",
+          "date": "2026-12-16",
+          "item": "radio",
+          "kind": "fix",
+          "summary": "An unchecked Radio in an invalid group keeps its danger edge under the pointer. Hover used to replace it with the strong grey edge, so the error left the option being pointed at. Select, Date Picker and Color Picker had the same fault and were fixed the same day.",
+          "affects": [
+            "slot:control"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-radio-group-legend-gap",
+          "date": "2026-12-16",
+          "item": "radio",
+          "kind": "visual",
+          "summary": "Radio.Group keeps 12px between its label and the first option, in both orientations and at every density (#65). The options sat flush under the label: a fieldset lays its legend out apart from the column, so the group's gap never reached it. A hidden label leaves no room, as before. The Radio sheet draws the same 12px.",
+          "affects": [
+            "slot:radio-group-options"
+          ],
+          "migration": {
+            "manual": "Every group with a visible label is 12px taller. Remove any spacing you added between the label and the options yourself."
+          }
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-15-design-links-open-the-right-sheet",
@@ -24337,6 +25260,28 @@
             "notes": "The label row: label and readout."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "flat --ui-bg-accent between the thumbs on a --ui-bg-sunken track; each thumb as Slider's"
+          },
+          {
+            "state": "hover",
+            "draw": "the thumb under the pointer lifts to --ui-shadow-md; the other stays"
+          },
+          {
+            "state": "dragging",
+            "draw": "the moving thumb keeps --ui-shadow-md until release, even when the pointer leaves"
+          },
+          {
+            "state": "focus",
+            "draw": "the 2px focus ring (--ui-focus-ring) around the focused thumb, above its own shadow"
+          },
+          {
+            "state": "disabled",
+            "draw": "fill --ui-bg-field-chrome-disabled, label and readout --ui-text-disabled, both thumb rings --ui-border-subtle with no shadow"
+          }
+        ],
         "composition": "RangeSlider\n├─ label                 string (required) — names the group\n├─ startThumbLabel       string (required) — names thumb 1\n├─ endThumbLabel         string (required) — names thumb 2\n├─ value? / defaultValue?   readonly [number, number]\n├─ onValueChange?        (value: readonly [number, number]) => void\n├─ min? / max? / step?\n├─ minStepsBetweenValues? number, default 0\n├─ formatValue?          (value: number) => string — per end\n├─ hasValueText?         boolean, default true\n├─ size?                 sm | md | lg | xl — Slider's ladder\n└─ valueControl?         ReactElement — e.g. two Input sm",
         "props": {
           "label": {
@@ -24379,7 +25324,7 @@
           "hasValueText": {
             "type": "boolean",
             "default": "true",
-            "notes": "On by default, unlike Slider: a range with no readout cannot be read without dragging both ends. Turn it off only when a valueControl shows the ends."
+            "notes": "On by default, as on Slider: a range with no readout cannot be read without dragging both ends. Turn it off only when a valueControl shows the ends."
           },
           "size": {
             "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
@@ -24472,7 +25417,7 @@
           "No histogram over the track (the price-filter pattern) and no tick marks. Neither is drawn.",
           "No steppers: two pairs of −/+ beside one track has no drawn layout.",
           "No inline variant — the bar has room for one value.",
-          "The sheet draws 'From' / 'To' prefixes INSIDE the two fields. Input has no text-prefix slot (only an icon), so the composed fields are named by visually-hidden labels instead. A prefix slot is Input's gap, not this component's."
+          "The two composed fields show no 'From' / 'To' text: Input has no text-prefix slot (only an icon), so visually-hidden labels name them. A prefix slot is Input's gap, not this component's."
         ],
         "motion": "Each thumb transitions box-shadow at --ui-duration-fast with --ui-ease-out — the hover/drag lift and the focus ring settling. Positions are never transitioned; the thumbs and the span track the pointer and the keys directly.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-Z-0/3RJD-0"
@@ -25007,6 +25952,17 @@
       "changes": [
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-select-invalid-edge-holds-on-hover",
+          "date": "2026-12-16",
+          "item": "select",
+          "kind": "fix",
+          "summary": "An invalid Select keeps its danger edge under the pointer. Hover replaced it with the default edge.",
+          "affects": [
+            "prop:isInvalid"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-typed-docs-name-alternatives",
           "date": "2026-12-01",
           "item": "system",
@@ -25378,6 +26334,20 @@
             "notes": "Any control that dismisses. Takes an element via `render`. Never rendered for you."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-base panel with --ui-shadow-md and no border; only the two inner corners are round, and none on side='top'"
+          },
+          {
+            "state": "scrolled from the top",
+            "draw": "a --ui-border-subtle hairline under the header"
+          },
+          {
+            "state": "more below",
+            "draw": "a --ui-border-subtle hairline over the footer"
+          }
+        ],
         "composition": "Sheet                     isOpen? / defaultIsOpen? / onOpenChange? / isDismissable?\n├─ Sheet.Trigger          render={<Button isIconOnly aria-label=\"Open menu\" icon={<Menu />} />}\n└─ Sheet.Content            label (required) / side? / size? / container? / initialFocus? / finalFocus?\n   ├─ Sheet.Header        the 48px chrome band — chromeControls, never a Title\n   │  └─ Sheet.Close      render={<button type=\"button\" aria-label=\"Close\" className={chromeControl()}><Close /></button>} — chromeControl from \"@/lib/chrome-control\"\n   ├─ Sheet.Body          the only region that scrolls\n   │  └─ Sheet.Title      first child of the Body, not of the band\n   └─ Sheet.Footer        actions, stacked full width\n\nOr, for the navigation composition, no regions at all:\n\nSheet\n├─ Sheet.Trigger\n└─ Sheet.Content            label (required) — size defaults to sm, the rail's width\n   └─ Sidebar             className=\"h-full w-full rounded-none\"\n      └─ Sheet.Close      inside Sidebar.Group, which IS the 48px band",
         "props": {
           "Content.label": {
@@ -25541,6 +26511,17 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-sheet-title-keeps-its-height",
+          "date": "2026-12-16",
+          "item": "sheet",
+          "kind": "fix",
+          "summary": "Sheet.Title keeps its height when tall content sits directly in the popup, outside Sheet.Body. The clamped title could be squeezed to nothing by the column.",
+          "affects": [
+            "slot:sheet-title"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-typed-docs-name-alternatives",
@@ -25855,6 +26836,32 @@
         "name": "Sidebar",
         "status": "stable",
         "summary": "The primary navigation rail: a named <nav> built from ROWS, not links. A row becomes a link when given an href and is otherwise a plain slot, because the sheet puts a search field in one and a progress bar in another. First consumer of the --ui-nav-* role family, which had existed in the contract since Phase 1 without ever being rendered.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "a row has no fill; its label is --ui-nav-ink, and --ui-nav-ink-muted in a section"
+          },
+          {
+            "state": "hover",
+            "draw": "--ui-nav-hover-bg on a link, a collapsible section label and the profile row; the ink does not move"
+          },
+          {
+            "state": "current",
+            "draw": "--ui-nav-active-bg with the label in --ui-nav-ink-muted; hover does not change it"
+          },
+          {
+            "state": "focus",
+            "draw": "the row has the --ui-focus-ring; the search field has it too, with its outline in --ui-border-focus"
+          },
+          {
+            "state": "disabled",
+            "draw": "label and icon in --ui-nav-ink-disabled, and no fill, current or not"
+          },
+          {
+            "state": "open",
+            "draw": "a collapsible section shows its rows and its chevron points up; closed, it points down"
+          }
+        ],
         "anatomy": [
           {
             "part": "main",
@@ -26614,6 +27621,36 @@
         "name": "SiteHeader",
         "status": "experimental",
         "summary": "The SITE header (#33): a wordmark, a short row of quiet links and one call to action, composed from Header — which stays app chrome. Data-driven rather than compound, because every marketing site here is Astro and an .astro file cannot compose Header's parts across the island boundary. Below the caller's collapse point the bar keeps two words, the wordmark and Menu; the menu is a full-screen Sheet from the top.",
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-base bar, no shadow and no hairline; items in --ui-text-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "an item or a menu row turns --ui-text-primary, with no fill; --ui-text-on-media over media"
+          },
+          {
+            "state": "current",
+            "draw": "--ui-text-primary, or --ui-text-on-media over media"
+          },
+          {
+            "state": "focus",
+            "draw": "the wordmark, an item, Menu or a menu row has the --ui-focus-ring"
+          },
+          {
+            "state": "over media",
+            "draw": "no fill, inks from --ui-text-on-media and --ui-text-on-media-muted, and the --ui-bg-media scrim behind the bar"
+          },
+          {
+            "state": "affixed",
+            "draw": "Header's: --ui-bg-affix over a blur, with --ui-shadow-lg and a --ui-border-subtle hairline; over media the bar returns to the page's inks"
+          },
+          {
+            "state": "open",
+            "draw": "below the collapse point, a full-screen Sheet with the items in rows and the CTA at the foot"
+          }
+        ],
         "anatomy": [
           {
             "part": "root",
@@ -26885,6 +27922,19 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-use-is-stuck-not-stuck-at-the-top",
+          "date": "2026-12-16",
+          "item": "use-is-stuck",
+          "kind": "fix",
+          "summary": "A bar that starts the page is not affixed until the page has scrolled. The hook reported it as stuck at scroll 0, so Header and SiteHeader drew their affixed ground on load. It now also needs the scroll root to have moved.",
+          "affects": [
+            "hook:useIsStuck",
+            "item:header",
+            "item:site-header"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-11-29-rename-skills-by-task-and-consolidate",
@@ -27357,7 +28407,7 @@
           {
             "part": "header",
             "slot": "slider-header",
-            "notes": "Track only. The row above the track holding the label and, with hasValueText, the value; carries data-size."
+            "notes": "Track only. The row above the track holding the label and the value; carries data-size."
           },
           {
             "part": "label",
@@ -27367,7 +28417,7 @@
           {
             "part": "value",
             "slot": "slider-value",
-            "notes": "The current value — formatValue's text when given. Tabular figures, so it does not shimmer under a drag. Track: shown with hasValueText. Inline: always shown, at the bar's end; it never truncates."
+            "notes": "The current value — formatValue's text when given. Tabular figures, so it does not shimmer under a drag. Track: shown unless hasValueText is false. Inline: always shown, at the bar's end; it never truncates."
           },
           {
             "part": "control",
@@ -27418,6 +28468,28 @@
             "part": "content",
             "slot": "slider-content",
             "notes": "Inline only. The row holding label and value, laid over the bar with pointer-events: none so every press reaches the bar. Inset 8 / 12 / 16 by size."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "track: --ui-gradient-accent fill on --ui-bg-sunken, thumb in --ui-bg-base with a 2px --ui-bg-accent-legible ring and --ui-shadow-sm. Inline: --ui-bg-accent-subtle fill on --ui-bg-elevated, 2px handle in --ui-border-strong"
+          },
+          {
+            "state": "hover",
+            "draw": "anywhere on the control. Track: the thumb lifts to --ui-shadow-md. Inline: fill to --ui-bg-accent-subtle-hover, handle to --ui-text-primary"
+          },
+          {
+            "state": "dragging",
+            "draw": "as hover, held until release even when the pointer leaves"
+          },
+          {
+            "state": "focus",
+            "draw": "the 2px focus ring (--ui-focus-ring): around the thumb, above its own shadow; inline, around the bar, with the handle in --ui-text-primary"
+          },
+          {
+            "state": "disabled",
+            "draw": "fill --ui-bg-field-chrome-disabled, every text --ui-text-disabled, thumb ring --ui-border-subtle with no shadow. Inline: bar --ui-bg-field-disabled, handle --ui-text-disabled"
           }
         ],
         "composition": "Slider\n├─ label            string (required) — the accessible name\n├─ value? / defaultValue?   number — one thumb, so a number, never an array\n├─ onValueChange?   (value: number) => void\n├─ min? / max? / step?\n├─ formatValue?     (value: number) => string — shown AND announced\n├─ getAriaValueText? (value: number) => string — overrides the announcement only\n├─ origin?          number — the fill grows from here; makes it bipolar\n├─ variant?         \"track\" (default)\n│  ├─ size?         sm (8) | md (16) | lg (24) | xl (32, squared)\n│  ├─ startLabel? / endLabel?  string — the poles, under the track\n│  ├─ hasSteppers?  boolean — requires decrementLabel AND incrementLabel\n│  └─ valueControl? ReactElement\n└─ variant=\"inline\"\n   └─ size?         sm (32) | md (40) | lg (48) — no steppers, poles or value control",
@@ -27472,8 +28544,8 @@
           },
           "hasValueText": {
             "type": "boolean",
-            "default": "false",
-            "notes": "Track only — inline always shows its value, because with no thumb the number is the readout."
+            "default": "true",
+            "notes": "On by default, as on RangeSlider (#99). Turn it off when the value is printed elsewhere — a valueControl, a readout of your own. isLabelHidden hides the label only: to take the whole row away, pass both. Track only — inline always shows its value, because with no thumb the number is the readout."
           },
           "hasSteppers": {
             "type": "boolean",
@@ -27501,7 +28573,7 @@
         "do": [
           "Give every slider a label; it becomes the accessible name.",
           "Set a step that matches the quantity — a slider that reports 62.4718 is worse than one that reports 62.",
-          "Use hasValueText whenever the value is not visible elsewhere; a track alone does not say where it is.",
+          "Leave hasValueText on unless the value is visible elsewhere; a track alone does not say where it is.",
           "Use variant=\"inline\" for a panel of many numeric settings, stacked 4px apart (space-xs).",
           "Give a balance slider an origin, both poles and a formatValue — the poles name the axis, the words say where on it the value sits."
         ],
@@ -27786,6 +28858,31 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-slider-shows-its-value-by-default",
+          "date": "2026-12-16",
+          "item": "slider",
+          "kind": "visual",
+          "summary": "Slider shows its value beside the label by default, as RangeSlider does (#99). The inline variant always did, and is unchanged.",
+          "affects": [
+            "prop:hasValueText"
+          ],
+          "migration": {
+            "manual": "A Slider that relied on the old default now prints its value. Pass `hasValueText={false}` where the value is shown elsewhere. With `isLabelHidden` too, pass it to take the whole row away."
+          }
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-image-edit-slider-value-off",
+          "date": "2026-12-16",
+          "item": "image-edit",
+          "kind": "fix",
+          "summary": "ImageEdit turns its two Sliders' own value off, because it prints the zoom and the rotation itself. It looks the same as before; update it together with Slider, or both values show.",
+          "affects": [
+            "item:slider"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-15-design-links-open-the-right-sheet",
@@ -28231,6 +29328,28 @@
             "part": "skeleton",
             "slot": "sparkline-skeleton",
             "notes": "isLoading. A composed Skeleton filling the box at radius-sm — it sweeps in the page's one phase, and height is reserved so a row of tiles never jumps. When loading ends the line fades in; a first render never fades."
+          }
+        ],
+        "states": [
+          {
+            "state": "line",
+            "draw": "a 2px round line in the series colour, --ui-data-cat-1-solid for the first. The last value has an r 4 dot in the same colour over an r 6 ring in --ui-bg-surface"
+          },
+          {
+            "state": "area",
+            "draw": "the line over a fill of the series wash (--ui-data-cat-1-bg) down to the bottom edge"
+          },
+          {
+            "state": "column",
+            "draw": "bars in the series colour (--ui-data-cat-1-solid) from the zero line, 8px wide at most with 2px between, rounded 4px at the value end. No marker"
+          },
+          {
+            "state": "gap",
+            "draw": "the line stops and starts again; a reading with gaps on both sides is an r 4 dot"
+          },
+          {
+            "state": "loading",
+            "draw": "the same box in --ui-bg-sunken at --ui-radius-sm"
           }
         ],
         "composition": "Sparkline\n├─ data           number[] (required) — oldest first; missing readings leave gaps\n├─ label          string (required) — the accessible name: what is measured\n├─ description    string (required) — the takeaway, in words\n├─ variant?       line | area | column\n├─ series?        1…8 — the categorical slot\n├─ size?          md (160×40) | sm (120×32) | xs (64×20)\n├─ domain?        [min, max] — share one across a column of sparklines\n├─ hasEndMarker?  default true (line, area)\n└─ isLoading?",
@@ -28781,6 +29900,32 @@
             "notes": "value: null. The figure becomes a muted em dash and the change line becomes `emptyText` (\"No reading yet\"). Never a zero."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "no fill; 1px --ui-border-subtle lines between tiles and rows. Label in footnote --ui-text-muted, value in --ui-text-primary, comparison in footnote --ui-text-muted"
+          },
+          {
+            "state": "good",
+            "draw": "the arrow and the change in --ui-intent-success-fg; which way is good comes from polarity"
+          },
+          {
+            "state": "bad",
+            "draw": "the arrow and the change in --ui-intent-danger-fg"
+          },
+          {
+            "state": "flat",
+            "draw": "a Minus, no figure, the flat label and the comparison in --ui-text-muted"
+          },
+          {
+            "state": "loading",
+            "draw": "Skeletons in the places of the value and the delta; the label stays"
+          },
+          {
+            "state": "no reading",
+            "draw": "an em dash in place of the value and the empty text under it, both in --ui-text-muted; no delta or trend"
+          }
+        ],
         "composition": "StatTiles                     <dl> · two to four tiles\n└─ StatTiles.Tile             label · value · delta? · trend? · isLoading?\n     delta = { change, comparison, polarity?, format? }\n     trend = <Sparkline size=\"sm\" … />\n\nStatDelta / StatFigure        the change line, and figure + change in a row (ChartCard's head)",
         "props": {
           "label": {
@@ -29262,6 +30407,24 @@
             "part": "dot",
             "slot": "status-matrix-dot",
             "notes": "25 circles, r=1, centres at 2 + 3n. data-level 0–3 maps to opacity 0.1 / 0.15 / 0.35 / 1. Fill is the ink of the signal that last lit the dot; an unlit dot takes the current status's ink."
+          }
+        ],
+        "states": [
+          {
+            "state": "signal",
+            "draw": "5 × 5 dots, r 1 on a 16-unit grid, 16px (md) or 14px (sm). A dot is drawn at opacity 1, 0.35, 0.15 or 0.1"
+          },
+          {
+            "state": "live",
+            "draw": "waiting, thinking, working, streaming and progress in --ui-bg-accent-legible; typing in --ui-text-muted"
+          },
+          {
+            "state": "ended",
+            "draw": "done in --ui-intent-success-fg, failed in --ui-intent-danger-fg, stopped in --ui-text-muted; still"
+          },
+          {
+            "state": "held",
+            "draw": "the key frame of its status, still. Reduced motion draws the same"
           }
         ],
         "composition": "StatusMatrix\n├─ status           waiting | typing | thinking | working | streaming | progress | done | failed | stopped\n├─ value / max      progress only — value required there, refused elsewhere; max default 100\n├─ size?            md (16px) | sm (14px)\n├─ isHeld?          draw the key frame and keep still — every matrix but the live edge\n└─ label?           an accessible name; omit when a status line sits beside it\n\nStatus line (caller-owned)\n├─ StatusMatrix     status=\"thinking\"\n└─ text             \"Thinking\" — body-sm, muted",
@@ -30262,6 +31425,40 @@
             "notes": "One cell spanning every lane, marked aria-live=\"polite\". Renders whatever `empty` was given."
           }
         ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-elevated frame with a 1px --ui-border-subtle edge at --ui-radius-lg; rows in --ui-bg-surface with a 1px --ui-bg-elevated line between. The primary column in --ui-text-primary at medium weight, the others in --ui-text-secondary, headers in --ui-text-muted"
+          },
+          {
+            "state": "hover",
+            "draw": "a row that can be selected: --ui-bg-hover. A sortable header: --ui-bg-hover, label in --ui-text-primary, the chevron at opacity 0.4"
+          },
+          {
+            "state": "selected",
+            "draw": "--ui-bg-accent-subtle fill; hover --ui-bg-accent-subtle-hover"
+          },
+          {
+            "state": "sorted",
+            "draw": "header label bold in --ui-text-primary, its chevron up for ascending and down for descending"
+          },
+          {
+            "state": "focus",
+            "draw": "the 2px focus ring (--ui-focus-ring) inside the edge: the header, or the row whose control has it"
+          },
+          {
+            "state": "disabled",
+            "draw": "every text in --ui-text-muted, the Checkbox off, no hover"
+          },
+          {
+            "state": "loading",
+            "draw": "10px --ui-bg-sunken bars at --ui-radius-sm, 40, 60 and 80% long in turn; the header stays"
+          },
+          {
+            "state": "empty",
+            "draw": "the empty slot on --ui-bg-surface, under the header"
+          }
+        ],
         "composition": "Table<Row>\n├─ caption        string (required) — the sr-only accessible name\n├─ columns        TableColumn<Row>[]\n│   ├─ key          string\n│   ├─ header       string          isHeaderHidden?  boolean\n│   ├─ width?       number          — omit on ONE column and it flexes\n│   ├─ align?       \"start\" | \"end\" isNumeric?  boolean\n│   ├─ isSortable?  boolean         isPrimary?  boolean\n│   └─ cell         (row: Row) => ReactNode\n├─ rows           Row[]             getRowId  (row: Row) => string\n├─ size?          \"sm\" | \"md\" | \"lg\"   — md is the drawn default\n├─ sort? / defaultSort?   TableSort | null      onSortChange?  (sort) => void\n├─ isSelectable?  true — then getRowLabel AND selectAllLabel are REQUIRED\n│   ├─ selectedIds? / defaultSelectedIds?   string[]\n│   └─ onSelectionChange?  (ids: string[]) => void\n├─ rowDetails?    (row: Row) => ReactNode — null when absent or collapsed\n├─ isRowDisabled? (row: Row) => boolean\n├─ isLoading?     boolean           loadingRowCount?  number\n└─ empty?         ReactNode — an EmptyState, typically",
         "props": {
           "caption": {
@@ -31031,7 +32228,7 @@
           {
             "part": "list",
             "slot": "tabs-list",
-            "notes": "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 3px inset on every side and no height of its own — the 24px tabs, the inset and the edge set it; ghost drops fill and edge entirely."
+            "notes": "role=tablist. Carries data-orientation and data-variant. Enclosed is a bordered bg-surface track at radius-md with a 3px inset on every side and no height of its own — the 24px tabs, the inset and the edge set it: 32px, at every density (see knownGaps); ghost drops fill and edge entirely."
           },
           {
             "part": "tab",
@@ -31041,7 +32238,7 @@
           {
             "part": "count",
             "slot": "tabs-count",
-            "notes": "Optional number beside the label. A 16px circle — min-h as well as min-w, or one digit renders as a lozenge. 12px type, not the sheet's 11px."
+            "notes": "Optional number beside the label. A 16px circle — min-h as well as min-w, or one digit renders as a lozenge. 12px type, not the sheet's 11px. On --ui-bg-elevated, and on --ui-bg-base in the selected tab, whose own fill is too close to elevated in dark."
           },
           {
             "part": "panel",
@@ -31060,7 +32257,7 @@
           },
           {
             "state": "selected",
-            "draw": "--ui-bg-selected fill, label in --ui-text-primary. Enclosed radius is the track's 8px minus the 3px inset and the 1.5px stroke (3.5px); ghost uses --ui-radius-md"
+            "draw": "--ui-bg-selected fill, label in --ui-text-primary. Enclosed radius is the track's 8px minus the 3px inset and the 1.5px stroke (3.5px); ghost uses --ui-radius-md. A count's chip is --ui-bg-base here and --ui-bg-elevated elsewhere"
           },
           {
             "state": "focus",
@@ -31162,6 +32359,12 @@
               "role": "count ink on its pill"
             },
             {
+              "fg": "--ui-text-primary",
+              "bg": "--ui-bg-base",
+              "floor": "text",
+              "role": "count ink on its pill in the selected tab"
+            },
+            {
               "fg": "--ui-border-subtle",
               "bg": "--ui-bg-base",
               "floor": "decorative",
@@ -31177,10 +32380,9 @@
           "The vertical strip has no fixed height and no fixed width in the sheet, so it stretches to its container."
         ],
         "knownGaps": [
-          "One size. The sheet draws a single scale for both orientations.",
+          "One size, and density does not move it (ADR 0020 §4, #62). The enclosed track is 32px under compact and comfortable too: its tabs already sit at the 24px target floor, and the inset and edge belong to the shape (ADR 0025). Beside 28px fields in a compact panel it is the tallest control in the row — expect that, and do not draw or force a shorter one.",
           "No overflow handling — a strip with many tabs squeezes rather than scrolling. Not drawn.",
-          "The sheet gives the count only to the selected tab; the component allows it on any, which is the more useful behaviour but is not what is drawn.",
-          "No Base UI Indicator (the sliding highlight); the sheet fills the selected tab instead."
+          "The sheet gives the count only to the selected tab; the component allows it on any, which is the more useful behaviour but is not what is drawn."
         ],
         "motion": "Choosing a tab moves something (the Tabs motion sheet). One indicator per list carries the selected fill and slides to the new tab — translate and width on --ui-duration-base with --ui-ease-out, no overshoot — placed from Base UI's --active-tab-* variables, so there is no measuring of ours. It slides only for a choice: a change of selection (click, keyboard or a controlled value) opens the transition and the slide's end closes it, so a resize, a reflow or a web font arriving is simply followed, and its first placement never animates (Base UI keeps it hidden until the layout is measured). While it is shown the tabs stop painting their own fill, and the hand-over is instant; only their ink changes, at --ui-duration-fast. The new panel enters --ui-space-sm × --ui-motion-travel from the side of the tab picked (data-activation-direction) and fades in on base; the first panel on load is simply there, and the old panel leaves at once. No blur. At Reduced the indicator steps aside and each tab paints its own fill again, crossing on fast, and panels only fade; at Off both are instant. A count that changes moves only its changed digits through Count (ADR 0028) — the new digit rises in on --ui-duration-base as the old fades — and its text stays the plain number.",
         "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/LHB-0"
@@ -31230,6 +32432,14 @@
           "role": "count ink on its pill"
         },
         {
+          "fg": "--ui-text-primary",
+          "bg": "--ui-bg-base",
+          "floor": "text",
+          "light": 17.17,
+          "dark": 17.18,
+          "role": "count ink on its pill in the selected tab"
+        },
+        {
           "fg": "--ui-border-subtle",
           "bg": "--ui-bg-base",
           "floor": "decorative",
@@ -31239,6 +32449,28 @@
         }
       ],
       "changes": [
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-tabs-keep-their-height-in-every-density",
+          "date": "2026-12-16",
+          "item": "tabs",
+          "kind": "decision",
+          "summary": "Tabs keeps its 32px track under compact and comfortable density, on the record (ADR 0020 § 4, #62). Its tabs already sit at the 24px target floor, and the inset and edge belong to its shape (ADR 0025). The component is unchanged; its doc now says so.",
+          "affects": [
+            "docs:tabs"
+          ]
+        },
+        {
+          "$schema": "../../schemas/ledger.entry.schema.json",
+          "id": "2026-12-16-tabs-count-on-the-selected-tab",
+          "date": "2026-12-16",
+          "item": "tabs",
+          "kind": "visual",
+          "summary": "The count on a selected tab sits on --ui-bg-base instead of --ui-bg-elevated. In dark the old chip was 1.03:1 against the selected tab and could not be seen; it is now 1.27:1, and 1.22:1 in light. Counts on other tabs are unchanged.",
+          "affects": [
+            "item:tabs"
+          ]
+        },
         {
           "$schema": "../../schemas/ledger.entry.schema.json",
           "id": "2026-12-01-states-button-badge-tabs-select",
@@ -31583,6 +32815,28 @@
             "part": "helper",
             "slot": "helper",
             "notes": "Persistent guidance; stays visible alongside an error. Folds in and out like the error."
+          }
+        ],
+        "states": [
+          {
+            "state": "rest",
+            "draw": "--ui-bg-field fill (--ui-bg-field-chrome on chrome), 1.5px --ui-border-subtle edge at --ui-radius-md; value in --ui-text-primary, placeholder in --ui-text-placeholder, both at --ui-leading-snug"
+          },
+          {
+            "state": "hover",
+            "draw": "edge to --ui-border-default, unless the field is invalid"
+          },
+          {
+            "state": "focus",
+            "draw": "--ui-border-focus edge plus the 2px focus ring, over an invalid edge too"
+          },
+          {
+            "state": "invalid",
+            "draw": "edge in --ui-intent-danger-fg, with errorText under the field"
+          },
+          {
+            "state": "disabled",
+            "draw": "--ui-bg-field-disabled fill (--ui-bg-field-chrome-disabled on chrome), value in --ui-text-disabled, no resize grip; an empty one keeps its placeholder ink"
           }
         ],
         "composition": "Textarea\n├─ label        string (required) — visually hidden via isLabelHidden\n├─ control\n│  └─ textarea  native <textarea> — rows, maxLength, placeholder go here\n├─ value? / defaultValue? / onValueChange?   (value: string) => void; the native onChange too\n├─ errorText?   string — presence marks the field invalid\n└─ helperText?  string",
@@ -32696,6 +33950,36 @@
             "part": "close",
             "slot": "toast-close",
             "notes": "Banner's dismiss recipe: 24px hit area (SC 2.5.8) around a 16px Close glyph at full ink strength; hover tints the ground with currentColor at 10%. Named by the Viewport's required `dismissLabel`."
+          }
+        ],
+        "states": [
+          {
+            "state": "no intent",
+            "draw": "no icon"
+          },
+          {
+            "state": "info",
+            "draw": "InfoCircle in --ui-intent-info-fg"
+          },
+          {
+            "state": "success",
+            "draw": "CheckCircle in --ui-intent-success-fg"
+          },
+          {
+            "state": "warning",
+            "draw": "AlertTriangle in --ui-intent-warning-fg"
+          },
+          {
+            "state": "danger",
+            "draw": "AlertCircle in --ui-intent-danger-fg"
+          },
+          {
+            "state": "loading",
+            "draw": "a 16px spinner in --ui-text-muted"
+          },
+          {
+            "state": "every intent",
+            "draw": "the surface never changes: --ui-bg-elevated fill, 1px --ui-border-subtle edge, --ui-shadow-lg"
           }
         ],
         "composition": "Toast.Provider               limit? timeout?          — once, around the app\n├─ <App/>                    anywhere below: useToast().add({ title, description, intent, action, priority, timeout })\n└─ Toast.Viewport            label! dismissLabel! container?\n   └─ (renders the stack — per-toast anatomy is not public API)",

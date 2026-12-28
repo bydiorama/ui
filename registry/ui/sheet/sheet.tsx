@@ -456,7 +456,9 @@ function SheetTitle({ className, ...rest }: SheetTitleProps) {
       {...forBaseUI<ComponentPropsWithoutRef<typeof BaseDialog.Title>>(rest)}
       data-slot="sheet-title"
       className={cn(
-        "line-clamp-1 text-body-lg font-body text-ink-primary",
+        // shrink-0: line-clamp clips, so a flex column may squeeze this to
+        // nothing. With a body taller than the panel, it did.
+        "line-clamp-1 shrink-0 text-body-lg font-body text-ink-primary",
         className,
       )}
     />

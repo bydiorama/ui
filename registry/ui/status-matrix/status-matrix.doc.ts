@@ -12,6 +12,13 @@ export const statusMatrixDoc = {
     { part: "dot", slot: "status-matrix-dot", notes: "25 circles, r=1, centres at 2 + 3n. data-level 0–3 maps to opacity 0.1 / 0.15 / 0.35 / 1. Fill is the ink of the signal that last lit the dot; an unlit dot takes the current status's ink." },
   ],
 
+  states: [
+    { state: "signal", draw: "5 × 5 dots, r 1 on a 16-unit grid, 16px (md) or 14px (sm). A dot is drawn at opacity 1, 0.35, 0.15 or 0.1" },
+    { state: "live", draw: "waiting, thinking, working, streaming and progress in --ui-bg-accent-legible; typing in --ui-text-muted" },
+    { state: "ended", draw: "done in --ui-intent-success-fg, failed in --ui-intent-danger-fg, stopped in --ui-text-muted; still" },
+    { state: "held", draw: "the key frame of its status, still. Reduced motion draws the same" },
+  ],
+
   composition: `
 StatusMatrix
 ├─ status           waiting | typing | thinking | working | streaming | progress | done | failed | stopped

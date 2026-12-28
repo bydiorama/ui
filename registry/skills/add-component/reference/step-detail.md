@@ -48,6 +48,27 @@ section for a step when `SKILL.md` sends you here.
   `pnpm check:fx`; `fx.browser.test.tsx` fails until the effect visibly
   changes the part and steps aside exactly.
 
+## 3b · The Paper source
+
+A visual change to a component with a `<item>.paper.tsx` changes both files in
+one commit (ADR 0034); the type-check or `paper.browser.test.tsx` fails
+otherwise. A new component gets one when a static drawing can show it. Charts,
+diagrams, motion and layout primitives have none.
+
+- Same prop names, values and defaults. Only `state` and `scheme` are extra.
+  Any other difference is declared in `registry/test/paper.types.test.tsx`.
+- Add its cases to `registry/test/paper.browser.test.tsx`, or
+  `paper-parts.browser.test.tsx` for a part that renders others: every variant,
+  size, state and scheme, against the real component.
+- Paper's own rules (inline styles, a default on every value prop, whole token
+  names, no token as a line width, a `layer-name` on every element) are
+  `pnpm check:paper`.
+- Settle an open question about a prop before the first push. Renaming a
+  published prop breaks every instance of it.
+- Pushing needs Paper's MCP server: `design/paper/README.md` § Components.
+  Without it, finish the source and say in the PR that it is not pushed. For a
+  component already in Paper, `check:paper` fails until someone pushes it.
+
 ## 7 · Register and record
 
 - A live specimen's Buttons stay at the default size. `size="sm"` there

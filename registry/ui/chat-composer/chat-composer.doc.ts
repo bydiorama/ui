@@ -9,7 +9,7 @@ export const chatComposerDoc = {
 
   anatomy: [
     { part: "root", slot: "chat-composer", notes: "Column, gap-sm. Carries className and data-layout (inline | stacked) so a consumer or a test can read which arrangement won without inspecting classes." },
-    { part: "attachments", slot: "chat-composer-attachments", notes: "The tray, ABOVE the frame — a Thumbnail.Group or the file chips beside it. It scrolls horizontally rather than growing the composer; the pill stays a pill however many files are attached." },
+    { part: "attachments", slot: "chat-composer-attachments", notes: "The tray, ABOVE the frame — a Thumbnail.Group or the file chips beside it. It scrolls horizontally rather than growing the composer; the pill stays a pill however many files are attached. It reaches 4px past the attachments on every side (an inset taken back by a negative margin), so a remove button's focus ring is not clipped." },
     { part: "frame", slot: "chat-composer-frame", notes: "bg-field on a 1.5px border-subtle hairline (1 device pixel at DPR 1). radius-full while inline, radius-xl while stacked. p-md, gap-sm, and NO declared height — 12 + 32 + 12 is the sheet's 56px compact height, and a height would be a second author of the inset." },
     { part: "start", slot: "chat-composer-start", notes: "The leading control slot — the sheet's Add button, Button ghost · md · full with a Plus glyph, opening the attach menu." },
     { part: "text", slot: "chat-composer-text", notes: "The text region. Flexes inline; spans the frame with the sheet's px-sm py-xs inset while stacked, via order-first rather than a different tree. Inline with no startAction it takes ps-sm, so the first letter sits 20 in (12 + 8) and clears the capsule's round end rather than crowding it." },
@@ -19,6 +19,16 @@ export const chatComposerDoc = {
     { part: "stop", slot: "chat-composer-stop", notes: "Replaces Send while isGenerating. Button md · full filled --ui-bg-inverse with --ui-text-inverse ink, and a filled SquareRounded glyph — griddy's Stop hard-codes fill=\"black\" and cannot take the ink. The same Button instance as Send (both branches render a Button in one place), so its IconSwap persists and the glyph cross-fades; data-slot, aria-label, onClick and isDisabled change with the state." },
     { part: "error", slot: "chat-composer-error", notes: "The failure caption, caption size in danger ink, inset px-lg so it clears the pill's curve. Its presence sets aria-invalid and the danger edge together." },
     { part: "disclaimer", slot: "chat-composer-disclaimer", notes: "The centred caption below the frame — \"Diorama Agent can make mistakes…\". Outside the frame; omitted (not hidden) in the sidebar context." },
+  ],
+
+  states: [
+    { state: "rest", draw: "--ui-bg-field fill, 1.5px --ui-border-subtle edge at --ui-radius-full; stacked at --ui-radius-xl. Placeholder in --ui-text-placeholder, Send off in --ui-bg-sunken with its glyph in --ui-text-disabled" },
+    { state: "typed", draw: "text in --ui-text-primary, Send in --ui-bg-accent with its glyph in --ui-text-on-accent" },
+    { state: "focus", draw: "edge to --ui-border-focus and the 2px focus ring (--ui-focus-ring)" },
+    { state: "generating", draw: "Send becomes Stop: --ui-bg-inverse, glyph in --ui-text-inverse" },
+    { state: "drop", draw: "--ui-bg-accent-subtle fill, edge to --ui-border-focus, the drop label in --ui-text-secondary at medium weight" },
+    { state: "error", draw: "edge to --ui-intent-danger-fg, the message under the field in the same colour. Focus keeps its own edge" },
+    { state: "disabled", draw: "--ui-bg-field-disabled fill, every text and glyph in --ui-text-disabled" },
   ],
 
   composition: `

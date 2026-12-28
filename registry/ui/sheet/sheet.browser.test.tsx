@@ -640,3 +640,22 @@ describe("Sheet.Footer stacks", () => {
     expect(f.getBoundingClientRect().height).toBe(104);
   });
 });
+
+describe("Sheet.Title keeps its line above content that overflows", () => {
+  test("a title placed straight in the column is one line tall, not squeezed to nothing", async () => {
+    mount(
+      <Sheet defaultIsOpen>
+        <Sheet.Content label="Filters">
+          <Sheet.Title>Filters</Sheet.Title>
+          {/* No Sheet.Body: that one takes the squeeze itself. */}
+          <div style={{ height: 3000, flexShrink: 0 }} />
+        </Sheet.Content>
+      </Sheet>,
+    );
+    await vi.waitFor(() => expect(panel()).not.toBeNull());
+    await settled(panel()!);
+    const title = document.querySelector<HTMLElement>('[data-slot="sheet-title"]')!;
+    expect(title.offsetHeight).toBeGreaterThanOrEqual(Math.floor(parseFloat(getComputedStyle(title).lineHeight)));
+    expect(title.offsetHeight).toBeGreaterThan(0);
+  });
+});

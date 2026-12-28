@@ -173,8 +173,8 @@ export async function checkPreviews(page, base, artifacts) {
   await page.getByRole("button", { name: "Restore image", exact: true }).click();
   assert(await page.getByRole("img", { name: "A gradient placeholder", exact: true }).isVisible());
   await visit("media-toggle");
-  await page.getByRole("button", { name: "Play preview", exact: true }).click();
-  await page.getByRole("button", { name: "Pause preview", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Play background", exact: true }).click();
+  await page.getByRole("button", { name: "Pause background", exact: true }).waitFor();
 
   await visit("chat-composer");
   await page.getByRole("textbox", { name: "Message the assistant", exact: true }).fill("Make a project brief");

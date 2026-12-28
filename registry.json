@@ -638,7 +638,7 @@
     {
       "name": "badge",
       "type": "registry:ui",
-      "description": "A short status or selection label. Six variants (selected, unselected, neutral, success, warning, danger), two sizes, pill or rounded, with an optional trailing slot. Renders a span and takes no interaction props: anything actionable is a real button passed into iconEnd, keeping the accessible name at the call site.",
+      "description": "A short status or selection label: five intents for a status, selected or unselected for a choice. Two sizes, pill or rounded, with optional leading and trailing slots. Renders a span and takes no interaction props: anything actionable is a real button passed into iconEnd, keeping the accessible name at the call site.",
       "registryDependencies": [
         "@bydiorama/cn",
         "@bydiorama/data-slot"
@@ -837,7 +837,8 @@
         "@bydiorama/button",
         "@bydiorama/input",
         "@bydiorama/icon-swap",
-        "@bydiorama/data-slot"
+        "@bydiorama/data-slot",
+        "@bydiorama/field-lane"
       ],
       "files": [
         {
@@ -1253,7 +1254,7 @@
     {
       "name": "progress",
       "type": "registry:ui",
-      "description": "A determinate progress bar with an optional label and percentage, in two track heights (16/8px). A div with role=progressbar and the three ARIA value attributes, because unlike a checkbox or a button a progress bar has no native behaviour to inherit. The value is clamped and the clamped value is what is announced.",
+      "description": "A determinate progress bar with an optional label and percentage, in three track heights (16/8/6px), or one segment per step for a counted task. A div with role=progressbar and the three ARIA value attributes, because unlike a checkbox or a button a progress bar has no native behaviour to inherit. The value is clamped and the clamped value is what is announced.",
       "registryDependencies": [
         "@bydiorama/cn",
         "@bydiorama/motion",

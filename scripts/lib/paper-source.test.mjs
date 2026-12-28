@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { stripComments } from "./classes.mjs";
 import { hashSource, isUnedited, lintLock, lintPaperSource, paperSources, publishSource } from "./paper-source.mjs";
 import { paperToken, readTokens } from "./paper-tokens.mjs";
 
@@ -44,8 +45,23 @@ test("a source that follows the rules passes", () => {
   assert.deepEqual(lintPaperSource(CHIP, typeOf), []);
 });
 
+test("a media colour needs no dark twin, because it has one value", () => {
+  assert.deepEqual(lintWith("const COLOR =", "const OVER_MEDIA = { ink: 'var(--ui-text-on-media)', fill: 'var(--ui-bg-media)' };\nconst COLOR ="), []);
+});
+
+test("a typed colour passes where its line says it is data", () => {
+  assert.deepEqual(lintWith("const COLOR =", "const RED = '#FF0000'; // data: where the hue starts\nconst COLOR ="), []);
+  assert.match(lintWith("const COLOR =", "const RED = '#FF0000'; // data:\nconst COLOR =")[0], /use a token/);
+});
+
+test("markup inside a data URL is not a layer", () => {
+  assert.deepEqual(lintWith("const COLOR =", "const PICTURE = 'data:image/svg+xml,' + encodeURIComponent('<svg width=\"9\"><g/></svg>');\nconst COLOR ="), []);
+});
+
 test("each rule fails on the mistake it names", () => {
   const probes = [
+    ["a gradient stopped in pixels", "const COLOR =", "const STOP = 'color-mix(in srgb, var(--ui-bg-media) 72%, transparent) 48px';\nconst COLOR =", /stops in pixels/],
+    ["a radius divided with a slash", "const COLOR =", "const AROUND = 'calc(var(--ui-radius-md) + var(--ui-space-sm) / 2)';\nconst COLOR =", /slash in a radius/],
     ["a class", 'layer-name="Chip" style', 'layer-name="Chip" className="p-sm" style', /no classes/],
     ["a handler", 'layer-name="Chip" style', 'layer-name="Chip" onClick={go} style', /no event handlers/],
     ["a hook", "  return (\n", "  const [open] = useState(false);\n  return (\n", /no hooks/],
@@ -77,6 +93,12 @@ test("each rule fails on the mistake it names", () => {
     const errors = lintWith(from, to);
     assert.ok(errors.some((error) => expected.test(error)), `${what}: ${JSON.stringify(errors)}`);
   }
+});
+
+test("a list slot is read as Paper hands it over, null once it is emptied", () => {
+  const listed = (body) => lintPaperSource(CHIP.replace("icon?: JSX.Element;", "icon?: JSX.Element[];").replace("  return (\n", `  ${body}\n  return (\n`), typeOf);
+  assert.match(listed("const count = icon.length;")[0], /emptied slot as null/);
+  assert.deepEqual(listed("const count = (icon ?? []).length;"), []);
 });
 
 test("a comment may name what the code may not", () => {
@@ -139,6 +161,6 @@ test("Paper can hold every token the sources name", () => {
   const sources = paperSources();
   assert.ok(sources.length >= 4);
   for (const { name, text } of sources) {
-    for (const token of text.match(/--ui-[\w-]+/g)) assert.ok(paperToken(token, tokens), `${name}: ${token}`);
+    for (const token of stripComments(text).match(/--ui-[\w-]+/g)) assert.ok(paperToken(token, tokens), `${name}: ${token}`);
   }
 });

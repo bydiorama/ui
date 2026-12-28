@@ -45,7 +45,7 @@ export interface RangeSliderProps extends OwnedSlot {
    */
   formatValue?: (value: number) => string;
   /**
-   * The readout beside the label. On by default — unlike Slider: a range with
+   * The readout beside the label. On by default, as in Slider: a range with
    * no readout cannot be read without dragging both ends.
    */
   hasValueText?: boolean;

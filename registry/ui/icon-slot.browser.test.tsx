@@ -191,22 +191,18 @@ describe("every icon slot is sized by the component, not by the icon library", (
   }
 
   test("Badge keeps its OWN smaller icon at sm — the rule is per component, not global", () => {
-    // `iconEnd`, not `icon` — Badge has only the trailing slot, because the
-    // sheet draws its mark on the right. Writing `icon` here silently rendered
-    // nothing, which is what JSX does with a prop a component does not declare.
     const c = mount(
       <>
-        <div id="md"><Badge size="md" iconEnd={<Search />}>Badge</Badge></div>
-        <div id="sm"><Badge size="sm" iconEnd={<Search />}>Badge</Badge></div>
+        <div id="md"><Badge size="md" icon={<Search />} iconEnd={<Search />}>Badge</Badge></div>
+        <div id="sm"><Badge size="sm" icon={<Search />} iconEnd={<Search />}>Badge</Badge></div>
       </>,
     );
-    const md = c.querySelector<SVGElement>("#md svg")!;
-    const sm = c.querySelector<SVGElement>("#sm svg")!;
     // Badge was the only component that ever sized its slot, and it sizes it
     // per badge size. Asserted as a DIFFERENCE so a well-meant sweep that made
     // everything 16 would fail here rather than silently flatten the pair.
-    expect(Math.round(md.getBoundingClientRect().width)).toBe(16);
-    expect(Math.round(sm.getBoundingClientRect().width)).toBe(12);
+    const widths = (at: string) => Array.from(c.querySelectorAll(`${at} svg`), (svg) => Math.round(svg.getBoundingClientRect().width));
+    expect(widths("#md")).toEqual([16, 16]);
+    expect(widths("#sm")).toEqual([12, 12]);
   });
 
   test("a caller can still override the slot size — §5 forwarding", () => {

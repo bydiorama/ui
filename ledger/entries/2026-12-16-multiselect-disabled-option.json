@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-multiselect-disabled-option",
+  "date": "2026-12-16",
+  "item": "multiselect",
+  "kind": "fix",
+  "summary": "A disabled Multiselect option no longer lights under the pointer, and its box is drawn disabled, as Checkbox draws it. The highlight now also shows on an option that is already selected, so the keyboard position stays visible there.",
+  "affects": [
+    "slot:multiselect-option-box"
+  ]
+}

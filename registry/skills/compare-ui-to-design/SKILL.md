@@ -38,6 +38,10 @@ Never skip from "read" to "fix".
   `target` should be the element's own box. An export with an OPAQUE margin
   (a frame background around the component) defeats that — give the case an
   explicit `refCrop: [x, y, w, h]`.
+- **Is the control in the reference an instance or a drawing?** In a Paper file
+  with the library's components, a hand-drawn or detached control can be wrong
+  on its own. Check that first: if it differs from the component, the design is
+  what needs fixing, and matching it would break the app.
 - Record each reference's node URL (`CONFIG.links`) so the report links back.
 - **When the tool's asset host is blocked** (Figma's MCP asset URLs return
   403 in cloud sessions), get bytes as text instead of retrying the URL.

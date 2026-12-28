@@ -7,6 +7,16 @@ export const calendarDoc = {
   summary:
     "A month grid for picking one date, with month and year selects in its header. Ours rather than a library's (ADR 0012): the hard parts are the ARIA grid and the keyboard contract, and both are decisions this system has to own. Month and weekday names come from Intl, so a consumer in another locale gets their own without this library shipping a translation table.",
 
+  states: [
+    { state: "rest", draw: "--ui-bg-elevated, ink --ui-text-muted at weight medium. The months and years are painted the same way" },
+    { state: "hover", draw: "--ui-bg-hover, ink --ui-text-primary. A selected day keeps its own fill" },
+    { state: "selected", draw: "--ui-bg-accent-subtle, ink --ui-text-primary at weight bold" },
+    { state: "today", draw: "a 1px outline in --ui-border-control, over any of the fills. The focus ring takes its place" },
+    { state: "focus", draw: "the day has the --ui-focus-ring" },
+    { state: "disabled", draw: "--ui-bg-sunken, ink --ui-text-disabled, and hover adds nothing" },
+    { state: "open", draw: "the month or year trigger's ink is --ui-text-link and its chevron points up" },
+  ],
+
   anatomy: [
     { part: "root", slot: "calendar", notes: "The card: w-80, p-lg, radius-lg, bg-surface with shadow-sm. Sets --ui-calendar-view-height (292px), the height all three panels share." },
     { part: "header", slot: "calendar-header", notes: "Previous button, the two selects, next button. mb-lg." },

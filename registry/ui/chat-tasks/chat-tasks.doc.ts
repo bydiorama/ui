@@ -29,6 +29,19 @@ export const chatTasksDoc = {
     { part: "footer", slot: "chat-tasks-footer", notes: "Proposed only: px-sm pt-sm pb-xs, gap-sm. Button primary·md (runLabel), Button secondary·md (changeLabel, optional), and a muted caption pushed to the trailing edge (footnote, optional)." },
   ],
 
+  states: [
+    { state: "proposed", draw: "always open, no chevron: numbered tasks in --ui-text-secondary, then the run button. Hover on a task that can go: --ui-bg-hover fill and its cross" },
+    { state: "folded", draw: "running: the held Working matrix and the current task as the title. Complete: CheckCircle in --ui-intent-success-fg. Stopped: MinusCircle in --ui-text-muted" },
+    { state: "done", draw: "16px check in --ui-intent-success-fg, label in --ui-text-muted" },
+    { state: "current", draw: "the held Working matrix, label in --ui-text-primary" },
+    { state: "pending", draw: "an empty 16px ring, 1.5px --ui-border-default, label in --ui-text-secondary" },
+    { state: "needs you", draw: "the ring in --ui-intent-warning-fg, label-md in --ui-text-primary, a warning Badge" },
+    { state: "failed", draw: "16px cross and the reason in --ui-intent-danger-fg, on one line, with a ghost sm Button" },
+    { state: "skipped", draw: "MinusCircle, label and note in --ui-text-muted" },
+    { state: "hover", draw: "the header: --ui-bg-hover fill" },
+    { state: "focus", draw: "the header: a 2px --ui-border-focus ring 2px out" },
+  ],
+
   composition: `
 ChatTasks  status="proposed"                    label! count! tasks! [{ id, label }]
    runLabel! onRunAction!                       — the footer's one filled action

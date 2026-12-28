@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-media-toggle-bare-symbols",
+  "date": "2026-12-16",
+  "item": "media-toggle",
+  "kind": "visual",
+  "summary": "MediaToggle draws a bare Pause and Play, solid, with no ring inside its disc (#67). The circled glyphs made it a circle in a circle. Size, colours and behaviour are unchanged.",
+  "affects": [
+    "slot:icon-swap-glyph"
+  ]
+}

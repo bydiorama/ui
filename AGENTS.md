@@ -103,6 +103,8 @@ Invoke it before starting; the steps below are the summary, not the manual.
    (`registry/skills/design-component/SKILL.md`). A Paper or Figma sheet may
    illustrate the contract; it never defines it.
 2. Create `registry/ui/<name>/` with the component, its `*.doc.ts`, and stories.
+   A component a static drawing can show also gets `<name>.paper.tsx`, its
+   version for Paper. From then on a visual change touches both files (ADR 0034).
 3. Register it in `ui.manifest.json`, then `pnpm registry:build`.
 4. Story must include the **brand-theme case**: rendered under theme zero *and*
    under a stress brand theme. A component that only looks right in Diorama's

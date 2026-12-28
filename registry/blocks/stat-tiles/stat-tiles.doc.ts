@@ -18,6 +18,15 @@ export const statTilesDoc = {
     { part: "empty", slot: "stat-empty", notes: "value: null. The figure becomes a muted em dash and the change line becomes `emptyText` (\"No reading yet\"). Never a zero." },
   ],
 
+  states: [
+    { state: "rest", draw: "no fill; 1px --ui-border-subtle lines between tiles and rows. Label in footnote --ui-text-muted, value in --ui-text-primary, comparison in footnote --ui-text-muted" },
+    { state: "good", draw: "the arrow and the change in --ui-intent-success-fg; which way is good comes from polarity" },
+    { state: "bad", draw: "the arrow and the change in --ui-intent-danger-fg" },
+    { state: "flat", draw: "a Minus, no figure, the flat label and the comparison in --ui-text-muted" },
+    { state: "loading", draw: "Skeletons in the places of the value and the delta; the label stays" },
+    { state: "no reading", draw: "an em dash in place of the value and the empty text under it, both in --ui-text-muted; no delta or trend" },
+  ],
+
   composition: `
 StatTiles                     <dl> · two to four tiles
 └─ StatTiles.Tile             label · value · delta? · trend? · isLoading?

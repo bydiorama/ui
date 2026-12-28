@@ -9,7 +9,15 @@ export const mediaToggleDoc = {
 
   anatomy: [
     { part: "root", slot: "media-toggle", notes: "A <button>. The chrome-control recipe made round: --ui-bg-media fill, --ui-text-on-media glyph, no edge. Hover and press lift to --ui-bg-media-floor. data-state is playing | paused." },
-    { part: "glyph", slot: null, notes: "griddy PauseCircle while playing, PlayCircle while paused, 16px at both sizes — the glyph shows the ACTION. Not the bare Pause: it hard-codes fill=\"black\" in griddy-icons 0.2 and cannot take the ink." },
+    { part: "glyph", slot: null, notes: "griddy's solid Pause while playing and solid Play while paused, 16px at both sizes — the glyph shows the ACTION. The bare symbol: the disc is the only circle. Solid, because an outlined Pause is four thin lines at 16px. Pause hard-codes fill=\"black\" in griddy-icons 0.2, so its path takes the ink from CSS." },
+  ],
+
+  states: [
+    { state: "playing", draw: "--ui-bg-media disc at --ui-radius-full, 32px (md) or 44px (lg), with the solid Pause in --ui-text-on-media" },
+    { state: "paused", draw: "the same disc with the solid Play" },
+    { state: "hover", draw: "the disc lifts to --ui-bg-media-floor; pressed holds it" },
+    { state: "focus", draw: "the 2px focus ring (--ui-focus-ring) around the disc" },
+    { state: "disabled", draw: "--ui-bg-sunken disc, glyph in --ui-text-disabled" },
   ],
 
   composition: `

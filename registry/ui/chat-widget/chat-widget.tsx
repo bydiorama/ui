@@ -290,7 +290,14 @@ const ChatWidgetRail = forwardRef<HTMLUListElement, ChatWidgetRailProps>(functio
       ref={ref}
       data-slot="chat-widget-rail"
       aria-label={label}
-      className={cn("flex min-w-0 items-center gap-xs overflow-x-auto", className)}
+      className={cn(
+        "flex min-w-0 items-center gap-xs overflow-x-auto",
+        // A scroller clips, and a frame's focus ring is drawn outside it. The
+        // inset gives the ring room and the equal negative margin takes it
+        // back, so the frames stay where they were. Calendar's lists do the same.
+        "-m-xs scroll-px-xs p-xs",
+        className,
+      )}
       {...rest}
     >
       {children}

@@ -205,9 +205,11 @@ export function DatePicker({
               CONTROL,
               "border-hairline bg-field border-edge-subtle text-body-md font-body text-ink-primary",
               "transition-[border-color,box-shadow]", motionMicro,
-              "enabled:hover:border-edge-default enabled:cursor-pointer",
+              "enabled:cursor-pointer",
               "[&_svg]:size-4 [&_svg]:shrink-0",
-              invalid && "border-danger",
+              // One or the other: a hover edge outranks a plain one, so an
+              // invalid field would lose its red under the pointer.
+              invalid ? "border-danger" : "enabled:hover:border-edge-default",
               "focus-visible:border-edge-focus focus-visible:shadow-(--ui-focus-ring) focus-visible:forced-colors:outline focus-visible:forced-colors:outline-focus focus-visible:outline-none",
               "disabled:cursor-not-allowed disabled:bg-field-disabled disabled:text-ink-disabled",
             ),
@@ -218,7 +220,7 @@ export function DatePicker({
                 is only what the box shows while empty. */}
             {display ?? <span className="text-ink-placeholder">{placeholder}</span>}
           </span>
-          <span data-slot="date-picker-icon" className="shrink-0 text-ink-muted">
+          <span data-slot="date-picker-icon" className="flex shrink-0 text-ink-muted">
             <IconSwap icons={OPEN_GLYPHS} show={open ? "open" : "closed"} />
           </span>
         </BasePopover.Trigger>

@@ -7,6 +7,14 @@ export const cardSortingDoc = {
   summary:
     "A reorderable list of cards, with a grip on each row. Reordering works three ways and all three are first-class: a pointer drag, a keyboard lift-and-move, and a no-drag pointer path of click-to-lift then click-to-place. Built here rather than on a drag library (ADR 0012) — the accessible half of this pattern is the half a drag library does not solve, and it is most of the work.",
 
+  states: [
+    { state: "rest", draw: "the row is --ui-bg-elevated with no edge; its grip is --ui-text-muted on nothing" },
+    { state: "hover", draw: "the grip alone: --ui-bg-hover behind it" },
+    { state: "focus", draw: "the grip alone: a 2px outline in --ui-border-focus, 2px out" },
+    { state: "lifted", draw: "a 1px outline in --ui-border-focus around the row, for the arrow keys and the click path" },
+    { state: "dragging", draw: "the lifted outline, and --ui-shadow-md" },
+  ],
+
   anatomy: [
     { part: "root", slot: "card-sorting", notes: "A <ul>, named by its label. gap-sm between rows." },
     { part: "item", slot: "card-sorting-item", notes: "An <li> card: radius-lg, bg-elevated, pl-xs pr-lg py-lg. Carries data-lifted and data-dragging." },

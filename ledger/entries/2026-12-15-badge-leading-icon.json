@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-15-badge-leading-icon",
+  "date": "2026-12-15",
+  "item": "badge",
+  "kind": "addition",
+  "summary": "Badge takes an `icon` before its label, as the sheet's two trend badges draw it. The slot is named as Button's is and sized as `iconEnd` is: 16px at md, 12px at sm, 4px from the label. It is decoration; a control still goes in `iconEnd`.",
+  "affects": [
+    "component:badge",
+    "prop:icon"
+  ],
+  "provenance": {
+    "design": "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/4-0/GPU-0"
+  }
+}

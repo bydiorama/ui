@@ -89,6 +89,73 @@ export const DATA_CAT_HUES_DARK = [
 ] as const;
 
 /**
+ * The sequential ramp's OKLCH lightness, step 1 → 7 (ADR 0008, amendment
+ * 2026-12-18). Read off the approved Heatmap sheet: about 0.1 apart, opening
+ * a little towards the far end where the eye separates dark steps less well.
+ * Light runs DOWN from the page, dark runs UP from it, so step 7 is always
+ * the furthest from the ground and "more" reads the same way in both.
+ *
+ * Light step 5 sits at 0.61, not 0.60. Between about 0.57 and 0.61 neither a
+ * near-black nor a near-white ink clears 4.5:1 — the sheet's first #51899E
+ * measured 4.43 and 3.50 — so a label there has no ink. `dataInk` below still
+ * guarantees one for any brand; the ladder just keeps theme zero's own inks.
+ */
+export const DATA_SEQ_L = {
+  light: [0.94, 0.87, 0.79, 0.7, 0.61, 0.49, 0.37],
+  dark: [0.34, 0.44, 0.54, 0.64, 0.74, 0.84, 0.93],
+} as const;
+
+/**
+ * Each step's chroma as a share of the accent's. The middle of the ramp
+ * carries the accent's own chroma and the ends less, as the sheet draws it:
+ * a pale step at full chroma reads as a second accent, and a dark one goes
+ * muddy. Capped, so a saturated brand gets a ramp, not a neon strip.
+ */
+const DATA_SEQ_CHROMA = {
+  light: [0.54, 0.84, 0.95, 1, 0.95, 0.83, 0.65],
+  dark: [0.65, 0.84, 0.95, 1, 0.95, 0.83, 0.65],
+} as const;
+const DATA_SEQ_CHROMA_MAX = 0.14;
+
+/**
+ * The diverging arms: two CURATED hues, never the brand's (ADR 0006(a) — a
+ * brand whose accent is orange would otherwise lose one side). Orange for
+ * below the reference, blue for above, on the tone-matched ramps so step k
+ * on one arm is as light as step k on the other. Light walks 80 → 60 → 40
+ * away from the page; dark walks 40 → 60 → 80, the same distance the other
+ * way. The midpoint is a neutral step derived from the surface.
+ */
+const DATA_DIV_ARMS = {
+  light: { neg: [ORANGE[80], ORANGE[60], ORANGE[40]], pos: [BLUE[80], BLUE[60], BLUE[40]] },
+  dark: { neg: [ORANGE[40], ORANGE[60], ORANGE[80]], pos: [BLUE[40], BLUE[60], BLUE[80]] },
+} as const;
+
+/** The sequential ramp from the accent's hue: fixed lightness, scaled chroma. */
+export function dataSeqRamp(accent: string, dark: boolean): string[] {
+  const base = toOklch(accent) ?? { L: 0.5, C: 0, h: 0, a: 1 };
+  const scheme = dark ? "dark" : "light";
+  const C = Math.min(base.C, DATA_SEQ_CHROMA_MAX);
+  return DATA_SEQ_L[scheme].map((L, i) =>
+    formatColor(oklchToRgb({ L, C: C * DATA_SEQ_CHROMA[scheme][i]!, h: base.h, a: 1 })),
+  );
+}
+
+/**
+ * The ink for a value printed on a data step: whichever of the page's two
+ * inks clears AA there, the stronger first. Neither does on a step in the
+ * dead band around L 0.59 for a brand whose inks are soft (a grey body ink,
+ * an off-white inverse), so the fallback is pure black or white, one of which
+ * clears 4.58:1 on any colour. The audit then has nothing to move: nudging an
+ * ink with `legibleOn` steers by the ground's lightness, and on a mid ground
+ * that steers a light ink darker, which can never pass.
+ */
+export function dataInk(step: string, inks: readonly [string, string]): string {
+  const [first, second] = [...inks].sort((a, b) => contrastRatio(b, step) - contrastRatio(a, step));
+  for (const ink of [first!, second!]) if (contrastRatio(ink, step) >= AA_TEXT) return ink;
+  return readableInkOn(step, ["#000000", "#ffffff"]);
+}
+
+/**
  * How opaque the media SCRIM is at full strength — the alpha `--ui-bg-media`
  * is painted at when it veils a picture rather than sitting behind one.
  *
@@ -686,6 +753,21 @@ function derive(seed: ThemeSeed, colors: SeedColors): ResolvedTheme {
   // brand whose greys are warm (seed.ts).
   const steps = surfaceSteps(colors.surface, seed.neutrals === "ink" ? colors.textPrimary : colors.bg);
 
+  // The Heatmap's magnitude ramps (ADR 0008, amendment 2026-12-18), and the
+  // ink a value printed on each step takes. The midpoint is a neutral step
+  // from the surface 40% of the way to the nearer first arm step, so it is
+  // always nearer the page than either arm and still visibly a cell —
+  // neutral-90 in light and the sunken step in dark, for theme zero.
+  const seqRamp = dataSeqRamp(accent, dark);
+  const arms = DATA_DIV_ARMS[dark ? "dark" : "light"];
+  const surfaceL = toOklch(colors.surface)?.L ?? 1;
+  const nearerArm = [arms.neg[0], arms.pos[0]].sort(
+    (a, b) => Math.abs((toOklch(a)?.L ?? 0) - surfaceL) - Math.abs((toOklch(b)?.L ?? 0) - surfaceL),
+  )[0]!;
+  const divRamp = [arms.neg[2], arms.neg[1], arms.neg[0], steps.toward(nearerArm, 0.4), arms.pos[0], arms.pos[1], arms.pos[2]] as const;
+  const cellInks = [colors.textPrimary, readableInkOn(colors.textPrimary, INKS)] as const;
+  const onStep = (step: string) => dataInk(step, cellInks);
+
   /**
    * The raised surface, and the two ways the obvious one-liner was wrong.
    *
@@ -1204,6 +1286,37 @@ function derive(seed: ThemeSeed, colors: SeedColors): ResolvedTheme {
     "--ui-data-cat-8-fg": legibleOn(catHues[7], colors.bg),
     "--ui-data-cat-8-bg": withAlpha(catHues[7], 0.14),
     "--ui-data-cat-8-solid": legibleOn(catHues[7], colors.bg, 3),
+
+    // Magnitude ramps (ADR 0008, amendment 2026-12-18): fill, then the ink a
+    // value printed on it takes. Step 1 is the least and nearest the page.
+    "--ui-data-seq-1": seqRamp[0]!,
+    "--ui-data-seq-2": seqRamp[1]!,
+    "--ui-data-seq-3": seqRamp[2]!,
+    "--ui-data-seq-4": seqRamp[3]!,
+    "--ui-data-seq-5": seqRamp[4]!,
+    "--ui-data-seq-6": seqRamp[5]!,
+    "--ui-data-seq-7": seqRamp[6]!,
+    "--ui-data-div-neg-3": divRamp[0],
+    "--ui-data-div-neg-2": divRamp[1],
+    "--ui-data-div-neg-1": divRamp[2],
+    "--ui-data-div-mid": divRamp[3],
+    "--ui-data-div-pos-1": divRamp[4],
+    "--ui-data-div-pos-2": divRamp[5],
+    "--ui-data-div-pos-3": divRamp[6],
+    "--ui-text-on-data-seq-1": onStep(seqRamp[0]!),
+    "--ui-text-on-data-seq-2": onStep(seqRamp[1]!),
+    "--ui-text-on-data-seq-3": onStep(seqRamp[2]!),
+    "--ui-text-on-data-seq-4": onStep(seqRamp[3]!),
+    "--ui-text-on-data-seq-5": onStep(seqRamp[4]!),
+    "--ui-text-on-data-seq-6": onStep(seqRamp[5]!),
+    "--ui-text-on-data-seq-7": onStep(seqRamp[6]!),
+    "--ui-text-on-data-div-neg-3": onStep(divRamp[0]),
+    "--ui-text-on-data-div-neg-2": onStep(divRamp[1]),
+    "--ui-text-on-data-div-neg-1": onStep(divRamp[2]),
+    "--ui-text-on-data-div-mid": onStep(divRamp[3]),
+    "--ui-text-on-data-div-pos-1": onStep(divRamp[4]),
+    "--ui-text-on-data-div-pos-2": onStep(divRamp[5]),
+    "--ui-text-on-data-div-pos-3": onStep(divRamp[6]),
 
     // Shape
     "--ui-control-radius-sm": px(shape.controlShape === "full" ? radius.pill : radius.sm),

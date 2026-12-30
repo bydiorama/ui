@@ -314,6 +314,48 @@ export const BRANDABLE_TOKENS = [
   "--ui-data-cat-8-bg",
   "--ui-data-cat-8-solid",
 
+  // MAGNITUDE ramps for a Heatmap (ADR 0008, amendment 2026-12-18). A cell's
+  // fill IS its value, so these are ordered rather than categorical: step 1
+  // is the least and sits nearest the page, step 7 the most and furthest from
+  // it, in both schemes (darker in light, brighter in dark). The sequential
+  // ramp carries the brand's accent hue — ordered data may, categorical data
+  // may not (ADR 0006(a)). The diverging ramp is two curated hues either side
+  // of a neutral midpoint, for values above and below a reference.
+  "--ui-data-seq-1",
+  "--ui-data-seq-2",
+  "--ui-data-seq-3",
+  "--ui-data-seq-4",
+  "--ui-data-seq-5",
+  "--ui-data-seq-6",
+  "--ui-data-seq-7",
+  "--ui-data-div-neg-3",
+  "--ui-data-div-neg-2",
+  "--ui-data-div-neg-1",
+  "--ui-data-div-mid",
+  "--ui-data-div-pos-1",
+  "--ui-data-div-pos-2",
+  "--ui-data-div-pos-3",
+  // The ink a value printed IN a cell takes, one per step. Not text-primary
+  // and text-inverse declared against the steps: the audit moves the INK of a
+  // failing pair, and a pair on a mid step would have darkened every brand's
+  // body text to pay for one cell. Each resolves to one of those two inks —
+  // the one that clears AA on its step — so the switch is a table the token
+  // layer holds, never a contrast function the component runs.
+  "--ui-text-on-data-seq-1",
+  "--ui-text-on-data-seq-2",
+  "--ui-text-on-data-seq-3",
+  "--ui-text-on-data-seq-4",
+  "--ui-text-on-data-seq-5",
+  "--ui-text-on-data-seq-6",
+  "--ui-text-on-data-seq-7",
+  "--ui-text-on-data-div-neg-3",
+  "--ui-text-on-data-div-neg-2",
+  "--ui-text-on-data-div-neg-1",
+  "--ui-text-on-data-div-mid",
+  "--ui-text-on-data-div-pos-1",
+  "--ui-text-on-data-div-pos-2",
+  "--ui-text-on-data-div-pos-3",
+
   // Default control shape, separate from the radius scale for surfaces.
   "--ui-control-radius-sm",
   "--ui-control-radius-md",
@@ -700,6 +742,23 @@ export const CONTRAST_PAIRS: ReadonlyArray<readonly [BrandableToken, BrandableTo
   // token described the ground.
   ["--ui-text-on-media", "--ui-bg-media-floor"],
   ["--ui-text-on-media-muted", "--ui-bg-media-floor"],
+  // A Heatmap's cell labels: a value printed on every step of both ramps
+  // (ADR 0008, amendment 2026-12-18). Fourteen grounds, fourteen inks, each
+  // its own token so the audit can only ever move a cell's ink.
+  ["--ui-text-on-data-seq-1", "--ui-data-seq-1"],
+  ["--ui-text-on-data-seq-2", "--ui-data-seq-2"],
+  ["--ui-text-on-data-seq-3", "--ui-data-seq-3"],
+  ["--ui-text-on-data-seq-4", "--ui-data-seq-4"],
+  ["--ui-text-on-data-seq-5", "--ui-data-seq-5"],
+  ["--ui-text-on-data-seq-6", "--ui-data-seq-6"],
+  ["--ui-text-on-data-seq-7", "--ui-data-seq-7"],
+  ["--ui-text-on-data-div-neg-3", "--ui-data-div-neg-3"],
+  ["--ui-text-on-data-div-neg-2", "--ui-data-div-neg-2"],
+  ["--ui-text-on-data-div-neg-1", "--ui-data-div-neg-1"],
+  ["--ui-text-on-data-div-mid", "--ui-data-div-mid"],
+  ["--ui-text-on-data-div-pos-1", "--ui-data-div-pos-1"],
+  ["--ui-text-on-data-div-pos-2", "--ui-data-div-pos-2"],
+  ["--ui-text-on-data-div-pos-3", "--ui-data-div-pos-3"],
 ] as const;
 
 /**

@@ -67,6 +67,13 @@
 .motif-stat-tiles .motif-tone-success, .motif-table .motif-tone-success { color: var(--ui-intent-success-fg); }
 .motif-stat-tiles .motif-tone-warning, .motif-table .motif-tone-warning { color: var(--ui-intent-warning-fg); }
 
+.motif-heatmap-1 { fill: var(--ui-data-seq-1); }
+.motif-heatmap-2 { fill: var(--ui-data-seq-2); }
+.motif-heatmap-3 { fill: var(--ui-data-seq-3); }
+.motif-heatmap-4 { fill: var(--ui-data-seq-4); }
+.motif-heatmap-5 { fill: var(--ui-data-seq-5); }
+.motif-heatmap-6 { fill: var(--ui-data-seq-6); }
+.motif-heatmap-7 { fill: var(--ui-data-seq-7); }
 .motif-status-matrix-ok { fill: var(--ui-intent-success-fg); }
 .motif-status-matrix-warn { fill: var(--ui-intent-warning-fg); }
 .motif-status-matrix-fail { fill: var(--ui-intent-danger-fg); }

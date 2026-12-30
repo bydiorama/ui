@@ -1819,6 +1819,120 @@
       "role": "a disabled chrome control"
     }
   ],
+  "Heatmap": [
+    {
+      "fg": "--ui-text-on-data-seq-1",
+      "bg": "--ui-data-seq-1",
+      "floor": "text",
+      "light": 14.49,
+      "dark": 10.86,
+      "role": "a cell label on sequential step 1 (each of the seven steps is pinned in the contract)"
+    },
+    {
+      "fg": "--ui-text-on-data-seq-4",
+      "bg": "--ui-data-seq-4",
+      "floor": "text",
+      "light": 6.54,
+      "dark": 5.23,
+      "role": "a cell label on sequential step 4"
+    },
+    {
+      "fg": "--ui-text-on-data-seq-5",
+      "bg": "--ui-data-seq-5",
+      "floor": "text",
+      "light": 4.55,
+      "dark": 7.56,
+      "role": "a cell label on sequential step 5 — the step nearest the dead zone in light"
+    },
+    {
+      "fg": "--ui-text-on-data-seq-7",
+      "bg": "--ui-data-seq-7",
+      "floor": "text",
+      "light": 9.31,
+      "dark": 14.1,
+      "role": "a cell label on sequential step 7"
+    },
+    {
+      "fg": "--ui-text-on-data-div-neg-3",
+      "bg": "--ui-data-div-neg-3",
+      "floor": "text",
+      "light": 5.48,
+      "dark": 10.02,
+      "role": "a cell label on the diverging negative end"
+    },
+    {
+      "fg": "--ui-text-on-data-div-mid",
+      "bg": "--ui-data-div-mid",
+      "floor": "text",
+      "light": 14.11,
+      "dark": 11.42,
+      "role": "a cell label on the diverging midpoint"
+    },
+    {
+      "fg": "--ui-text-on-data-div-pos-3",
+      "bg": "--ui-data-div-pos-3",
+      "floor": "text",
+      "light": 5.39,
+      "dark": 11.35,
+      "role": "a cell label on the diverging positive end"
+    },
+    {
+      "fg": "--ui-data-seq-1",
+      "bg": "--ui-bg-surface",
+      "floor": "decorative",
+      "light": 1.16,
+      "dark": 1.48,
+      "role": "a cell's fill on the surface"
+    },
+    {
+      "fg": "--ui-border-subtle",
+      "bg": "--ui-bg-surface",
+      "floor": "decorative",
+      "light": 1.43,
+      "dark": 1.25,
+      "role": "a missing value's outline"
+    },
+    {
+      "fg": "--ui-border-focus",
+      "bg": "--ui-bg-surface",
+      "floor": "non-text",
+      "light": 5.81,
+      "dark": 11.33,
+      "role": "the inset focus ring, which borders the surface on both sides, and the plot's outline"
+    },
+    {
+      "fg": "--ui-text-primary",
+      "bg": "--ui-bg-surface",
+      "floor": "text",
+      "light": 16.76,
+      "dark": 16.05,
+      "role": "title, legend title"
+    },
+    {
+      "fg": "--ui-text-muted",
+      "bg": "--ui-bg-surface",
+      "floor": "text",
+      "light": 5.78,
+      "dark": 6.56,
+      "role": "description, row names, column names, legend ends, empty message"
+    },
+    {
+      "fg": "--ui-text-primary",
+      "bg": "--ui-bg-elevated",
+      "floor": "text",
+      "light": 15.53,
+      "dark": 13.9,
+      "role": "tooltip value"
+    },
+    {
+      "fg": "--ui-text-muted",
+      "bg": "--ui-bg-elevated",
+      "floor": "text",
+      "light": 5.36,
+      "dark": 5.68,
+      "role": "tooltip row and column"
+    }
+  ],
   "IconSwap": [],
   "ImageEdit": [
     {

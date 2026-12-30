@@ -64,9 +64,14 @@ that role. The aliases: data `grid`/`axis`/`label`/`highlight` → border-subtle
 border-default, text-muted, bg-hover (ADR 0023 §5); `graph-edge`/`-edge-active`/
 `-node-ring`/`-canvas` → border-control, text-primary, border-strong, bg-base;
 `tool-active-bg`/`-ink` → bg-emphasis, text-on-emphasis; `canvas-selection` →
-border-focus; `border-width` → stroke-default. Kept, and described as proposed
-in Paper: `--ui-data-seq-1…7` and `--ui-data-div-*`, the Heatmap ramps in
-`docs/charts-and-graphs-plan.md`, which no contract role can stand in for.
+border-focus; `border-width` → stroke-default. Kept: `--ui-data-seq-1…7` and
+`--ui-data-div-*`, the Heatmap ramps, which no contract role could stand in
+for. They were proposed in Paper first and joined the contract on 2026-12-18
+(ADR 0008 amendment), each step with the ink a label takes on it
+(`--ui-text-on-data-*`). The library file now holds all 28 with their
+`--ui-dark-*` values, written from `scripts/paper-tokens.mjs`; the Heatmap
+sheet's dark specimens and the Palette sheet's dark ramps are bound to those
+tokens instead of typed hex.
 
 The Table sheet got the body clip the code has (radius 11 = radius-lg − padding
 − border) in all eight tables, replacing 12px corners on the first and last rows,

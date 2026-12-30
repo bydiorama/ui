@@ -1063,6 +1063,34 @@
       "docs": "registry/ui/chart/chart.doc.ts"
     },
     {
+      "name": "heatmap",
+      "type": "ui",
+      "description": "A grid of cells, rows by columns, whose fill shows a value on the sequential magnitude ramp (the theme's accent at seven fixed lightness steps) or the diverging ramp around a midpoint that means something. Chart's frame: title, person-written takeaway, a legend, and a view-as-table toggle backed by Table. The grid is one tab stop: arrow keys walk the cells, each move is announced politely, and a tooltip follows the pointer and the keyboard. Optional cell labels print in the ink the contract pairs with each step, so they clear AA in every theme.",
+      "files": [
+        {
+          "path": "registry/ui/heatmap/heatmap.tsx",
+          "target": "ui/heatmap.tsx"
+        },
+        {
+          "path": "registry/ui/heatmap/heatmap.doc.ts",
+          "target": "ui/heatmap.doc.ts"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react@1.7.0",
+        "griddy-icons@^0.2.0"
+      ],
+      "registryDependencies": [
+        "cn",
+        "button",
+        "table",
+        "data-slot"
+      ],
+      "status": "experimental",
+      "category": "Data",
+      "docs": "registry/ui/heatmap/heatmap.doc.ts"
+    },
+    {
       "name": "graph",
       "type": "lib",
       "description": "The graph maths layer (ADR 0023): the neutral GraphNode and GraphEdge shape Diagram and Network take, and pure, deterministic functions over it — a layered (Sugiyama-style) layout, a tidy tree, a radial tree, a seeded and incremental force layout with pinned nodes, adjacency, hop distances and breadth-first shortest paths, edge geometry that lands the arrow tip on a node's frame (box) or 26px from its centre (circle), and the pan-and-zoom maths: fit, zoom about a point, the least pan that keeps a box in view, and nearest-node-in-a-direction for arrow keys. Our own code, no dependencies: dagre, d3-hierarchy and d3-force were the plan's candidates and stay behind check:boundaries should a consumer need what these do not do.",

@@ -66,8 +66,29 @@ export const COLOUR_ROLES: readonly ColourRole[] = [
     ],
   },
   {
+    // Before "Data", which would otherwise swallow them. A magnitude is read
+    // as "more", so its steps are one hue in order; a categorical slot used
+    // to shade one reads as a different thing, not a bigger one.
+    name: "Sequential data",
+    tokens: ["--ui-data-seq-*", "--ui-text-on-data-seq-*"],
+    match: /^--ui-(?:data-seq-[1-7]|text-on-data-seq-[1-7])$/,
+    use: "A Heatmap cell's fill for an amount: step 1 the least and nearest the page, step 7 the most, in the accent's hue; a value printed in a cell takes its step's --ui-text-on-data-seq-* ink",
+    notFor: "categories or series (those are --ui-data-cat-*), values above and below a reference (diverging), status, or decoration",
+    pairs: [1, 2, 3, 4, 5, 6, 7].map((i) => [`--ui-data-seq-${i}`, `--ui-text-on-data-seq-${i}`] as [BrandableToken, BrandableToken]),
+  },
+  {
+    name: "Diverging data",
+    tokens: ["--ui-data-div-*", "--ui-text-on-data-div-*"],
+    match: /^--ui-(?:data-div-(?:neg-[1-3]|mid|pos-[1-3])|text-on-data-div-(?:neg-[1-3]|mid|pos-[1-3]))$/,
+    use: "A Heatmap cell's fill for a value above or below a reference (a change, a deviation from target): -mid at the reference, -neg-1 to -3 below it in orange, -pos-1 to -3 above it in blue, 3 the furthest; a value printed in a cell takes its step's --ui-text-on-data-div-* ink",
+    notFor: "an amount with no reference (sequential), good and bad (status), categories, or decoration",
+    pairs: (["neg-3", "neg-2", "neg-1", "mid", "pos-1", "pos-2", "pos-3"] as const).map(
+      (k) => [`--ui-data-div-${k}`, `--ui-text-on-data-div-${k}`] as [BrandableToken, BrandableToken],
+    ),
+  },
+  {
     name: "Data",
-    tokens: ["--ui-data-*"],
+    tokens: ["--ui-data-cat-*", "--ui-data-informational-*", "--ui-data-commercial-*", "--ui-data-transactional-*", "--ui-data-navigational-*"],
     match: /^--ui-data-[a-z0-9-]+$/,
     use: "Charts and data series only: -solid for marks, -bg with -fg for a series label",
     notFor: "buttons, borders, chips, row edges or decoration",

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-21-chart-keyboard-focus-follows-clicks-and",
+  "date": "2026-12-21",
+  "item": "chart",
+  "kind": "a11y",
+  "summary": "Chart's keyboard position follows a click, and its focus is always visible. A click with onSelect now moves the keyboard to the clicked point, so Enter selects that point and the arrows go on from it; before, Enter selected the last point the keyboard was on, or the first. An arrow key, Home, End or Enter after Escape or after a mouse click now shows the ring and tooltip on the point it reaches, and announces it; before, the keyboard moved with nothing drawn (SC 2.4.7). While no mark is ringed (after Escape, or on a missing value) the plot wears the usual focus outline. WHAT CHANGES FOR USERS: (1) Enter or Space right after Escape selects nothing, where it used to select the first point. (2) After a click, the first arrow key or Enter hands the tooltip to the keyboard: it stays on the keyboard's point, not the pointer's, until Escape or until focus leaves the plot. Another click moves it. That was already so after tabbing in. (3) A click while a ring is showing moves the ring and announces the new point. (4) The keyboard's point stays on its row when the data changes, found again by its x value, so Enter after a click that narrows or reorders the data still selects the clicked row. If no row has that x now, or the row moved and several share it, the point is dropped and Enter selects nothing. When rows share an x and the data changes, a point can still end on another of them. (5) A chart that was loading, empty or behind its table comes back with no ring and no tooltip, and follows the pointer again; before, in Chromium, it could come back ringed with focus elsewhere and ignore the pointer. The tooltip no longer shows over the loading placeholder. (6) A click with no position (element.click()) selects the ringed point, or nothing; before, it selected whichever point lay nearest the window's corner. (7) A click on empty ground in the plot no longer leaves Enter selecting a point from an earlier visit. No prop, slot or token changes: consumers with a copied chart.tsx take the new file.",
+  "affects": [
+    "component:chart",
+    "prop:onSelect",
+    "slot:chart-plot",
+    "slot:chart-focus-ring",
+    "slot:chart-tooltip",
+    "slot:chart-announcer",
+    "item:chart-card"
+  ]
+}

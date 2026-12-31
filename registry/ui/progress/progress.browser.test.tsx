@@ -132,3 +132,56 @@ describe("Progress paints the designed bar", () => {
     expect(c.querySelector('[data-slot="progress-value"]')?.textContent).toBe("62%");
   });
 });
+
+describe("Progress segmented draws one segment per step", () => {
+  const steps = (track: HTMLElement) => Array.from(track.children) as HTMLElement[];
+
+  test("max is the number of segments, and value the number filled", () => {
+    const { track } = mount(<Progress label="Steps" value={4} max={6} variant="segmented" />);
+    expect(steps(track).map((step) => step.dataset.slot)).toEqual(["fill", "fill", "fill", "fill", "segment", "segment"]);
+    const fills = steps(track).map((step) => getComputedStyle(step).backgroundColor);
+    expect(new Set(fills.slice(0, 4))).toEqual(new Set([tokenColor("--ui-bg-accent-legible")]));
+    expect(new Set(fills.slice(4))).toEqual(new Set([tokenColor("--ui-bg-sunken")]));
+    // The gaps show the page: a painted track behind them would close them up.
+    expect(getComputedStyle(track).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  });
+
+  test.each([["md", 16], ["sm", 8], ["xs", 6]] as const)("size %s: equal %ipx-high segments, 2px apart, across the full width", (size, height) => {
+    const { track } = mount(<Progress label="Steps" value={4} max={6} variant="segmented" size={size} />);
+    const outer = track.getBoundingClientRect();
+    const boxes = steps(track).map((step) => step.getBoundingClientRect());
+    expect(outer.width).toBe(400);
+    expect(boxes[0]!.left).toBeCloseTo(outer.left, 1);
+    expect(boxes.at(-1)!.right).toBeCloseTo(outer.right, 1);
+    for (const [i, box] of boxes.entries()) {
+      expect(box.height).toBe(height);
+      expect(box.width).toBeCloseTo((400 - 5 * 2) / 6, 1);
+      if (i > 0) expect(box.left - boxes[i - 1]!.right).toBeCloseTo(2, 1);
+    }
+  });
+
+  test("says the steps, not a percentage, in print and to a screen reader", () => {
+    const { track, container: c } = mount(<Progress label="Steps" value={4} max={6} variant="segmented" hasValueText />);
+    expect(c.querySelector('[data-slot="progress-value"]')?.textContent).toBe("4/6");
+    expect(track.getAttribute("aria-valuetext")).toBe("4/6");
+    expect(track.getAttribute("aria-valuenow")).toBe("4");
+    expect(track.getAttribute("aria-valuemax")).toBe("6");
+    act(() => root?.unmount()); container?.remove();
+
+    // A continuous bar keeps the browser's own percentage.
+    expect(mount(<Progress label="Usage" value={4} max={6} />).track.hasAttribute("aria-valuetext")).toBe(false);
+  });
+
+  test.each([
+    [{ value: 3.9, max: 6 }, 3, 6],
+    [{ value: 9, max: 6 }, 6, 6],
+    [{ value: -1, max: 6 }, 0, 6],
+    [{ value: 1, max: 2.6 }, 1, 3],
+    [{ value: 0.4, max: 0.4 }, 0, 1],
+  ])("%o is %i of %i: a step is done or it is not", (props, done, total) => {
+    const { track } = mount(<Progress label="Steps" variant="segmented" {...props} />);
+    expect(steps(track)).toHaveLength(total);
+    expect(track.querySelectorAll('[data-slot="fill"]')).toHaveLength(done);
+    expect(track.getAttribute("aria-valuetext")).toBe(`${done}/${total}`);
+  });
+});

@@ -20,6 +20,13 @@ export const popoverDoc = {
     { part: "footer", slot: "popover-footer", notes: "p-xs under a top hairline. Holds rows (\"Create tag\") or a button pair." },
   ],
 
+  states: [
+    { state: "rest", draw: "a row has no fill, label in --ui-text-primary" },
+    { state: "highlighted", draw: "a row has a --ui-bg-hover fill, by the pointer or by isHighlighted" },
+    { state: "focus", draw: "a row has the --ui-focus-ring; the search field turns its bottom hairline --ui-border-focus" },
+    { state: "disabled", draw: "a row has no fill, label in --ui-text-disabled" },
+  ],
+
   composition: `
 Popover                      isOpen? / defaultIsOpen? / onOpenChange? / isModal?
 ├─ Popover.Trigger           render={<Button>…</Button>}

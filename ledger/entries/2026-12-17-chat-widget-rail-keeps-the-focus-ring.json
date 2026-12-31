@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-17-chat-widget-rail-keeps-the-focus-ring",
+  "date": "2026-12-17",
+  "item": "chat-widget",
+  "kind": "fix",
+  "summary": "ChatWidget.Rail no longer clips a frame's focus ring. The rail has 4px of room inside its scroll area on every side, taken back by a negative margin, so the frames stay where they were.",
+  "affects": [
+    "slot:chat-widget-rail"
+  ]
+}

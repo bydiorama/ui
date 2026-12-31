@@ -7,6 +7,15 @@ export const datePickerDoc = {
   summary:
     "A date field that opens a Calendar. Two things this system already owns, composed: the field is Input's control surface — a field is a field — and the panel is the Calendar card itself rather than a second surface wrapped around one. Anchoring, dismissal and focus restoration come from Base UI (ADR 0012); the grid, its ARIA and its keyboard contract are ours.",
 
+  states: [
+    { state: "rest", draw: "trigger --ui-bg-field, edge --ui-border-subtle. An empty one shows its placeholder in --ui-text-placeholder" },
+    { state: "hover", draw: "trigger edge --ui-border-default" },
+    { state: "focus", draw: "trigger edge --ui-border-focus with the --ui-focus-ring, over the invalid edge" },
+    { state: "open", draw: "the chevron points up and the Calendar card lies 8px under the trigger" },
+    { state: "invalid", draw: "trigger edge --ui-intent-danger-fg, and the message in the same ink" },
+    { state: "disabled", draw: "trigger --ui-bg-field-disabled, value --ui-text-disabled" },
+  ],
+
   anatomy: [
     { part: "root", slot: "date-picker", notes: "Label, field, panel and messages as one accessible unit. flex column, gap-sm." },
     { part: "label", slot: "date-picker-label", notes: "Required. isLabelHidden renders it sr-only rather than omitting it. On the control's text lane (lib/field-lane): it starts where the typed text does, so label, value, helper and error share one edge at every size and density." },

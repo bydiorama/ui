@@ -7,6 +7,15 @@ export const sidebarDoc = {
   summary:
     "The primary navigation rail: a named <nav> built from ROWS, not links. A row becomes a link when given an href and is otherwise a plain slot, because the sheet puts a search field in one and a progress bar in another. First consumer of the --ui-nav-* role family, which had existed in the contract since Phase 1 without ever being rendered.",
 
+  states: [
+    { state: "rest", draw: "a row has no fill; its label is --ui-nav-ink, and --ui-nav-ink-muted in a section" },
+    { state: "hover", draw: "--ui-nav-hover-bg on a link, a collapsible section label and the profile row; the ink does not move" },
+    { state: "current", draw: "--ui-nav-active-bg with the label in --ui-nav-ink-muted; hover does not change it" },
+    { state: "focus", draw: "the row has the --ui-focus-ring; the search field has it too, with its outline in --ui-border-focus" },
+    { state: "disabled", draw: "label and icon in --ui-nav-ink-disabled, and no fill, current or not" },
+    { state: "open", draw: "a collapsible section shows its rows and its chevron points up; closed, it points down" },
+  ],
+
   anatomy: [
     { part: "main", slot: "sidebar-main", notes: "The navigation itself. Renders nothing while a layer is showing — so the two-layer swap has exactly two participants and every other part stays ignorant of it." },
     { part: "layer", slot: "sidebar-layer", notes: "A secondary screen that REPLACES the navigation: the sheet's 'Profile Settings', with a brand switcher under it. Same shape as Calendar's month and year selects, for the same reason — on a narrow screen a panel over a panel is two surfaces where the drawing has one." },

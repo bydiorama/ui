@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-date-picker-invalid-edge-and-icon",
+  "date": "2026-12-16",
+  "item": "date-picker",
+  "kind": "fix",
+  "summary": "An invalid DatePicker keeps its danger edge under the pointer, and the trigger's icon is drawn at its full 16px. The icon's box had collapsed to about 3px high.",
+  "affects": [
+    "prop:isInvalid",
+    "slot:date-picker-icon"
+  ]
+}

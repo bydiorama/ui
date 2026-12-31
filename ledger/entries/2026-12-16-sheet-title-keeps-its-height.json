@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-sheet-title-keeps-its-height",
+  "date": "2026-12-16",
+  "item": "sheet",
+  "kind": "fix",
+  "summary": "Sheet.Title keeps its height when tall content sits directly in the popup, outside Sheet.Body. The clamped title could be squeezed to nothing by the column.",
+  "affects": [
+    "slot:sheet-title"
+  ]
+}

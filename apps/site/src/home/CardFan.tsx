@@ -72,7 +72,7 @@ export function CardFan() {
       </FanCard>
       <FanCard index={1} title="Slider">
         <div className="fan-value" aria-hidden="true"><Count value={level} locale="en" /></div>
-        <Slider label="Level" isLabelHidden size="sm" value={level} onValueChange={setLevel} className={appearance.effects === "on" ? fx("sheen") : ""} />
+        <Slider label="Level" isLabelHidden hasValueText={false} size="sm" value={level} onValueChange={setLevel} className={appearance.effects === "on" ? fx("sheen") : ""} />
       </FanCard>
       <FanCard index={2} title="Button" tone="inverse">
         <p className="fan-count" aria-live="polite">Pressed <Count value={presses} locale="en" /> times</p>

@@ -311,6 +311,22 @@ describe("ImageEdit controls", () => {
     expect(sliders[1]!.value).toBe("-12");
   });
 
+  test("the rotation fills from straight, in either direction, with a mark at 0°", () => {
+    const { container: c } = mount(
+      <ImageEdit src={PIXEL} alt="" hasRotation defaultRotation={-12} />,
+    );
+    const rotation = c.querySelectorAll<HTMLElement>('[data-slot="slider"]')[1]!;
+    const track = rotation.querySelector<HTMLElement>('[data-slot="slider-track"]')!.getBoundingClientRect();
+    const fill = rotation.querySelector<HTMLElement>('[data-slot="slider-fill"]')!.getBoundingClientRect();
+    const middle = track.left + track.width / 2;
+    expect(rotation.querySelector('[data-slot="slider-origin"]')).not.toBeNull();
+    // -12 of 45 degrees: the fill ends at the middle and is 12/90 of the track.
+    expect(Math.abs(fill.right - middle)).toBeLessThan(1);
+    expect(fill.width / track.width).toBeCloseTo(12 / 90, 1);
+    // Zoom starts at its floor, so it has nothing to fill from but the start.
+    expect(c.querySelectorAll('[data-slot="slider"]')[0]!.querySelector('[data-slot="slider-origin"]')).toBeNull();
+  });
+
   test("rotation is opt-in — one control by default", () => {
     const { container: c } = mount(<ImageEdit src={PIXEL} alt="" />);
     expect(c.querySelectorAll('input[type="range"]')).toHaveLength(1);

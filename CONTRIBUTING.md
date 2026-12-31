@@ -12,7 +12,7 @@ stays coarse on purpose:
 | Phase | Scope | State |
 | --- | --- | --- |
 | 0 — repo and rules | manifest → generated registry, change ledger, ADRs, CI | **done** — delivered past its gate: the planned five checks became 25 enumerated gates |
-| 1 — tokens | `@bydiorama/tokens`: OKLCH resolver, CSS/Tailwind/TS emitters, measured contrast | **done bar one emitter** — the Paper payload emitter waits until something needs a live push |
+| 1 — tokens | `@bydiorama/tokens`: OKLCH resolver, CSS/Tailwind/TS emitters, measured contrast | **done** — Paper gets its tokens from `scripts/paper-tokens.mjs` |
 | 2 — core primitives | the components, five files each, visual baselines on both platforms | **in progress, exit gate not met** — 60 components ship; the queue that remains is ordered by real consumer call sites |
 | 3 — blocks and docs site | `registry/blocks/`, a public docs site | **in progress** — local public reader and owned CLI preview; release gates remain in `PLAN.md` |
 
@@ -72,7 +72,7 @@ plugins/ui/          the `ui` agent plugin — skills GENERATED from registry/sk
 packages/tokens/     @bydiorama/tokens — token contract, resolver, emitters
 packages/cli/        the consumer-side CLI — add, lock, sync
 apps/storybook/      stories, contract tests, story a11y, visual runner
-design/paper/        exported design artifacts; Paper source stays in its cloud
+design/paper/        exported sheets and the record of what is published to Paper
 ledger/decisions/    architecture decision records
 ledger/entries/      change ledger
 schemas/             JSON Schemas for the manifest and ledger entries

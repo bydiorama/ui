@@ -202,7 +202,7 @@ export const ChatQuestionnaire = forwardRef<HTMLDivElement, ChatQuestionnairePro
                 data-selected={isSelected || undefined}
                 {...(mode === "multiple" ? { "aria-pressed": isSelected } : { "aria-current": isSelected || undefined })}
                 onClick={() => choose(option)}
-                className="group/tile flex cursor-pointer flex-col gap-xs text-start"
+                className="group/tile flex cursor-pointer flex-col gap-xs text-start focus-visible:outline-none"
               >
                 <span
                   data-slot="chat-questionnaire-tile"
@@ -212,9 +212,17 @@ export const ChatQuestionnaire = forwardRef<HTMLDivElement, ChatQuestionnairePro
                     // picture keeps its own edge and the selection reads as a
                     // ring around the thing rather than a border on it. Image
                     // Thumbnail uses the same 2px offset.
-                    "outline-thick outline-offset-2 outline-transparent",
+                    "outline-thick outline-offset-2",
                     "transition-[outline-color]", motionMicro,
-                    isSelected && "outline-edge-focus",
+                    // Focus draws its ring in the same place, so a chosen tile
+                    // must not be the focus blue (#100): it is ink, focus is
+                    // blue, and the check badge stays through both.
+                    isSelected ? "outline-ink-primary" : "outline-transparent",
+                    "group-focus-visible/tile:outline-edge-focus",
+                    // Forced colours paint every outline the same, the
+                    // transparent one included. There the ring means focus
+                    // only, and the check badge carries the choice.
+                    "forced-colors:outline-none group-focus-visible/tile:forced-colors:outline-solid",
                   )}
                 >
                   {/*

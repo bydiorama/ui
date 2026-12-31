@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-states-sidebar-nav-rail-site-header",
+  "date": "2026-12-16",
+  "item": "system",
+  "kind": "decision",
+  "summary": "Sidebar, NavRail and SiteHeader list their states in their docs (CONVENTIONS § 11): what a hovered, current and disabled row paints, where the focus ring goes, and the site bar over media, affixed and open, by token. No component changed.",
+  "affects": [
+    "docs:nav-rail",
+    "docs:sidebar",
+    "docs:site-header"
+  ]
+}

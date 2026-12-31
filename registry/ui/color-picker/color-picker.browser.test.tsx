@@ -491,3 +491,38 @@ describe("A portalled panel needs the theme brought to it", () => {
     expect(inherited).not.toBe(escaped);
   });
 });
+
+describe("The trigger's edge and chevron", () => {
+  const box = () => document.querySelector<HTMLElement>('[data-slot="color-picker-trigger"]')!;
+
+  test("an invalid field keeps its danger edge under the pointer", async () => {
+    mount(<ColorPicker label="Accent" errorText="Choose one." />);
+    await settled(box());
+    const danger = getComputedStyle(document.querySelector('[data-slot="color-picker-error"]')!).color;
+    expect(getComputedStyle(box()).borderTopColor).toBe(danger);
+    await userEvent.hover(box());
+    await settled(box());
+    expect(box().matches(":hover")).toBe(true);
+    expect(getComputedStyle(box()).borderTopColor).toBe(danger);
+  });
+
+  test("the chevron is centred in the trigger", () => {
+    mount(<ColorPicker label="Accent" />);
+    const t = box().getBoundingClientRect();
+    const glyph = box().querySelector('[data-slot="color-picker-icon"] svg')!.getBoundingClientRect();
+    expect(Math.abs(glyph.top + glyph.height / 2 - (t.top + t.height / 2))).toBeLessThanOrEqual(0.5);
+  });
+});
+
+describe("The field's words share one lane", () => {
+  test.each(["lg", "md", "sm"] as const)("at %s the label, the helper and the trigger's content start together", (size) => {
+    mount(<ColorPicker label="Accent" size={size} helperText="Used for links" />);
+    const start = (slot: string) => {
+      const el = $(slot)!;
+      return el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft) + parseFloat(getComputedStyle(el).borderLeftWidth);
+    };
+    // Within half a pixel: the hairline is 1.5px, and a 1x screen draws it at 1.
+    expect(Math.abs(start("color-picker-label") - start("color-picker-trigger"))).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(start("color-picker-helper") - start("color-picker-trigger"))).toBeLessThanOrEqual(0.5);
+  });
+});

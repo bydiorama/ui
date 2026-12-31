@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-tabs-count-on-the-selected-tab",
+  "date": "2026-12-16",
+  "item": "tabs",
+  "kind": "visual",
+  "summary": "The count on a selected tab sits on --ui-bg-base instead of --ui-bg-elevated. In dark the old chip was 1.03:1 against the selected tab and could not be seen; it is now 1.27:1, and 1.22:1 in light. Counts on other tabs are unchanged.",
+  "affects": [
+    "item:tabs"
+  ]
+}

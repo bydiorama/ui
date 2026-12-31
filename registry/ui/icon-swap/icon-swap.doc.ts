@@ -90,7 +90,7 @@ IconSwap (icons: Record<name, element>, show: name)
 
   knownGaps: [
     "The timing borrowed from TextSwap is still badged Derived on the sheet; the dip (×0.8) and blur (2px) were decided in review.",
-    "MediaToggle, the site's install pill and the code stage's copy buttons still swap their glyphs by hand, with no motion.",
+    "The site's install pill and the code stage's copy buttons still swap their glyphs by hand, with no motion.",
   ],
 
   design: "https://app.paper.design/file/01KZ39A2BC286MT85M658NRR4R/p-14-0/490N-1",

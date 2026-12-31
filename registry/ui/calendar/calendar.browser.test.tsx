@@ -341,3 +341,33 @@ describe("Today is an input, not an ambient fact", () => {
     expect(c.querySelectorAll("[data-today]")).toHaveLength(0);
   });
 });
+
+describe("The open month and year lists do not clip what is drawn around a cell", () => {
+  test.each(["month", "year"] as const)("the %s list leaves room for the focus ring on every side, and the card keeps its size", async (view) => {
+    const c = mount(<Calendar label="Choose a date" defaultMonth={AUGUST} today={AUGUST} />);
+    const card = c.querySelector<HTMLElement>('[data-slot="calendar"]')!;
+    const closed = card.getBoundingClientRect();
+    await userEvent.click(c.querySelector<HTMLElement>(`[data-slot="calendar-${view}-trigger"]`)!);
+    const list = await vi.waitFor(() => {
+      const el = c.querySelector<HTMLElement>(`[data-slot="calendar-${view}-list"]`);
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    const open = card.getBoundingClientRect();
+    expect(open.width).toBe(closed.width);
+    // Within a pixel: six weeks of square days come to 291.2, the lists to 292.
+    expect(Math.abs(open.height - closed.height)).toBeLessThan(1);
+
+    // The ring reaches its offset plus its width past the cell.
+    const root = getComputedStyle(document.documentElement);
+    const reach =
+      parseFloat(root.getPropertyValue("--ui-focus-ring-offset")) + parseFloat(root.getPropertyValue("--ui-focus-ring-width"));
+    expect(reach).toBeGreaterThan(0);
+    const cells = [...list.querySelectorAll<HTMLElement>('[role="option"]')].map((cell) => cell.getBoundingClientRect());
+    const port = list.getBoundingClientRect();
+    expect(Math.min(...cells.map((r) => r.left)) - port.left).toBeGreaterThanOrEqual(reach);
+    expect(port.left + list.clientWidth - Math.max(...cells.map((r) => r.right))).toBeGreaterThanOrEqual(reach);
+    list.scrollTop = 0;
+    expect(list.querySelector('[role="option"]')!.getBoundingClientRect().top - port.top).toBeGreaterThanOrEqual(reach);
+  });
+});

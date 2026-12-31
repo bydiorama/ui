@@ -141,6 +141,8 @@ type BadgeLook =
 interface BadgeBaseProps extends Omit<HTMLAttributes<HTMLSpanElement>, FakeInteractionProps>, SlotSeam {
   size?: BadgeSize;
   shape?: BadgeShape;
+  /** Slot: leading mark that supports the label — a trend arrow, a status glyph. Decorative: mark it aria-hidden. */
+  icon?: ReactElement;
   /** Slot: trailing mark — an external-link arrow, a check, a remove glyph. */
   iconEnd?: ReactElement;
   children: ReactNode;
@@ -166,6 +168,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
     variant,
     size = "sm",
     shape = "full",
+    icon,
     iconEnd,
     className,
     children,
@@ -191,6 +194,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       )}
       {...rest}
     >
+      {icon}
       {children}
       {iconEnd}
     </span>

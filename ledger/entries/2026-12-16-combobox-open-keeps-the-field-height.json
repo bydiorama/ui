@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-combobox-open-keeps-the-field-height",
+  "date": "2026-12-16",
+  "item": "combobox",
+  "kind": "fix",
+  "summary": "Opening a Combobox no longer adds 8px below its field. The popup's container took a place in the field's column.",
+  "affects": [
+    "slot:combobox"
+  ]
+}

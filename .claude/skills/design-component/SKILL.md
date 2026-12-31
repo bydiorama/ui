@@ -45,12 +45,14 @@ side, which is the whole reason this step exists.
   is not what ships, and an icon layer called `SVG` has lost the one thing the
   sheet knew: which glyph it is.
 
-### 1b · Read the primitive before you draw a control that already exists
+### 1b · A control that already exists is placed, not drawn
 
-**`pnpm design:primitives [name…]`** prints the size, radius, variant and
-prop-default maps straight out of `registry/ui/*.tsx`. Run it before drawing
-any Button, Input, Textarea, Tabs, Badge, Select or Accordion, and draw the
-numbers it gives you.
+**If `get_basic_info` lists the component, place an instance** and set its
+props. Read **`reference/paper-components.md`** first: syntax, dark, traps.
+
+Not listed? **`pnpm design:primitives [name…]`** prints the size, radius,
+variant and prop-default maps straight out of `registry/ui/*.tsx`. Draw the
+numbers it gives you, and say in the handoff that it is a drawing.
 
 Tokens are not enough, and one sheet proved it: Buttons drawn as pills, fields
 with a 1px `border-control` edge, segmented rows at 32px — every value a legal
@@ -141,7 +143,7 @@ on a frame changes nothing for its children — Paper resolves tokens at the
 document level. A cloned light section dropped into a "dark portal" frame
 renders exactly as light, and looks like it worked until you screenshot it.
 
-So: clone the light section, then apply the resolved dark hex node by node in
+So an instance takes `scheme="dark"`. For a drawing, clone the light section, then apply the resolved dark hex node by node in
 one batched `update_styles`, grouped by role (all primary inks, all muted
 inks, all hairlines, …). Grouping by role is what keeps it reviewable.
 
@@ -212,11 +214,12 @@ gradient that does not appear, a clone that collapses.
 ## Definition of done
 
 **The contract diff: `states`, tokens, geometry** · every state drawn · all three sizes · **both
-schemes, with the interaction ramp checked as a sequence** · every colour a
+schemes, with the interaction ramp checked as a sequence** · published controls
+placed as instances · every colour a
 role token or a named new one · **every icon extracted from the set and its
 layer named for the export** · a token map section · **a Gaps section
 mirroring the doc, one badge per row** · new tokens and unresolved gaps
 reported to the user · exported to `design/` with the Paper URL ·
 `finish_working_on_nodes` called.
 
-A sheet missing any of these is a mood board, whatever it looks like.
+A sheet missing any of these is a mood board.

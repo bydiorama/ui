@@ -1029,6 +1029,11 @@
     },
     {
       "from": "color-picker",
+      "to": "field-lane",
+      "kind": "depends-on"
+    },
+    {
+      "from": "color-picker",
       "to": "icon-swap",
       "kind": "depends-on"
     },

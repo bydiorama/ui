@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-color-picker-field-lane-edge-and-icon",
+  "date": "2026-12-16",
+  "item": "color-picker",
+  "kind": "fix",
+  "summary": "ColorPicker's field variant lines its label, helper and error up with the text inside the field, as Input does. An invalid field keeps its danger edge under the pointer, and the trigger's icon is drawn at its full 16px. The item now installs `lib/field-lane`.",
+  "affects": [
+    "prop:variant",
+    "prop:isInvalid",
+    "slot:color-picker-icon"
+  ]
+}

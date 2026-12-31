@@ -141,8 +141,11 @@ interface SliderBaseProps {
   label: string;
   isLabelHidden?: boolean;
   /**
-   * Shows the current value beside the label, as the sheet draws it. The
-   * inline variant always shows it — with no thumb, the number IS the readout.
+   * Shows the current value beside the label. On by default, as on
+   * RangeSlider (#99): a track alone does not say where it is. Pass `false`
+   * when the value is printed elsewhere. `isLabelHidden` hides the label only,
+   * so the value stays until this is off too. The inline variant always shows
+   * it — with no thumb, the number IS the readout.
    */
   hasValueText?: boolean;
   /**
@@ -270,7 +273,7 @@ export function Slider(props: SliderProps) {
   const {
     label,
     isLabelHidden = false,
-    hasValueText = false,
+    hasValueText = true,
     value,
     defaultValue,
     onValueChange,

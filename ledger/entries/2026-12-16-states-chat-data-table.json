@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-states-chat-data-table",
+  "date": "2026-12-16",
+  "item": "system",
+  "kind": "decision",
+  "summary": "The chat components, Sparkline, Stat Tiles, Status Matrix and Table list their states in their docs (CONVENTIONS § 11): what each step, task, run, source, message, tile and row paints, by token. No component changed.",
+  "affects": [
+    "docs:chat-composer",
+    "docs:chat-message",
+    "docs:chat-progress",
+    "docs:chat-questionnaire",
+    "docs:chat-run-dock",
+    "docs:chat-sources",
+    "docs:chat-tasks",
+    "docs:chat-widget",
+    "docs:sparkline",
+    "docs:stat-tiles",
+    "docs:status-matrix",
+    "docs:table"
+  ]
+}

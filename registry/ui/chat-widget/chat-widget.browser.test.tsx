@@ -267,6 +267,48 @@ describe("ChatWidget actions and rail", () => {
     expect(rail.querySelectorAll("li")).toHaveLength(2);
   });
 
+  test("the rail leaves a frame's focus ring room on every side, and the frames stay where they were", async () => {
+    const { container, q } = mount(
+      <div style={{ width: "320px" }}>
+        <ChatWidget>
+          <ChatWidget.Rail label="Frames">
+            {Array.from({ length: 10 }, (_, i) => (
+              <li key={i}>
+                <button type="button" className="block size-12">
+                  Frame {i + 1}
+                </button>
+              </li>
+            ))}
+          </ChatWidget.Rail>
+          <ChatWidget.Caption>Two sources</ChatWidget.Caption>
+        </ChatWidget>
+      </div>,
+      "light",
+    );
+    const rail = q<HTMLElement>("chat-widget-rail")!;
+    const frames = [...rail.querySelectorAll<HTMLElement>("button")];
+    // The ring reaches its offset plus its width past the frame.
+    const style = getComputedStyle(container);
+    const reach =
+      parseFloat(style.getPropertyValue("--ui-focus-ring-offset")) + parseFloat(style.getPropertyValue("--ui-focus-ring-width"));
+    expect(reach).toBeGreaterThan(0);
+
+    // The rail is ten frames wide in a 320px widget, so it scrolls.
+    expect(rail.scrollWidth).toBeGreaterThan(rail.clientWidth);
+    const port = rail.getBoundingClientRect();
+    const first = frames[0]!.getBoundingClientRect();
+    expect(first.left - port.left).toBeGreaterThanOrEqual(reach);
+    expect(first.top - port.top).toBeGreaterThanOrEqual(reach);
+    expect(port.top + rail.clientHeight - first.bottom).toBeGreaterThanOrEqual(reach);
+    // The inset is taken back: the first frame lines up with the caption.
+    expect(first.left).toBe(q<HTMLElement>("chat-widget-caption")!.getBoundingClientRect().left);
+
+    // Focus scrolls the last frame in with the same room at the far end.
+    act(() => frames.at(-1)!.focus());
+    const last = frames.at(-1)!.getBoundingClientRect();
+    expect(port.left + rail.clientWidth - last.right).toBeGreaterThanOrEqual(reach);
+  });
+
   test("the media overlay floats in the stage's trailing bottom corner", () => {
     const { q } = mount(
       <div style={{ width: "480px" }}>

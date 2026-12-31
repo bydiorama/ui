@@ -99,8 +99,8 @@ Work through `CONVENTIONS.md` §1–§10 with the file open. The ones that bit:
   invalid CSS and silently zeroes the transition.
 - Slots take elements and are never wrapped. Strings are props. No `next/*`,
   no i18n, no data layer (lint enforces).
-- Don't document an API that doesn't exist — the doc file describes the
-  component as shipped, gaps and all.
+- Document the component as shipped, gaps and all.
+- Its Paper source (`*.paper.tsx`): [step detail](reference/step-detail.md) § 3b.
 
 ### 4 · Typed doc (`*.doc.ts`)
 
@@ -213,9 +213,8 @@ the verification method for everything this pipeline builds.
 
 Component · typed doc with `states` · stories incl. `BrandThemed` · type tests · browser
 tests · manifest entry · regenerated registry · ledger entry · **contrast
-measured in both schemes** · **geometry spec + its case in the geometry test**
+measured in both schemes** · **geometry spec + its case in the geometry test** · Paper source
 · **any gate you touched probed failing-first** · every gate green · every
 design bug fixed in the contract and reported.
 
-A component missing any of these is work in progress, whatever the demo looks
-like.
+A component missing any of these is work in progress.

@@ -223,7 +223,7 @@ function TabsTab({ value, children, count, isDisabled = false, className, ...res
       className={cn(
         // `relative` puts the label above the indicator, which is absolute
         // and earlier in the list.
-        "relative flex min-h-6 items-center gap-xs px-sm py-xs",
+        "group/tab relative flex min-h-6 items-center gap-xs px-sm py-xs",
         "text-button-sm font-body whitespace-nowrap",
         // At Full only the ink transitions: the fill is the indicator's, and
         // its hand-over from the tab must be instant — same colour, same
@@ -274,7 +274,10 @@ function TabsTab({ value, children, count, isDisabled = false, className, ...res
             // ADR 0009 set after an 11px label pushed a control under the
             // WCAG target size.
             "text-label-sm font-body",
-            "bg-elevated text-ink-primary",
+            // On the selected tab the chip takes the page's own ground. The two
+            // raised fills are one step apart on a light page and almost the
+            // same in dark (1.03:1), where the chip disappeared.
+            "bg-elevated text-ink-primary group-aria-selected/tab:bg-base",
           )}
         >
           {/* Count moves only the digits that change and keeps the text the

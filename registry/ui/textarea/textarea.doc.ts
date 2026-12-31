@@ -21,6 +21,14 @@ export const textareaDoc = {
     { part: "helper", slot: "helper", notes: "Persistent guidance; stays visible alongside an error. Folds in and out like the error." },
   ],
 
+  states: [
+    { state: "rest", draw: "--ui-bg-field fill (--ui-bg-field-chrome on chrome), 1.5px --ui-border-subtle edge at --ui-radius-md; value in --ui-text-primary, placeholder in --ui-text-placeholder, both at --ui-leading-snug" },
+    { state: "hover", draw: "edge to --ui-border-default, unless the field is invalid" },
+    { state: "focus", draw: "--ui-border-focus edge plus the 2px focus ring, over an invalid edge too" },
+    { state: "invalid", draw: "edge in --ui-intent-danger-fg, with errorText under the field" },
+    { state: "disabled", draw: "--ui-bg-field-disabled fill (--ui-bg-field-chrome-disabled on chrome), value in --ui-text-disabled, no resize grip; an empty one keeps its placeholder ink" },
+  ],
+
   composition: `
 Textarea
 ├─ label        string (required) — visually hidden via isLabelHidden

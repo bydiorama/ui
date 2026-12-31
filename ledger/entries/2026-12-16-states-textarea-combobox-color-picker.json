@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-states-textarea-combobox-color-picker",
+  "date": "2026-12-16",
+  "item": "system",
+  "kind": "decision",
+  "summary": "Textarea, Combobox and ColorPicker list their states in their docs (CONVENTIONS § 11): what rest, hover, focus, open, filled, selected, loading, empty, invalid and disabled paint, by token. No component changed.",
+  "affects": [
+    "docs:textarea",
+    "docs:combobox",
+    "docs:color-picker"
+  ]
+}

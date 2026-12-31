@@ -401,3 +401,25 @@ describe("A portalled panel needs the theme brought to it", () => {
     expect(inherited).not.toBe(escaped);
   });
 });
+
+describe("The trigger's edge and chevron", () => {
+  const box = () => document.querySelector<HTMLElement>('[data-slot="date-picker-trigger"]')!;
+
+  test("an invalid field keeps its danger edge under the pointer", async () => {
+    mount(<DatePicker label="Due date" defaultMonth={AUGUST} errorText="Choose one." />);
+    await settled(box());
+    const danger = getComputedStyle(document.querySelector('[data-slot="date-picker-error"]')!).color;
+    expect(getComputedStyle(box()).borderTopColor).toBe(danger);
+    await userEvent.hover(box());
+    await settled(box());
+    expect(box().matches(":hover")).toBe(true);
+    expect(getComputedStyle(box()).borderTopColor).toBe(danger);
+  });
+
+  test("the chevron is centred in the trigger", () => {
+    mount(<DatePicker label="Due date" defaultMonth={AUGUST} />);
+    const t = box().getBoundingClientRect();
+    const glyph = box().querySelector('[data-slot="date-picker-icon"] svg')!.getBoundingClientRect();
+    expect(Math.abs(glyph.top + glyph.height / 2 - (t.top + t.height / 2))).toBeLessThanOrEqual(0.5);
+  });
+});

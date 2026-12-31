@@ -7,6 +7,16 @@ export const siteHeaderDoc = {
   summary:
     "The SITE header (#33): a wordmark, a short row of quiet links and one call to action, composed from Header — which stays app chrome. Data-driven rather than compound, because every marketing site here is Astro and an .astro file cannot compose Header's parts across the island boundary. Below the caller's collapse point the bar keeps two words, the wordmark and Menu; the menu is a full-screen Sheet from the top.",
 
+  states: [
+    { state: "rest", draw: "--ui-bg-base bar, no shadow and no hairline; items in --ui-text-muted" },
+    { state: "hover", draw: "an item or a menu row turns --ui-text-primary, with no fill; --ui-text-on-media over media" },
+    { state: "current", draw: "--ui-text-primary, or --ui-text-on-media over media" },
+    { state: "focus", draw: "the wordmark, an item, Menu or a menu row has the --ui-focus-ring" },
+    { state: "over media", draw: "no fill, inks from --ui-text-on-media and --ui-text-on-media-muted, and the --ui-bg-media scrim behind the bar" },
+    { state: "affixed", draw: "Header's: --ui-bg-affix over a blur, with --ui-shadow-lg and a --ui-border-subtle hairline; over media the bar returns to the page's inks" },
+    { state: "open", draw: "below the collapse point, a full-screen Sheet with the items in rows and the CTA at the foot" },
+  ],
+
   anatomy: [
     { part: "root", slot: "header", notes: "Header, at its own 48px (h-12), px-xl wide and px-lg collapsed. `affix` is ON by default — a site's bar stays reachable — and is Header's own prop, so the affix ground, blur and hairline are Header's. Carries `data-site-header` (the scope of its media query) and, while it sits on the hero, `data-over-media`." },
     { part: "brand", slot: "site-header-brand", notes: "One link to brand.href (default \"/\"). Type-only by default: brand.label at title-sm 16/600 in the bar's ink. With brand.wordmark the artwork is shown, hidden from assistive tech, and brand.label names the link — the organisation, never \"Home\" or \"Logo\". No brand-mark TILE: on a site the mark is the favicon's job (#33, revision 2)." },

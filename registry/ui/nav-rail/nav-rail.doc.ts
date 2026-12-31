@@ -7,6 +7,14 @@ export const navRailDoc = {
   summary:
     "The navigation rail at its narrow width: 48px, one icon per row. A SIBLING of Sidebar rather than a mode of it, because six of Sidebar's ten parts change what they MEAN at this width rather than what they measure — CONVENTIONS §7a already splits Sheet from Drawer on that test. The one-line difference: at full width a row is a slot, at rail width a row is a control. Shares the --ui-nav-* family and the row lane with Sidebar, so a layout can swap one for the other without the navigation changing colour.",
 
+  states: [
+    { state: "rest", draw: "no fill, glyph in --ui-nav-ink-muted" },
+    { state: "hover", draw: "--ui-nav-hover-bg; the glyph does not change" },
+    { state: "current", draw: "--ui-nav-active-bg; the glyph does not change, and hover adds nothing" },
+    { state: "focus", draw: "the row has the --ui-focus-ring" },
+    { state: "disabled", draw: "glyph in --ui-nav-ink-disabled, and no fill, current or not" },
+  ],
+
   anatomy: [
     { part: "root", slot: "nav-rail", notes: "A <nav>, named by its label. w-nav-rail (--ui-nav-rail-width, 3rem), bg-nav, radius-lg, overflow-clip. The width is MEASURED, not chosen: the artboard declares none, it is fit-content around space-sm padding on the shared 32px chrome control." },
     { part: "label", slot: "nav-rail-label", notes: "Names the landmark, and can never be shown — there is no room for a heading at 48px, so unlike Sidebar there is no isLabelHidden to get wrong." },

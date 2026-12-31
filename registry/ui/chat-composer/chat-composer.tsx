@@ -458,7 +458,9 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
           // composer, which is the sheet's rule for a long attachment list.
           <div
             data-slot="chat-composer-attachments"
-            className="flex min-w-0 items-center gap-xs overflow-x-auto"
+            // Room for a remove button's focus ring, taken back by the margin,
+            // as on ChatWidget.Rail.
+            className="-m-xs flex min-w-0 items-center gap-xs overflow-x-auto scroll-px-xs p-xs"
           >
             {attachments}
           </div>

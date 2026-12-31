@@ -5,7 +5,7 @@ import {
   type MouseEvent,
   type RefObject,
 } from "react";
-import { PauseCircle, PlayCircle } from "griddy-icons";
+import { Pause, Play } from "griddy-icons";
 
 import { chromeControl } from "@/lib/chrome-control";
 import { cn } from "@/lib/cn";
@@ -43,8 +43,19 @@ export interface MediaToggleProps
   size?: MediaToggleSize | undefined;
 }
 
-/** Both glyphs, kept rendered by IconSwap so a toggle cross-fades. */
-const GLYPHS = { play: <PlayCircle />, pause: <PauseCircle /> };
+/**
+ * Both glyphs, kept rendered by IconSwap so a toggle cross-fades.
+ *
+ * The bare symbols: the disc is the only circle (#67). Solid, because an
+ * outlined Pause is four thin lines at 16px. griddy hard-codes Pause's fill to
+ * black, so the path takes the ink from CSS, which beats the attribute;
+ * check:licensing accepts Pause only with that class on it.
+ *
+ * Play needs no nudge. griddy already draws the triangle 0.8px right of its
+ * box's centre, so its corners are equally far from the disc's centre to
+ * within a pixel, and a smaller nudge would only soften its edge.
+ */
+const GLYPHS = { play: <Play filled />, pause: <Pause filled className="[&_path]:fill-current" /> };
 
 const SIZE: Record<MediaToggleSize, string> = {
   md: "size-control-md",
@@ -145,11 +156,8 @@ export const MediaToggle = forwardRef<HTMLButtonElement, MediaToggleProps>(funct
         className,
       )}
     >
-      {/* The CIRCLE glyphs: griddy's bare Pause hard-codes fill="black" and
-          cannot take the ink (check:licensing refuses it). Play is paired
-          with PlayCircle so the two states keep one shape. IconSwap
-          cross-fades them (ADR 0028) and is aria-hidden: the label says the
-          state. */}
+      {/* IconSwap cross-fades the two (ADR 0028) and is aria-hidden: the
+          label says the state. */}
       <IconSwap icons={GLYPHS} show={isPaused ? "play" : "pause"} />
     </button>
   );

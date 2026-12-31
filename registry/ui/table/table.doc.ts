@@ -42,6 +42,17 @@ export const tableDoc = {
     { part: "empty", slot: "table-empty", notes: "One cell spanning every lane, marked aria-live=\"polite\". Renders whatever `empty` was given." },
   ],
 
+  states: [
+    { state: "rest", draw: "--ui-bg-elevated frame with a 1px --ui-border-subtle edge at --ui-radius-lg; rows in --ui-bg-surface with a 1px --ui-bg-elevated line between. The primary column in --ui-text-primary at medium weight, the others in --ui-text-secondary, headers in --ui-text-muted" },
+    { state: "hover", draw: "a row that can be selected: --ui-bg-hover. A sortable header: --ui-bg-hover, label in --ui-text-primary, the chevron at opacity 0.4" },
+    { state: "selected", draw: "--ui-bg-accent-subtle fill; hover --ui-bg-accent-subtle-hover" },
+    { state: "sorted", draw: "header label bold in --ui-text-primary, its chevron up for ascending and down for descending" },
+    { state: "focus", draw: "the 2px focus ring (--ui-focus-ring) inside the edge: the header, or the row whose control has it" },
+    { state: "disabled", draw: "every text in --ui-text-muted, the Checkbox off, no hover" },
+    { state: "loading", draw: "10px --ui-bg-sunken bars at --ui-radius-sm, 40, 60 and 80% long in turn; the header stays" },
+    { state: "empty", draw: "the empty slot on --ui-bg-surface, under the header" },
+  ],
+
   composition: `
 Table<Row>
 ├─ caption        string (required) — the sr-only accessible name

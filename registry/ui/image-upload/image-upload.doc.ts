@@ -12,6 +12,17 @@ export const imageUploadDoc = {
   summary:
     "A form field whose control is a drop target. Four states — empty, busy, attached, rejected — plus a drag-over state the component owns itself. Built on a real <input type=\"file\">, so the keyboard path is the native picker rather than a re-implementation. ImageUpload.File is one row mid-upload; ImageUpload.Grid and .Add are the multiple-image layout.",
 
+  states: [
+    { state: "rest", draw: "drop target --ui-bg-surface, edge --ui-border-subtle; its well --ui-bg-elevated" },
+    { state: "dragging", draw: "edge --ui-border-focus, and the well --ui-bg-accent-subtle" },
+    { state: "busy", draw: "the spinner and the busy text take the prompt's place" },
+    { state: "attached", draw: "the preview takes the well's place" },
+    { state: "rejected", draw: "edge --ui-intent-danger-fg, well --ui-intent-danger-bg, message --ui-text-on-danger-subtle" },
+    { state: "focus", draw: "the --ui-focus-ring on the browse control, the add tile or a file's cancel button, whichever has focus" },
+    { state: "hover", draw: "the add tile and a file's cancel button: --ui-bg-hover, ink --ui-text-primary" },
+    { state: "disabled", draw: "the browse control and the add tile take --ui-text-disabled" },
+  ],
+
   anatomy: [
     { part: "root", slot: "image-upload", notes: "The field. Owns className and the ref, and carries data-status and data-dragging so a consumer or a test can see the state without reading classes." },
     { part: "label", slot: "image-upload-label", notes: "A real <label> for the input. Input's label styling verbatim, on a default Input's text lane (lg, the brand's shape), so the two fields stack in a form without a seam. The helper sits on the same lane." },

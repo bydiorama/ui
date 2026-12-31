@@ -4,10 +4,11 @@ export const badgeDoc = {
   lead: "Gives a status a name, so colour does not have to explain it alone.",
   name: "Badge",
   status: "stable",
-  summary: "A short status or selection label: five intents for a status, selected or unselected for a choice, two sizes, pill or rounded, with an optional trailing slot.",
+  summary: "A short status or selection label: five intents for a status, selected or unselected for a choice, two sizes, pill or rounded, with optional leading and trailing slots.",
 
   anatomy: [
     { part: "root", slot: "badge", notes: "A <span>. Carries data-intent for a status or data-selected for a choice, and data-size." },
+    { part: "icon", slot: null, notes: "Leading mark, decorative." },
     { part: "label", slot: null, notes: "children." },
     { part: "iconEnd", slot: null, notes: "Trailing mark. Pass a real <button> here when it should be actionable." },
   ],
@@ -24,6 +25,7 @@ export const badgeDoc = {
 
   composition: `
 Badge
+├─ icon?      ReactElement — a decorative mark before the label
 ├─ children   ReactNode — the label
 └─ iconEnd?   ReactElement — arrow, check, or a real <button> for remove
   `.trim(),
@@ -47,6 +49,7 @@ Badge
         "22px and 28px tall. Both carry the same 12px label and the same padding — the difference is height alone, pinned with min-h because the spacing scale cannot express 28 (py-xs gives 22, py-sm 30). md pairs with a 16px icon, sm with 12px. These two were previously identical apart from the icon, so a badge with no icon rendered the same at either size.",
     },
     shape: { type: '"soft" | "full"', default: '"full"', notes: "One vocabulary with Button (\u00a72). `full` is rounded-full; `soft` is the component's own smaller radius \u2014 radius-sm here, Button's per-size soft radius there. Was `pill`/`rounded`, which named the same two shapes differently from the only other component that has them." },
+    icon: { type: "ReactElement", notes: "Slot before the label, named and sized as `iconEnd` is: 16px at md, 12px at sm. For a mark that supports the label, such as a trend arrow. It is decoration, so it should be aria-hidden, and a control goes in iconEnd." },
     iconEnd: { type: "ReactElement", notes: "Slot. A decorative mark should be aria-hidden; an interactive one must be a real button with its own accessible name." },
   },
 

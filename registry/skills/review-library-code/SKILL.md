@@ -91,8 +91,10 @@ that distinguishes it from working code.
   work and its limits. Keep fixture values and API defaults in their context.
 - Typed doc describes the component as shipped — including known gaps; a doc
   that names a prop that doesn't exist is a defect, found here once.
-- Ledger entry with real `affects`; registry rebuilt; Paper updated when the
-  finding is a design bug (flow stays repo → Paper).
+- Ledger entry with real `affects`; registry rebuilt.
+- A changed component with a `*.paper.tsx` changes that too. `check:paper`
+  proves the version in Paper is current, not that Paper draws it: the PR says
+  who looked at it there, in both schemes (ADR 0034).
 
 **Schemes** *(both, always)*
 - Every contrast pair measured in light AND dark. Theme zero authors light

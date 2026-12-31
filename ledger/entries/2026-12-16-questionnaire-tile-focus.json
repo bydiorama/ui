@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/ledger.entry.schema.json",
+  "id": "2026-12-16-questionnaire-tile-focus",
+  "date": "2026-12-16",
+  "item": "chat-questionnaire",
+  "kind": "a11y",
+  "summary": "A tile in ChatQuestionnaire shows keyboard focus, and it no longer looks like the choice. Focus draws the 2px ring in --ui-border-focus; a chosen tile's ring is now --ui-text-primary, and its check badge stays through both. In forced colours the ring means focus only. Text rows are unchanged.",
+  "affects": [
+    "item:chat-questionnaire"
+  ]
+}
